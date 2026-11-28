@@ -91,9 +91,9 @@ final class EquipmentLoreStyle implements Listener {
  static ItemLoreCard.Card card(String quality,int mark,String title,Map<String,Integer> actual){
   if(!valid(quality,mark))throw new IllegalArgumentException("Quality/MK mismatch");String colour=colour(quality),shade=shade(quality);var lines=new ArrayList<String>();
   lines.add(colour+"&l"+quality.replace('_',' ').toUpperCase(Locale.ROOT)+" &r&8| "+shade+"&oMK "+roman(mark));
-  lines.add("&8S1 | STILLSUIT EQUIPMENT");lines.add("");lines.add("&7&oForged for the long desert.");lines.add("");lines.add(colour+"&lENCHANTMENTS");
+  lines.add("&6◆ &7S1 &8· &7STILLSUIT EQUIPMENT");lines.add("");lines.add("&7&oForged for the long desert.");lines.add("");lines.add(colour+"&lENCHANTMENTS");
   actual.entrySet().stream().sorted(Comparator.<Map.Entry<String,Integer>>comparingInt(e->{int i=ENCHANT_ORDER.indexOf(e.getKey());return i<0?100:i;}).thenComparing(Map.Entry::getKey)).forEach(e->lines.add(colour+label(e.getKey())+"  &r"+shade+"&o"+roman(e.getValue())));
-  if(actual.isEmpty())lines.add("&8None");
+  if(actual.isEmpty())lines.add("&8— none installed");
   return new ItemLoreCard.Card(colour+"&l"+title.replaceAll("[§&][0-9a-fk-orA-FK-OR]", ""),List.copyOf(lines));
  }
 }
