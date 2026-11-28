@@ -71,3 +71,7 @@ website:
     exchange-channel-id: ""
     news-channel-id: ""
     diplomacy-channel-id: ""
+
+# Worm damage boxes follow the visible body. 1.0 = original size, 2.0 = double. Applies to worms spawned after a restart.
+worm:
+  hitbox-scale: 1.35

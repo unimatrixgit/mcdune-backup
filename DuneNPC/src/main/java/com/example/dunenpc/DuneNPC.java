@@ -21,6 +21,8 @@ import java.util.*;
 public final class DuneNPC extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
     private DuneCore core;
     private Smugglers smugglers;
+    private SmugglerCover cover;
+    SmugglerCover cover() { return cover; }
     private NamespacedKey guildKey;
     private static final Set<String> PLANETS = Set.of("arrakis", "caladan", "kaitain", "giedi_prime", "sigma_draconis_iv");
     private static final class Menu implements InventoryHolder {
@@ -50,12 +52,14 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         if (registration == null) { getLogger().severe("Vault economy unavailable."); Bukkit.getPluginManager().disablePlugin(this); return; }
         guildKey = new NamespacedKey("dunerealms", "guild");
         smugglers = new Smugglers(this, registration.getProvider(), core.politics());
+        cover = new SmugglerCover(this);
+        cover.register();
         Objects.requireNonNull(getCommand("dunenpc")).setExecutor(this);
         Objects.requireNonNull(getCommand("dunenpc")).setTabCompleter(this);
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getScheduler().runTask(this, () -> Bukkit.getWorlds().forEach(this::ensureGuildNpc));
     }
-    @Override public void onDisable() { if (smugglers != null) smugglers.shutdown(); }
+    @Override public void onDisable() { if (smugglers != null) smugglers.shutdown(); if (cover != null) cover.shutdown(); }
     private void migrateData() throws IOException {
         for (String name : List.of("smuggling.yml", "smuggler-camps.yml")) {
             File source = new File(core.getDataFolder(), name), destination = new File(getDataFolder(), name);
@@ -123,7 +127,7 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         for (World world : Bukkit.getWorlds()) {
             for (Villager villager : world.getEntitiesByClass(Villager.class))
                 if (villager.getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) guild++;
-            for (WanderingTrader trader : world.getEntitiesByClass(WanderingTrader.class))
+            for (Villager trader : world.getEntitiesByClass(Villager.class))
                 if (trader.getPersistentDataContainer().has(new NamespacedKey("dunecore", "smuggler"), PersistentDataType.BYTE)) traders++;
         }
         player.sendMessage(ChatColor.GOLD + "DuneNPC: " + guild + " loaded Vaerkring Routekeepers, " + traders + " loaded smugglers, " + smugglers.activeCount() + " open contracts.");

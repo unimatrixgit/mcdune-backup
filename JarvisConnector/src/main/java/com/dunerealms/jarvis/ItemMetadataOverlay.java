@@ -89,6 +89,8 @@ final class ItemMetadataOverlay implements Listener {
   }
   if(grade==null)grade=nativeGrade(item.getType());
   data.set(QUALITY,PersistentDataType.STRING,grade.quality());data.set(MARK,PersistentDataType.STRING,grade.mark());data.set(CLASS,PersistentDataType.STRING,grade.itemClass());data.set(POLICY,PersistentDataType.STRING,ItemMetadataPolicy.VERSION);
+  // Dune frame for custom items that have no tooltip style yet; equipment keeps its per-quality style.
+  if(engine!=null&&!meta.hasTooltipStyle())meta.setTooltipStyle(new NamespacedKey("dunerealms","dune"));
   // Existing framed equipment owns its full lore; both views read these same grade fields.
   if(data.has(EquipmentRefits.ORG,PersistentDataType.STRING)||Set.of("dr_mark_upgrade","dr_quality_upgrade").contains(engine==null?"":engine)||engine!=null&&engine.matches("dr_s1_(?:common|uncommon|rare|very_rare|legendary|mythic)_mk[0-9]+_(?:helmet|chestplate|leggings|boots)")){
    ItemOrigin.decorate(meta);if(!converted&&meta.equals(item.getItemMeta()))return false;item.setItemMeta(meta);return true;
