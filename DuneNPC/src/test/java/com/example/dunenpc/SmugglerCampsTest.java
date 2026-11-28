@@ -4,7 +4,7 @@ import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Light;
-import org.bukkit.entity.WanderingTrader;
+import org.bukkit.entity.Villager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
@@ -41,7 +41,7 @@ class SmugglerCampsTest {
             doAnswer(change -> { state.set(change.getArgument(0)); return null; }).when(block).setBlockData(any(), eq(true));
             return block;
         });
-        WanderingTrader traderA = trader(world), traderB = trader(world);
+        Villager traderA = trader(world), traderB = trader(world);
         try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
             bukkit.when(() -> Bukkit.getEntity(first)).thenReturn(traderA);
             bukkit.when(() -> Bukkit.getEntity(second)).thenReturn(traderB);
@@ -53,7 +53,6 @@ class SmugglerCampsTest {
             assertEquals(5, states.size());
             assertTrue(states.values().stream().allMatch(state -> state.get() == light));
             verify(traderA).setAI(false);
-            verify(traderA).setDespawnDelay(Integer.MAX_VALUE);
             camps.sync(Set.of(second));
             assertTrue(states.values().stream().allMatch(state -> state.get() == light));
             verify(traderA).setAI(true);
@@ -64,7 +63,6 @@ class SmugglerCampsTest {
             camps.sync(Set.of());
             assertTrue(states.values().stream().allMatch(state -> state.get() == air));
             verify(traderB).setAI(true);
-            verify(traderB).setDespawnDelay(12345);
         }
     }
 
@@ -79,14 +77,13 @@ class SmugglerCampsTest {
         assertFalse(SmugglerCamps.isCampLight(light));
     }
 
-    private WanderingTrader trader(World world) {
-        WanderingTrader trader = mock(WanderingTrader.class);
+    private Villager trader(World world) {
+        Villager trader = mock(Villager.class);
         when(trader.getWorld()).thenReturn(world);
         when(trader.getLocation()).thenReturn(new Location(world, 100, 70, 100));
         when(trader.hasAI()).thenReturn(true);
         when(trader.hasGravity()).thenReturn(true);
         when(trader.isCollidable()).thenReturn(true);
-        when(trader.getDespawnDelay()).thenReturn(12345);
         return trader;
     }
 }
