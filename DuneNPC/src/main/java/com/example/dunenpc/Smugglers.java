@@ -249,6 +249,7 @@ final class Smugglers implements Listener {
                 contracts.put(player.getUniqueId(), offer(slot == 11 ? "spice" : "water", trader));
                 if (!save()) { contracts.remove(player.getUniqueId()); player.sendMessage("Contract could not be saved. Try again."); return; }
                 updateCamps();
+                plugin.cover().unlock(player);
                 player.sendMessage(ChatColor.GOLD + (slot == 11
                     ? "Smuggler: 'The melange must vanish from the Imperial ledger. My distant contact will pay for your silence.'"
                     : "Smuggler: 'The hidden sietch has no water to spare. Reach my distant contact, and its people will remember.'"));
@@ -303,6 +304,13 @@ final class Smugglers implements Listener {
                 player.getWorld().dropItemNaturally(player.getLocation(), bucket);
         }
         plugin.core().reportSmuggling(player, contract.commodity().toUpperCase(Locale.ROOT), contract.reward());
+        int contacts = SmugglerCover.bonusPercent(plugin.cover().runs(player));
+        if (contacts > 0 && net > 0) {
+            int extra = (int) Math.round(net * contacts / 100.0);
+            if (extra > 0 && economy.depositPlayer(player, extra).transactionSuccess())
+                player.sendMessage(ChatColor.LIGHT_PURPLE + "Quiet Contacts: +" + extra + " Solaris (+" + contacts + "%).");
+        }
+        plugin.cover().recordRun(player);
         player.sendMessage(ChatColor.GOLD + (contract.commodity().equals("spice")
             ? "Smuggler: 'No seal, no names. The melange is already on its way. The Emperor's men may have noticed you.'"
             : "Smuggler: 'Tonight the sietch drinks. Keep your route secret; the water monopoly has long eyes.'"));
