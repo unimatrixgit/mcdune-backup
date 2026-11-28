@@ -10,6 +10,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -62,6 +63,7 @@ final class Smugglers implements Listener {
         if (migrated) save();
         camps = new SmugglerCamps(plugin);
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        for (World loaded : Bukkit.getWorlds()) loaded.setGameRule(GameRule.DO_TRADER_SPAWNING, false);
         Bukkit.getScheduler().runTaskTimer(plugin, this::populate, 100L, 1200L);
         Bukkit.getScheduler().runTaskTimer(plugin, this::updateCamps, 1L, 20L);
     }
@@ -77,7 +79,7 @@ final class Smugglers implements Listener {
         if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
         World world = Bukkit.getWorld("arrakis");
         if (world == null) return;
-        for (WanderingTrader trader : world.getEntitiesByClass(WanderingTrader.class)) if (tagged(trader)) {
+        for (Villager trader : world.getEntitiesByClass(Villager.class)) if (tagged(trader)) {
             Color color = active.contains(trader.getUniqueId()) ? Color.fromRGB(170, 60, 230) : Color.fromRGB(50, 220, 80);
             world.spawnParticle(Particle.DUST, trader.getLocation().add(0, 2.1, 0), 8, .35, .25, .35, 0,
                 new Particle.DustOptions(color, 1.2f));
@@ -111,32 +113,46 @@ final class Smugglers implements Listener {
     int activeCount() { expireContracts(); return contracts.size(); }
     void spawnAt(Location location) {
         if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
-        location.getWorld().spawn(location, WanderingTrader.class, this::mark);
+        location.getWorld().spawn(location, Villager.class, this::mark);
     }
     private boolean tagged(Entity entity) {
-        return entity instanceof WanderingTrader && entity.getPersistentDataContainer().has(traderKey, PersistentDataType.BYTE);
+        return entity instanceof Villager && entity.getPersistentDataContainer().has(traderKey, PersistentDataType.BYTE);
     }
-    private void mark(WanderingTrader trader) {
+    /** The smuggler is a desert villager with no trades. Vanilla Wandering Traders are no longer used or allowed to spawn. */
+    private void mark(Villager trader) {
         trader.getPersistentDataContainer().set(traderKey, PersistentDataType.BYTE, (byte) 1);
         trader.setCustomName(ChatColor.GOLD + "Arrakis Smuggler");
         trader.setCustomNameVisible(true);
+        trader.setVillagerType(Villager.Type.DESERT);
+        trader.setProfession(Villager.Profession.NITWIT);
         trader.setRecipes(List.of());
+        trader.setBreed(false);
         trader.setAI(true);
-        trader.setCanDrinkPotion(false);
-        trader.setDespawnDelay(48000);
+        trader.setPersistent(true);
+        trader.setRemoveWhenFarAway(false);
     }
-    @EventHandler(ignoreCancelled = true) public void spawn(CreatureSpawnEvent event) {
-        if (plugin.getConfig().getBoolean("smugglers.enabled", true)
-            && event.getLocation().getWorld().getName().equalsIgnoreCase("arrakis")
-            && event.getEntity() instanceof WanderingTrader trader) mark(trader);
+    /** Vanilla Wandering Traders and their llamas never spawn, in any world. */
+    @EventHandler(priority = EventPriority.HIGHEST) public void spawn(CreatureSpawnEvent event) {
+        if (event.getEntity() instanceof WanderingTrader || event.getEntity() instanceof TraderLlama) event.setCancelled(true);
+    }
+    @EventHandler public void worldLoad(WorldLoadEvent event) { event.getWorld().setGameRule(GameRule.DO_TRADER_SPAWNING, false); }
+    /** Old saves: replace any Wandering Trader (former smugglers included) with the new smuggler at the same spot. */
+    private void migrateLegacyTraders(World world) {
+        for (WanderingTrader old : world.getEntitiesByClass(WanderingTrader.class)) {
+            boolean smuggler = old.getPersistentDataContainer().has(traderKey, PersistentDataType.BYTE);
+            Location at = old.getLocation();
+            old.remove();
+            if (smuggler) world.spawn(at, Villager.class, this::mark);
+        }
     }
     private void populate() {
         if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
         World world = Bukkit.getWorld("arrakis");
         if (world == null || world.getPlayers().isEmpty()) return;
         int count = 0;
-        for (WanderingTrader trader : world.getEntitiesByClass(WanderingTrader.class)) {
-            if (!tagged(trader)) mark(trader);
+        migrateLegacyTraders(world);
+        for (Villager trader : world.getEntitiesByClass(Villager.class)) {
+            if (!tagged(trader)) continue;          // Vaerkring Routekeepers are also villagers: never touch them
             roam(trader);
             count++;
         }
@@ -154,12 +170,12 @@ final class Smugglers implements Listener {
             if (y + 2 >= world.getMaxHeight() || !world.getBlockAt(x, y, z).getType().isSolid()
                 || !world.getBlockAt(x, y + 1, z).isPassable() || !world.getBlockAt(x, y + 2, z).isPassable()
                 || !world.getWorldBorder().isInside(location)) continue;
-            WanderingTrader trader = world.spawn(location, WanderingTrader.class, this::mark);
+            Villager trader = world.spawn(location, Villager.class, this::mark);
             roam(trader);
             if (trader.isValid()) { count++; added++; }
         }
     }
-    private void roam(WanderingTrader trader) {
+    private void roam(Villager trader) {
         if (activeSources().contains(trader.getUniqueId())) return;
         Location here = trader.getLocation();
         int x = here.getBlockX() + random.nextInt(49) - 24;
@@ -170,7 +186,7 @@ final class Smugglers implements Listener {
         Location destination = new Location(world, x + .5, y + 1, z + .5);
         if (y + 2 < world.getMaxHeight() && world.getBlockAt(x, y, z).getType().isSolid()
             && world.getBlockAt(x, y + 1, z).isPassable() && world.getWorldBorder().isInside(destination))
-            trader.setWanderingTowards(destination);
+            trader.getPathfinder().moveTo(destination);
     }
 
     @EventHandler(ignoreCancelled = true) public void interact(PlayerInteractEntityEvent event) {

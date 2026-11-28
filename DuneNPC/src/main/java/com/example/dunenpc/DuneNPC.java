@@ -127,7 +127,7 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         for (World world : Bukkit.getWorlds()) {
             for (Villager villager : world.getEntitiesByClass(Villager.class))
                 if (villager.getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) guild++;
-            for (WanderingTrader trader : world.getEntitiesByClass(WanderingTrader.class))
+            for (Villager trader : world.getEntitiesByClass(Villager.class))
                 if (trader.getPersistentDataContainer().has(new NamespacedKey("dunecore", "smuggler"), PersistentDataType.BYTE)) traders++;
         }
         player.sendMessage(ChatColor.GOLD + "DuneNPC: " + guild + " loaded Vaerkring Routekeepers, " + traders + " loaded smugglers, " + smugglers.activeCount() + " open contracts.");

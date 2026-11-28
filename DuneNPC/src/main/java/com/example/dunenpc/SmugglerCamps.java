@@ -49,10 +49,10 @@ final class SmugglerCamps {
         boolean changed = false;
         for (UUID id : active) {
             Entity entity = Bukkit.getEntity(id);
-            if (!(entity instanceof WanderingTrader trader)) continue;
+            if (!(entity instanceof Villager trader)) continue;
             if (!camps.containsKey(id)) {
                 camps.put(id, new Camp(trader.getWorld().getUID(), trader.hasAI(), trader.hasGravity(),
-                    trader.isCollidable(), trader.isInvulnerable(), trader.getDespawnDelay()));
+                    trader.isCollidable(), trader.isInvulnerable(), 0));
                 planLights(id, trader.getLocation());
                 changed = true;
             }
@@ -63,23 +63,22 @@ final class SmugglerCamps {
         for (UUID id : active) {
             if (!camps.containsKey(id)) continue;
             Entity entity = Bukkit.getEntity(id);
-            if (entity instanceof WanderingTrader trader) {
+            if (entity instanceof Villager trader) {
                 trader.setAI(false);
                 trader.setGravity(false);
                 trader.setCollidable(false);
                 trader.setInvulnerable(true);
                 trader.setVelocity(new Vector());
-                trader.setDespawnDelay(Integer.MAX_VALUE);
             }
         }
         for (var iterator = camps.entrySet().iterator(); iterator.hasNext();) {
             var entry = iterator.next();
             if (active.contains(entry.getKey())) continue;
             Entity entity = Bukkit.getEntity(entry.getKey());
-            if (entity instanceof WanderingTrader trader) {
+            if (entity instanceof Villager trader) {
                 Camp camp = entry.getValue();
                 trader.setAI(camp.ai()); trader.setGravity(camp.gravity()); trader.setCollidable(camp.collidable());
-                trader.setInvulnerable(camp.invulnerable()); trader.setDespawnDelay(camp.despawn());
+                trader.setInvulnerable(camp.invulnerable());
                 iterator.remove(); changed = true;
             }
             // Keep unloaded trader records until its chunk is loaded, so AI can be restored then.
