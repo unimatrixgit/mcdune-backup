@@ -17,7 +17,7 @@ public final class ItemLoreCard {
   final String label;final List<String> fields;
   Kind(String label,List<String> fields){this.label=label;this.fields=fields;}
  }
- private static final String SAND="&x&e&3&c&7&8&a",SPICE="&x&f&f&8&a&1&f",RAIL="&6▎ ";
+ private static final String SAND="&x&e&a&e&3&c&c",SPICE="&x&e&5&b&9&5&e",RAIL="&6▎ ";
  public record Card(String name,List<String> lore){}
  public static Card render(Kind kind,String title,String story,Map<String,String> facts,String action,String reference){
   Objects.requireNonNull(kind);Objects.requireNonNull(facts);
