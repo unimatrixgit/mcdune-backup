@@ -275,7 +275,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
         return new PlanetBiomeProvider(this, planet);
     }
 
-    @Override public void onEnable() {
+    @Override public void onEnable() { com.dunerealms.npc.CitizensBridge.start(this,new NamespacedKey("dunerealms","spice-seller"));
         saveDefaultConfig();
         String formations = "planets.arrakis.darkstone-islands.";
         if (getConfig().getInt(formations + "min-radius") == 10

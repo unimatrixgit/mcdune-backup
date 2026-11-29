@@ -56,7 +56,8 @@ jobs:
           set -euo pipefail
           python3 tools/test_gameplay_resourcepack.py -v
           python3 tools/build-gameplay-resourcepack.py --from-gui-config DuneRealmsGUI/src/main/resources/gui-pack.yml --output "plugin-artifacts/DuneRealms-Gameplay-${GITHUB_SHA}.zip"
-          (cd plugin-artifacts && sha256sum -- *.jar *.zip *.manifest.json SOURCE_COMMIT > SHA256SUMS)
+          python3 tools/write-plugin-manifest.py plugin-artifacts "$GITHUB_SHA"
+          (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
           name: DuneRealms-Plugins
