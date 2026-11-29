@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "clientVersion": "26.3",
+  "client": {
+    "sha1": "e877b6a07acd633fb3bb475002175cec036e7b87",
+    "size": 41483720,
+    "url": "https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar"
+  },
+  "inputArchives": {
+    "DuneRealms-Pack-Source.zip": "6e04997793324acd48946ea39e0fc08c4b03cce8c71bceb1fbe5d5d4c7d5e0cd",
+    "DuneRealms-Central-Pack.zip": "01be079ac91687710a94993e5cf9742506f54ef8bc933f3f799340bcc1be0806"
+  },
+  "legacyCustomArtwork": "Extracted DuneRealms namespace from verified original Arrakis Restored pack, SHA256d523977a11351285e18ff7a2ec9ce811f48b866dd73c55a653d57a21ae086516. No vanilla per-world texture layer retained.",
+  "transportSha256": "eb7eacfbb50679b83a4da4a671cb565de2d67b02ee8525d05e345a17cdbe3721",
+  "generatorFont": {
+    "source": "https://github.com/google/fonts/tree/main/ofl/poppins",
+    "sha256": "983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c",
+    "license": "SIL Open Font License 1.1; inputs/OFL.txt"
+  }
+}

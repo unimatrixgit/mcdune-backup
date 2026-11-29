@@ -20,6 +20,7 @@ def control(*args): return subprocess.run(['systemctl',*args],capture_output=Tru
 
 
 def rollback_receipt(receipt_path, expected_source, apply=False, run=control, legacy_owner=None, legacy_was_active=None):
+    import plugin_pack_properties as pack_properties
     receipt_path=Path(receipt_path).resolve(strict=True); backup=receipt_path.parent
     receipt=json.loads(receipt_path.read_text()); server=receipt['server']
     if not re.fullmatch('[a-f0-9]{40}',expected_source) or receipt.get('sourceCommit')!=expected_source:
@@ -68,6 +69,7 @@ def rollback_receipt(receipt_path, expected_source, apply=False, run=control, le
         if item['previousSha256'] is not None and target.is_file():
             expected_metadata=item.get('previousMetadata') or {'uid':legacy_owner[0],'gid':legacy_owner[1],'mode':stat.S_IMODE((backup/'configurations'/item['path']).stat().st_mode)}
             restored=restored and metadata(target)==expected_metadata
+    restored=pack_properties.verify_rollback(root,backup,server.get('serverProperties')) and restored
     report={'sourceCommit':expected_source,'server':server['id'],'receipt':str(receipt_path),'applied':False,'alreadyRestored':restored}
     if not apply or restored:return report
     loaded=run('show',unit,'--property=LoadState','--value')
@@ -80,6 +82,7 @@ def rollback_receipt(receipt_path, expected_source, apply=False, run=control, le
     for name,old in previous.items():
         target=plugins/name;shutil.copy2(backup/name,target);restore_metadata(target,old['metadata'])
         if digest(target)!=old['sha256'] or metadata(target)!=old['metadata']:raise RuntimeError('Restored plugin bytes/owner/mode differ')
+    pack_properties.restore(root,backup,server.get('serverProperties'))
     for entry in configs:
         target=plugins/entry['path']
         if entry['previousSha256'] is None:target.unlink(missing_ok=True)

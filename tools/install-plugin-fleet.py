@@ -17,6 +17,7 @@ import zipfile
 from plugin_menu_pack import load_menu, menu_url, verify_public_menu, config_payloads
 from plugin_fleet_rollback import rollback_receipt, metadata, restore_metadata
 from plugin_backend_abi import contract_for_actual, verify as verify_backend_abi
+import plugin_pack_properties as pack_properties
 
 
 PRIVATE_PREREQUISITES = {
@@ -110,6 +111,9 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('Server private prerequisites must be explicitly provided and reviewed')
         chosen = [files[name] for name in selected] + [prerequisites[key] for key in selected_prerequisites]
         wanted = {entry['name'].casefold() for entry in chosen}
+        uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified'))
+        if menu and menu.get('unified') and 'dunerealmsgui' not in wanted:
+            raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
         if wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
         previous = []
@@ -127,7 +131,7 @@ def plan(artifacts, inventory, expected_source):
             existing_paths[old_id]=old
             if old_id in wanted:
                 previous.append({'filename': old.name, 'sha256': digest(old), 'metadata':metadata(old)})
-        if 'dunemenus' in wanted and not {'jarvistranslator', 'dunerealmsgui', 'mcgui'}.issubset(wanted | existing_identities):
+        if uses_menu and not {'jarvistranslator', 'dunerealmsgui', 'mcgui'}.issubset(wanted | existing_identities):
             raise ValueError('DuneMenus requires preserved JARVIS, DunerealmsGUI and the existing MCGUI runtime')
         # Never overwrite a differently named plugin that happens to occupy a release filename.
         old_names = {row['filename'] for row in previous}
@@ -136,7 +140,7 @@ def plan(artifacts, inventory, expected_source):
             if (plugins / name).exists() and name not in old_names:
                 raise ValueError('Artifact filename collides with another plugin: ' + name)
         retained=[]; abi_result=None
-        if 'dunemenus' in wanted:
+        if uses_menu:
             fixture=json.loads((artifacts/'preserved-backend-abi.json').read_text())
             for plugin_name,kind in (('jarvistranslator','jarvis'),('dunecore','core'),('duneess','ess')):
                 path=existing_paths.get(plugin_name)
@@ -148,7 +152,7 @@ def plan(artifacts, inventory, expected_source):
             contract=contract_for_actual(existing_paths['jarvistranslator'],existing_paths['dunecore'],fixture)
             abi_result=verify_backend_abi([entry['source'] for entry in chosen if not entry.get('privatePrerequisite')],contract)
         configurations = []
-        if 'dunemenus' in wanted:
+        if uses_menu:
             if menu is None:
                 raise ValueError('DuneMenus requires a verified published built menu overlay')
             for relative, content in config_payloads(menu).items():
@@ -163,7 +167,8 @@ def plan(artifacts, inventory, expected_source):
                 configurations.append({'path': relative, 'content': content,
                     'sha256': hashlib.sha256(content.encode()).hexdigest(), 'previousSha256': previous_hash, 'previousMetadata':metadata(target) if target.exists() else None})
         servers.append({'id': sid, 'root': str(root), 'serviceUnit': unit,
-                        'artifacts': chosen, 'previous': previous, 'configurations': configurations, 'retained':retained, 'backendAbi':abi_result})
+                        'artifacts': chosen, 'previous': previous, 'configurations': configurations, 'retained':retained, 'backendAbi':abi_result,
+                        'serverProperties':pack_properties.plan(root,menu) if menu else None})
         ids.add(sid); roots.add(root); units.add(unit)
     if not servers:
         raise ValueError('Explicit fleet inventory is empty')
@@ -201,12 +206,14 @@ def apply(deployment, backup_root, control=systemctl):
             current = digest(target) if target.exists() else None
             if current != config['previousSha256']:
                 raise ValueError('Menu configuration changed after planning')
+        pack_properties.preflight(server['root'],server.get('serverProperties'))
 
     receipts = []
     for server in deployment['servers']:
         unit = server['serviceUnit']; plugins = Path(server['root']) / 'plugins'
         backup = backup_root / stamp / server['id']; backup.mkdir(parents=True, exist_ok=False)
-        receipt = {'formatVersion':2,'sourceCommit': deployment['sourceCommit'], 'server': server, 'status': 'backed-up'}
+        receipt = {'formatVersion':3,'sourceCommit': deployment['sourceCommit'], 'server': server, 'status': 'backed-up'}
+        pack_properties.backup(server['root'],backup,server.get('serverProperties'))
         for old in server['previous']:
             shutil.copy2(plugins / old['filename'], backup / old['filename'])
             if digest(backup / old['filename']) != old['sha256']:
@@ -227,6 +234,7 @@ def apply(deployment, backup_root, control=systemctl):
             stopped = control('show', unit, '--property=ActiveState', '--value')
             if stopped.returncode or stopped.stdout.strip() not in ('inactive', 'failed'):
                 raise RuntimeError('Refusing to replace plugins unless the service is fully stopped')
+            pack_properties.install(server['root'],server.get('serverProperties'))
             for entry in server['artifacts']:
                 fd, temporary = tempfile.mkstemp(prefix='.dune-ci-', suffix='.tmp', dir=plugins)
                 os.close(fd)
@@ -272,6 +280,7 @@ def apply(deployment, backup_root, control=systemctl):
             for old in server['previous']:
                 shutil.copy2(backup / old['filename'], plugins / old['filename'])
                 if old.get('metadata') is not None:restore_metadata(plugins / old['filename'],old['metadata'])
+            pack_properties.restore(server['root'],backup,server.get('serverProperties'))
             for config in server.get('configurations', []):
                 target = plugins / config['path']
                 if config['previousSha256'] is None:

@@ -30,7 +30,7 @@ def publish(artifacts, source, store, snippet, apply=False, run=control):
     if 'location = /downloads/' + pack.name in old and route not in before:
         raise ValueError('Existing route differs from the reviewed immutable publication')
     after = before if route in before else before + route
-    report = {'sourceCommit': source, 'url': menu_url(source), 'sha1': data['sha1'], 'sha256': data['sha256'],
+    report = {'sourceCommit': source, 'url': menu_url(source,data.get('unified',False)), 'sha1': data['sha1'], 'sha256': data['sha256'],
               'destination': str(destination), 'snippetBeforeSha256': __import__('hashlib').sha256(before).hexdigest(),
               'snippetAfterSha256': __import__('hashlib').sha256(after).hexdigest(), 'applied': False}
     if not apply:

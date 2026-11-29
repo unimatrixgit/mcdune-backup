@@ -1,0 +1,54 @@
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import plugin_resource_pack as pack
+
+PNG=b'\x89PNG\r\n\x1a\n'+b'\0'*16
+class DependencyTests(unittest.TestCase):
+ def test_historical_missing_default_font_is_rejected(self):
+  files={'assets/minecraft/font/default.json':pack.encoded({'providers':[{'type':'reference','id':'dunerealms:imperial_menus'}]})}
+  with self.assertRaisesRegex(ValueError,'Missing font'):pack.Closure(files,{}).validate()
+ def test_font_cycles_and_missing_bitmap_fail(self):
+  key='assets/test/font/a.json'
+  for provider in ({'type':'reference','id':'test:a'},{'type':'bitmap','file':'test:absent.png'}):
+   with self.assertRaises(ValueError):pack.Closure({key:pack.encoded({'providers':[provider]})},{}).validate()
+ def test_parent_cycles_and_missing_texture_fail(self):
+  key='assets/test/models/a.json'
+  for obj in ({'parent':'test:a'},{'textures':{'layer0':'test:absent'}}):
+   with self.assertRaises(ValueError):pack.Closure({key:pack.encoded(obj)},{}).validate()
+ def test_inherited_face_variables_resolve_in_child_context(self):
+  parent={'elements':[{'faces':{'north':{'texture':'#all'}}}]}
+  files={'assets/test/models/child.json':pack.encoded({'parent':'test:parent','textures':{'all':'test:real'}}),'assets/test/textures/real.png':PNG}
+  self.assertEqual(pack.Closure(files,{'assets/test/models/parent.json':pack.encoded(parent)}).validate()['models'],1)
+ def test_duplicate_atlas_sprite_and_dangling_item_target_fail(self):
+  source={'type':'minecraft:single','resource':'test:real'}
+  with self.assertRaisesRegex(ValueError,'Duplicate atlas'):pack.Closure({'assets/minecraft/atlases/items.json':pack.encoded({'sources':[source,source]}),'assets/test/textures/real.png':PNG},{}).validate()
+  with self.assertRaisesRegex(ValueError,'Missing model'):pack.Closure({'assets/test/items/a.json':pack.encoded({'model':{'type':'minecraft:model','model':'test:absent'}})},{}).validate()
+
+class CompletePackTests(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  import os
+  cls.vanilla=pack.client_assets(pack.ROOT/'build/resourcepack-cache',os.environ.get('DUNE_PACK_CLIENT'))
+ def test_actual_complete_pack_closure_and_all224_equipment_keys(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   out=Path(tmp)/('DuneRealms-Resources-'+'a'*40+'.zip');result=pack.build(out,'a'*40,self.vanilla);files=pack.read_zip(out)
+   self.assertTrue(result['unified']);self.assertEqual(result['delivery'],'server')
+   self.assertEqual(len([n for n in files if n.startswith('assets/dunerealms/items/equipment/')]),224)
+   for key in ['ecology/jerboa_cooked_meat','equipment/uncommon_mk3_helmet','equipment/uncommon_mk3_chestplate','equipment/uncommon_mk3_leggings','equipment/uncommon_mk3_boots','currency/coin_001','spy_module']:
+    self.assertIn('assets/dunerealms/items/'+key+'.json',files)
+   self.assertIn('assets/dunerealms/font/card_art.json',files)
+   self.assertNotIn('assets/minecraft/font/default.json',files)
+   transport=pack.read_zip(pack.ROOT/'network/resource-pack/mcgui/transport-0.8.6.zip')
+   for name,payload in transport.items():
+    if name!='pack.mcmeta':self.assertEqual(files[name],payload)
+   self.assertGreater(result['validation']['models'],300)
+   first=out.read_bytes();pack.build(out,'a'*40,self.vanilla);self.assertEqual(first,out.read_bytes())
+   import plugin_menu_pack as contract
+   self.assertTrue(contract.load_menu(Path(tmp),'a'*40)[1]['unified'])
+   configs=contract.config_payloads(result);self.assertIn('delivery: server',configs['DunerealmsGUI/menu-pack.yml']);self.assertIn(result['packId'],configs['DunerealmsGUI/menu-pack.yml'])
+
+if __name__=='__main__':unittest.main()

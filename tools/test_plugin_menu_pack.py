@@ -76,21 +76,29 @@ class MenuPackTests(unittest.TestCase):
         self.assertEqual(snippet.read_bytes(), before); self.assertFalse((store / self.pack.name).exists())
         self.assertEqual((store / 'world.zip').read_bytes(), b'world')
 
-    def configuration_plan(self, existing=False):
+    def configuration_plan(self, existing=False, unified=False):
+        if unified:
+            self.metadata=dict(self.metadata,filename='DuneRealms-Resources-'+SOURCE+'.zip',unified=True,delivery='server',packId='c24c7cf5-a292-539d-971f-a96d8b838162')
+            selected=self.artifacts/self.metadata['filename'];selected.write_bytes(self.pack.read_bytes())
+            selected.with_suffix('.manifest.json').write_text(json.dumps(self.metadata))
         root = self.root / 'server'; root.mkdir(); plugins = root / 'plugins'; plugins.mkdir()
         (root / 'server.properties').write_bytes(b'resource-pack=existing-world.zip\nresource-pack-sha1=unchanged\n')
         for name in ('JarvisTranslator', 'DunerealmsGUI', 'MCGUI','DuneCore','DuneEss'):
             jar(plugins / (name + '.jar'), name)
         jar(self.artifacts / 'DuneMenus.jar', 'DuneMenus', '2.0.1')
         entry = dict(installer.identity(self.artifacts / 'DuneMenus.jar'), filename='DuneMenus.jar', sha256=installer.digest(self.artifacts / 'DuneMenus.jar'))
-        (self.artifacts / 'release-manifest.json').write_text(json.dumps({'sourceCommit': SOURCE, 'plugins': [entry]}))
+        entries=[entry]
+        if unified:
+            jar(self.artifacts/'DunerealmsGUI.jar','DunerealmsGUI','1.1.33')
+            entries.append(dict(installer.identity(self.artifacts/'DunerealmsGUI.jar'),filename='DunerealmsGUI.jar',sha256=installer.digest(self.artifacts/'DunerealmsGUI.jar')))
+        (self.artifacts / 'release-manifest.json').write_text(json.dumps({'sourceCommit': SOURCE, 'plugins': entries}))
         if existing:
             for relative in contract.config_payloads(self.metadata):
                 target = plugins / relative; target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(b'# Managed by DuneRealms plugin CI; previous release\nold: retained\n')
         fixture={'parents':{},'reflectionRequirements':[],'variants':[{'kind':kind,'sha256':installer.digest(plugins/(name+'.jar'))} for kind,name in [('jarvis','JarvisTranslator'),('core','DuneCore'),('ess','DuneEss')]]}
         (self.artifacts/'preserved-backend-abi.json').write_text(json.dumps(fixture))
-        inventory = {'mode':'gui-preserve-backends','menuPack': {'url': contract.menu_url(SOURCE)}, 'servers': [{'id': 'test', 'root': str(root.resolve()), 'serviceUnit': 'test.service', 'artifacts': ['DuneMenus.jar']}]}
+        inventory = {'mode':'gui-preserve-backends','menuPack': {'url': contract.menu_url(SOURCE,unified)}, 'servers': [{'id': 'test', 'root': str(root.resolve()), 'serviceUnit': 'test.service', 'artifacts': [row['filename'] for row in entries]}]}
         with patch.object(installer, 'verify_public_menu'):
             deployment = installer.plan(self.artifacts, inventory, SOURCE)
         return root, plugins, deployment
@@ -125,6 +133,22 @@ class MenuPackTests(unittest.TestCase):
         service=Service()
         with self.assertRaisesRegex(ValueError,'Retained backend changed'):installer.apply(deployment,self.root/'backup',service)
         self.assertFalse(any(call[0]=='stop' for call in service.calls))
+
+    def test_unified_properties_and_owned_config_restore_together_after_readiness_failure(self):
+        root,plugins,deployment=self.configuration_plan(existing=True,unified=True)
+        before=(root/'server.properties').read_bytes()
+        service=Service();receipt=Path(installer.apply(deployment,self.root/'backup',service)[0])
+        self.assertIn('DuneRealms-Resources-',(root/'server.properties').read_text())
+        self.assertIn('delivery: server',(plugins/'DunerealmsGUI/menu-pack.yml').read_text())
+        from plugin_fleet_rollback import rollback_receipt
+        rollback_receipt(receipt,SOURCE,True,service)
+        self.assertEqual((root/'server.properties').read_bytes(),before)
+        self.assertIn('old: retained',(plugins/'MCGUI/config.yml').read_text())
+
+    def test_unified_failed_start_restores_original_properties(self):
+        root,_,deployment=self.configuration_plan(unified=True);before=(root/'server.properties').read_bytes()
+        with self.assertRaises(RuntimeError):installer.apply(deployment,self.root/'backup',Service(fail_start=True))
+        self.assertEqual((root/'server.properties').read_bytes(),before)
 
     def test_reload_failure_restores_route_after_successful_nginx_validation(self):
         store = self.root / 'downloads'; store.mkdir(); snippet = self.root / 'routes.conf'

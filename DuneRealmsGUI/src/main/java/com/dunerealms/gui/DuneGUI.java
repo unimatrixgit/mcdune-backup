@@ -76,6 +76,8 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   organisations=new OrganisationMenus(this,bridge,p->fetch(p,null,0,null,data->mentat(p,data)),p->openGuild(p,null),p->fetch(p,null,0,null,data->select(p,data,null)),p->quests.open(p),p->exchange.open(p),p->spice.open(p),p->guiPackLoaded.contains(p.getUniqueId()));
   registrar=new NamespacedKey(this,"house_registrar"); com.dunerealms.npc.CitizensBridge.start(this,registrar,new NamespacedKey("dunerealms","quartermaster"),new NamespacedKey("dunerealms","quest_character"));
   modernMenus=new MCGUIMenus(this);
+  var centralSettings=org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.File(getDataFolder(),"menu-pack.yml"));
+  if("server".equals(centralSettings.getString("delivery")))new CentralItemModels(this);
 
   sidebar=new PersonalSidebar(this);nameplates=new PublicNameplates(this);
   for(String command:List.of("start","spice","sellall","exchange","house","mentat","drgui","drscoreboard","guildtravel","clan","company","polgui"))Objects.requireNonNull(getCommand(command)).setExecutor(this);
