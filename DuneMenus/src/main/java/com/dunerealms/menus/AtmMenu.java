@@ -111,7 +111,7 @@ final class AtmMenu extends Menu {
 
     private void drawRedeem() {
         put(13, Ui.item(Material.WRITABLE_BOOK, entered == null ? "<yellow><b>Enter RIA ID" : "<yellow><b>Change RIA ID",
-                "<gray>Open the reference entry window"), c -> {
+                "<gray>Type the reference in chat", "<gray>Type cancel to return"), c -> {
             end();
             plugin.closeNativePresentation(player);
             plugin.enterRia(player,text->{if(text!=null)entered=text;open();});

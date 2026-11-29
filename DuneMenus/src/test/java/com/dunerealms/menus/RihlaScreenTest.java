@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class RihlaScreenTest {
  @Test void referenceEntryAcceptsOnlyCompleteRiaReferences(){
-  assertEquals("RIA-0123456789ABCDEF0123456789ABCDEF",RiaInput.normalize(" ria-0123456789abcdef0123456789abcdef "));
-  for(String invalid:List.of("RIA-","RIA-1234","<button>RIA-0123456789ABCDEF0123456789ABCDEF","ITM-0123456789abcdef0123456789abcdef"))assertNull(RiaInput.normalize(invalid));
-  assertNull(RiaInput.normalize(null));
+  assertEquals("RIA-0123456789ABCDEF0123456789ABCDEF",RiaReference.normalize(" ria-0123456789abcdef0123456789abcdef "));
+  for(String invalid:List.of("RIA-","RIA-1234","<button>RIA-0123456789ABCDEF0123456789ABCDEF","ITM-0123456789abcdef0123456789abcdef"))assertNull(RiaReference.normalize(invalid));
+  assertNull(RiaReference.normalize(null));
  }
  @Test void cashActionAndBackAreOutsideTheDenominationGrid(){
   for(String id:List.of("withdraw","deposit")){
