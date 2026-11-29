@@ -13,9 +13,9 @@ class SuppliedDocumentTest {
  }
  @Test void pagingControlsDoNotOverlapTheBackAction(){
   String html=SuppliedDocument.html("exchange","Market","",List.of(new Card(45,"Previous",List.of(),"arrow"),new Card(46,"Back",List.of(),"arrow"),new Card(53,"Next",List.of(),"arrow")),List.of());
-  assertTrue(html.contains("class='pager n0' data-slot='45'"));
-  assertTrue(html.contains("class='back n1' data-slot='46'"));
-  assertTrue(html.contains("class='pager n2' data-slot='53'"));
+  assertTrue(html.contains("class='market-tool' data-slot='45'"));
+  assertTrue(html.contains("class='back n0' data-slot='46'"));
+  assertTrue(html.contains("class='market-tool' data-slot='53'"));
  }
  @Test void legacyHitboxAliasesBecomeOneCardWithoutDroppingDistinctActions(){
   Runnable same=()->{};Runnable different=()->System.nanoTime();
@@ -53,5 +53,9 @@ class SuppliedDocumentTest {
   assertTrue(SuppliedDocument.summary(first).subList(0,3).stream().anyMatch(x->x.contains("500 DM")));
   String html=SuppliedDocument.html("exchange","Buy","",List.of(first,second),List.of(),java.util.Map.of(),14);
   assertEquals(1,html.split("class='item-details'",-1).length-1);assertTrue(html.contains("data-slot='1013'"));assertTrue(html.contains("data-slot='1014'"));assertTrue(html.contains("<div class='item-details'><h2>Second</h2>"));
+ }
+ @Test void exchangeControlsUseCompactToolbarWithoutDuplicatingSell(){
+  var sell=new Card(49,"Sell item",List.of("List the item in your main hand"),"hopper");var mine=new Card(7,"My listings",List.of("Manage existing listings"),"chest");var item=new Card(13,"Real item",List.of("100 DM"),"iron_sword");
+  String html=SuppliedDocument.html("exchange","Buy","",List.of(sell,mine,item),List.of());assertTrue(html.contains("class='market-tool' data-slot='49'"));assertTrue(html.contains("class='market-tool' data-slot='7'"));assertTrue(html.contains("class='card n0' data-slot='13'"));assertEquals(1,html.split("data-slot='49'",-1).length-1);
  }
 }

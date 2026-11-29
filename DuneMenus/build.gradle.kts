@@ -1,7 +1,7 @@
 import java.security.MessageDigest
 plugins { java }
 group = "com.dunerealms"
-version = "2.0.2"
+version = "2.0.3"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
@@ -19,7 +19,7 @@ dependencies {
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
 tasks.jar { archiveFileName.set("DuneMenus.jar") }
-tasks.processResources { filesMatching("plugin.yml") { expand("version" to project.version) } }
+tasks.processResources { inputs.property("pluginVersion",project.version.toString()); filesMatching("plugin.yml") { expand("version" to project.version) } }
 
 tasks.test { useJUnitPlatform() }
 

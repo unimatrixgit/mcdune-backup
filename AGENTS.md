@@ -16,3 +16,5 @@
 - Keep text inside measured card bounds. Essential price and stock remain visible before purchase; optional details must not execute or confirm a purchase.
 - Use verified item artwork from actual item metadata. Same-ID block textures are flat surface previews, not native 3D renders. Unsupported complex/dynamic icons require an explicit fallback; never infer quality or MK from a title.
 - Use the canonical illustrated website logo with proportional containment. Package/cache artwork locally and keep remote requests out of menu opening.
+
+- Owner approved compact card density across Java menus: standard cards approximately 25% smaller, Exchange navigation as a toolbar, and mission cards in a grid. Preserve readable prices and click targets.
