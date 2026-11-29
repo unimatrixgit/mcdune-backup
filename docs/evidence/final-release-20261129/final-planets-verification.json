@@ -1,0 +1,86 @@
+[
+  {
+    "server": "caladan",
+    "sourceCommit": "67db68218c206dce239181a5b201bbc75b18a620",
+    "startupDone": true,
+    "doneLog": "[13:35:49] [Server thread/INFO]: Done (44.202s)! For help, type \"help\"",
+    "receipt": "/opt/dunerealms/backups/atlas-67db682/20261129T133501.232684Z/caladan/receipt.json",
+    "changedJarBytesOrMetadata": [
+      "DunerealmsGUI.jar",
+      "DuneMenus.jar"
+    ],
+    "allOtherJarHashesAndMetadataPreserved": true,
+    "nonPackPropertiesPreserved": true,
+    "menuVersions": {
+      "DuneMenus": "2.0.6",
+      "DunerealmsGUI": "1.1.39"
+    },
+    "packSha256": "97212da292b7533d73132ecd0971271f5b15ec72e0c94984c29ad7f5a0e6009b",
+    "errorCount": 0,
+    "jarvisServerLoadErrors": 0,
+    "clientVisualAcceptance": "not observed"
+  },
+  {
+    "server": "giedi_prime",
+    "sourceCommit": "67db68218c206dce239181a5b201bbc75b18a620",
+    "startupDone": true,
+    "doneLog": "[13:35:47] [Server thread/INFO]: Done (40.541s)! For help, type \"help\"",
+    "receipt": "/opt/dunerealms/backups/atlas-67db682/20261129T133501.232684Z/giedi_prime/receipt.json",
+    "changedJarBytesOrMetadata": [
+      "DunerealmsGUI.jar",
+      "DuneMenus.jar"
+    ],
+    "allOtherJarHashesAndMetadataPreserved": true,
+    "nonPackPropertiesPreserved": true,
+    "menuVersions": {
+      "DuneMenus": "2.0.6",
+      "DunerealmsGUI": "1.1.39"
+    },
+    "packSha256": "97212da292b7533d73132ecd0971271f5b15ec72e0c94984c29ad7f5a0e6009b",
+    "errorCount": 0,
+    "jarvisServerLoadErrors": 0,
+    "clientVisualAcceptance": "not observed"
+  },
+  {
+    "server": "kaitain",
+    "sourceCommit": "67db68218c206dce239181a5b201bbc75b18a620",
+    "startupDone": true,
+    "doneLog": "[13:35:54] [Server thread/INFO]: Done (44.520s)! For help, type \"help\"",
+    "receipt": "/opt/dunerealms/backups/atlas-67db682/20261129T133501.232684Z/kaitain/receipt.json",
+    "changedJarBytesOrMetadata": [
+      "DunerealmsGUI.jar",
+      "DuneMenus.jar"
+    ],
+    "allOtherJarHashesAndMetadataPreserved": true,
+    "nonPackPropertiesPreserved": true,
+    "menuVersions": {
+      "DuneMenus": "2.0.6",
+      "DunerealmsGUI": "1.1.39"
+    },
+    "packSha256": "97212da292b7533d73132ecd0971271f5b15ec72e0c94984c29ad7f5a0e6009b",
+    "errorCount": 25,
+    "jarvisServerLoadErrors": 0,
+    "clientVisualAcceptance": "not observed"
+  },
+  {
+    "server": "sigma_draconis_iv",
+    "sourceCommit": "67db68218c206dce239181a5b201bbc75b18a620",
+    "startupDone": true,
+    "doneLog": "[13:35:55] [Server thread/INFO]: Done (42.616s)! For help, type \"help\"",
+    "receipt": "/opt/dunerealms/backups/atlas-67db682/20261129T133501.232684Z/sigma_draconis_iv/receipt.json",
+    "changedJarBytesOrMetadata": [
+      "DunerealmsGUI.jar",
+      "DuneMenus.jar"
+    ],
+    "allOtherJarHashesAndMetadataPreserved": true,
+    "nonPackPropertiesPreserved": true,
+    "menuVersions": {
+      "DuneMenus": "2.0.6",
+      "DunerealmsGUI": "1.1.39"
+    },
+    "packSha256": "97212da292b7533d73132ecd0971271f5b15ec72e0c94984c29ad7f5a0e6009b",
+    "errorCount": 0,
+    "jarvisServerLoadErrors": 0,
+    "clientVisualAcceptance": "not observed"
+  }
+]

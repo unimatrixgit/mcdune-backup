@@ -1,0 +1,46 @@
+{
+  "cms": {
+    "scopedGrantCount": 9,
+    "sealedOfficialListing": 9,
+    "liveVerified": true,
+    "sealedDestinationVerifiedReadOnly": true,
+    "grantBackup": "/root/dunerealms-cms-access-backups/2026-11-29T12-51-16-218Z",
+    "treasury": "sys_game_treasury",
+    "treasuryAccountId": "10",
+    "pullRequest": 628,
+    "sealBackup": "/root/dunerealms-cms-publication-backups/2026-11-29T12-52-02-047Z",
+    "hostTestsPassed": 1871,
+    "canonicalCI": 937,
+    "source": "484f121fccb9aeaaa235e8aa40d5a4d65ac18cc1"
+  },
+  "ownerRequestedExchangeClear": {
+    "backup": "/root/dunerealms-exchange-withdrawals/2026-11-29T13-05-13-740Z",
+    "stockArchived": true,
+    "officialDefinitionKeyWithdrawn": true,
+    "paidDeliveryRecordsUntouched": true,
+    "stockReturnedToInventory": false,
+    "removedItemListings": 6,
+    "remainingItemListings": 0
+  },
+  "rihla": {
+    "backingAccountId": "40",
+    "nativeResponseOk": true,
+    "openingBalanceMinor": "0",
+    "canonicalCI": 938,
+    "nativeResponseStatus": 200,
+    "source": "0097a856f7c3f006ac7dc7c8fb14bb146c75cfaf",
+    "environmentBackup": "/root/dunerealms-rihla-configuration-backups/2026-11-29T13-08-49-732Z",
+    "forkCI": 54,
+    "restart": "Active cp-blue process 29 only; existing --env-file launch verified",
+    "liveVerified": true,
+    "initialProblem": "Three required activation settings absent and no backing account",
+    "backingSystemKey": "sys_rihla_cash",
+    "readOnlyNativeAction": "cash_recent_deposit",
+    "pullRequest": 629
+  },
+  "financialTransactionsPerformedByAgent": false,
+  "cashIssuedByAgent": false,
+  "playerOrRoleReset": false,
+  "realPurchaseOrCashAcceptance": "Not tested by agent; requires actual user action",
+  "actualRendererChecks": "Pinned local MCGUI runtime; not an enforced CI renderer check"
+}

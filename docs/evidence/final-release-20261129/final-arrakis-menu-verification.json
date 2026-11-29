@@ -1,0 +1,23 @@
+[
+  {
+    "server": "arrakis",
+    "sourceCommit": "67db68218c206dce239181a5b201bbc75b18a620",
+    "startupDone": true,
+    "doneLog": "[13:35:06] [Server thread/INFO]: Done (23.408s)! For help, type \"help\"",
+    "receipt": "/opt/dunerealms/backups/atlas-67db682/20261129T133439.803187Z/arrakis/receipt.json",
+    "changedJarBytesOrMetadata": [
+      "DunerealmsGUI.jar",
+      "DuneMenus.jar"
+    ],
+    "allOtherJarHashesAndMetadataPreserved": true,
+    "nonPackPropertiesPreserved": true,
+    "menuVersions": {
+      "DuneMenus": "2.0.6",
+      "DunerealmsGUI": "1.1.39"
+    },
+    "packSha256": "97212da292b7533d73132ecd0971271f5b15ec72e0c94984c29ad7f5a0e6009b",
+    "errorCount": 0,
+    "jarvisServerLoadErrors": 0,
+    "clientVisualAcceptance": "not observed"
+  }
+]
