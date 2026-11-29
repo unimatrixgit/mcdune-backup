@@ -1,4 +1,24 @@
-# Build-owned stacked menu delivery
+# Build-owned central resource-pack delivery
+
+## Current unified contract
+
+The current canonical release is one complete server-owned pack for all six backends. Publish `DuneRealms-Resources-<exact40hexsource>.zip` through the CI-shipped publisher to its immutable downloads URL, verify its actual public bytes against the same CI manifest, then use that artifact's installer and explicit verified inventory. Do not substitute an overlay ZIP or an expiring artifact URL.
+
+The pack contains the retained card-art fonts/atlases, original required custom assets, supplied custom-item overlay and pinned MCGUI transport. Dependency closure includes font references. It replaces the old per-world pack configuration; it does not add a second client pack. The fixed server UUID is `c24c7cf5-a292-539d-971f-a96d8b838162`. Ordinary vanilla block artwork has not been comprehensively redesigned; that is a separate work package.
+
+Inventory `menuPack.url` must match the exact built Resources URL. Select only the reviewed incoming JARs; the a3dee6d correction selects DunerealmsGUI.jar1.1.35 alone and retains every other installed JAR. The existing gui-preserve-backends identity, checksum and ABI guards still apply.
+
+The installer writes only owned MCGUI/config.yml, DunerealmsGUI/menu-pack.yml and these four server.properties keys: resource-pack, resource-pack-sha1, resource-pack-id, require-resource-pack. Receipt3 records originals and metadata and restores them with JAR/config rollback. It preserves all other semantic properties and refuses rollback over unknown later changes. Paper-generated comment timestamps may change at restart. Both publication and installation use committed built tools; the coordinator retains exclusive host invocation.
+
+MCGUI remains external/blank-public-URL with telemetry disabled; the GUI does not offer another pack. Readiness requires the validated server pin and actual SUCCESSFULLY_LOADED status, plus MCGUI.hasPack. Paper26.2 can finish loading during configuration without a Bukkit play-phase player event. GUI1.1.35 reads the recorded connection status at join/startup and still handles later matching pending/failure/unload events. A foreign UUID cannot grant readiness. See SERVER-PACK-READINESS.md for evidence and tests.
+
+```json
+"menuPack": {"url": "https://www.dunerealms.com/downloads/DuneRealms-Resources-<exact40hexsource>.zip"}
+```
+
+The following section records the earlier stacked release, not the current central-pack contract. Its statements about untouched server.properties and separate menu offers apply only to that historical mode.
+
+## Historical stacked overlay contract (0ca release)
 
 The existing MCGUI0.8.6 runtime calls Player.addResourcePack with UUID.nameUUIDFromBytes("uiengine:pack"). It stacks its pack rather than clearing the server world pack. In mode external with blank public-url, offers() is false and mergedElsewhere() is true. Its has(player) method can assume readiness in that mode; our sender therefore additionally requires an actual SUCCESSFULLY_LOADED event for the exact MCGUI pack ID before opening any new menu or enabling item-card assets.
 
