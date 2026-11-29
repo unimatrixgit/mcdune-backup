@@ -27,7 +27,7 @@ final class MenuArt {
  private String resolve(String key){
   if(!key.matches("[a-z0-9_]+:[a-z0-9_/.-]+")||key.contains(".."))return "";
   String[] id=key.split(":",2);
-  if(id[0].equals("minecraft"))return exists("pack/assets/minecraft/textures/item/"+id[1]+".png");
+  if(id[0].equals("minecraft")){String icon=exists("pack/assets/minecraft/textures/item/"+id[1]+".png");return icon.isEmpty()?exists("pack/assets/minecraft/textures/block/"+id[1]+".png"):icon;}
   try{
    JsonObject definition=json("pack/assets/"+id[0]+"/items/"+id[1]+".json");if(definition==null)return "";
    var model=definition.getAsJsonObject("model");if(model==null||!model.get("type").getAsString().equals("minecraft:model"))return "";
