@@ -54,5 +54,13 @@ tasks.register<JavaExec>("verifyMenuRenderer") {
 // Reuse committed central artwork. No network requests occur when a menu opens.
 tasks.processResources {
     from("../network/resource-pack/vanilla-art/overlay") { into("menu-art/pack") }
-    from("../network/resource-pack/central/overlay") { into("menu-art/pack"); include("assets/dunerealms/items/**", "assets/dunerealms/models/**", "assets/dunerealms/textures/**") }
+    from("../network/resource-pack/central/overlay") {
+        into("menu-art/pack")
+        include("assets/dunerealms/items/**", "assets/dunerealms/models/**", "assets/dunerealms/textures/**")
+        // These Arrakis gameplay models are delivered by the server pack.
+        for (item in listOf("crysknife", "maker_tooth")) {
+            exclude("assets/dunerealms/items/$item.json", "assets/dunerealms/models/item/$item.json",
+                "assets/dunerealms/textures/item/$item.png")
+        }
+    }
 }
