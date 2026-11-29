@@ -77,8 +77,8 @@ final class Smugglers implements Listener {
         if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
         World world = Bukkit.getWorld("arrakis");
         if (world == null) return;
-        for (WanderingTrader trader : world.getEntitiesByClass(WanderingTrader.class)) if (tagged(trader)) {
-            Color color = active.contains(trader.getUniqueId()) ? Color.fromRGB(170, 60, 230) : Color.fromRGB(50, 220, 80);
+        for (LivingEntity trader : world.getEntitiesByClass(LivingEntity.class)) if (tagged(trader)) {
+            Color color = active.contains(com.dunerealms.npc.CitizensBridge.identity(trader)) ? Color.fromRGB(170, 60, 230) : Color.fromRGB(50, 220, 80);
             world.spawnParticle(Particle.DUST, trader.getLocation().add(0, 2.1, 0), 8, .35, .25, .35, 0,
                 new Particle.DustOptions(color, 1.2f));
         }
@@ -101,7 +101,7 @@ final class Smugglers implements Listener {
     }
     void shutdown() { camps.sync(Set.of()); }
     @EventHandler public void teleport(EntityTeleportEvent event) {
-        if (activeSources().contains(event.getEntity().getUniqueId())) event.setCancelled(true);
+        if (activeSources().contains(com.dunerealms.npc.CitizensBridge.identity(event.getEntity()))) event.setCancelled(true);
     }
 
     private boolean sanctioned(Player player) {
@@ -111,10 +111,10 @@ final class Smugglers implements Listener {
     int activeCount() { expireContracts(); return contracts.size(); }
     void spawnAt(Location location) {
         if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
-        location.getWorld().spawn(location, WanderingTrader.class, this::mark);
+        com.dunerealms.npc.CitizensBridge.spawnContact(plugin,location,"Arrakis Smuggler",traderKey);
     }
     private boolean tagged(Entity entity) {
-        return entity instanceof WanderingTrader && entity.getPersistentDataContainer().has(traderKey, PersistentDataType.BYTE);
+        return entity instanceof LivingEntity && entity.getPersistentDataContainer().has(traderKey, PersistentDataType.BYTE);
     }
     private void mark(WanderingTrader trader) {
         trader.getPersistentDataContainer().set(traderKey, PersistentDataType.BYTE, (byte) 1);
@@ -125,18 +125,16 @@ final class Smugglers implements Listener {
         trader.setCanDrinkPotion(false);
         trader.setDespawnDelay(48000);
     }
-    @EventHandler(ignoreCancelled = true) public void spawn(CreatureSpawnEvent event) {
-        if (plugin.getConfig().getBoolean("smugglers.enabled", true)
-            && event.getLocation().getWorld().getName().equalsIgnoreCase("arrakis")
-            && event.getEntity() instanceof WanderingTrader trader) mark(trader);
+    @EventHandler(priority=EventPriority.HIGHEST) public void spawn(CreatureSpawnEvent event) {
+        if(event.getEntity() instanceof WanderingTrader && event.getEntity().getWorld().getName().equalsIgnoreCase("arrakis")) event.setCancelled(true);
     }
     private void populate() {
         if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
         World world = Bukkit.getWorld("arrakis");
         if (world == null || world.getPlayers().isEmpty()) return;
         int count = 0;
-        for (WanderingTrader trader : world.getEntitiesByClass(WanderingTrader.class)) {
-            if (!tagged(trader)) mark(trader);
+        for (LivingEntity trader : world.getEntitiesByClass(LivingEntity.class)) {
+            if (!tagged(trader)) continue;
             roam(trader);
             count++;
         }
@@ -154,13 +152,14 @@ final class Smugglers implements Listener {
             if (y + 2 >= world.getMaxHeight() || !world.getBlockAt(x, y, z).getType().isSolid()
                 || !world.getBlockAt(x, y + 1, z).isPassable() || !world.getBlockAt(x, y + 2, z).isPassable()
                 || !world.getWorldBorder().isInside(location)) continue;
-            WanderingTrader trader = world.spawn(location, WanderingTrader.class, this::mark);
+            LivingEntity trader = com.dunerealms.npc.CitizensBridge.spawnContact(plugin,location,"Arrakis Smuggler",traderKey);
+            if(trader==null)continue;
             roam(trader);
             if (trader.isValid()) { count++; added++; }
         }
     }
-    private void roam(WanderingTrader trader) {
-        if (activeSources().contains(trader.getUniqueId())) return;
+    private void roam(LivingEntity trader) {
+        if (activeSources().contains(com.dunerealms.npc.CitizensBridge.identity(trader))) return;
         Location here = trader.getLocation();
         int x = here.getBlockX() + random.nextInt(49) - 24;
         int z = here.getBlockZ() + random.nextInt(49) - 24;
@@ -170,10 +169,10 @@ final class Smugglers implements Listener {
         Location destination = new Location(world, x + .5, y + 1, z + .5);
         if (y + 2 < world.getMaxHeight() && world.getBlockAt(x, y, z).getType().isSolid()
             && world.getBlockAt(x, y + 1, z).isPassable() && world.getWorldBorder().isInside(destination))
-            trader.setWanderingTowards(destination);
+            com.dunerealms.npc.CitizensBridge.walk(trader,destination);
     }
 
-    @EventHandler(ignoreCancelled = true) public void interact(PlayerInteractEntityEvent event) {
+    @EventHandler(ignoreCancelled = false) public void interact(PlayerInteractEntityEvent event) {
         if (!tagged(event.getRightClicked())) return;
         event.setCancelled(true);
         if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
@@ -193,7 +192,7 @@ final class Smugglers implements Listener {
         item.setItemMeta(meta); return item;
     }
     private void open(Player player, Entity trader) {
-        Menu holder = new Menu(trader.getUniqueId());
+        Menu holder = new Menu(com.dunerealms.npc.CitizensBridge.identity(trader));
         holder.inventory = Bukkit.createInventory(holder, 27, ChatColor.GOLD + "Arrakis | Smuggler Contracts");
         for (int i = 0; i < 27; i++) holder.inventory.setItem(i, icon(Material.BROWN_STAINED_GLASS_PANE, " "));
         Contract active = contracts.get(player.getUniqueId());
@@ -224,7 +223,7 @@ final class Smugglers implements Listener {
             plugin.getConfig().getInt("smugglers." + commodity + "-amount", commodity.equals("spice") ? 64 : 4)));
         int base = commodity.equals("spice") ? plugin.core().spiceSellPrice() : Math.max(1, plugin.core().spiceSellPrice() / 2);
         int reward = (int) Math.min(Integer.MAX_VALUE, Math.round((double) amount * base * 1.45));
-        return new Contract(commodity, amount, reward, trader.getUniqueId(), trader.getLocation().getX(), trader.getLocation().getZ());
+        return new Contract(commodity, amount, reward, com.dunerealms.npc.CitizensBridge.identity(trader), trader.getLocation().getX(), trader.getLocation().getZ());
     }
 
     @EventHandler public void click(InventoryClickEvent event) {
@@ -238,7 +237,7 @@ final class Smugglers implements Listener {
             expireContracts();
             if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
             if (sanctioned(player)) { player.sendMessage(ChatColor.RED + "Imperial sanction: smuggling contracts are unavailable."); return; }
-            Entity trader = Bukkit.getEntity(menu.trader);
+            Entity trader = com.dunerealms.npc.CitizensBridge.resolve(menu.trader);
             if (trader == null || !trader.isValid() || !tagged(trader)
                 || !trader.getWorld().getName().equalsIgnoreCase("arrakis") || player.getWorld() != trader.getWorld()
                 || player.getLocation().distanceSquared(trader.getLocation()) > 64) {
@@ -249,6 +248,7 @@ final class Smugglers implements Listener {
                 contracts.put(player.getUniqueId(), offer(slot == 11 ? "spice" : "water", trader));
                 if (!save()) { contracts.remove(player.getUniqueId()); player.sendMessage("Contract could not be saved. Try again."); return; }
                 updateCamps();
+                plugin.cover().unlock(player);
                 player.sendMessage(ChatColor.GOLD + (slot == 11
                     ? "Smuggler: 'The melange must vanish from the Imperial ledger. My distant contact will pay for your silence.'"
                     : "Smuggler: 'The hidden sietch has no water to spare. Reach my distant contact, and its people will remember.'"));
@@ -274,7 +274,7 @@ final class Smugglers implements Listener {
     }
     private void deliver(Player player, Entity trader, Contract contract) {
         if (contract.expired(System.currentTimeMillis())) { updateCamps(); player.sendMessage("The 30-minute delivery window has expired."); return; }
-        if (!validDestination(contract, trader.getUniqueId(), trader.getLocation().getX(), trader.getLocation().getZ())) {
+        if (!validDestination(contract, com.dunerealms.npc.CitizensBridge.identity(trader), trader.getLocation().getX(), trader.getLocation().getZ())) {
             player.sendMessage("Find a different smuggler at least 64 blocks from the starting point."); return;
         }
         ItemStack[] original = player.getInventory().getStorageContents();
@@ -291,7 +291,10 @@ final class Smugglers implements Listener {
         contracts.remove(player.getUniqueId());
         if (!save()) { contracts.put(player.getUniqueId(), contract); player.sendMessage("Delivery could not be saved. Try again."); return; }
         int net = Math.max(0, contract.reward() - politics.levyAmount(contract.reward()));
-        if (!economy.depositPlayer(player, net).transactionSuccess()) {
+        int contacts = SmugglerCover.bonusPercent(plugin.cover().runs(player));
+        long extra = (net * (long) contacts + 50) / 100;
+        long payout = net + extra;
+        if (!economy.depositPlayer(player, payout).transactionSuccess()) {
             contracts.put(player.getUniqueId(), contract); save();
             player.sendMessage("Payment failed. Cargo kept; try delivery again."); return;
         }
@@ -303,10 +306,13 @@ final class Smugglers implements Listener {
                 player.getWorld().dropItemNaturally(player.getLocation(), bucket);
         }
         plugin.core().reportSmuggling(player, contract.commodity().toUpperCase(Locale.ROOT), contract.reward());
+        if (extra > 0)
+            player.sendMessage(ChatColor.LIGHT_PURPLE + "Quiet Contacts: +" + extra + " Solaris (+" + contacts + "%).");
+        plugin.cover().recordRun(player);
         player.sendMessage(ChatColor.GOLD + (contract.commodity().equals("spice")
             ? "Smuggler: 'No seal, no names. The melange is already on its way. The Emperor's men may have noticed you.'"
             : "Smuggler: 'Tonight the sietch drinks. Keep your route secret; the water monopoly has long eyes.'"));
-        player.sendMessage(ChatColor.GOLD + "Smuggling delivery complete: " + net + " Solaris after the Trust levy.");
+        player.sendMessage(ChatColor.GOLD + "Smuggling delivery complete: " + payout + " Solaris after the Trust levy.");
     }
     void command(Player player, String[] args) {
         expireContracts();

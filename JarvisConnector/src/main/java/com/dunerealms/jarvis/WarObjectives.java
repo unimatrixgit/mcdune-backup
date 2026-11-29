@@ -38,11 +38,30 @@ final class WarObjectives implements Listener,AutoCloseable {
  }
  private void own(Entity entity,List<UUID> ids){entity.setPersistent(false);entity.setInvulnerable(true);entity.setGravity(false);entity.setSilent(true);entity.getPersistentDataContainer().set(markerKey,org.bukkit.persistence.PersistentDataType.BYTE,(byte)1);ids.add(entity.getUniqueId());}
  private void remove(UUID province){Marker marker=markers.remove(province);if(marker==null)return;hitboxes.remove(marker.hitbox());for(UUID id:marker.entities()){Entity entity=Bukkit.getEntity(id);if(entity!=null&&entity.getPersistentDataContainer().has(markerKey,org.bukkit.persistence.PersistentDataType.BYTE))entity.remove();}}
+ void captureTarget(Player player){
+  Entity hit=player.getTargetEntity(6);
+  if(!(hit instanceof Interaction)||!hit.getWorld().equals(player.getWorld())){
+   player.sendMessage("Look directly at a current Home Block deed within six blocks.");return;
+  }
+  captureMarker(player,hit.getUniqueId());
+ }
+ private void captureMarker(Player player,UUID hitbox){
+  UUID province=hitboxes.get(hitbox);
+  Marker marker=province==null?null:markers.get(province);
+  Entity entity=Bukkit.getEntity(hitbox);
+  if(marker==null||!marker.hitbox().equals(hitbox)||entity==null||!entity.isValid()||
+    !entity.getWorld().equals(player.getWorld())){
+   player.sendMessage("This Home Block deed is no longer available.");return;
+  }
+  worker.capture(player,marker.campaign(),province);
+ }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=false)public void interact(PlayerInteractEntityEvent event){
   UUID province=hitboxes.get(event.getRightClicked().getUniqueId());if(province==null)return;event.setCancelled(true);if(event.getHand()!=org.bukkit.inventory.EquipmentSlot.HAND)return;
   Marker marker=markers.get(province);if(marker==null)return;Player player=event.getPlayer();JsonObject target=worker.objective(player,marker.campaign(),province);if(target==null)return;
-  var gui=Bukkit.getPluginManager().getPlugin("DunerealmsGUI");if(gui==null||!gui.isEnabled()){player.sendMessage("Open your Imperial Codex after the menu service returns.");return;}
-  try{gui.getClass().getMethod("warObjective",Player.class,JsonObject.class,Runnable.class).invoke(gui,player,target,(Runnable)()->worker.capture(player,marker.campaign(),province));}catch(ReflectiveOperationException failure){player.sendMessage("The Home Block deed menu is temporarily unavailable.");}
+  var gui=Bukkit.getPluginManager().getPlugin("DunerealmsGUI");
+
+  if(gui==null||!gui.isEnabled()){player.sendMessage("Open your Imperial Codex after the menu service returns.");return;}
+  try{gui.getClass().getMethod("warObjective",Player.class,JsonObject.class,Runnable.class).invoke(gui,player,target,(Runnable)()->captureMarker(player,marker.hitbox()));}catch(ReflectiveOperationException failure){player.sendMessage("The Home Block deed menu is temporarily unavailable.");}
  }
  @EventHandler public void loaded(ChunkLoadEvent event){Bukkit.getScheduler().runTask(plugin,worker::refreshObjectives);}
  @Override public void close(){for(UUID id:List.copyOf(markers.keySet()))remove(id);HandlerList.unregisterAll(this);}

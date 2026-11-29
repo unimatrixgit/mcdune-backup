@@ -34,12 +34,12 @@ public final class ArrakisEcology implements Listener {
  private static final int NATURAL_SPECIES_LIMIT=15;
  private static boolean natural(CreatureSpawnEvent.SpawnReason reason){return reason==CreatureSpawnEvent.SpawnReason.NATURAL||reason.name().equals("CHUNK_GEN");}
  static boolean naturalAllowance(World world,boolean chukka){return world.getLivingEntities().stream().filter(e->chukka?ChukkaMobs.isChukka(e):e instanceof Rabbit||JerboaMobs.isJerboa(e)).limit(NATURAL_SPECIES_LIMIT).count()<NATURAL_SPECIES_LIMIT;}
- static boolean retiredSmuggler(Entity e){return arrakis(e)&&e instanceof WanderingTrader&&e.getPersistentDataContainer().has(new NamespacedKey("dunecore","smuggler"),PersistentDataType.BYTE)&&!e.getPersistentDataContainer().has(new NamespacedKey("dunerealms","quest_character"),PersistentDataType.STRING);}
+ static boolean retiredSmuggler(Entity e){return arrakis(e)&&e instanceof WanderingTrader;}
  private static boolean questNpc(LivingEntity e){return (e.getType()!=null&&e.getType().name().equals("MANNEQUIN"))||e.getPersistentDataContainer().has(new NamespacedKey("dunerealms","quest_character"),PersistentDataType.STRING);}
  private static boolean protectedMob(LivingEntity e){return questNpc(e)||!(e instanceof Mob)||pet(e)||e.customName()!=null||e.hasMetadata("NPC")||!e.getPersistentDataContainer().getKeys().isEmpty()||e instanceof Tameable t&&t.isTamed();}
  private static void jerboa(Rabbit rabbit){rabbit.customName(Component.text("Jerboa",NamedTextColor.YELLOW));rabbit.setRabbitType(Rabbit.Type.GOLD);var speed=rabbit.getAttribute(Attribute.MOVEMENT_SPEED);if(speed!=null)speed.setBaseValue(speed.getDefaultValue()*.75);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void spawning(CreatureSpawnEvent event){
-  var e=event.getEntity();if(!arrakis(e)||questNpc(e))return;
+  var e=event.getEntity();if(!arrakis(e))return;if(e instanceof WanderingTrader){event.setCancelled(true);return;}if(questNpc(e))return;
   if(e instanceof Rabbit rabbit){
    var reason=event.getSpawnReason();
    if(natural(reason)){
@@ -65,11 +65,11 @@ public final class ArrakisEcology implements Listener {
   if(event.getSpawnReason()!=CreatureSpawnEvent.SpawnReason.CUSTOM&&!protectedMob(e))event.setCancelled(true);
  }
  @EventHandler(priority=EventPriority.MONITOR) public void loaded(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent event){
-  if(!(event.getEntity() instanceof LivingEntity e)||e instanceof Player||!arrakis(e)||questNpc(e))return;
+  if(!(event.getEntity() instanceof LivingEntity e)||e instanceof Player||!arrakis(e))return;
   if(retiredSmuggler(e)){Bukkit.getScheduler().runTask(plugin,()->{if(e.isValid()&&retiredSmuggler(e))e.remove();});return;}
   Bukkit.getScheduler().runTask(plugin,()->{if(!e.isValid()||questNpc(e))return;if(e instanceof Rabbit rabbit)jerboa(rabbit);else if(pet(e))restoreWater((Wolf)e);else if(!(e instanceof Camel)&&!protectedMob(e))e.remove();});
  }
- private void maintain(){for(var world:Bukkit.getWorlds()){for(var e:world.getEntitiesByClass(Wolf.class))if(pet(e))restoreWater(e);if(world.getName().equalsIgnoreCase("arrakis"))for(var trader:world.getEntitiesByClass(WanderingTrader.class))if(retiredSmuggler(trader))trader.remove();}}
+ private void maintain(){for(var world:Bukkit.getWorlds()){for(var e:world.getEntitiesByClass(Wolf.class))if(pet(e))restoreWater(e);if(world.getName().equalsIgnoreCase("arrakis")){if(Boolean.TRUE.equals(world.getGameRuleValue(GameRule.DO_TRADER_SPAWNING)))world.setGameRule(GameRule.DO_TRADER_SPAWNING,false);for(var trader:world.getEntitiesByClass(WanderingTrader.class))if(retiredSmuggler(trader))trader.remove();}}}
  /** Called at the existing bloom announcement; chunk PDC prevents duplicate pets. */
  public static void bloom(Plugin plugin,Location location){var instance=INSTANCES.get(plugin);if(instance==null||location==null||location.getWorld()==null||!location.getWorld().getName().equalsIgnoreCase("arrakis"))return;instance.spawnBloomPet(location);}
  private void spawnBloomPet(Location location){

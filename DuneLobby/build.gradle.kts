@@ -17,3 +17,5 @@ tasks.test { useJUnitPlatform() }
 sourceSets.main { java.srcDir("../gui-common/src/main/java") }
 
 tasks.jar { archiveFileName.set("DuneRealms-Lobby.jar") }
+
+sourceSets.main { java.srcDir("../citizens-common/src/main/java") }

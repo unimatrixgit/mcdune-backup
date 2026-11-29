@@ -1,3 +1,0 @@
-// Safe public dossier identity. This reference is not a bearer token.
-export function codexLoanReference(id){if(typeof id!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))throw new TypeError('Invalid J.A.R.V.I.S. dossier identity');return 'COD-LOAN-'+id.toUpperCase();}
-export function codexLoanStatus(state){if(state==='submitted')return 'pending';if(state==='declined')return 'denied';if(['approved_pending','offered','payout_queued','active','arrears','paid','repaid','refinanced'].includes(state))return 'accepted';if(['withdrawn','expired'].includes(state))return state;return state==='requested'?'requested':'verification_pending';}

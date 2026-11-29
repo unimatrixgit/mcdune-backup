@@ -8,6 +8,10 @@ on:
       - 'Dune*/**'
       - 'JarvisConnector/**'
       - 'gui-common/**'
+      - 'citizens-common/**'
+      - 'network/resource-pack/shared/**'
+      - 'network/content-assets/planet-artwork/profiles.json'
+      - 'tools/*gameplay*'
 
 jobs:
   plugins:
@@ -20,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           git init .
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/fallback.git "$GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
       - uses: actions/setup-java@v4
         with:
@@ -46,6 +50,13 @@ jobs:
           done
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
+      - name: Validate gameplay assets and build pack with original GUI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_gameplay_resourcepack.py -v
+          python3 tools/build-gameplay-resourcepack.py --from-gui-config DuneRealmsGUI/src/main/resources/gui-pack.yml --output "plugin-artifacts/DuneRealms-Gameplay-${GITHUB_SHA}.zip"
+          (cd plugin-artifacts && sha256sum -- *.jar *.zip *.manifest.json SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
           name: DuneRealms-Plugins

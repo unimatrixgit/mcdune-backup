@@ -62,6 +62,38 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public long exchangePublish(org.bukkit.entity.Player p,JsonObject permit,UUID request,org.bukkit.inventory.ItemStack expected,int slot,int amount,long price)throws Exception{return exchangeInventory.publish(p,permit,request,expected,slot,amount,price,serverKey);}
     public int exchangeCancel(org.bukkit.entity.Player p,JsonObject permit,UUID request,long id)throws Exception{return exchangeInventory.cancel(p,permit,request,id);}
     public int exchangeDeliver(org.bukkit.entity.Player p)throws Exception{var delivered=exchangeInventory.deliver(p);recoverPaidFlight(p);return delivered;}
+    public com.google.gson.JsonArray rihlaDepositPieces(org.bukkit.entity.Player player, java.util.List<DunemarkDenomination> denominations) {
+        var available=new java.util.ArrayList<DunemarkCashCheckpoint.Piece>();
+        for(var item:player.getInventory().getStorageContents()){
+            var piece=DunemarkCashCheckpoint.evidence(item);
+            if(piece!=null)available.add(piece);
+        }
+        var result=new com.google.gson.JsonArray();
+        for(var denomination:denominations){
+            var match=available.stream().filter(piece->piece.denomination()==denomination).findFirst()
+                .orElseThrow(()->new IllegalArgumentException("You do not have all of the selected Dunemark pieces."));
+            available.remove(match);
+            var entry=new JsonObject();
+            entry.addProperty("serial",match.serial().toString());
+            entry.addProperty("denomination",denomination.id());
+            result.add(entry);
+        }
+        return result;
+    }
+
+    public void checkpointRihlaCash(org.bukkit.entity.Player player, JsonObject permit) throws Exception {
+        exchangeInventory.checkpointDunemarkCash(player,permit);
+    }
+
+    public JsonObject requestRihla(UUID player, JsonObject input) throws Exception {
+        if(input.has("uuid")||input.has("server"))throw new IllegalArgumentException("Rihla identity and server are server-owned");
+        var query=input.deepCopy();
+        query.addProperty("uuid",player.toString());
+        String action=query.get("action").getAsString();
+        if(action.startsWith("cash_")&&!Set.of("cash_lookup","cash_recent_deposit").contains(action))query.addProperty("server",serverKey);
+        return api.rihla(query);
+    }
+
     public JsonObject requestGuild(UUID player,JsonObject input)throws Exception{if(input.has("uuid")||input.has("sourceWorld"))throw new IllegalArgumentException("Guild identity and source are server-owned");var q=input.deepCopy();q.addProperty("uuid",player.toString());if(Set.of("quote","board","smuggler_quote","smuggler_board","smuggler_return").contains(q.get("action").getAsString()))q.addProperty("sourceWorld",serverKey.replace('-','_'));return api.guild(q);}
     public void returnGuild(org.bukkit.entity.Player player){guildTransport.returnToGuild(player);}
     public void dispatchGuild(org.bukkit.entity.Player player,JsonObject ticket)throws Exception{guildTransport.dispatch(player,ticket);}
@@ -85,7 +117,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         TerrainAuthority.start(this);
         serverKey=getConfig().getString("native.server-key",getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName().replace('_','-'));
         ItemOrigin.configure(serverKey);
-        try { itemMetadata=new ItemMetadataOverlay(this);exchangeInventory=new ExchangeInventory(item->itemMetadata.stamp(item),serverKey);itemPreview=new ItemDesignPreview(new ItemMetadataPolicy(getResource("item-templates.json"))); }
+        try { itemMetadata=new ItemMetadataOverlay(this);exchangeInventory=new ExchangeInventory(item->itemMetadata.stamp(item),serverKey);itemPreview=new ItemDesignPreview(new ItemMetadataPolicy(getResource("item-templates.json")),new ItemCardArt(getResource("item-card-glyphs.json"))); }
         catch (java.io.IOException invalid) { throw new IllegalStateException("Shared item metadata catalogue is unavailable",invalid); }
         spiceBlocks=new SpiceBlocks(this,item->itemMetadata.stamp(item));
         var survivalRecipes=new SurvivalFoodRecipes(this,itemMetadata);
@@ -122,6 +154,13 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         });
         try {nativeKeys=new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
         if(!serverKey.equals("lobby"))try{warCampaigns=new WarCampaignWorker(this,api,serverKey);}catch(Exception unavailable){getLogger().warning("War roster projection unavailable: "+unavailable.getClass().getSimpleName());}
+        java.util.Objects.requireNonNull(getCommand("capturedeed")).setExecutor((sender,command,label,args)->{
+            if(!(sender instanceof org.bukkit.entity.Player player)){sender.sendMessage("Use this command in game.");return true;}
+            if(args.length!=0){player.sendMessage("Look at the deed and use /capturedeed.");return true;}
+            if(warCampaigns==null){player.sendMessage("War objectives are unavailable on this server.");return true;}
+            warCampaigns.captureTarget(player);
+            return true;
+        });
         getLogger().info("Shared website API enabled. Native actions execute as server console after domain key validation; no player wildcard permissions.");
     }
     public void research(org.bukkit.entity.Player p,JsonObject permit)throws Exception {starterKit.research(p,permit);}
@@ -133,7 +172,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         if(!isEnabled()||player==null||id==null||revision<1||revision>999999)throw new IllegalArgumentException("Choose a saved item revision");
         var data=new JsonObject();data.addProperty("action","preview");data.addProperty("uuid",player.toString());data.addProperty("id",id.toString());data.addProperty("revision",revision);return api.itemPreview(data);
     }
-    public org.bukkit.inventory.ItemStack buildItemPreview(org.bukkit.entity.Player player,JsonObject data,boolean panels){return itemPreview.build(player,data,panels);}
+    public org.bukkit.inventory.ItemStack buildItemPreview(org.bukkit.entity.Player player,JsonObject data,boolean panels){return itemPreview.build(player,data,panels,getConfig().getBoolean("item-card-banners-enabled",false));}
     public JsonObject requestHouse(UUID player, String faction, int version, UUID requestId) throws Exception {
         if (!isEnabled()) throw new IllegalStateException("Translator unavailable");
         return api.requestHouse(player, faction, version, requestId);
@@ -171,12 +210,20 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public org.bukkit.inventory.ItemStack formatItemLore(org.bukkit.inventory.ItemStack original,String kind,String title,String story,java.util.Map<String,String> facts,String action,String reference){
         if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Format items on the server thread");
         var card=ItemLoreCard.render(ItemLoreCard.Kind.valueOf(kind),title,story,facts,action,reference);
-        var item=original.clone();var meta=item.getItemMeta();meta.setDisplayName(org.bukkit.ChatColor.translateAlternateColorCodes('&',card.name()));
-        meta.setLore(card.lore().stream().map(s->org.bukkit.ChatColor.translateAlternateColorCodes('&',s)).toList());item.setItemMeta(meta);return item;
+        var item=original.clone();var meta=item.getItemMeta();meta.displayName(LorePanels.LEGACY.deserialize(card.name()));
+        meta.lore(card.lore().stream().map(LorePanels.LEGACY::deserialize).toList());if(!meta.hasTooltipStyle())meta.setTooltipStyle(new org.bukkit.NamespacedKey("dunerealms","dune"));item.setItemMeta(meta);return item;
     }
     /** Authority is resolved centrally with the same current deeds used by the website. */
     public JsonObject requestOrganisations(UUID player)throws Exception {
         var q=new JsonObject();q.addProperty("action","list");q.addProperty("uuid",player.toString());return api.organisation(q);
+    }
+    public JsonObject requestOrganisationBranding(UUID player,String kind,UUID id)throws Exception {
+        var request=new JsonObject();
+        request.addProperty("action","branding");
+        request.addProperty("uuid",player.toString());
+        request.addProperty("kind",kind);
+        request.addProperty("id",id.toString());
+        return api.organisationBranding(request);
     }
     public CompletableFuture<JsonObject> organisationAction(org.bukkit.entity.Player player,JsonObject shown){
         if(!Bukkit.isPrimaryThread()||!isEnabled()||!player.isOnline())return CompletableFuture.failedFuture(new IllegalStateException("Player unavailable"));

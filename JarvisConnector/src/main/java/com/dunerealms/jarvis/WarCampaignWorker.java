@@ -130,6 +130,7 @@ final class WarCampaignWorker implements Listener,AutoCloseable {
  JsonObject report(UUID player){
   var result=new JsonObject();result.addProperty("ok",true);var rows=new JsonArray();var member=members.get(player);if(member!=null&&member.leaseUntil()>System.currentTimeMillis()){var campaign=campaigns.get(member.campaign());if(campaign!=null)rows.add(campaign.getAsJsonObject("report").deepCopy());}result.add("campaigns",rows);return result;
  }
+ void captureTarget(Player player){if(!closed)objectives.captureTarget(player);}
  void refreshObjectives(){if(!closed)objectives.sync(campaigns.values());}
  JsonObject objective(Player player,UUID campaignId,UUID provinceId){
   var campaign=campaigns.get(campaignId);if(campaign==null||campaign.get("leaseUntil").getAsLong()<=System.currentTimeMillis())return null;

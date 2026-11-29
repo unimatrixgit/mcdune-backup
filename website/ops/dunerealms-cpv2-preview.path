@@ -1,9 +1,0 @@
-[Unit]
-Description=Publish CP V2 after successful application promotion
-
-[Path]
-PathChanged=/var/lib/dunerealms-ci-promote/deployed
-Unit=dunerealms-cpv2-preview.service
-
-[Install]
-WantedBy=multi-user.target

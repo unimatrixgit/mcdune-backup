@@ -13,3 +13,11 @@ java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
 tasks.jar { archiveFileName.set("jarvistranslator.jar") }
 
+
+tasks.processResources {
+ from(rootProject.file("../network/content-assets/planet-artwork/profiles.json")) {
+  rename { "planet-item-profiles.json" }
+ }
+}
+
+sourceSets.main { java.srcDir("../citizens-common/src/main/java") }

@@ -28,7 +28,7 @@ final class SurvivalFoodRecipes implements Listener {
     var variants=new ArrayList<ItemStack>();
     for(ItemStack input:List.of(nativeItem(spec.get("input").getAsString()),Bukkit.getItemFactory().createItemStack(spec.get("inputCommand").getAsString()))){
      variants.add(input.clone());var stamped=input.clone();metadata.stamp(stamped);variants.add(stamped);
-     for(String world:List.of("lobby","arrakis","caladan","giedi-prime","kaitain","sigma-draconis-iv")){var created=input.clone();ItemOrigin.created(created,world);metadata.stamp(created);variants.add(created);}
+     for(String world:PlanetItemArtwork.recipeOrigins()){var created=input.clone();ItemOrigin.created(created,world);metadata.stamp(created);variants.add(created);}
     }
     Bukkit.removeRecipe(key);if(!Bukkit.addRecipe(new SmokingRecipe(key,result,new RecipeChoice.ExactChoice(variants),.35f,100)))throw new IOException("Native smoker recipe rejected: "+id);
    }

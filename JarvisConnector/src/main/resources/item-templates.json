@@ -1461,6 +1461,13 @@
       "material": "DRIED_KELP_BLOCK",
       "policy": "s1-item-metadata-v1"
     },
+    "spy_module": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "weapon",
+      "material": "egg"
+    },
     "jerboa_hide_paste": {
       "policy": "s1-item-metadata-v1",
       "quality": "common",

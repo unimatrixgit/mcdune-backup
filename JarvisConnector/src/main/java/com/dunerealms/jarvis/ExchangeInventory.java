@@ -77,6 +77,60 @@ final class ExchangeInventory {
    p.getInventory().setStorageContents(storage);p.getInventory().setItemInOffHand(offhand);record(c,request,p.getUniqueId(),"spice-"+channel,fingerprint,amount);return null;
   });
  }
+ void checkpointDunemarkCash(Player player,JsonObject permission)throws Exception{
+  String action=permission.get("action").getAsString();
+  String kind=switch(action){
+   case "prepare_rihla_deposit" -> "rihla-deposit";
+   case "prepare_rihla_withdraw" -> "rihla-withdraw";
+   default -> throw new IllegalArgumentException("Unknown Rihla cash action.");
+  };
+  UUID request=UUID.fromString(permission.get("requestId").getAsString());
+  permit(player,permission,action,request);
+  if(!server.equals(permission.get("server").getAsString()))throw new IllegalArgumentException("Rihla cash must be handled on the issuing server.");
+  var plan=DunemarkCashCheckpoint.plan(player.getUniqueId(),request,kind,permission);
+  boolean abort=permission.has("abort")&&permission.get("abort").getAsBoolean();
+  String receiptKind=abort?kind+"-void":kind;
+  atomic(player,c->{
+   if(previous(c,request,player.getUniqueId(),receiptKind,plan.fingerprint())!=null)return null;
+   if(abort){
+    record(c,request,player.getUniqueId(),receiptKind,plan.fingerprint(),0);
+    return null;
+   }
+   ItemStack[] storage=player.getInventory().getStorageContents();
+   if(kind.equals("rihla-deposit")){
+    for(var piece:plan.pieces()){
+     int slot=-1;
+     for(int i=0;i<storage.length;i++){
+      var candidate=DunemarkCashCheckpoint.evidence(storage[i]);
+      if(candidate==null||!candidate.serial().equals(piece.serial()))continue;
+      if(slot!=-1||!candidate.equals(piece))throw new IllegalArgumentException("Duplicate or mismatched Dunemark serial.");
+      slot=i;
+     }
+     var offhand=DunemarkCashCheckpoint.evidence(player.getInventory().getItemInOffHand());
+     if(slot==-1||offhand!=null&&offhand.serial().equals(piece.serial()))
+      throw new IllegalArgumentException("The exact Dunemark piece is missing or duplicated.");
+     storage[slot]=null;
+    }
+   }else{
+    var empty=new ArrayList<Integer>();
+    var newSerials=new HashSet<UUID>();
+    for(var piece:plan.pieces())newSerials.add(piece.serial());
+    for(int i=0;i<storage.length;i++){
+     if(storage[i]==null||storage[i].isEmpty()){empty.add(i);continue;}
+     var present=DunemarkCashCheckpoint.evidence(storage[i]);
+     if(present!=null&&newSerials.contains(present.serial()))throw new IllegalArgumentException("Dunemark serial is already in inventory.");
+    }
+    var offhand=DunemarkCashCheckpoint.evidence(player.getInventory().getItemInOffHand());
+    if(offhand!=null&&newSerials.contains(offhand.serial()))throw new IllegalArgumentException("Dunemark serial is already in inventory.");
+    if(empty.size()<plan.pieces().size())throw new IllegalArgumentException("Make room for all your Dunemark pieces.");
+    for(int i=0;i<plan.pieces().size();i++)storage[empty.get(i)]=DunemarkCashCheckpoint.issue(plan.pieces().get(i));
+   }
+   record(c,request,player.getUniqueId(),kind,plan.fingerprint(),plan.minor());
+   player.getInventory().setStorageContents(storage);
+   return null;
+  });
+ }
+
  List<UUID> spiceReceipts(Player p)throws Exception{return atomic(p,c->{var rows=new ArrayList<UUID>();try(var q=prepare(c,"SELECT id FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind IN ('spice-guild','spice-smuggler') ORDER BY created_at DESC LIMIT 64")){q.setString(1,p.getUniqueId().toString());try(var r=q.executeQuery()){while(r.next())rows.add(UUID.fromString(r.getString(1)));}}return rows;});}
  private static void permit(Player player,JsonObject permit,String action,UUID request){
   if(permit==null||!permit.has("ok")||!permit.get("ok").getAsBoolean()||!permit.has("allowed")||!permit.get("allowed").getAsBoolean()||!action.equals(permit.get("action").getAsString())||!player.getUniqueId().toString().equals(permit.get("playerUuid").getAsString())||!request.toString().equals(permit.get("requestId").getAsString())||permit.get("expiresAt").getAsLong()<System.currentTimeMillis())throw new IllegalArgumentException("The Exchange authorisation expired. Reopen the menu.");
