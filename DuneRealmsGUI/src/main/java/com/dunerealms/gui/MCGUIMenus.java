@@ -18,12 +18,12 @@ final class MCGUIMenus implements AutoCloseable, Listener {
  private static MCGUIMenus active;
  private final JavaPlugin plugin;
  private final Map<UUID,Session> sessions=new HashMap<>();
- private final Set<UUID> closeHints=new HashSet<>(),gameplayReady=new HashSet<>(),gameplayOffered=new HashSet<>();
+ private final Set<UUID> closeHints=new HashSet<>(),gameplayOffered=new HashSet<>();
  private final ExecutorService drawings=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"DuneRealms-menu-render");t.setDaemon(true);return t;});
  private Plugin engine;private Object framework,loader,none;private Class<?> contentType,optionsType;private Object defaultOptions;
  private Method makeCanvas,openView,hasPack,pageOf,render,draw,hoverState;
  private UUID packId;private String packUrl;private byte[] packHash;
- private boolean serverOwnedPack;
+ private boolean serverOwnedPack;private MenuPackReadiness readiness;
  private final Path base;
  MCGUIMenus(JavaPlugin plugin){
   this.plugin=plugin;base=plugin.getDataFolder().toPath().resolve("mcgui/menu.html");
@@ -50,8 +50,9 @@ final class MCGUIMenus implements AutoCloseable, Listener {
     packId=UUID.fromString(MenuPackPolicy.UNIFIED_ID);
    }else packId=(UUID)Class.forName("ai.resourcepack.ui.framework.pack.ResourcePack",true,cl).getField("PACK_ID").get(null);
    if(!engine.getConfig().getString("resource-pack.mode","").equals("external")||!engine.getConfig().getString("resource-pack.public-url","").isBlank()||engine.getConfig().getBoolean("telemetry",true))throw new IllegalStateException("MCGUI must use external merged mode with telemetry disabled");
+   readiness=new MenuPackReadiness(packId,serverOwnedPack);
    packUrl=pin.url();packHash=HexFormat.of().parseHex(pin.sha1());
-   active=this;Bukkit.getPluginManager().registerEvents(this,plugin);Bukkit.getScheduler().runTaskLater(plugin,()->Bukkit.getOnlinePlayers().forEach(this::offerGameplay),60L);plugin.getLogger().info("MC GUI presentation connected for all DuneRealms menus; Jarvis callbacks retained.");
+   active=this;Bukkit.getPluginManager().registerEvents(this,plugin);Bukkit.getScheduler().runTaskLater(plugin,()->Bukkit.getOnlinePlayers().forEach(p->{configurationJoined(p);offerGameplay(p);}),60L);plugin.getLogger().info("MC GUI presentation connected for all DuneRealms menus; Jarvis callbacks retained.");
   }catch(Exception failure){framework=null;plugin.getLogger().warning("MC GUI adapter unavailable: "+failure.getClass().getSimpleName());}
  }
  static boolean show(Player p,String title,String description,Inventory inventory,Map<Integer,Runnable> actions,GuiSession gate){
@@ -60,7 +61,7 @@ final class MCGUIMenus implements AutoCloseable, Listener {
  }
  static boolean showDocument(Player p,String title,String html,Map<Integer,Runnable> actions,Runnable closed){
   if(active==null||active.framework==null||!p.isOnline()||BedrockForms.isBedrock(p))return false;
-  try{if(!active.gameplayReady.contains(p.getUniqueId())||!Boolean.TRUE.equals(active.hasPack.invoke(active.framework,p))){active.sendPack(p);return false;}
+  try{if(!active.readiness.loaded(p.getUniqueId())||!Boolean.TRUE.equals(active.hasPack.invoke(active.framework,p))){active.sendPack(p);return false;}
    Session old=active.sessions.remove(p.getUniqueId());if(old!=null)old.finish();
    Session next=active.new Session(p,title,"",List.of(),Map.copyOf(actions),null);
    next.suppliedHtml=html;next.onClose=closed;active.sessions.put(p.getUniqueId(),next);p.closeInventory();next.schedule();
@@ -68,16 +69,18 @@ final class MCGUIMenus implements AutoCloseable, Listener {
   }catch(Exception failure){active.plugin.getLogger().warning("Supplied menu presentation unavailable: "+failure.getClass().getSimpleName());return false;}
  }
  static boolean isMenuPack(UUID id){return active!=null&&id.equals(active.packId);}
- static boolean assetsLoaded(Player player){if(active==null||active.framework==null)return false;try{return active.gameplayReady.contains(player.getUniqueId())&&Boolean.TRUE.equals(active.hasPack.invoke(active.framework,player));}catch(Exception failure){return false;}}
- static void forget(UUID player){if(active!=null){active.closeHints.remove(player);active.gameplayReady.remove(player);active.gameplayOffered.remove(player);}}
+ static boolean assetsLoaded(Player player){if(active==null||active.framework==null)return false;try{return active.readiness.loaded(player.getUniqueId())&&Boolean.TRUE.equals(active.hasPack.invoke(active.framework,player));}catch(Exception failure){return false;}}
+ static void forget(UUID player){if(active!=null){active.closeHints.remove(player);if(active.readiness!=null)active.readiness.forget(player);active.gameplayOffered.remove(player);}}
  static void offerPack(Player p){if(active!=null&&!BedrockForms.isBedrock(p))active.sendPack(p);}
- private void sendPack(Player p){if(!serverOwnedPack&&p.isOnline()&&!gameplayReady.contains(p.getUniqueId())&&gameplayOffered.add(p.getUniqueId()))p.addResourcePack(packId,packUrl,packHash,"DuneRealms interactive menus",true);}
+ private void sendPack(Player p){if(!serverOwnedPack&&p.isOnline()&&!readiness.loaded(p.getUniqueId())&&gameplayOffered.add(p.getUniqueId()))p.addResourcePack(packId,packUrl,packHash,"DuneRealms interactive menus",true);}
  private void offerGameplay(Player p){if(p.isOnline()&&!BedrockForms.isBedrock(p))sendPack(p);}
- @EventHandler public void playerJoined(PlayerJoinEvent e){Bukkit.getScheduler().runTaskLater(plugin,()->offerGameplay(e.getPlayer()),60L);}
- @EventHandler public void menuPackStatus(PlayerResourcePackStatusEvent e){if(packId==null||!packId.equals(e.getID()))return;var id=e.getPlayer().getUniqueId();if(e.getStatus()==PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED){boolean first=gameplayReady.add(id);if(first&&serverOwnedPack)plugin.getLogger().info("Central resource pack loaded for "+e.getPlayer().getName()+" UUID "+packId);}else if(e.getStatus()!=PlayerResourcePackStatusEvent.Status.ACCEPTED&&e.getStatus()!=PlayerResourcePackStatusEvent.Status.DOWNLOADED) {gameplayReady.remove(id);gameplayOffered.remove(id);}}
+ @EventHandler public void playerJoined(PlayerJoinEvent e){configurationJoined(e.getPlayer());Bukkit.getScheduler().runTaskLater(plugin,()->offerGameplay(e.getPlayer()),60L);}
+ private void configurationJoined(Player p){if(serverOwnedPack&&readiness.configurationJoined(p.getUniqueId(),p.getResourcePackStatus()))loadedLog(p);}
+ private void loadedLog(Player p){if(serverOwnedPack)plugin.getLogger().info("Central resource pack loaded for "+p.getName()+" UUID "+packId);}
+ @EventHandler public void menuPackStatus(PlayerResourcePackStatusEvent e){if(readiness==null||packId==null||!packId.equals(e.getID()))return;if(readiness.status(e.getPlayer().getUniqueId(),e.getID(),e.getStatus()))loadedLog(e.getPlayer());if(e.getStatus()!=PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED&&e.getStatus()!=PlayerResourcePackStatusEvent.Status.ACCEPTED&&e.getStatus()!=PlayerResourcePackStatusEvent.Status.DOWNLOADED)gameplayOffered.remove(e.getPlayer().getUniqueId());}
  private boolean present(Player p,String title,String description,Inventory inventory,Map<Integer,Runnable> actions,GuiSession suppliedGate){
   if(framework==null||!engine.isEnabled()||!p.isOnline()||BedrockForms.isBedrock(p))return false;
-  if(!p.getWorld().getName().equals("guild_lobby")&&!gameplayReady.contains(p.getUniqueId()))return false;
+  if(!p.getWorld().getName().equals("guild_lobby")&&!readiness.loaded(p.getUniqueId()))return false;
   try{if(!Boolean.TRUE.equals(hasPack.invoke(framework,p))){if(p.getWorld().getName().equals("guild_lobby")){sendPack(p);p.sendMessage("Loading the lobby menu artwork. Reopen your menu after loading.");}else return false;return true;}}catch(Exception e){p.sendMessage("The new menu is temporarily unavailable. Please retry /menu.");return true;}
   List<MenuDocument.Card> cards=new ArrayList<>();Set<Runnable> aliases=Collections.newSetFromMap(new IdentityHashMap<>());Set<String> decorations=new HashSet<>(),transparent=new HashSet<>();
   var plain=PlainTextComponentSerializer.plainText();
