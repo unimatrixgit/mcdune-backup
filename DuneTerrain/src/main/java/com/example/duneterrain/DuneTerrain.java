@@ -720,8 +720,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
         }
 
         private int spacing(SietchLayout.Tier tier) {
-            int fallback = tier == SietchLayout.Tier.LARGE ? plugin.getConfig().getInt("sietches.spacing", tier.spacing) : tier.spacing;
-            return Math.max(128, plugin.getConfig().getInt("sietches." + tier.key() + ".spacing", fallback));
+            return Math.max(128, plugin.getConfig().getInt("sietches." + tier.key() + ".spacing", tier.spacing));
         }
 
         @Override public void populate(WorldInfo world, Random random, int cx, int cz, LimitedRegion region) {

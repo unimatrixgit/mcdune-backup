@@ -248,39 +248,6 @@
       ],
       "fields": []
     },
-    "com/example/duneterrain/HighlandSietches$Site": {
-      "methods": [
-        [
-          "toString",
-          "()Ljava/lang/String;"
-        ],
-        [
-          "hashCode",
-          "()I"
-        ],
-        [
-          "equals",
-          "(Ljava/lang/Object;)Z"
-        ],
-        [
-          "x",
-          "()I"
-        ],
-        [
-          "z",
-          "()I"
-        ],
-        [
-          "cacheId",
-          "()J"
-        ]
-      ],
-      "fields": []
-    },
-    "com/example/duneterrain/HighlandSietches": {
-      "methods": [],
-      "fields": []
-    },
     "com/example/duneterrain/RockPlateaus$Shape": {
       "methods": [
         [
