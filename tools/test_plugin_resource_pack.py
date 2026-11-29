@@ -8,6 +8,14 @@ import plugin_resource_pack as pack
 
 PNG=b'\x89PNG\r\n\x1a\n'+b'\0'*16
 class DependencyTests(unittest.TestCase):
+ def test_item_display_entity_model_requires_an_explicit_item_atlas_sprite(self):
+  files={'assets/test/items/entity/animal.json':pack.encoded({'model':{'type':'minecraft:model','model':'test:entity/animal'}}),
+   'assets/test/models/entity/animal.json':pack.encoded({'textures':{'fur':'test:entity/animal','particle':'#fur'}}),
+   'assets/test/textures/entity/animal.png':PNG}
+  self.assertEqual(pack.required_item_sprites(files,{}),{'test:entity/animal'})
+  with self.assertRaisesRegex(ValueError,'Item atlas missing'):pack.validate_item_atlas(files,{})
+  files['assets/minecraft/atlases/items.json']=pack.encoded({'sources':[{'type':'minecraft:single','resource':'test:entity/animal','sprite':'test:entity/animal'}]})
+  pack.validate_item_atlas(files,{})
  def test_historical_missing_default_font_is_rejected(self):
   files={'assets/minecraft/font/default.json':pack.encoded({'providers':[{'type':'reference','id':'dunerealms:imperial_menus'}]})}
   with self.assertRaisesRegex(ValueError,'Missing font'):pack.Closure(files,{}).validate()
@@ -57,6 +65,10 @@ class CompletePackTests(unittest.TestCase):
       expected_custom[path.relative_to(directory).as_posix()]=path.read_bytes()
    for key,payload in expected_custom.items():self.assertTrue(files.get(key)==payload,key)
    self.assertNotIn('assets/minecraft/font/default.json',files)
+   sprites={source['sprite'] for source in json.loads(files['assets/minecraft/atlases/items.json'])['sources']}
+   self.assertIn('dunerealms:entity/jerboa',sprites)
+   self.assertIn('assets/dunerealms/items/entity/tiny_worm.json',files)
+   pack.validate_item_atlas(files,self.vanilla)
    transport=pack.read_zip(pack.ROOT/'network/resource-pack/mcgui/transport-0.8.6.zip')
    for name,payload in transport.items():
     if name!='pack.mcmeta':self.assertEqual(files[name],payload)

@@ -144,6 +144,29 @@ def vanilla_catalog(files,vanilla):
     return {'definitions':definitions,'modelReferences':references,'staticTextureReferences':len(static),'nativeGeneratedTrimSprites':len(generated),'specialRendererModels':'preserved'}
 
 
+def required_item_sprites(files, vanilla):
+    """Modern item definitions may point at models/entity or any other model directory."""
+    sprites=set(); audit=Closure(files,vanilla)
+    for key,payload in files.items():
+        if '/items/' not in key or not key.endswith('.json'): continue
+        definition=json.loads(payload)
+        for model in [*strings_named(definition,'model'), *strings_named(definition,'base')]:
+            textures,_=audit.model(path_for(model,'models'))
+            for ref in textures.values():
+                if isinstance(ref,dict):ref=ref['sprite']
+                if not ref.startswith('#'):
+                    ns,leaf=resource(ref)
+                    if ns!='minecraft' and not leaf.startswith(('item/','block/')):sprites.add(ns+':'+leaf)
+    return sprites
+
+
+def validate_item_atlas(files, vanilla):
+    sources=json.loads(files.get('assets/minecraft/atlases/items.json',b'{"sources":[]}'))['sources']
+    published={source.get('sprite',source['resource']) for source in sources if source['type'].split(':')[-1]=='single'}
+    missing=required_item_sprites(files,vanilla)-published
+    if missing:raise ValueError('Item atlas missing custom sprites: '+', '.join(sorted(missing)))
+
+
 def build(output, source_commit, vanilla, source_root=SOURCE):
     if not re.fullmatch('[a-f0-9]{40}',source_commit):raise ValueError('Exact source SHA required')
     lock=json.loads((source_root/'inputs.lock.json').read_text(encoding='utf-8'))
@@ -158,15 +181,7 @@ def build(output, source_commit, vanilla, source_root=SOURCE):
     # Compatibility alias removes the historical dangling default-font reference without replacing source artwork.
     files['assets/dunerealms/font/imperial_menus.json']=encoded({'providers':[{'type':'reference','id':'dunerealms:card_art'},{'type':'reference','id':'dunerealms:lore_panels'}]})
     # Item-only sprites outside the vanilla item directory need explicit registration; register in ONE atlas.
-    sprites=set(); audit=Closure(files,vanilla)
-    for key in files:
-        if '/models/item/' in key and key.endswith('.json'):
-            textures,_=audit.model(key)
-            for ref in textures.values():
-                if isinstance(ref,dict):ref=ref['sprite']
-                if not ref.startswith('#'):
-                    ns,leaf=resource(ref)
-                    if ns!='minecraft' and not leaf.startswith(('item/','block/')):sprites.add(ns+':'+leaf)
+    sprites=required_item_sprites(files,vanilla)
     files['assets/minecraft/atlases/items.json']=encoded({'sources':[{'type':'minecraft:single','resource':ref,'sprite':ref} for ref in sorted(sprites)]})
     transport_path=ROOT/'network/resource-pack/mcgui/transport-0.8.6.zip'
     if hashlib.sha256(transport_path.read_bytes()).hexdigest()!=lock['transportSha256']:raise ValueError('Transport input differs')
@@ -179,6 +194,7 @@ def build(output, source_commit, vanilla, source_root=SOURCE):
     files['pack.mcmeta']=encoded(meta)
     files['CREDITS-DuneRealms.txt']=b'DuneRealms central artwork: owner-supplied procedural source and assets. Vanilla material layer extends that generator, retaining Minecraft/Mojang silhouettes and UV relief where noted; futuristic ore/metal icons and masonry/furniture materials by DuneRealms. Existing custom card atlases, legacy custom item/entity artwork and MCGUI transport preserved. No Xeindom/XAE assets.\n'
     counts=Closure(files,vanilla).validate()
+    validate_item_atlas(files,vanilla)
     vanilla_art['itemCatalog']=vanilla_catalog(files,vanilla)
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as zipout:
