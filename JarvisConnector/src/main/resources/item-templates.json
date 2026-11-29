@@ -1593,6 +1593,13 @@
       "equipmentMark": 7,
       "itemClass": "consumable",
       "material": "potion"
+    },
+    "goldmembers_shovel_mk8": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "very_rare",
+      "equipmentMark": 8,
+      "itemClass": "mining-tool",
+      "material": "netherite_shovel"
     }
   },
   "materialGrades": {

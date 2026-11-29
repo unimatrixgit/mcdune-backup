@@ -18,6 +18,8 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     private NativeActions actions;
     private NativeKeyWorker nativeKeys;
     private WarCampaignWorker warCampaigns;
+    private ImperialRaidWorker imperialRaids;
+    private SpiceRaiderMining spiceRaiderMining;
     public JsonObject requestWarMuster(UUID player,JsonObject input)throws Exception{if(input.has("uuid")||input.has("server"))throw new IllegalArgumentException("War muster identity is server-owned");var q=input.deepCopy();q.addProperty("uuid",player.toString());q.addProperty("server",serverKey);return api.warMuster(q);}
     public JsonObject warReport(UUID player){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Read war reports on the server thread");if(warCampaigns!=null)return warCampaigns.report(player);var result=new JsonObject();result.addProperty("ok",true);result.add("campaigns",new com.google.gson.JsonArray());return result;}
     private OrganisationTransport transport;
@@ -154,6 +156,9 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         });
         try {nativeKeys=new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
         if(!serverKey.equals("lobby"))try{warCampaigns=new WarCampaignWorker(this,api,serverKey);}catch(Exception unavailable){getLogger().warning("War roster projection unavailable: "+unavailable.getClass().getSimpleName());}
+        if(!serverKey.equals("lobby"))try{imperialRaids=new ImperialRaidWorker(this,api,serverKey,item->itemMetadata.stamp(item));}catch(Exception unavailable){getLogger().warning("Imperial raids unavailable: "+unavailable.getClass().getSimpleName());}
+        if(serverKey.equals("arrakis"))try{spiceRaiderMining=new SpiceRaiderMining(this,item->itemMetadata.stamp(item));}catch(Exception unavailable){getLogger().warning("Spice-raider mining unavailable: "+unavailable.getClass().getSimpleName());}
+        if(imperialRaids==null&&getCommand("clanraid")!=null)getCommand("clanraid").setExecutor((sender,command,label,args)->{sender.sendMessage("Imperial raids require the target planet and the current clan-bank service. No new order was submitted.");return true;});
         java.util.Objects.requireNonNull(getCommand("capturedeed")).setExecutor((sender,command,label,args)->{
             if(!(sender instanceof org.bukkit.entity.Player player)){sender.sendMessage("Use this command in game.");return true;}
             if(args.length!=0){player.sendMessage("Look at the deed and use /capturedeed.");return true;}
@@ -252,6 +257,6 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         if (!isEnabled()) return CompletableFuture.completedFuture(NativeActions.Result.UNAVAILABLE);
         return actions.execute(actor, action, keyReference);
     }
-    @Override public void onDisable() { if(warCampaigns!=null)warCampaigns.close();if(questObservations!=null)questObservations.close();if(nativeKeys!=null)nativeKeys.close();if (actions != null) actions.close(); if (api != null) api.close(); }
+    @Override public void onDisable() { if(imperialRaids!=null)imperialRaids.close();if(spiceRaiderMining!=null)spiceRaiderMining.close();if(warCampaigns!=null)warCampaigns.close();if(questObservations!=null)questObservations.close();if(nativeKeys!=null)nativeKeys.close();if (actions != null) actions.close(); if (api != null) api.close(); }
 }
 

@@ -1,0 +1,52 @@
+name: Pillager Update Build
+on:
+  workflow_dispatch:
+
+jobs:
+  pillager:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test and package only the bounded Pillager runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          for module in JarvisConnector DuneTerrain DuneMenus DuneRealmsGUI; do
+            gradle --no-daemon -p "$module" test jar
+          done
+          python3 tools/test_plugin_pillager_profile.py -v
+          python3 tools/test_plugin_pillager_art.py -v
+          python3 tools/test_plugin_fleet_install.py -v
+          python3 tools/test_plugin_fleet_rollback.py -v
+          python3 tools/test_plugin_resource_pack.py -v
+          python3 tools/plugin_pillager_abi.py JarvisConnector/build/libs/jarvistranslator.jar
+          python3 tools/verify-arrakis-terrain.py DuneTerrain/build/libs/DuneRealms-Terrain.jar DuneTerrain/src/test/resources/retained-arrakis-terrain.json
+          mkdir pillager-artifacts
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneTerrain/build/libs/DuneRealms-Terrain.jar DuneMenus/build/libs/DuneMenus.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar pillager-artifacts/
+          printf '%s\n' "$(git rev-parse HEAD)" > pillager-artifacts/SOURCE_COMMIT
+          python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "pillager-artifacts/DuneRealms-Resources-${GITHUB_SHA}.zip"
+          python3 tools/write-plugin-manifest.py pillager-artifacts "$GITHUB_SHA"
+          cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/plugin_backend_abi.py tools/plugin_pillager_abi.py tools/plugin_fleet_rollback.py tools/plugin_pack_properties.py tools/publish-plugin-menu.py pillager-artifacts/
+          cp DuneMenus/src/test/resources/preserved-backend-abi.json JarvisConnector/src/test/resources/retained-jarvis-public-abi.json JarvisConnector/src/test/resources/medieval-factions-11.1-raid-api.json JarvisConnector/src/test/resources/worldguard-raid-api.json DuneTerrain/src/test/resources/retained-arrakis-terrain.json DuneMenus/src/test/resources/pillager-accepted-frontends.json pillager-artifacts/
+          cp docs/PILLAGER-UPDATE-1.0.2.0.md pillager-artifacts/
+          (cd pillager-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Pillager-1.0.2.0
+          path: pillager-artifacts/
+          if-no-files-found: error

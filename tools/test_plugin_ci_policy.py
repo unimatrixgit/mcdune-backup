@@ -9,7 +9,7 @@ import unittest
 
 WORKFLOW = Path(__file__).resolve().parents[1] / '.forgejo/workflows/plugins.yml'
 CHECKS = (
-    'test_plugin_ci_policy.py', 'test_plugin_fleet_install.py',
+    'test_plugin_ci_policy.py', 'test_plugin_pillager_profile.py', 'test_plugin_pillager_art.py', 'test_plugin_fleet_install.py',
     'test_plugin_menu_pack.py', 'test_plugin_backend_abi.py',
     'test_plugin_fleet_rollback.py', 'test_plugin_resource_pack.py',
     'test_plugin_vanilla_art.py', 'test_plugin_pack_properties.py',

@@ -50,6 +50,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_plugin_ci_policy.py -v
+          python3 tools/test_plugin_pillager_profile.py -v
+          python3 tools/test_plugin_pillager_art.py -v
           python3 tools/test_plugin_fleet_install.py -v
           python3 tools/test_plugin_menu_pack.py -v
           python3 tools/test_plugin_backend_abi.py -v
@@ -60,7 +62,7 @@ jobs:
           python3 tools/test_gameplay_resourcepack.py -v
           python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "plugin-artifacts/DuneRealms-Resources-${GITHUB_SHA}.zip"
           python3 tools/write-plugin-manifest.py plugin-artifacts "$GITHUB_SHA"
-          cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/plugin_backend_abi.py tools/plugin_fleet_rollback.py tools/plugin_pack_properties.py tools/publish-plugin-menu.py plugin-artifacts/
+          cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/plugin_backend_abi.py tools/plugin_fleet_rollback.py tools/plugin_pack_properties.py tools/publish-plugin-menu.py tools/plugin_pillager_abi.py plugin-artifacts/
           cp DuneMenus/src/test/resources/preserved-backend-abi.json plugin-artifacts/
           cp DuneMenus/docs/FLEET-INSTALL.md DuneMenus/docs/MENU-PACK-ROLLOUT.md DuneMenus/docs/CANARY-RECOVERY-20261129.md plugin-artifacts/
           cp DuneMenus/docs/CENTRAL-PACK-INTEGRATION.md plugin-artifacts/

@@ -8,7 +8,8 @@
   },
   "inputArchives": {
     "DuneRealms-Pack-Source.zip": "6e04997793324acd48946ea39e0fc08c4b03cce8c71bceb1fbe5d5d4c7d5e0cd",
-    "DuneRealms-Central-Pack.zip": "01be079ac91687710a94993e5cf9742506f54ef8bc933f3f799340bcc1be0806"
+    "DuneRealms-Central-Pack.zip": "01be079ac91687710a94993e5cf9742506f54ef8bc933f3f799340bcc1be0806",
+    "DuneRealms-Central-Pack-1.zip": "b1084be0cd5a3e0b24629287340935a8db80be021afa877c878724dc34a821c5"
   },
   "legacyCustomArtwork": "Extracted DuneRealms namespace from verified original Arrakis Restored pack, SHA256d523977a11351285e18ff7a2ec9ce811f48b866dd73c55a653d57a21ae086516. No vanilla per-world texture layer retained.",
   "transportSha256": "eb7eacfbb50679b83a4da4a671cb565de2d67b02ee8525d05e345a17cdbe3721",

@@ -1,7 +1,7 @@
 plugins { java }
 
 group = "com.example"
-version = "1.0.14-arrakis2"
+version = "1.0.15-pillager1"
 
 repositories {
     mavenCentral()

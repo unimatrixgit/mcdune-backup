@@ -17,6 +17,7 @@ import zipfile
 from plugin_menu_pack import load_menu, menu_url, verify_public_menu, config_payloads
 from plugin_fleet_rollback import rollback_receipt, metadata, restore_metadata
 from plugin_backend_abi import contract_for_actual, verify as verify_backend_abi
+from plugin_pillager_abi import verify as verify_pillager_abi, verify_menu_resources, verify_accepted_frontends, verify_terrain as verify_pillager_terrain, REVIEWED_TERRAIN_SHA256
 import plugin_pack_properties as pack_properties
 
 
@@ -50,8 +51,10 @@ def identity(path):
 
 
 def plan(artifacts, inventory, expected_source):
-    if inventory.get("mode") != "gui-preserve-backends":
-        raise ValueError("This rollout requires explicit gui-preserve-backends mode")
+    mode=inventory.get('mode')
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy'}:
+        raise ValueError("An explicit gui-preserve-backends or pillager-preserve-economy mode is required")
+    pillager=mode=='pillager-preserve-economy'
     artifacts = Path(artifacts).resolve(strict=True)
     manifest = json.loads((artifacts / 'release-manifest.json').read_text())
     if not re.fullmatch(r'[0-9a-f]{40}', expected_source) or manifest.get('sourceCommit') != expected_source:
@@ -89,6 +92,8 @@ def plan(artifacts, inventory, expected_source):
     if inventory.get('menuPack') is not None:
         _, menu = load_menu(artifacts, expected_source)
         verify_public_menu(inventory['menuPack']['url'], menu)
+    if pillager and not(menu and menu.get('unified')):
+        raise ValueError('Pillager rollout requires its verified unified item/skin pack')
     servers, ids, roots, units = [], set(), set(), set()
     for server in inventory['servers']:
         sid, unit = server['id'], server['serviceUnit']
@@ -114,8 +119,18 @@ def plan(artifacts, inventory, expected_source):
         uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified'))
         if menu and menu.get('unified') and 'dunerealmsgui' not in wanted:
             raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
-        if wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
+        if not pillager and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
+        if pillager:
+            if sid not in {'lobby','arrakis','caladan','giedi_prime','kaitain','sigma_draconis_iv'}:
+                raise ValueError('Pillager rollout requires a reviewed backend identity')
+            if wanted-{'jarvistranslator','duneterrain','dunerealmsgui','dunemenus'} or selected_prerequisites:
+                raise ValueError('Pillager rollout may replace only JARVIS, Arrakis Terrain and identical GUI bytes')
+            if 'duneterrain' in wanted and sid!='arrakis':raise ValueError('Terrain provenance is Arrakis-only')
+            if sid=='lobby' and wanted!={'dunerealmsgui','dunemenus'}:raise ValueError('Lobby receives only pack pins and resource-only menu artwork')
+            if 'dunemenus' not in wanted:raise ValueError('Pillager item cards require the matching resource-only menu artifact')
+            if sid!='lobby' and 'jarvistranslator' not in wanted:raise ValueError('Planet raid rollout requires the reviewed JARVIS artifact')
+            if sid=='arrakis' and 'duneterrain' not in wanted:raise ValueError('Arrakis mining requires its provenance Terrain artifact')
         previous = []
         existing_identities = set()
         existing_paths = {}
@@ -142,15 +157,47 @@ def plan(artifacts, inventory, expected_source):
         retained=[]; abi_result=None
         if uses_menu:
             fixture=json.loads((artifacts/'preserved-backend-abi.json').read_text())
+            if pillager:
+                incoming=next((e for e in chosen if e['name'].casefold()=='jarvistranslator'),None)
+                if incoming is not None and digest(existing_paths['jarvistranslator'])==incoming['sha256']:
+                    fixture['variants'].append({'kind':'jarvis','sha256':incoming['sha256']})
             for plugin_name,kind in (('jarvistranslator','jarvis'),('dunecore','core'),('duneess','ess')):
                 path=existing_paths.get(plugin_name)
                 if path is None:raise ValueError('Verified retained backend is missing: '+plugin_name)
                 sha=digest(path)
                 if not any(row['kind']==kind and row['sha256']==sha for row in fixture['variants']):
                     raise ValueError('Retained backend is not a reviewed live variant: '+plugin_name)
-                retained.append({'filename':path.name,'sha256':sha,'metadata':metadata(path)})
+                if not(pillager and plugin_name in wanted):retained.append({'filename':path.name,'sha256':sha,'metadata':metadata(path)})
             contract=contract_for_actual(existing_paths['jarvistranslator'],existing_paths['dunecore'],fixture)
-            abi_result=verify_backend_abi([entry['source'] for entry in chosen if not entry.get('privatePrerequisite')],contract)
+            frontend=[entry['source'] for entry in chosen if not entry.get('privatePrerequisite') and (not pillager or entry['name'].casefold()=='dunerealmsgui')]
+            if pillager and existing_paths.get('dunemenus'):frontend.append(existing_paths['dunemenus'])
+            abi_result=verify_backend_abi(frontend,contract)
+        if pillager:
+            incoming_gui=next(e for e in chosen if e['name'].casefold()=='dunerealmsgui')
+            if 'dunerealmsgui' not in existing_paths or 'dunemenus' not in existing_paths:raise ValueError('Accepted GUI/Menu runtimes must already exist')
+            incoming_menu=next(e for e in chosen if e['name'].casefold()=='dunemenus')
+            menu_resources=verify_menu_resources(incoming_menu['source'],existing_paths['dunemenus'])
+            verify_accepted_frontends(incoming_menu['source'],incoming_gui['source'],json.loads((artifacts/'pillager-accepted-frontends.json').read_text()))
+            abi_result=dict(abi_result or {},menuResources=menu_resources)
+            if digest(existing_paths['dunerealmsgui'])!=incoming_gui['sha256']:
+                raise ValueError('Pillager release must preserve exact accepted GUI runtime bytes')
+            if sid!='lobby':
+                vendor=existing_paths.get('medievalfactions')
+                if vendor is None:raise ValueError('Reviewed MedievalFactions runtime is required')
+                worldguard=existing_paths.get('worldguard')
+                if worldguard is None:raise ValueError('Reviewed WorldGuard runtime is required')
+                incoming=next(e for e in chosen if e['name'].casefold()=='jarvistranslator')
+                abi_result=dict(abi_result or {},pillager=verify_pillager_abi(incoming['source'],vendor,artifacts,worldguard))
+            if sid=='arrakis':
+                incoming=next(e for e in chosen if e['name'].casefold()=='duneterrain')
+                previous_terrain=existing_paths.get('duneterrain')
+                if previous_terrain is None or digest(previous_terrain) not in {REVIEWED_TERRAIN_SHA256,incoming['sha256']}:
+                    raise ValueError('Arrakis Terrain is not the reviewed retained runtime')
+                abi_result=dict(abi_result or {},terrain=verify_pillager_terrain(incoming['source'],json.loads((artifacts/'retained-arrakis-terrain.json').read_text())))
+            retained_names={r['filename'] for r in retained}
+            for path in plugins.glob('*.jar'):
+                if path.name not in {p['filename'] for p in previous} and path.name not in retained_names:
+                    retained.append({'filename':path.name,'sha256':digest(path),'metadata':metadata(path)})
         configurations = []
         if uses_menu:
             if menu is None:

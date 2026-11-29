@@ -1,5 +1,5 @@
 name: DuneTerrain
-version: 1.0.14-arrakis2
+version: 1.0.15-pillager1
 main: com.example.duneterrain.DuneTerrain
 api-version: '1.21'
 load: STARTUP

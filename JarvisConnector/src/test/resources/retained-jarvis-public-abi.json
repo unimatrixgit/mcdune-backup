@@ -1,0 +1,1858 @@
+{
+  "description": "Union of public JVM interfaces from both installed JARVIS variants; descriptors only, no vendor bytes or private data.",
+  "sources": [
+    {
+      "sha256": "5c632e3db85fc58e55c1917b29916ef1865b3c9eca3e3e70b9131ef44dad1aaf"
+    },
+    {
+      "sha256": "cc6c764f43c4f5d3d2b21ba517ce7a1a709c1887f7c7dc75d5e3fdef1426d8a9"
+    }
+  ],
+  "classes": {
+    "com/dunerealms/jarvis/ActiveQuestMinute": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ArrakisBrewing": {
+      "methods": [
+        [
+          "loaded",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ],
+        [
+          "brewed",
+          "(Lorg/bukkit/event/inventory/BrewEvent;)V"
+        ],
+        [
+          "consumed",
+          "(Lorg/bukkit/event/player/PlayerItemConsumeEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/CraftedFlight": {
+      "methods": [
+        [
+          "loaded",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ],
+        [
+          "prepare",
+          "(Lorg/bukkit/event/inventory/PrepareItemCraftEvent;)V"
+        ],
+        [
+          "craft",
+          "(Lorg/bukkit/event/inventory/CraftItemEvent;)V"
+        ],
+        [
+          "automated",
+          "(Lorg/bukkit/event/block/CrafterCraftEvent;)V"
+        ],
+        [
+          "discovery",
+          "(Lorg/bukkit/event/player/PlayerRecipeDiscoverEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/CraftingGrades$Recipe": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "result",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "ingredients",
+          "()Ljava/util/List;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/CraftingGrades": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/DunemarkCashCheckpoint$Piece": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "serial",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "denomination",
+          "()Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/DunemarkCashCheckpoint$Plan": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "pieces",
+          "()Ljava/util/List;"
+        ],
+        [
+          "minor",
+          "()J"
+        ],
+        [
+          "fingerprint",
+          "()Ljava/lang/String;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/DunemarkCashCheckpoint": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/DunemarkDenomination": {
+      "methods": [
+        [
+          "values",
+          "()[Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "valueOf",
+          "(Ljava/lang/String;)Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "id",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "faceMinor",
+          "()J"
+        ],
+        [
+          "mark",
+          "()I"
+        ],
+        [
+          "rarity",
+          "()Lorg/bukkit/inventory/ItemRarity;"
+        ],
+        [
+          "isCirculating",
+          "()Z"
+        ],
+        [
+          "displayItem",
+          "()Lorg/bukkit/inventory/ItemStack;"
+        ]
+      ],
+      "fields": [
+        [
+          "COIN_001",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_002",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_005",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_010",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_020",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_050",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_1DM",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_2DM",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_5",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_10",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_20",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_50",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_100",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_200",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_500",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_1000",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_5000",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_SILVER",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "COIN_GOLD",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_ZERO_LETO",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ],
+        [
+          "NOTE_ZERO_HOUSE",
+          "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+        ]
+      ]
+    },
+    "com/dunerealms/jarvis/EquipmentLoreStyle$1": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/EquipmentLoreStyle": {
+      "methods": [
+        [
+          "joined",
+          "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+        ],
+        [
+          "left",
+          "(Lorg/bukkit/event/player/PlayerQuitEvent;)V"
+        ],
+        [
+          "pack",
+          "(Lorg/bukkit/event/player/PlayerResourcePackStatusEvent;)V"
+        ],
+        [
+          "held",
+          "(Lorg/bukkit/event/player/PlayerItemHeldEvent;)V"
+        ],
+        [
+          "clicked",
+          "(Lorg/bukkit/event/inventory/InventoryClickEvent;)V"
+        ],
+        [
+          "closed",
+          "(Lorg/bukkit/event/inventory/InventoryCloseEvent;)V"
+        ],
+        [
+          "pickup",
+          "(Lorg/bukkit/event/entity/EntityPickupItemEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/EquipmentRefits": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$CargoReceipt": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "id",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "kind",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "server",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "occurredAt",
+          "()J"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$CargoTask": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "definition",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "item",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "quantity",
+          "()I"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$MeatReceipt": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "id",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "quantity",
+          "()I"
+        ],
+        [
+          "occurredAt",
+          "()J"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$PaidFlight": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "id",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "server",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "occurredAt",
+          "()J"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$Refined": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "id",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "contaminated",
+          "()Z"
+        ],
+        [
+          "occurredAt",
+          "()J"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$StarterReceipt": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "id",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "kind",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "server",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "occurredAt",
+          "()J"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$SupplyReceipt": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "id",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "kind",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "occurredAt",
+          "()J"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$SupplyTask": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "definition",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "kind",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "item",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "amount",
+          "()I"
+        ],
+        [
+          "server",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "role",
+          "()Ljava/lang/String;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory$Work": {
+      "methods": [
+        [
+          "run",
+          "(Ljava/sql/Connection;)Ljava/lang/Object;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ExchangeInventory": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/FactionsAdapter": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/FlightObservations$1": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/FlightObservations": {
+      "methods": [
+        [
+          "pickup",
+          "(Lorg/bukkit/event/entity/EntityPickupItemEvent;)V"
+        ],
+        [
+          "furnace",
+          "(Lorg/bukkit/event/inventory/FurnaceExtractEvent;)V"
+        ],
+        [
+          "craft",
+          "(Lorg/bukkit/event/inventory/CraftItemEvent;)V"
+        ],
+        [
+          "place",
+          "(Lorg/bukkit/event/entity/EntityPlaceEvent;)V"
+        ],
+        [
+          "fill",
+          "(Lorg/bukkit/event/player/PlayerInteractEntityEvent;)V"
+        ],
+        [
+          "shipFrame",
+          "(Lorg/bukkit/event/entity/EntityDamageByEntityEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/GuildTransport": {
+      "methods": [
+        [
+          "join",
+          "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/HQExchangeItem": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/HusbandryObservations": {
+      "methods": [
+        [
+          "craft",
+          "(Lorg/bukkit/event/inventory/CraftItemEvent;)V"
+        ],
+        [
+          "extract",
+          "(Lorg/bukkit/event/inventory/InventoryClickEvent;)V"
+        ],
+        [
+          "pickup",
+          "(Lorg/bukkit/event/entity/EntityPickupItemEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemCardArt": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemDesignPreview": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemLoreCard$Card": {
+      "methods": [
+        [
+          "<init>",
+          "(Ljava/lang/String;Ljava/util/List;)V"
+        ],
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "name",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "lore",
+          "()Ljava/util/List;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemLoreCard$Kind": {
+      "methods": [
+        [
+          "values",
+          "()[Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "valueOf",
+          "(Ljava/lang/String;)Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ]
+      ],
+      "fields": [
+        [
+          "MENU",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "EQUIPMENT",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "KIT",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "COMPONENT",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "CONSUMABLE",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "TICKET",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "CASH",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "RIHLA",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "DEED",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ],
+        [
+          "QUEST",
+          "Lcom/dunerealms/jarvis/ItemLoreCard$Kind;"
+        ]
+      ]
+    },
+    "com/dunerealms/jarvis/ItemLoreCard": {
+      "methods": [
+        [
+          "render",
+          "(Lcom/dunerealms/jarvis/ItemLoreCard$Kind;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Lcom/dunerealms/jarvis/ItemLoreCard$Card;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemMetadataOverlay": {
+      "methods": [
+        [
+          "serverLoaded",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ],
+        [
+          "join",
+          "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+        ],
+        [
+          "open",
+          "(Lorg/bukkit/event/inventory/InventoryOpenEvent;)V"
+        ],
+        [
+          "close",
+          "(Lorg/bukkit/event/inventory/InventoryCloseEvent;)V"
+        ],
+        [
+          "click",
+          "(Lorg/bukkit/event/inventory/InventoryClickEvent;)V"
+        ],
+        [
+          "drag",
+          "(Lorg/bukkit/event/inventory/InventoryDragEvent;)V"
+        ],
+        [
+          "held",
+          "(Lorg/bukkit/event/player/PlayerItemHeldEvent;)V"
+        ],
+        [
+          "spawned",
+          "(Lorg/bukkit/event/entity/ItemSpawnEvent;)V"
+        ],
+        [
+          "loaded",
+          "(Lcom/destroystokyo/paper/event/entity/EntityAddToWorldEvent;)V"
+        ],
+        [
+          "pickup",
+          "(Lorg/bukkit/event/entity/EntityPickupItemEvent;)V"
+        ],
+        [
+          "moved",
+          "(Lorg/bukkit/event/inventory/InventoryMoveItemEvent;)V"
+        ],
+        [
+          "smelt",
+          "(Lorg/bukkit/event/inventory/FurnaceSmeltEvent;)V"
+        ],
+        [
+          "craft",
+          "(Lorg/bukkit/event/inventory/PrepareItemCraftEvent;)V"
+        ],
+        [
+          "stonecut",
+          "(Lio/papermc/paper/event/player/PlayerStonecutterRecipeSelectEvent;)V"
+        ],
+        [
+          "died",
+          "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+        ],
+        [
+          "fish",
+          "(Lorg/bukkit/event/player/PlayerFishEvent;)V"
+        ],
+        [
+          "mined",
+          "(Lorg/bukkit/event/block/BlockDropItemEvent;)V"
+        ],
+        [
+          "loot",
+          "(Lorg/bukkit/event/world/LootGenerateEvent;)V"
+        ],
+        [
+          "campfire",
+          "(Lorg/bukkit/event/block/BlockCookEvent;)V"
+        ],
+        [
+          "smith",
+          "(Lorg/bukkit/event/inventory/PrepareSmithingEvent;)V"
+        ],
+        [
+          "creative",
+          "(Lorg/bukkit/event/inventory/InventoryCreativeEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemMetadataPolicy$Grade": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "quality",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "mark",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "itemClass",
+          "()Ljava/lang/String;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemMetadataPolicy$Template": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "material",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "grade",
+          "()Lcom/dunerealms/jarvis/ItemMetadataPolicy$Grade;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemMetadataPolicy": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemOrigin": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ItemRedeemCommand": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/JarvisTranslator": {
+      "methods": [
+        [
+          "<init>",
+          "()V"
+        ],
+        [
+          "requestWarMuster",
+          "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "warReport",
+          "(Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "refitSnapshot",
+          "(Lorg/bukkit/entity/Player;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "refitEquipment",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)Z"
+        ],
+        [
+          "starterNpc",
+          "(Lorg/bukkit/entity/Player;)Ljava/util/UUID;"
+        ],
+        [
+          "questCharacterNpc",
+          "(Lorg/bukkit/entity/Player;Ljava/lang/String;)Ljava/util/UUID;"
+        ],
+        [
+          "requestPoliticalDecisions",
+          "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "starterKit",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "husbandryTurnin",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "polSupplyTurnin",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "polCargo",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "refinerNpc",
+          "(Lorg/bukkit/entity/Player;)Ljava/util/UUID;"
+        ],
+        [
+          "refineSpice",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "compressedSpice",
+          "(Lorg/bukkit/inventory/ItemStack;)Lorg/bukkit/inventory/ItemStack;"
+        ],
+        [
+          "markCreatedItem",
+          "(Lorg/bukkit/inventory/ItemStack;)V"
+        ],
+        [
+          "spiceCount",
+          "(Lorg/bukkit/entity/Player;)I"
+        ],
+        [
+          "spiceCount",
+          "(Lorg/bukkit/entity/Player;Ljava/lang/String;)I"
+        ],
+        [
+          "sellSpice",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "spiceReceipts",
+          "(Lorg/bukkit/entity/Player;)Ljava/util/List;"
+        ],
+        [
+          "requestSpice",
+          "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "recoverPaidFlight",
+          "(Lorg/bukkit/entity/Player;)V"
+        ],
+        [
+          "refreshKits",
+          "(Lorg/bukkit/entity/Player;)V"
+        ],
+        [
+          "houseMentorIntroduction",
+          "(Lorg/bukkit/entity/Player;Ljava/lang/String;)V"
+        ],
+        [
+          "smugglerIntroduction",
+          "(Lorg/bukkit/entity/Player;)V"
+        ],
+        [
+          "recordSmugglerDelivery",
+          "(Lorg/bukkit/entity/Player;Ljava/util/UUID;Ljava/lang/String;IIZLjava/util/UUID;Ljava/util/UUID;J)V"
+        ],
+        [
+          "recordBountyActivity",
+          "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/util/UUID;J)V"
+        ],
+        [
+          "recordFaunaActivity",
+          "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/lang/String;Lorg/bukkit/entity/LivingEntity;)V"
+        ],
+        [
+          "recordHusbandryActivity",
+          "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/util/UUID;I)Z"
+        ],
+        [
+          "citizenIntroduction",
+          "(Lorg/bukkit/entity/Player;)V"
+        ],
+        [
+          "requestExchange",
+          "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "exchangeIcon",
+          "(Lcom/google/gson/JsonObject;)Lorg/bukkit/inventory/ItemStack;"
+        ],
+        [
+          "exchangePublish",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Ljava/util/UUID;Lorg/bukkit/inventory/ItemStack;IIJ)J"
+        ],
+        [
+          "exchangeCancel",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Ljava/util/UUID;J)I"
+        ],
+        [
+          "exchangeDeliver",
+          "(Lorg/bukkit/entity/Player;)I"
+        ],
+        [
+          "rihlaDepositPieces",
+          "(Lorg/bukkit/entity/Player;Ljava/util/List;)Lcom/google/gson/JsonArray;"
+        ],
+        [
+          "checkpointRihlaCash",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "requestRihla",
+          "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "requestGuild",
+          "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "returnGuild",
+          "(Lorg/bukkit/entity/Player;)V"
+        ],
+        [
+          "dispatchGuild",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "returnSmuggler",
+          "(Lorg/bukkit/entity/Player;)V"
+        ],
+        [
+          "requestHome",
+          "(Ljava/util/UUID;Ljava/lang/String;)Ljava/lang/String;"
+        ],
+        [
+          "onEnable",
+          "()V"
+        ],
+        [
+          "research",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+        ],
+        [
+          "requestQuests",
+          "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "requestItemPreview",
+          "(Ljava/util/UUID;Ljava/util/UUID;I)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "buildItemPreview",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Z)Lorg/bukkit/inventory/ItemStack;"
+        ],
+        [
+          "requestHouse",
+          "(Ljava/util/UUID;Ljava/lang/String;ILjava/util/UUID;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "legacyNotice",
+          "(Lorg/bukkit/event/server/BroadcastMessageEvent;)V"
+        ],
+        [
+          "nativeCommand",
+          "(Lorg/bukkit/event/player/PlayerCommandPreprocessEvent;)V"
+        ],
+        [
+          "worldOnline",
+          "(Ljava/lang/String;)Z"
+        ],
+        [
+          "menuItem",
+          "(Lorg/bukkit/entity/Player;)Lorg/bukkit/inventory/ItemStack;"
+        ],
+        [
+          "announceItemInventory",
+          "(Lorg/bukkit/entity/Player;Lorg/bukkit/inventory/ItemStack;I)V"
+        ],
+        [
+          "formatItemLore",
+          "(Lorg/bukkit/inventory/ItemStack;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Lorg/bukkit/inventory/ItemStack;"
+        ],
+        [
+          "requestOrganisations",
+          "(Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "requestOrganisationBranding",
+          "(Ljava/util/UUID;Ljava/lang/String;Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+        ],
+        [
+          "organisationAction",
+          "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)Ljava/util/concurrent/CompletableFuture;"
+        ],
+        [
+          "registerNativeAction",
+          "(Ljava/lang/String;Ljava/lang/String;Lcom/dunerealms/jarvis/NativeActions$KeyResolver;)V"
+        ],
+        [
+          "registerPluginKey",
+          "(Lcom/dunerealms/jarvis/PluginKey;Lcom/dunerealms/jarvis/NativeActions$FieldResolver;)V"
+        ],
+        [
+          "executeKey",
+          "(Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;"
+        ],
+        [
+          "onDisable",
+          "()V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/LegacyNoticePolicy": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/LorePanels": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeActions$Binding": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "command",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "resolver",
+          "()Lcom/dunerealms/jarvis/NativeActions$KeyResolver;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeActions$FieldResolver": {
+      "methods": [
+        [
+          "resolve",
+          "(Ljava/util/UUID;Ljava/lang/String;)Lcom/dunerealms/jarvis/NativeActions$VerifiedFields;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeActions$KeyResolver": {
+      "methods": [
+        [
+          "resolve",
+          "(Ljava/util/UUID;Ljava/lang/String;)Lcom/dunerealms/jarvis/NativeActions$Verified;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeActions$Result": {
+      "methods": [
+        [
+          "values",
+          "()[Lcom/dunerealms/jarvis/NativeActions$Result;"
+        ],
+        [
+          "valueOf",
+          "(Ljava/lang/String;)Lcom/dunerealms/jarvis/NativeActions$Result;"
+        ]
+      ],
+      "fields": [
+        [
+          "COMPLETED",
+          "Lcom/dunerealms/jarvis/NativeActions$Result;"
+        ],
+        [
+          "REJECTED",
+          "Lcom/dunerealms/jarvis/NativeActions$Result;"
+        ],
+        [
+          "UNAVAILABLE",
+          "Lcom/dunerealms/jarvis/NativeActions$Result;"
+        ],
+        [
+          "FAILED",
+          "Lcom/dunerealms/jarvis/NativeActions$Result;"
+        ],
+        [
+          "PARTIAL",
+          "Lcom/dunerealms/jarvis/NativeActions$Result;"
+        ]
+      ]
+    },
+    "com/dunerealms/jarvis/NativeActions$Verified": {
+      "methods": [
+        [
+          "<init>",
+          "(Ljava/util/UUID;Ljava/util/List;)V"
+        ],
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "actor",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "arguments",
+          "()Ljava/util/List;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeActions$VerifiedFields": {
+      "methods": [
+        [
+          "<init>",
+          "(Ljava/util/UUID;Ljava/util/Map;)V"
+        ],
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "actor",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "fields",
+          "()Ljava/util/Map;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeActions": {
+      "methods": [
+        [
+          "close",
+          "()V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeCommandPolicy": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeHomes": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeKeyWorker": {
+      "methods": [
+        [
+          "close",
+          "()V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeKitGrant": {
+      "methods": [
+        [
+          "joined",
+          "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+        ],
+        [
+          "closed",
+          "(Lorg/bukkit/event/inventory/InventoryCloseEvent;)V"
+        ],
+        [
+          "left",
+          "(Lorg/bukkit/event/player/PlayerQuitEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeProjectionScope": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeReflection": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NativeWorldGuard": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/NetherAccess": {
+      "methods": [
+        [
+          "player",
+          "(Lorg/bukkit/event/player/PlayerPortalEvent;)V"
+        ],
+        [
+          "entity",
+          "(Lorg/bukkit/event/entity/EntityPortalEvent;)V"
+        ],
+        [
+          "create",
+          "(Lorg/bukkit/event/world/PortalCreateEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/OrganisationHomeNpcs": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/OrganisationTransport": {
+      "methods": [
+        [
+          "join",
+          "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/PlanetItemArtwork": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/PluginKey$Field": {
+      "methods": [
+        [
+          "values",
+          "()[Lcom/dunerealms/jarvis/PluginKey$Field;"
+        ],
+        [
+          "valueOf",
+          "(Ljava/lang/String;)Lcom/dunerealms/jarvis/PluginKey$Field;"
+        ]
+      ],
+      "fields": [
+        [
+          "UUID",
+          "Lcom/dunerealms/jarvis/PluginKey$Field;"
+        ],
+        [
+          "NAME",
+          "Lcom/dunerealms/jarvis/PluginKey$Field;"
+        ],
+        [
+          "NON_NEGATIVE_NUMBER",
+          "Lcom/dunerealms/jarvis/PluginKey$Field;"
+        ]
+      ]
+    },
+    "com/dunerealms/jarvis/PluginKey": {
+      "methods": [
+        [
+          "<init>",
+          "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;)V"
+        ],
+        [
+          "arguments",
+          "(Ljava/util/Map;)Ljava/util/List;"
+        ],
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "action",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "plugin",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "version",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "command",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "fields",
+          "()Ljava/util/Map;"
+        ],
+        [
+          "steps",
+          "()Ljava/util/List;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/QuestObservations$Harvest": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "event",
+          "()Lorg/bukkit/event/block/BlockBreakEvent;"
+        ],
+        [
+          "drops",
+          "()Ljava/util/List;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/QuestObservations": {
+      "methods": [
+        [
+          "beginHarvest",
+          "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+        ],
+        [
+          "spiceProduced",
+          "(Lorg/bukkit/event/entity/ItemSpawnEvent;)V"
+        ],
+        [
+          "finishHarvest",
+          "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+        ],
+        [
+          "move",
+          "(Lorg/bukkit/event/player/PlayerMoveEvent;)V"
+        ],
+        [
+          "damage",
+          "(Lorg/bukkit/event/player/PlayerItemDamageEvent;)V"
+        ],
+        [
+          "quit",
+          "(Lorg/bukkit/event/player/PlayerQuitEvent;)V"
+        ],
+        [
+          "close",
+          "()V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/RefitItemArtwork": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/ReputationPower": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/SharedGameApi": {
+      "methods": [
+        [
+          "close",
+          "()V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/SpiceBlocks": {
+      "methods": [
+        [
+          "loaded",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ],
+        [
+          "prepare",
+          "(Lorg/bukkit/event/inventory/PrepareItemCraftEvent;)V"
+        ],
+        [
+          "craft",
+          "(Lorg/bukkit/event/inventory/CraftItemEvent;)V"
+        ],
+        [
+          "crafter",
+          "(Lorg/bukkit/event/block/CrafterCraftEvent;)V"
+        ],
+        [
+          "placed",
+          "(Lorg/bukkit/event/block/BlockPlaceEvent;)V"
+        ],
+        [
+          "drops",
+          "(Lorg/bukkit/event/block/BlockDropItemEvent;)V"
+        ],
+        [
+          "creative",
+          "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+        ],
+        [
+          "burn",
+          "(Lorg/bukkit/event/block/BlockBurnEvent;)V"
+        ],
+        [
+          "explosion",
+          "(Lorg/bukkit/event/block/BlockExplodeEvent;)V"
+        ],
+        [
+          "entityExplosion",
+          "(Lorg/bukkit/event/entity/EntityExplodeEvent;)V"
+        ],
+        [
+          "extend",
+          "(Lorg/bukkit/event/block/BlockPistonExtendEvent;)V"
+        ],
+        [
+          "retract",
+          "(Lorg/bukkit/event/block/BlockPistonRetractEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/SpiceRefiner": {
+      "methods": [
+        [
+          "join",
+          "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/StarterKitFlow": {
+      "methods": [
+        [
+          "join",
+          "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/SurvivalFoodRecipes": {
+      "methods": [
+        [
+          "loaded",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ],
+        [
+          "prepare",
+          "(Lorg/bukkit/event/inventory/PrepareItemCraftEvent;)V"
+        ],
+        [
+          "craft",
+          "(Lorg/bukkit/event/inventory/CraftItemEvent;)V"
+        ],
+        [
+          "automated",
+          "(Lorg/bukkit/event/block/CrafterCraftEvent;)V"
+        ],
+        [
+          "waterOrigin",
+          "(Lorg/bukkit/event/player/PlayerBucketFillEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/TerrainAuthority": {
+      "methods": [
+        [
+          "loaded",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ],
+        [
+          "enabled",
+          "(Lorg/bukkit/event/server/PluginEnableEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/TownyAdapter": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WarCampaignWorker$Original": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "entry",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "team",
+          "()Ljava/lang/String;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WarCampaignWorker": {
+      "methods": [
+        [
+          "damage",
+          "(Lorg/bukkit/event/entity/EntityDamageByEntityEvent;)V"
+        ],
+        [
+          "participation",
+          "(Lorg/bukkit/event/entity/EntityDamageByEntityEvent;)V"
+        ],
+        [
+          "fire",
+          "(Lorg/bukkit/event/entity/EntityCombustByEntityEvent;)V"
+        ],
+        [
+          "splash",
+          "(Lorg/bukkit/event/entity/PotionSplashEvent;)V"
+        ],
+        [
+          "cloud",
+          "(Lorg/bukkit/event/entity/AreaEffectCloudApplyEvent;)V"
+        ],
+        [
+          "joined",
+          "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+        ],
+        [
+          "left",
+          "(Lorg/bukkit/event/player/PlayerQuitEvent;)V"
+        ],
+        [
+          "close",
+          "()V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WarCombatPolicy$Decision": {
+      "methods": [
+        [
+          "values",
+          "()[Lcom/dunerealms/jarvis/WarCombatPolicy$Decision;"
+        ],
+        [
+          "valueOf",
+          "(Ljava/lang/String;)Lcom/dunerealms/jarvis/WarCombatPolicy$Decision;"
+        ]
+      ],
+      "fields": [
+        [
+          "DEFAULT",
+          "Lcom/dunerealms/jarvis/WarCombatPolicy$Decision;"
+        ],
+        [
+          "DENY",
+          "Lcom/dunerealms/jarvis/WarCombatPolicy$Decision;"
+        ],
+        [
+          "ALLOW",
+          "Lcom/dunerealms/jarvis/WarCombatPolicy$Decision;"
+        ]
+      ]
+    },
+    "com/dunerealms/jarvis/WarCombatPolicy$Member": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "campaign",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "side",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "leaseUntil",
+          "()J"
+        ],
+        [
+          "worlds",
+          "()Ljava/util/Set;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WarCombatPolicy": {
+      "methods": [],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WarObjectives$Marker": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "campaign",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "province",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "entities",
+          "()Ljava/util/List;"
+        ],
+        [
+          "hitbox",
+          "()Ljava/util/UUID;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WarObjectives": {
+      "methods": [
+        [
+          "interact",
+          "(Lorg/bukkit/event/player/PlayerInteractEntityEvent;)V"
+        ],
+        [
+          "loaded",
+          "(Lorg/bukkit/event/world/ChunkLoadEvent;)V"
+        ],
+        [
+          "close",
+          "()V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WeirdingModule": {
+      "methods": [
+        [
+          "use",
+          "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+        ],
+        [
+          "hatch",
+          "(Lorg/bukkit/event/player/PlayerEggThrowEvent;)V"
+        ],
+        [
+          "hit",
+          "(Lorg/bukkit/event/entity/ProjectileHitEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WoodcuttingSupport": {
+      "methods": [
+        [
+          "loaded",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dunerealms/jarvis/WorldDefaults": {
+      "methods": [
+        [
+          "world",
+          "(Lorg/bukkit/event/world/WorldLoadEvent;)V"
+        ],
+        [
+          "server",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ]
+      ],
+      "fields": []
+    }
+  }
+}
