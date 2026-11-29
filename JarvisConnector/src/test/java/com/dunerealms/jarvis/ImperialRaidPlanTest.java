@@ -57,4 +57,20 @@ class ImperialRaidPlanTest {
   assertEquals(ImperialRaidPlan.Verdict.ORDERER_COOLDOWN,copy.check(s,"a","c",true,3,T+10));
   assertEquals("1m 30s",ImperialRaidPlan.format(90_000));
  }
+ @Test void aRaidedClanMayRetaliateOnceWithoutCooldownAndItGrantsNothingBack(){
+  var l=new ImperialRaidPlan.Ledger();l.accept(s,"a","b",T);l.finish("b");
+  // b is raided; b's own cooldown is untouched but it may hit a at once, only a.
+  assertEquals(ImperialRaidPlan.Verdict.OK,l.check(s,"b","a",true,3,T+1000));
+  assertEquals(ImperialRaidPlan.Verdict.OK,l.check(s,"b","c",true,3,T+1000)); // no cooldown yet anyway
+  l.accept(s,"b","a",T+1000);l.finish("a");
+  assertFalse(l.hasRevenge("a","b",T+2000)); // retaliation grants no revenge back
+  assertFalse(l.hasRevenge("b","a",T+2000)); // and is used up
+ }
+ @Test void retaliationBypassesAnOrdererCooldownButExpires(){
+  var l=new ImperialRaidPlan.Ledger();l.accept(s,"b","c",T+5000);l.finish("c");   // b is on cooldown
+  l.accept(s,"a","b",T+10);l.finish("b");                                        // b is raided by a
+  assertEquals(ImperialRaidPlan.Verdict.OK,l.check(s,"b","a",true,3,T+20));       // revenge skips b's cooldown
+  assertEquals(ImperialRaidPlan.Verdict.ORDERER_COOLDOWN,l.check(s,"b","d",true,3,T+20)); // not against others
+  assertEquals(ImperialRaidPlan.Verdict.ORDERER_COOLDOWN,l.check(s,"b","a",true,3,T+10+ImperialRaidPlan.Ledger.REVENGE_MS+1));
+ }
 }

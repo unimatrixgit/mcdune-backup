@@ -19,17 +19,25 @@ final class ImperialRaidPlan {
  static final class Ledger{
   private final Map<String,Long> ordered=new HashMap<>(),raided=new HashMap<>();
   private final Map<String,Long> activeUntil=new HashMap<>();
+  /** Retaliation right: a raided clan may raid its raider back, once, without its own cooldown. */
+  private final Map<String,String> revengeAgainst=new HashMap<>();private final Map<String,Long> revengeUntil=new HashMap<>();
+  static final long REVENGE_MS=24*3_600_000L;
+  boolean hasRevenge(String orderer,String target,long now){return target.equals(revengeAgainst.get(orderer))&&revengeUntil.getOrDefault(orderer,0L)>now;}
   Verdict check(Settings s,String orderer,String target,boolean targetHasHome,int defendersOnline,long now){
    if(orderer.equals(target))return Verdict.SAME_CLAN;
    if(!targetHasHome)return Verdict.NO_TARGET_HOME;
    if(activeUntil.getOrDefault(target,0L)>now)return Verdict.RAID_ALREADY_ACTIVE;
-   if(now-ordered.getOrDefault(orderer,Long.MIN_VALUE/2)<s.ordererCooldownMs())return Verdict.ORDERER_COOLDOWN;
+   if(!hasRevenge(orderer,target,now)&&now-ordered.getOrDefault(orderer,Long.MIN_VALUE/2)<s.ordererCooldownMs())return Verdict.ORDERER_COOLDOWN;
    if(now-raided.getOrDefault(target,Long.MIN_VALUE/2)<s.targetCooldownMs())return Verdict.TARGET_PROTECTED;
    if(defendersOnline<s.minDefendersOnline())return Verdict.TOO_FEW_DEFENDERS;
    return Verdict.OK;
   }
   /** Records an accepted order. The raid occupies the target from the order until it ends. */
-  void accept(Settings s,String orderer,String target,long now){ordered.put(orderer,now);raided.put(target,now);activeUntil.put(target,now+s.noticeMs()+s.durationMs());}
+  void accept(Settings s,String orderer,String target,long now){
+   boolean retaliation=hasRevenge(orderer,target,now);
+   if(retaliation){revengeAgainst.remove(orderer);revengeUntil.remove(orderer);}
+   else{revengeAgainst.put(target,orderer);revengeUntil.put(target,now+REVENGE_MS);ordered.put(orderer,now);}
+   raided.put(target,now);activeUntil.put(target,now+s.noticeMs()+s.durationMs());}
   void finish(String target){activeUntil.remove(target);}
   long ordererCooldownLeft(Settings s,String orderer,long now){return Math.max(0,s.ordererCooldownMs()-(now-ordered.getOrDefault(orderer,Long.MIN_VALUE/2)));}
   long targetCooldownLeft(Settings s,String target,long now){return Math.max(0,s.targetCooldownMs()-(now-raided.getOrDefault(target,Long.MIN_VALUE/2)));}

@@ -13,6 +13,7 @@ ends after the duration (default 15 min), when the party is down, or 20 s after 
 ## Rules
 * Raiders never target or hurt members of the ordering clan (target + damage events, incl. crossbow bolts).
 * Raiders only target players; no block changes or explosion damage.
+* A clan that was raided may raid its raider back once within 24 h without its own cooldown (a retaliation grants nothing back).
 * Per-ordering-clan cooldown (24 h), per-target protection (6 h), one raid per target at a time,
   optional minimum defenders online, party size = base + defenders online, capped.
 * Cooldowns persist in `imperial-raids.yml`; raiders are non-persistent and vanish on restart.
