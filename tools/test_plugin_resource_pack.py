@@ -9,6 +9,27 @@ import plugin_resource_pack as pack
 
 PNG=b'\x89PNG\r\n\x1a\n'+b'\0'*16
 class DependencyTests(unittest.TestCase):
+ def test_native_empty_air_builtin_is_not_a_general_missing_texture_bypass(self):
+  key='assets/minecraft/models/block/air.json';obj={'textures':{'particle':'minecraft:missingno'}}
+  pack.Closure({key:pack.encoded(obj)},{}).model(key)
+  with self.assertRaises(ValueError):pack.Closure({'assets/test/models/air.json':pack.encoded(obj)},{}).validate()
+  obj['elements']=[{'faces':{'north':{'texture':'#particle'}}}]
+  with self.assertRaises(ValueError):pack.Closure({key:pack.encoded(obj)},{}).model(key)
+ def test_zero_area_faces_do_not_require_invisible_texture_but_visible_faces_do(self):
+  key='assets/test/models/plane.json';obj={'elements':[{'from':[0,0,8],'to':[16,16,8],'faces':{'east':{'texture':'#missing'}}}]}
+  pack.Closure({key:pack.encoded(obj)},{}).validate()
+  obj['elements'][0]['faces']={'north':{'texture':'#missing'}}
+  with self.assertRaisesRegex(ValueError,'Unresolved'):pack.Closure({key:pack.encoded(obj)},{}).validate()
+ def test_imported_templates_are_checked_in_bound_child_context(self):
+  files={'assets/test/models/template.json':pack.encoded({'elements':[{'faces':{'north':{'texture':'#all'}}}]}),'assets/test/models/child.json':pack.encoded({'parent':'test:template','textures':{'all':'test:real'}}),'assets/test/textures/real.png':PNG}
+  pack.Closure(files,{}).validate()
+  files['assets/test/models/child.json']=pack.encoded({'parent':'test:template'})
+  with self.assertRaisesRegex(ValueError,'Unresolved'):pack.Closure(files,{}).validate()
+ def test_native_bare_face_slot_requires_an_existing_bound_texture(self):
+  key='assets/test/models/solid.json';obj={'textures':{'all':'test:real'},'elements':[{'faces':{'north':{'texture':'all'}}}]}
+  pack.Closure({key:pack.encoded(obj),'assets/test/textures/real.png':PNG},{}).validate()
+  del obj['textures']['all']
+  with self.assertRaises(ValueError):pack.Closure({key:pack.encoded(obj)},{}).validate()
  def test_item_display_entity_model_requires_an_explicit_item_atlas_sprite(self):
   files={'assets/test/items/entity/animal.json':pack.encoded({'model':{'type':'minecraft:model','model':'test:entity/animal'}}),
    'assets/test/models/entity/animal.json':pack.encoded({'textures':{'fur':'test:entity/animal','particle':'#fur'}}),
@@ -51,7 +72,23 @@ class CompletePackTests(unittest.TestCase):
     baseline=json.loads((owner/'baseline-02e.json').read_text(encoding='utf-8'))['entries']
     changes={r['path']:r['sha256'] for r in json.loads((owner/'inputs.json').read_text(encoding='utf-8'))['entries']}
     self.assertEqual(len(changes),654)
-    self.assertEqual(set(files),set(baseline))
+    excal=pack.ROOT/'network/resource-pack/excalibur/inputs.json'
+    if excal.is_file():
+     additions=json.loads(excal.read_text(encoding='utf-8'))['entries'];changes.update({r['path']:r['sha256'] for r in additions})
+     import plugin_vanilla_art as art_compat
+     import urllib.request
+     compatibility=art_compat.compatibility_inputs()[1]['client']
+     cache=pack.ROOT/'build/resourcepack-cache/minecraft-26.2-client.jar'
+     if not cache.exists():
+      with urllib.request.urlopen(compatibility['url'],timeout=60) as response:cache.write_bytes(response.read())
+     self.assertEqual(hashlib.sha1(cache.read_bytes()).hexdigest(),compatibility['sha1'])
+     older={k:v for k,v in pack.read_zip(cache).items() if k.startswith('assets/')}
+     custom={k:v for k,v in files.items() if k.startswith('assets/dunerealms/')}
+     pack.Closure(custom,dict(older,**files)).validate()
+     pack.validate_block_layer(files,older,[r['path'] for r in additions])
+
+     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'})
+    else:self.assertEqual(set(files),set(baseline))
     for key,expected in baseline.items():
      if key!='pack.mcmeta':self.assertEqual(hashlib.sha256(files[key]).hexdigest(),changes.get(key,expected),key)
 

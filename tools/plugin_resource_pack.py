@@ -72,13 +72,20 @@ class Closure:
                 name=ref[1:]
                 if name in seen or name not in textures: raise ValueError('Unresolved model texture variable: '+key+' '+ref)
                 return resolve(textures[name],seen+(name,))
+            if key=='assets/minecraft/models/block/air.json' and ref in ('missingno','minecraft:missingno') and not elements:return ref
             target=path_for(ref,'textures','.png')
             if target not in self.files: raise ValueError('Missing texture: '+target+' in '+key)
             png=self.files[target]
             if not png.startswith(b'\x89PNG\r\n\x1a\n') or len(png)<24: raise ValueError('Invalid PNG: '+target)
             return ref
         for ref in textures.values(): resolve(ref)
-        for ref in strings_named(elements,'texture'): resolve(ref)
+        for element in elements:
+            span=[abs(b-a) for a,b in zip(element.get('from',[0,0,0]),element.get('to',[16,16,16]))]
+            for side,face in element.get('faces',{}).items():
+                axes={'north':(0,1),'south':(0,1),'east':(1,2),'west':(1,2),'up':(0,2),'down':(0,2)}.get(side)
+                if axes and span[axes[0]]*span[axes[1]]==0:continue
+                if 'texture' in face:
+                    ref=face['texture'];resolve('#'+ref if isinstance(ref,str) and ref in textures else ref)
         return textures,elements
     def font(self,key,chain=()):
         if key in chain: raise ValueError('Font reference cycle: '+key)
@@ -92,12 +99,13 @@ class Closure:
                 if kind=='bitmap' and not self.files[target].startswith(b'\x89PNG\r\n\x1a\n'): raise ValueError('Invalid font bitmap: '+target)
     def validate(self):
         counts={'models':0,'fonts':0,'items':0,'blockstates':0}
+        parents={path_for(parent,'models') for key,payload in self.files.items() if '/models/' in key and key.endswith('.json') for parent in [json.loads(payload).get('parent')] if parent and not parent.split(':')[-1].startswith('builtin/')}
         for key,payload in self.pack.items():
             if key.startswith('assets/') and not re.fullmatch(r'assets/[a-z0-9_./-]+',key): raise ValueError('Invalid asset path: '+key)
             if key.endswith('.png') and not payload.startswith(b'\x89PNG\r\n\x1a\n'): raise ValueError('Invalid PNG: '+key)
             if not key.endswith('.json'): continue
             value=json.loads(payload)
-            if '/models/' in key: self.model(key); counts['models']+=1
+            if '/models/' in key: self.model(key,('__template__',) if key in parents else ()); counts['models']+=1
             elif '/font/' in key: self.font(key); counts['fonts']+=1
             elif '/items/' in key or '/blockstates/' in key:
                 for ref in strings_named(value,'model'): self.model(path_for(ref,'models'))
@@ -151,7 +159,7 @@ def required_item_sprites(files, vanilla):
         if '/items/' not in key or not key.endswith('.json'): continue
         definition=json.loads(payload)
         for model in [*strings_named(definition,'model'), *strings_named(definition,'base')]:
-            textures,_=audit.model(path_for(model,'models'))
+            textures,elements=audit.model(path_for(model,'models'))
             for ref in textures.values():
                 if isinstance(ref,dict):ref=ref['sprite']
                 if not ref.startswith('#'):
@@ -167,6 +175,37 @@ def validate_item_atlas(files, vanilla):
     if missing:raise ValueError('Item atlas missing custom sprites: '+', '.join(sorted(missing)))
 
 
+def validate_block_layer(files, vanilla, paths):
+    atlas=json.loads(vanilla['assets/minecraft/atlases/blocks.json'])
+    if not any(s.get('type') in ('directory','minecraft:directory') and s.get('source')=='block' and s.get('prefix')=='block/' for s in atlas['sources']):raise ValueError('Native block sprite directory contract changed')
+    audit=Closure(files,vanilla);states=0;references=0
+    for key,payload in audit.files.items():
+        if '/blockstates/' in key and key.endswith('.json') and key in vanilla:
+            for model in strings_named(json.loads(payload),'model'):audit.model(path_for(model,'models'))
+    for key in paths:
+        if not key.startswith('assets/minecraft/blockstates/') or key not in vanilla:continue
+        states+=1
+        for model in strings_named(json.loads(files[key]),'model'):
+            textures,elements=audit.model(path_for(model,'models'))
+            for ref in textures.values():
+                if isinstance(ref,dict):ref=ref['sprite']
+                if ref.startswith('#'):continue
+                ns,leaf=resource(ref)
+                if ns=='minecraft' and leaf=='missingno' and not elements:continue
+                if ns!='minecraft' or not leaf.startswith('block/'):raise ValueError('Block sprite outside reviewed native atlas: '+ref)
+                target=path_for(ref,'textures','.png')
+                if target not in audit.files:raise ValueError('Missing block sprite: '+ref)
+                references+=1
+    entity_sprites=0
+    native_sources=[source for key,payload in vanilla.items() if key.startswith('assets/minecraft/atlases/') and key.endswith('.json') for source in json.loads(payload).get('sources',[])]
+    for key in paths:
+        if not key.startswith('assets/minecraft/textures/entity/') or not key.endswith('.png'):continue
+        leaf=key[len('assets/minecraft/textures/'):-4]
+        covered=any((source.get('type','').split(':')[-1]=='directory' and leaf.startswith(source.get('source','')+'/') and source.get('prefix')==source.get('source')+'/') or (source.get('type','').split(':')[-1]=='single' and tuple(resource(source.get('resource','')))==('minecraft',leaf)) for source in native_sources)
+        if not covered:raise ValueError('Block-entity sprite lacks a native atlas source: '+key)
+        entity_sprites+=1
+    return {'blockstates':states,'resolvedSpriteReferences':references,'blockEntitySprites':entity_sprites,'atlas':'native atlas sources; no atlas overrides'}
+
 def build(output, source_commit, vanilla, source_root=SOURCE):
     if not re.fullmatch('[a-f0-9]{40}',source_commit):raise ValueError('Exact source SHA required')
     lock=json.loads((source_root/'inputs.lock.json').read_text(encoding='utf-8'))
@@ -177,8 +216,15 @@ def build(output, source_commit, vanilla, source_root=SOURCE):
         expected={r['path']:r['sha256'] for r in approved}
         actual={p.relative_to(owner_root/'overlay').as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (owner_root/'overlay').rglob('*') if p.is_file()}
         if actual!=expected or any(not n.startswith('assets/minecraft/textures/item/') or '..' in Path(n).parts or not n.endswith(('.png','.png.mcmeta')) for n in actual):raise ValueError('Owner item overlay differs from its reviewed boundary')
+    excal=ROOT/'network/resource-pack/excalibur'
+    if (excal/'inputs.json').is_file():
+        approved=json.loads((excal/'inputs.json').read_text(encoding='utf-8'))['entries']
+        expected={r['path']:r['sha256'] for r in approved}
+        actual={p.relative_to(excal/'overlay').as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (excal/'overlay').rglob('*') if p.is_file()}
+        if actual!=expected or any(not n.startswith(('assets/minecraft/textures/block/','assets/minecraft/models/block/','assets/minecraft/blockstates/','assets/minecraft/textures/entity/chest/','assets/minecraft/textures/entity/bed/','assets/minecraft/textures/entity/signs/','assets/minecraft/textures/entity/bell/','assets/minecraft/textures/entity/conduit/','assets/minecraft/textures/entity/decorated_pot/','assets/minecraft/textures/entity/enchantment/')) or '..' in Path(n).parts for n in actual):raise ValueError('Excalibur block layer differs from reviewed bytes/scope')
+        if set(actual)&plugin_vanilla_art.PROTECTED:raise ValueError('Excalibur replaces protected spice artwork')
     replacements=[]
-    for directory in (ROOT/'network/resource-pack/owner-items/overlay',source_root/'legacy',ROOT/'network/resource-pack/shared',source_root/'overlay'):
+    for directory in (ROOT/'network/resource-pack/excalibur/overlay',ROOT/'network/resource-pack/owner-items/overlay',source_root/'legacy',ROOT/'network/resource-pack/shared',source_root/'overlay'):
         for path in sorted(directory.rglob('*')):
             if path.is_file():
                 key=path.relative_to(directory).as_posix();payload=path.read_bytes()
@@ -199,8 +245,11 @@ def build(output, source_commit, vanilla, source_root=SOURCE):
     meta=json.loads(transport['pack.mcmeta']);meta['pack']={'description':'DuneRealms | One central network resource pack','min_format':88,'max_format':97}
     files['pack.mcmeta']=encoded(meta)
     files['CREDITS-DuneRealms.txt']=b'DuneRealms central artwork: owner-supplied procedural source and assets. Vanilla material layer extends that generator, retaining Minecraft/Mojang silhouettes and UV relief where noted; futuristic ore/metal icons and masonry/furniture materials by DuneRealms. Existing custom card atlases, legacy custom item/entity artwork and MCGUI transport preserved. No Xeindom/XAE assets.\n'
+    if (excal/'inputs.json').is_file():
+        files['CREDITS-Excalibur.txt']=(excal/'CREATOR-LICENSE.txt').read_bytes()+b'\nOfficial project: https://www.planetminecraft.com/texture-pack/excalibur/\nBlock-only network integration: Owner attested permission to merge on2026-11-29. Original licence retained; no general derivative permission claimed.\n'
     counts=Closure(files,vanilla).validate()
     validate_item_atlas(files,vanilla)
+    if (excal/'inputs.json').is_file():counts['excalibur']=validate_block_layer(files,vanilla,[r['path'] for r in approved])
     vanilla_art['itemCatalog']=vanilla_catalog(files,vanilla)
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as zipout:
