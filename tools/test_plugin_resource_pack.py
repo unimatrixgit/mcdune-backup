@@ -87,7 +87,10 @@ class CompletePackTests(unittest.TestCase):
      pack.Closure(custom,dict(older,**files)).validate()
      pack.validate_block_layer(files,older,[r['path'] for r in additions])
 
-     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'})
+     native_items={f'assets/dunerealms/{kind}/{item}.{extension}'
+      for item in ('crysknife','maker_tooth')
+      for kind,extension in (('items','json'),('models/item','json'),('textures/item','png'))}
+     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'}|native_items)
     else:self.assertEqual(set(files),set(baseline))
     for key,expected in baseline.items():
      if key!='pack.mcmeta':self.assertEqual(hashlib.sha256(files[key]).hexdigest(),changes.get(key,expected),key)
