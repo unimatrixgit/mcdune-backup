@@ -8,12 +8,16 @@ server:
 
 sietches:
   enabled: true
-  spacing: 2000
-  # Additional sites only in Dune-highlands; open-desert grid stays unchanged.
-  highlands:
+  # Three tiers on separate grids. Larger tiers win when footprints would collide.
+  small:   # hidden cell, no water
     enabled: true
-    frequency-multiplier: 3
-    minimum-per-region: 3
+    spacing: 600
+  medium:  # three rooms and a pool
+    enabled: true
+    spacing: 900
+  large:   # cistern hall, big pool, six rooms and a farm
+    enabled: true
+    spacing: 2000
 
 spice-blow:
   enabled: true

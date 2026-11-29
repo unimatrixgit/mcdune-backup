@@ -249,6 +249,51 @@ def apply(value, controller, stamp=None):
         raise
 
 
+def regenerate_without_backup(value, controller):
+    if not controller.active():
+        raise ValueError('Arrakis must be running before regeneration')
+    world, dimension, target = map(Path, (value['world'], value['dimension'], value['target']))
+    controller.stop()
+    if controller.active():
+        raise RuntimeError('Arrakis service did not stop')
+    destructive = False
+    temporary = target.with_suffix('.incoming')
+    staged_here = False
+    try:
+        if digest(target) != value['previousSha256'] or digest(value['incoming']) != value['incomingSha256']:
+            raise ValueError('Terrain changed after planning')
+        verify_retained(value)
+        profiles = protected(world)
+        chunks = []
+        for name in CHUNKS:
+            for file in sorted(checked(dimension / name).iterdir()):
+                if not re.fullmatch(r'[rc]\.-?\d+\.-?\d+\.(?:mca|mcc)', file.name) or not checked(file).is_file():
+                    raise ValueError('Unexpected entry in Arrakis chunk storage')
+                chunks.append(file)
+        with temporary.open('xb') as staged:
+            staged_here = True
+            with Path(value['incoming']).open('rb') as source:
+                shutil.copyfileobj(source, staged)
+        set_metadata(temporary, value['previousMetadata'])
+        if digest(temporary) != value['incomingSha256']:
+            raise ValueError('Staged Terrain hash mismatch')
+        os.replace(temporary, target)
+        destructive = True
+        for file in chunks:
+            file.unlink()
+        if protected(world) != profiles:
+            raise ValueError('Protected world/player data changed')
+        verify_retained(value)
+        controller.start()
+        return len(chunks)
+    except Exception:
+        if not destructive:
+            if staged_here:
+                temporary.unlink(missing_ok=True)
+            controller.start()
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True)
@@ -256,8 +301,11 @@ def main():
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--expected-terrain-sha', default=OLD_TERRAIN_SHA)
     parser.add_argument('--apply-reset', action='store_true')
+    parser.add_argument('--no-backup', action='store_true')
     parser.add_argument('--rollback-receipt')
     args = parser.parse_args()
+    if args.no_backup and (not args.apply_reset or args.rollback_receipt):
+        parser.error('--no-backup requires --apply-reset without rollback')
     value = None
     if args.rollback_receipt:
         value = json.loads(Path(args.rollback_receipt).read_text())
@@ -277,6 +325,9 @@ def main():
         if args.rollback_receipt:
             rollback(args.rollback_receipt, Service(checked(args.root)))
             print('Receipt-backed Arrakis rollback completed; player metadata retained.')
+        elif args.no_backup:
+            removed = regenerate_without_backup(value, Service(checked(args.root)))
+            print(f'Removed {removed} Arrakis chunk files; awaiting Paper readiness.')
         else:
             print('Receipt:', apply(value, Service(checked(args.root))))
 

@@ -713,223 +713,32 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
 
     private static final class SietchPopulator extends BlockPopulator {
         private final DuneTerrain plugin;
-        private final java.util.concurrent.ConcurrentHashMap<RockPlateaus.Shape,List<HighlandSietches.Site>> highlandSites = new java.util.concurrent.ConcurrentHashMap<>();
-        private SietchPopulator(DuneTerrain plugin) { this.plugin = plugin; }
+        private final SietchBuilder builder;
+        private SietchPopulator(DuneTerrain plugin) {
+            this.plugin = plugin;
+            this.builder = new SietchBuilder((region, x, y, z, a, b) -> placePersonalChest(region, x, y, z, a, b));
+        }
+
+        private int spacing(SietchLayout.Tier tier) {
+            int fallback = tier == SietchLayout.Tier.LARGE ? plugin.getConfig().getInt("sietches.spacing", tier.spacing) : tier.spacing;
+            return Math.max(128, plugin.getConfig().getInt("sietches." + tier.key() + ".spacing", fallback));
+        }
+
         @Override public void populate(WorldInfo world, Random random, int cx, int cz, LimitedRegion region) {
             if (!world.getName().equalsIgnoreCase("arrakis")) return;
             if (!plugin.getConfig().getBoolean("sietches.enabled", true)) return;
-            populateHighlands(world,cx,cz,region);
-            int spacing = Math.max(256, plugin.getConfig().getInt("sietches.spacing", 2000));
-            int centerX = cx * 16 + 8, centerZ = cz * 16 + 8;
-            long cellX = Math.floorDiv(centerX, spacing), cellZ = Math.floorDiv(centerZ, spacing);
-            long h1 = mix64(cellX * 0x9E3779B97F4A7C15L ^ cellZ * 0xC2B2AE3D27D4EB4FL ^ 0x534945544348L);
-            long h2 = mix64(cellZ * 0x165667B19E3779F9L ^ cellX * 0x85EBCA77C2B2AE63L ^ ~0x534945544348L);
-            long anchorX = cellX * spacing + 8 + Math.floorMod(h1, spacing - 16);
-            long anchorZ = cellZ * spacing + 8 + Math.floorMod(h2, spacing - 16);
-            if (Math.floorDiv(anchorX, 16) != cx || Math.floorDiv(anchorZ, 16) != cz) return;
-            int x = (int) anchorX, z = (int) anchorZ;
-            int y = region.getHighestBlockYAt(x, z);
-            if (y < world.getMinHeight() + 40 || y > world.getMaxHeight() - 4 || y - 36 < world.getMinHeight()) return;
-
-            // Enlarged hub, side chambers, cache chamber, and reservoir. The surface entrance stays compact.
-            int hy = y - 11;
-            carveRoom(region, x, hy, z, 10, 6, 10);
-            carveTunnelNetwork(region, new int[][]{
-                {x - 8, hy - 3, z - 2}, {x - 12, hy - 4, z - 2}, {x - 16, hy - 5, z - 2}
-            });
-            carveRoom(region, x - 18, hy - 6, z - 2, 8, 4, 8);
-            carveTunnelNetwork(region, new int[][]{
-                {x + 8, hy - 3, z + 2}, {x + 12, hy - 4, z + 2}, {x + 16, hy - 5, z + 2}
-            });
-            carveRoom(region, x + 18, hy - 6, z + 2, 8, 4, 8);
-            carveTunnelNetwork(region, new int[][]{
-                {x, hy - 3, z - 3}, {x - 3, hy - 4, z - 5}, {x - 6, hy - 5, z - 8},
-                {x - 4, hy - 6, z - 11}, {x, hy - 7, z - 12}, {x + 3, hy - 8, z - 11},
-                {x, hy - 10, z - 10}
-            });
-            carveRoom(region, x, hy - 12, z - 10, 8, 4, 8);
-            carveRoom(region, x, hy - 23, z + 8, 14, 10, 14);
-
-            // A broad, rough cave mouth opens from the surface and slopes down into the hub.
-            carveCaveEntrance(region, x, z, hy);
-
-            // Long switchbacks keep the descent gradual from the hub to the enlarged reservoir.
-            carveTunnelNetwork(region, new int[][]{
-                {x, hy - 3, z + 3}, {x - 4, hy - 4, z + 5}, {x - 8, hy - 5, z + 8},
-                {x - 10, hy - 6, z + 12}, {x - 8, hy - 7, z + 14}, {x - 4, hy - 8, z + 14},
-                {x - 2, hy - 9, z + 12}, {x - 5, hy - 10, z + 9}, {x - 8, hy - 11, z + 7},
-                {x - 10, hy - 12, z + 9}, {x - 8, hy - 13, z + 12}, {x - 5, hy - 14, z + 13},
-                {x - 3, hy - 15, z + 10}, {x - 5, hy - 16, z + 7}, {x - 7, hy - 17, z + 8},
-                {x - 5, hy - 18, z + 10}, {x - 4, hy - 19, z + 9}, {x - 5, hy - 20, z + 8}
-            });
-
-            // The waterfall runs beside the ramp and feeds a broad pool at the bottom.
-            for (int dy = -4; dy >= -25; dy--) {
-                set(region, x + 3, hy + dy, z + 5, Material.WATER);
-                set(region, x + 2, hy + dy, z + 5, Material.STONE);
-                set(region, x + 4, hy + dy, z + 5, Material.STONE);
-                set(region, x + 3, hy + dy, z + 4, Material.STONE);
-                set(region, x + 3, hy + dy, z + 6, Material.STONE);
+            for (SietchLayout.Tier tier : SietchLayout.Tier.values()) {
+                if (!plugin.getConfig().getBoolean("sietches." + tier.key() + ".enabled", true)) continue;
+                SietchLayout.Anchor anchor = SietchLayout.anchor(tier, spacing(tier), cx, cz);
+                if (anchor == null || !SietchLayout.fitsWindow(tier, anchor.x(), anchor.z(), cx, cz)) continue;
+                if (!SietchLayout.clear(tier, anchor, this::spacing)) continue;
+                builder.build(region, tier, anchor, world.getMinHeight(), world.getMaxHeight());
+                return;
             }
-            SietchReservoirs.build(region,x,hy-29,z+8,6,5,4);
-
-            int variant=(int)Math.floorMod(DenseSpice.mix(cellX*341873128712L^cellZ*132897987541L),3);
-            if(variant>0){int side=variant==1?-1:1;carveRoom(region,x+side*10,hy-15,z-14,5,3,6);carveTunnelNetwork(region,new int[][]{{x,hy-12,z-10},{x+side*5,hy-13,z-12},{x+side*10,hy-15,z-14}});}
-            furnishSleepingHall(region, x - 18, hy - 6, z - 2);
-            furnishKitchen(region, x + 18, hy - 6, z + 2);
-            placePersonalChest(region, x, hy - 14, z - 10, cellX, cellZ);
-            for (int[] lamp : new int[][]{{0,-1,0},{-20,-5,-2},{20,-5,2},{0,-11,-11}})
-                set(region, x + lamp[0], hy + lamp[1], z + lamp[2], Material.TORCH);
-        }
-
-        private void populateHighlands(WorldInfo world,int cx,int cz,LimitedRegion region) {
-            if(!plugin.getConfig().getBoolean("planets.arrakis.highlands.enabled",true)
-                ||!plugin.getConfig().getBoolean("sietches.highlands.enabled",true))return;
-            int minGap=Math.max(192,plugin.getConfig().getInt("planets.arrakis.highlands.min-spacing",300));
-            int maxGap=Math.max(minGap,plugin.getConfig().getInt("planets.arrakis.highlands.max-spacing",500));
-            int spacing=(minGap+maxGap)/2;
-            int minRadius=Math.max(6,plugin.getConfig().getInt("planets.arrakis.darkstone-islands.min-radius",45));
-            int maxRadius=Math.max(minRadius,plugin.getConfig().getInt("planets.arrakis.darkstone-islands.max-radius",55));
-            double scale=Math.max(.001,plugin.getConfig().getDouble("planets.arrakis.terrain.noise-scale",.02));
-            int reach=(int)Math.ceil(maxRadius*2.0)+3;
-            if(highlandSites.size()>2048)highlandSites.clear();
-            for(int gx=Math.floorDiv(cx*16-reach,spacing);gx<=Math.floorDiv(cx*16+15+reach,spacing);gx++)
-                for(int gz=Math.floorDiv(cz*16-reach,spacing);gz<=Math.floorDiv(cz*16+15+reach,spacing);gz++) {
-                    if(!RockPlateaus.activeCell(gx,gz))continue;
-                    long seed=RockPlateaus.formationSeed(gx,gz);
-                    var shape=RockPlateaus.shape(seed,RockPlateaus.centerX(gx,minGap,maxGap),RockPlateaus.centerZ(gz,minGap,maxGap),RockPlateaus.radius(seed,minRadius,maxRadius),scale);
-                    var sites=highlandSites.computeIfAbsent(shape,k->HighlandSietches.sites(k,
-                        plugin.getConfig().getInt("sietches.highlands.frequency-multiplier",3),plugin.getConfig().getInt("sietches.highlands.minimum-per-region",3)));
-                    for(var site:sites) {
-                        int x=site.x(),z=site.z();
-                        if(Math.floorDiv(x,16)!=cx||Math.floorDiv(z,16)!=cz)continue;
-                        int surface=region.getHighestBlockYAt(x,z),hy=surface-11;
-                        if(hy-12<=world.getMinHeight()||surface+2>=world.getMaxHeight())continue;
-                        // Compact multi-room caves fit three sites without the large desert template colliding.
-                        carveRoom(region,x,hy,z,7,4,7);
-                        carveRoom(region,x-5,hy-3,z+5,4,3,4);
-                        carveRoom(region,x+5,hy-3,z+5,4,3,4);
-                        carveTunnelNetwork(region,new int[][]{{x,hy-1,z},{x-3,hy-2,z+3},{x-5,hy-3,z+5}});
-                        carveTunnelNetwork(region,new int[][]{{x,hy-1,z},{x+3,hy-2,z+3},{x+5,hy-3,z+5}});
-                        carveCaveEntrance(region,x,z,hy);
-                        furnishSleepingHall(region,x-5,hy-4,z+5);
-                        furnishKitchen(region,x+5,hy-4,z+5);
-                        carveRoom(region,x,hy-8,z+6,4,3,4);
-                        carveTunnelNetwork(region,new int[][]{{x,hy-1,z+2},{x+2,hy-3,z+4},{x+2,hy-5,z+6},{x,hy-8,z+6}});
-                        SietchReservoirs.build(region,x,hy-11,z+6,3,3,1);
-                        placePersonalChest(region,x,hy-2,z-3,site.cacheId(),0x484947484c414e44L);
-                        set(region,x,hy-3,z,Material.CHISELED_STONE_BRICKS);
-                        set(region,x,hy-2,z,Material.LANTERN);
-                    }
-                }
-        }
-
-        private static void carveRoom(LimitedRegion region, int cx, int cy, int cz, int rx, int ry, int rz) {
-            for (int dx = -rx; dx <= rx; dx++) for (int dy = -ry; dy <= ry; dy++) for (int dz = -rz; dz <= rz; dz++) {
-                double outer = dx * dx / (double)(rx * rx) + dy * dy / (double)(ry * ry) + dz * dz / (double)(rz * rz);
-                if (outer > 1.15) continue;
-                int x = cx + dx, y = cy + dy, z = cz + dz;
-                if (outer >= 0.58) {
-                    long variation = mix64((long)x * 341873128712L ^ (long)y * 132897987541L ^ z);
-                    Material wall = switch ((int)Math.floorMod(variation, 10)) {
-                        case 0, 1 -> Material.TUFF;
-                        case 2 -> Material.ANDESITE;
-                        case 3 -> Material.COBBLED_DEEPSLATE;
-                        case 4 -> Material.COBBLESTONE;
-                        case 5 -> Material.MOSSY_COBBLESTONE;
-                        default -> Material.STONE;
-                    };
-                    set(region, x, y, z, wall);
-                } else set(region, x, y, z, Material.AIR);
-            }
-        }
-
-        private static void carveCaveEntrance(LimitedRegion region, int x, int z, int hubY) {
-            int entryX = x + 6, entryZ = z - 7;
-            int outsideX = x + 11;
-            int surfaceY = region.getHighestBlockYAt(outsideX, entryZ);
-            int mouthY = Math.max(hubY + 4, surfaceY - 3);
-
-            // Hollow a rough chamber just behind the stone arch, then connect it to the hub.
-            carveRoom(region, entryX, mouthY, entryZ, 3, 2, 3);
-            carveCaveTunnel(region, outsideX, surfaceY - 1, entryZ, x + 6, mouthY, entryZ);
-            carveTunnelNetwork(region, new int[][]{
-                {x + 6, mouthY, entryZ}, {x + 3, mouthY - 1, z - 9}, {x, mouthY - 2, z - 11},
-                {x - 4, mouthY - 3, z - 10}, {x - 6, mouthY - 4, z - 7},
-                {x - 5, mouthY - 5, z - 3}, {x - 2, mouthY - 6, z - 1}, {x, hubY + 1, z}
-            });
-
-            // Irregular stone and tuff form a visible cave arch around the entrance.
-            int faceX = x + 7;
-            for (int dy = -3; dy <= 3; dy++) for (int dz = -4; dz <= 4; dz++) {
-                double arch = dy * dy / 16.0 + dz * dz / 25.0;
-                if (arch > 1.35) continue;
-                if (arch < 0.72) {
-                    set(region, faceX, mouthY + dy, entryZ + dz, Material.AIR);
-                    continue;
-                }
-                long variation = mix64((long)(faceX + dz) * 341873128712L ^ (long)(mouthY + dy) * 132897987541L ^ 0x4341564541524348L);
-                Material rock = switch ((int)Math.floorMod(variation, 5)) {
-                    case 0 -> Material.TUFF;
-                    case 1 -> Material.ANDESITE;
-                    case 2 -> Material.COBBLED_DEEPSLATE;
-                    default -> Material.STONE;
-                };
-                set(region, faceX, mouthY + dy, entryZ + dz, rock);
-            }
-        }
-
-        private static void carveTunnel(LimitedRegion region, double ax, double ay, double az, double bx, double by, double bz) {
-            int steps = (int)Math.ceil(Math.sqrt((bx-ax)*(bx-ax) + (by-ay)*(by-ay) + (bz-az)*(bz-az)) * 1.5);
-            for (int i = 0; i <= steps; i++) {
-                double t = i / (double)Math.max(1, steps);
-                int cx = (int)Math.round(ax + (bx-ax)*t), cy = (int)Math.round(ay + (by-ay)*t), cz = (int)Math.round(az + (bz-az)*t);
-                for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++)
-                    if (dx*dx + dy*dy + dz*dz <= 2) set(region, cx+dx, cy+dy, cz+dz, Material.AIR);
-            }
-        }
-
-        private static void carveTunnelNetwork(LimitedRegion region, int[][] points) {
-            for (int i = 1; i < points.length; i++) {
-                int[] from = points[i - 1], to = points[i];
-                carveTunnel(region, from[0], from[1], from[2], to[0], to[1], to[2]);
-            }
-        }
-
-        private static void carveCaveTunnel(LimitedRegion region, double ax, double ay, double az, double bx, double by, double bz) {
-            int steps = (int)Math.ceil(Math.sqrt((bx-ax)*(bx-ax) + (by-ay)*(by-ay) + (bz-az)*(bz-az)) * 1.5);
-            for (int i = 0; i <= steps; i++) {
-                double t = i / (double)Math.max(1, steps);
-                int cx = (int)Math.round(ax + (bx-ax)*t), cy = (int)Math.round(ay + (by-ay)*t), cz = (int)Math.round(az + (bz-az)*t);
-                for (int dx = -2; dx <= 2; dx++) for (int dy = -2; dy <= 2; dy++) for (int dz = -2; dz <= 2; dz++)
-                    if (dx*dx + dy*dy + dz*dz <= 4) set(region, cx+dx, cy+dy, cz+dz, Material.AIR);
-            }
-        }
-
-        private static void furnishSleepingHall(LimitedRegion r, int x, int y, int z) {
-            for (int i = -1; i <= 1; i++) {
-                set(r, x+i, y-1, z, Material.POLISHED_ANDESITE);
-                set(r, x+i, y, z, Material.RED_CARPET);
-                set(r, x+i, y+1, z, Material.AIR);
-            }
-            set(r, x-1, y, z, Material.WHITE_CARPET);
-            set(r, x+1, y, z, Material.WHITE_CARPET);
-            set(r, x-2, y-1, z+2, Material.BARREL);
-        }
-
-        private static void furnishKitchen(LimitedRegion r, int x, int y, int z) {
-            set(r, x-2, y-1, z, Material.STONE_BRICKS);
-            set(r, x-2, y, z, Material.FURNACE);
-            set(r, x-1, y-1, z, Material.STONE_BRICKS);
-            set(r, x-1, y, z, Material.SMOKER);
-            set(r, x, y-1, z, Material.STONE_BRICKS);
-            set(r, x, y, z, Material.CRAFTING_TABLE);
-            set(r, x+2, y-1, z+1, Material.BARREL);
-            set(r, x+2, y, z+1, Material.CAULDRON);
         }
 
         private void placePersonalChest(LimitedRegion r, int x, int y, int z, long cellX, long cellZ) {
-            set(r, x, y-1, z, Material.CHISELED_STONE_BRICKS);
+            set(r, x, y-1, z, Material.CHISELED_SANDSTONE);
             set(r, x, y, z, Material.CHEST);
             BlockState state = r.getBlockState(x, y, z);
             if (state instanceof Chest chest) {

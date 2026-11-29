@@ -7,7 +7,7 @@ import sys
 import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from plugin_backend_abi import jar_classes
-REVIEWED_TERRAIN_SHA256='b0777941e5c320e16731e447101b4157fb8af917951fc0e3128c4e6b73710b4f'
+REVIEWED_TERRAIN_SHA256='d373aa5e0b83c85c8270f099df46bdb6343565434a20976de2f5ffff6ecf6748'
 
 
 def verify_contract(path,fixture,require_hash=False):
