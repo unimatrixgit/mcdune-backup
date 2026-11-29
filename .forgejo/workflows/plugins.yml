@@ -2,23 +2,7 @@ name: DuneRealms Plugin CI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - '.forgejo/workflows/plugins.yml'
-      - 'Dune*/**'
-      - 'JarvisConnector/**'
-      - 'gui-common/**'
-      - 'citizens-common/**'
-      - 'network/resource-pack/shared/**'
-      - 'network/resource-pack/mcgui/**'
-      - 'network/resource-pack/central/**'
-      - 'network/resource-pack/vanilla-art/**'
-      - 'tools/generate-vanilla-dune-art.py'
-      - 'tools/build-unified-resourcepack.py'
-      - 'network/content-assets/planet-artwork/profiles.json'
-      - 'tools/*gameplay*'
-      - 'tools/*plugin*'
-      - 'tools/*menu*'
+    branches: ['**']
 
 jobs:
   plugins:
@@ -65,6 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 tools/test_plugin_ci_policy.py -v
           python3 tools/test_plugin_fleet_install.py -v
           python3 tools/test_plugin_menu_pack.py -v
           python3 tools/test_plugin_backend_abi.py -v
