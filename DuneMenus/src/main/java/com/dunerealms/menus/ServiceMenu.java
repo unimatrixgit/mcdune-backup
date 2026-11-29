@@ -55,8 +55,10 @@ final class ServiceMenu extends Menu {
             else put(slot, card, click -> {
                 if (click != ClickType.LEFT && !(section.equals("exchange") && click == ClickType.RIGHT)) return;
                 Runnable run = () -> {
-                    if (plugin.hasOpenMenu(player, this) && player.isOnline() && world.equals(player.getWorld().getUID()))
+                    if (plugin.hasOpenMenu(player, this) && player.isOnline() && world.equals(player.getWorld().getUID())) {
+                        end();
                         action.run();
+                    }
                 };
                 if (player.getOpenInventory().getTopInventory().getHolder() == this)
                     plugin.getServer().getScheduler().runTask(plugin, run);

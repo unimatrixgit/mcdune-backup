@@ -11,6 +11,12 @@ class SuppliedDocumentTest {
   String html=SuppliedDocument.html("exchange","<script>alert(1)</script>","quoted",List.of(new Card(12,"<button data-slot='999'>",List.of("A & B"),"paper")),List.of("<img src=x>"));
   assertFalse(html.contains("<script>"));assertFalse(html.contains("<button data-slot='999'>"));assertTrue(html.contains("&lt;img src=x&gt;"));assertTrue(html.contains("A &amp; B"));
  }
+ @Test void pagingControlsDoNotOverlapTheBackAction(){
+  String html=SuppliedDocument.html("exchange","Market","",List.of(new Card(45,"Previous",List.of(),"arrow"),new Card(46,"Back",List.of(),"arrow"),new Card(53,"Next",List.of(),"arrow")),List.of());
+  assertTrue(html.contains("class='pager n0' data-slot='45'"));
+  assertTrue(html.contains("class='back n1' data-slot='46'"));
+  assertTrue(html.contains("class='pager n2' data-slot='53'"));
+ }
  @Test void eachPrimaryLayoutHasItsOwnPresentation(){
   for(String id:List.of("hub","travel","exchange","clan","company","missions","spice","war","politics","house","equipment","bank","atm")){
    String html=SuppliedDocument.html(id,id,"",List.of(),List.of());assertTrue(html.contains("frame "+id));assertTrue(html.contains(SuppliedDocument.accent(id)));
