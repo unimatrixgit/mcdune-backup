@@ -20,7 +20,9 @@ public interface Backend {
     /** Complete a future exceptionally with this to mean "this feature is not wired yet". */
     final class Unavailable extends RuntimeException { public Unavailable() { super("not wired", null, false, false); } }
 
-    record Result(boolean ok, String message) {
+    record CashReceipt(long amountMinor,String riaId,boolean recovered) {}
+    record Result(boolean ok, String message, CashReceipt receipt) {
+        public Result(boolean ok,String message){this(ok,message,null);}
         public static Result yes(String m) { return new Result(true, m); }
         public static Result no(String m)  { return new Result(false, m); }
     }
@@ -96,7 +98,9 @@ public interface Backend {
     // receives the full amount and collects it in-game; cancelling releases the reservation.
     default CompletableFuture<Account> bankAccount(Player p) { return na(); }
     /** ATM, tab 1. The player taps bills and coins; the menu sends the total. Backend takes the cash and CREATES a new RIA ID worth that amount. */
-    record Issued(boolean ok, String message, String riaId) {}
+    record Issued(boolean ok, String message, String riaId, CashReceipt receipt) {
+        public Issued(boolean ok,String message,String riaId){this(ok,message,riaId,null);}
+    }
     default CompletableFuture<Issued> atmCreateRia(Player p, List<DunemarkDenomination> pieces) { return na(); }
     /** ATM, tab 2. Look an RIA ID up so the menu can show the amount before payout. Return null/exceptional if unknown. */
     record Voucher(String riaId, long amountMinor, String fromName) {}

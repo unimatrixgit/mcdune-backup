@@ -97,7 +97,8 @@ final class JarvisBackend implements Backend, Listener {
         }
         return cashAction(player,request).thenApply(row->{
             String voucher=number(row,"voucher");
-            return new Issued(!voucher.isEmpty(),voucher.isEmpty()?cashResult(row).message():"Rihla voucher created.",voucher);
+            var result=cashResult(row);
+            return new Issued(result.ok()&&!voucher.isEmpty(),result.message(),voucher,result.receipt());
         });
     }
 
@@ -133,7 +134,8 @@ final class JarvisBackend implements Backend, Listener {
                 request.addProperty("voucher",voucher.riaId());
                 request.addProperty("requestId",UUID.randomUUID().toString());
                 var row=accepted(jarvis.requestRihla(actor,request));
-                return Result.yes("Credited "+Ui.dm(money(row,"amountMinor"))+" to your Postbank account.");
+                long amount=money(row,"amountMinor");
+                return new Result(true,"Credited "+Ui.dm(amount)+" to your Postbank account.",new CashReceipt(amount,voucher.riaId(),false));
             }));
         }
         var pieces=change(voucher.amountMinor());
@@ -192,13 +194,14 @@ final class JarvisBackend implements Backend, Listener {
         return List.copyOf(result);
     }
 
-    private static Result cashResult(JsonObject result) {
+    static Result cashResult(JsonObject result) {
         if(result.has("localError"))return Result.no(text(result,"localError"));
         if(text(result,"state").equals("aborted"))return Result.no("The previous unfinished Rihla cash action was released. Select your cash again.");
         if(!text(result,"state").equals("committed"))return Result.no("Rihla cash was not settled.");
         String voucher=number(result,"voucher");
         String prefix=yes(result,"recovered")?"Previous Rihla cash action recovered · ":"Rihla cash settled · ";
-        return Result.yes(prefix+Ui.dm(money(result,"amountMinor"))+(voucher.isEmpty()?".":" · "+voucher+"."));
+        long amount=money(result,"amountMinor");
+        return new Result(true,prefix+Ui.dm(amount)+(voucher.isEmpty()?".":" · "+voucher+"."),new CashReceipt(amount,voucher,yes(result,"recovered")));
     }
 
     private static String number(JsonObject row,String key){
