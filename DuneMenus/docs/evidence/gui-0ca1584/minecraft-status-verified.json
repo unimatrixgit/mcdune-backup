@@ -1,0 +1,38 @@
+[
+  {
+    "server": "arrakis",
+    "responding": true,
+    "version": "Paper 26.2",
+    "online": 0
+  },
+  {
+    "server": "caladan",
+    "responding": true,
+    "version": "Paper 26.2",
+    "online": 0
+  },
+  {
+    "server": "giedi_prime",
+    "responding": true,
+    "version": "Paper 26.2",
+    "online": 0
+  },
+  {
+    "server": "kaitain",
+    "responding": true,
+    "version": "Paper 26.2",
+    "online": 0
+  },
+  {
+    "server": "sigma_draconis_iv",
+    "responding": true,
+    "version": "Paper 26.2",
+    "online": 0
+  },
+  {
+    "server": "lobby",
+    "responding": true,
+    "version": "Paper 26.2",
+    "online": 0
+  }
+]

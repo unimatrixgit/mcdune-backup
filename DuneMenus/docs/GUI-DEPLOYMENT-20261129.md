@@ -37,6 +37,8 @@ All planet server.properties semantic fields, including resource-pack URL/SHA1/r
 
 No new error/exception signatures were identified against each planet's prior28November startup. Existing ImageFrame8517 warnings and Kaitain Typewriter errors were confirmed in pre-GUI archives. Lobby native-food projection warnings also predate this rollout. These baseline defects are not fixed by installing the GUI.
 
+Independent final Minecraft protocol status checks also passed on all six backends: each responded as Paper26.2 with zero players online. See [protocol-health evidence](evidence/gui-0ca1584/minecraft-status-verified.json). This establishes server reachability, not player interaction. The coordinator also rechecked the existing website health and corrected custom-item metadata after the deployment operations; those remain separate website scope.
+
 ## Checks and remaining acceptance
 
 Canonical CI built/tested all eight source modules and passed34 Python checks:5 ABI,6 rollback,10 installer,9 config/publisher and4 resource-pack tests. The local final-source real MCGUI renderer passed15 menu families/152 direct action hitboxes, including long labels and scrolling. This is renderer evidence, not proof of a connected Minecraft client.
