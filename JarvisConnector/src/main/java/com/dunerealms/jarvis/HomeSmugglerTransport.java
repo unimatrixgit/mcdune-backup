@@ -138,16 +138,30 @@ final class HomeSmugglerTransport implements Listener {
                     return;
                 }
                 var reply = api.guild(message(actor, "home_arrive", null));
-                if (!reply.has("ticket") || reply.get("ticket").isJsonNull()) { finish(actor); return; }
+                if (!reply.has("ticket")) { finish(actor); return; }
+                if (reply.get("ticket").isJsonNull()) {
+                    if (expiredPending(saved, System.currentTimeMillis())) Files.deleteIfExists(file);
+                    finish(actor);
+                    return;
+                }
                 var ticket = reply.getAsJsonObject("ticket");
                 if (!server.equals(ticket.get("destination").getAsString())
-                    || saved != null && !sameJourney(saved.getAsJsonObject("ticket"), ticket)) { finish(actor); return; }
+                    || saved != null && !sameJourney(saved.getAsJsonObject("ticket"), ticket)
+                        && !expiredPending(saved, System.currentTimeMillis())) { finish(actor); return; }
                 Bukkit.getScheduler().runTask(plugin, () -> {
                     try { land(player, file, ticket); }
                     catch (RuntimeException invalid) { arriving.remove(actor); }
                 });
             } catch (Exception failure) { finish(actor); }
         });
+    }
+
+    static boolean expiredPending(JsonObject saved, long now) {
+        if (saved == null || saved.has("review") || saved.has("delivery")) return false;
+        var ticket = saved.getAsJsonObject("ticket");
+        return "pending".equals(ticket.get("state").getAsString())
+            && (!ticket.has("paid") || !ticket.get("paid").getAsBoolean())
+            && ticket.get("expiresAt").getAsLong() <= now;
     }
 
     private void land(Player player, Path file, JsonObject ticket) {
