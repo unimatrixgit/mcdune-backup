@@ -44,6 +44,8 @@ abstract class Menu implements InventoryHolder {
     abstract void draw();
     String subtitle() { return ""; }
     boolean launchNative() { return false; }
+    boolean renderWhileLoading() { return false; }
+    boolean navigationWhileLoading(int slot) { return false; }
 
     @Override public Inventory getInventory() { return inv; }
     protected Backend backend() { return plugin.backend(); }
@@ -89,17 +91,19 @@ abstract class Menu implements InventoryHolder {
         redrawn = true; gen++; pending = 0;
         inv.clear(); buttons.clear();
         draw();
-        if (pending == 0) present();
+        if (pending == 0 || renderWhileLoading()) present();
     }
 
     final void handle(int slot, ClickType type) {
         Button b = buttons.get(slot);
-        if (b == null || !active || pending != 0) return;
-        player.playSound(player.getLocation(), skin().click(), 0.5f, 1.2f);
+        if (b == null || !active || pending != 0 && !navigationWhileLoading(slot)) return;
+        clickFeedback();
         redrawn = false;
         b.click(type);
         if (active && !redrawn && pending == 0) present();   // keep forms/screens alive
     }
+
+    protected void clickFeedback() { player.playSound(player.getLocation(), skin().click(), 0.5f, 1.2f); }
 
     // ---------------------------------------------------------------- drawing helpers
     protected void backdrop(Material m) { ItemStack p = Ui.pane(m); for (int i = 0; i < inv.getSize(); i++) inv.setItem(i, p); }
@@ -118,7 +122,7 @@ abstract class Menu implements InventoryHolder {
             if (err != null) {
                 Throwable cause = err instanceof CompletionException && err.getCause() != null ? err.getCause() : err;
                 player.sendMessage(Ui.text(cause instanceof Backend.Unavailable
-                        ? "<red>This service isn't connected to the new menus yet."
+                        ? "<red>J.A.R.V.I.S. could not complete this request. Reopen this menu."
                         : "<red>Something went wrong. Please try again."));
             } else ok.accept(value);
             if (g == gen && pending == 0) present();

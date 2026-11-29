@@ -1,7 +1,7 @@
 import java.security.MessageDigest
 plugins { java }
 group = "com.dunerealms"
-version = "2.0.3"
+version = "2.0.4"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
@@ -10,6 +10,7 @@ repositories {
 dependencies {
     compileOnly(project(":JarvisConnector"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.mockito:mockito-core:5.15.2")
     testImplementation("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
     testImplementation(project(":JarvisConnector"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

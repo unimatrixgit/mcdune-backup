@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
  *  Withdraw : tap bills and coins, one click takes the cash out of your own account.
  */
 final class AtmMenu extends Menu {
-    enum Tab { DEPOSIT, REDEEM, WITHDRAW }
+    enum Tab { HOME, DEPOSIT, REDEEM, WITHDRAW }
     private static final int[] BILLS = {10, 11, 12, 19, 20};
     private static final int[] COINS = {14, 15, 16};
     private static final List<DunemarkDenomination> NOTES = List.of(DunemarkDenomination.NOTE_10, DunemarkDenomination.NOTE_20,
@@ -31,10 +31,13 @@ final class AtmMenu extends Menu {
     Skin skin() { return tab == Tab.REDEEM ? Skin.GOLD : Skin.TRAVEL; }
     String title() { return "Rihla ATM"; }
     String subtitle() { return switch (tab) {
+        case HOME -> "Choose a cash service. Bills and coins are selected inside the operation.";
         case DEPOSIT -> "Put in cash. You get an RIA ID to keep or give away.";
         case REDEEM -> "Got an RIA ID? Type it in and take the money as cash or to your bank.";
         case WITHDRAW -> "Take cash out of your own bank account."; }; }
     int rows() { return 5; }
+    @Override boolean renderWhileLoading(){return true;}
+    @Override boolean navigationWhileLoading(int slot){return slot==0||slot==1||slot==2||slot==36;}
 
     private void tabButton(int slot, Material m, String label, Tab t) {
         var item = Ui.item(m, (tab == t ? "<green><b>" : "<gray>") + label);
@@ -42,7 +45,8 @@ final class AtmMenu extends Menu {
     }
 
     private void add(int slot, DunemarkDenomination denomination) {
-        put(slot, denomination.displayItem(), c -> {
+        var selector=denomination.displayItem();var meta=selector.getItemMeta();meta.displayName(net.kyori.adventure.text.Component.text(Ui.dm(denomination.faceMinor())));meta.lore(List.of(net.kyori.adventure.text.Component.text("Select one for this "+(tab==Tab.DEPOSIT?"deposit":"withdrawal"))));selector.setItemMeta(meta);
+        put(slot, selector, c -> {
             if (selected.size() < 36) selected.add(denomination);
             redraw();
         });
@@ -55,6 +59,7 @@ final class AtmMenu extends Menu {
         tabButton(1, Material.NAME_TAG, "Redeem RIA ID", Tab.REDEEM);
         tabButton(2, Material.GOLD_INGOT, "Withdraw cash", Tab.WITHDRAW);
         back(36);
+        if(tab==Tab.HOME)return;
         if (tab == Tab.REDEEM) drawRedeem(); else drawCash();
     }
 

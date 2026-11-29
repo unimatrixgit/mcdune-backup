@@ -14,7 +14,7 @@ class SuppliedDocumentTest {
  @Test void pagingControlsDoNotOverlapTheBackAction(){
   String html=SuppliedDocument.html("exchange","Market","",List.of(new Card(45,"Previous",List.of(),"arrow"),new Card(46,"Back",List.of(),"arrow"),new Card(53,"Next",List.of(),"arrow")),List.of());
   assertTrue(html.contains("class='market-tool' data-slot='45'"));
-  assertTrue(html.contains("class='back n0' data-slot='46'"));
+  assertTrue(html.contains("class='market-tool' data-slot='46'"));
   assertTrue(html.contains("class='market-tool' data-slot='53'"));
  }
  @Test void legacyHitboxAliasesBecomeOneCardWithoutDroppingDistinctActions(){

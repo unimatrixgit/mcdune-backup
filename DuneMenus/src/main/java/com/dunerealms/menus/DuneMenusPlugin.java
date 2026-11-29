@@ -81,6 +81,27 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
         player.sendMessage("The native Exchange service is temporarily unavailable. Please retry later.");
     }
 
+    void openNativeService(Player player,String id){
+        var gui=getServer().getPluginManager().getPlugin("DunerealmsGUI");
+        if(gui!=null&&gui.isEnabled())try{gui.getClass().getMethod("openNativeMenu",Player.class,String.class).invoke(gui,player,id);return;}catch(ReflectiveOperationException failure){getLogger().warning("Native service entry failed: "+id+" / "+failure.getClass().getSimpleName());}
+        player.sendMessage("The native "+id+" service is temporarily unavailable.");
+    }
+    void closeNativePresentation(Player player){var gui=getServer().getPluginManager().getPlugin("DunerealmsGUI");if(gui!=null&&gui.isEnabled())try{gui.getClass().getMethod("closeSuppliedMenu",Player.class).invoke(gui,player);}catch(ReflectiveOperationException failure){getLogger().warning("Native presentation close failed");}}
+    public boolean show(JavaPlugin owner,Player player,String title,org.bukkit.inventory.Inventory model,Map<Integer,Runnable> actions,java.util.function.BooleanSupplier gate){
+        if(!getServer().isPrimaryThread()||!owner.isEnabled()||!player.isOnline()||!player.hasPermission("dunemenus.use"))return false;
+        new LegacyInventoryMenu(this,owner,player,title,model,actions,gate).open();return true;
+    }
+    public boolean show(JavaPlugin owner,Player player,String title,org.bukkit.inventory.Inventory model,Map<Integer,Runnable> actions){return show(owner,player,title,model,actions,()->true);}
+    public boolean isCurrent(Player player,org.bukkit.inventory.Inventory model){var menu=openMenus.get(player.getUniqueId());return menu instanceof LegacyInventoryMenu legacy&&legacy.matches(model);}
+    public void close(Player player,org.bukkit.inventory.Inventory model){var menu=openMenus.get(player.getUniqueId());if(menu instanceof LegacyInventoryMenu legacy&&legacy.matches(model))legacy.finish();}
+    public boolean showChoices(JavaPlugin owner,Player player,String title,String description,List<?> choices){
+        if(choices.size()>54||!getServer().isPrimaryThread())return false;
+        var model=getServer().createInventory(null,Math.max(9,((choices.size()+8)/9)*9));var actions=new HashMap<Integer,Runnable>();
+        try{int slot=0;for(Object choice:choices){String label=(String)choice.getClass().getMethod("label").invoke(choice),detail=(String)choice.getClass().getMethod("description").invoke(choice);Runnable action=(Runnable)choice.getClass().getMethod("action").invoke(choice);var item=new org.bukkit.inventory.ItemStack(org.bukkit.Material.PAPER);var meta=item.getItemMeta();meta.displayName(Component.text(label));meta.lore(List.of(Component.text(detail)));item.setItemMeta(meta);model.setItem(slot,item);if(action!=null)actions.put(slot,action);slot++;}}catch(ReflectiveOperationException|ClassCastException failure){getLogger().warning("Native choice contract differs: "+failure.getClass().getSimpleName());return false;}
+        if(!owner.isEnabled()||!player.isOnline()||!player.hasPermission("dunemenus.use"))return false;
+        new LegacyInventoryMenu(this,owner,player,title,description,model,actions,()->true).open();return true;
+    }
+
     public void openMenu(Player player, String menu) {
         if (player.hasPermission("dunemenus.use")) create(menu, player, null).open();
     }
@@ -145,6 +166,7 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
     }
 
     Menu create(String id, Player p, Menu parent) {
+        if(NativeServiceMenu.IDS.contains(id.toLowerCase(java.util.Locale.ROOT)))return new NativeServiceMenu(this,p,parent,id.toLowerCase(java.util.Locale.ROOT));
         return switch (id.toLowerCase()) {
             case "travel" -> new TravelMenu(this, p, parent);
             case "exchange" -> new ExchangeMenu(this, p, parent);
@@ -159,7 +181,7 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
             case "house" -> new HouseMenu(this, p, parent);
             case "equipment" -> new EquipmentMenu(this, p, parent);
             case "bank" -> new BankMenu(this, p, parent);
-            case "atm" -> new AtmMenu(this, p, parent, AtmMenu.Tab.DEPOSIT);
+            case "atm" -> new AtmMenu(this, p, parent, AtmMenu.Tab.HOME);
             case "withdraw" -> new AtmMenu(this, p, parent, AtmMenu.Tab.WITHDRAW);
             default -> new HubMenu(this, p);
         };

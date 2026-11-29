@@ -16,6 +16,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 /** Uses MC GUI's public canvas and HTML renderer APIs; never executes page commands. */
 final class MCGUIMenus implements AutoCloseable, Listener {
  private static MCGUIMenus active;
+ static void dismiss(Player player){if(active==null)return;Session session=active.sessions.remove(player.getUniqueId());if(session!=null){session.actionClosing=true;session.finish();session.onClose.run();}}
  private final JavaPlugin plugin;
  private final Map<UUID,Session> sessions=new HashMap<>();
  private final Set<UUID> closeHints=new HashSet<>(),gameplayOffered=new HashSet<>();

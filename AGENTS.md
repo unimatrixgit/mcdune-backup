@@ -18,3 +18,6 @@
 - Use the canonical illustrated website logo with proportional containment. Package/cache artwork locally and keep remote requests out of menu opening.
 
 - Owner approved compact card density across Java menus: standard cards approximately 25% smaller, Exchange navigation as a toolbar, and mission cards in a grid. Preserve readable prices and click targets.
+- Before changing this foundation, run the retained NativeMenus public-ABI and lifecycle tests, native route tests, pending-purchase safety tests, and pinned MCGUI renderer checks for containment, icon centering and original action hitboxes. Source tests alone do not prove connected-client actions work.
+- Inspect and reuse existing JARVIS keys, records and authoritative service flows first. Preserve callback identity, lifecycle gates and pending payment references; do not create alternate domain engines to work around a presentation fault.
+- An accepted release must be tagged and backed up only after actual functional acceptance. Never freeze a known broken candidate or deploy a documentation-only artifact.
