@@ -35,7 +35,7 @@ class SuppliedDocumentTest {
  }
  @Test void longListingLoreIsBoundedInCardsAndRetainedInDetails(){
   var lore=List.of("LEGENDARY | MK XIV","Used by Paul himself.","Efficiency VIII","Fortune IV","Mending I","Unbreaking IV","Seller: JARVIS HQ","1 available · 500 DM each");
-  String html=SuppliedDocument.html("exchange","Buy","",List.of(new Card(13,"Paul's chopper",lore,"netherite_axe")),List.of());
+  String html=SuppliedDocument.html("exchange","Buy","",List.of(new Card(13,"Paul's chopper",lore,"netherite_axe")),List.of(),java.util.Map.of(),13);
   String button=html.substring(html.indexOf("data-slot='13'"),html.indexOf("</button>",html.indexOf("data-slot='13'")));
   assertFalse(button.contains("Mending I"));assertTrue(html.contains("class='item-details'"));assertTrue(html.contains("Mending I"));assertTrue(html.contains("data-slot='13'"));
  }
@@ -47,5 +47,11 @@ class SuppliedDocumentTest {
  @Test void localArtworkPathsAreEscapedAndNeverRemoteOrTraversable(){
   var card=new Card(13,"Axe",List.of(),"netherite_axe");assertTrue(SuppliedDocument.image(card,java.util.Map.of(13,"pack/assets/dunerealms/textures/item/equipment/legendary_mk14_axe.png")).contains("<img"));
   assertFalse(SuppliedDocument.image(card,java.util.Map.of(13,"https://evil/image.png")).contains("<img"));assertFalse(SuppliedDocument.image(card,java.util.Map.of(13,"pack/assets/../secret.png")).contains("<img"));
+ }
+ @Test void listingPriceAndStockStayVisibleAndOnlySelectedFullLoreIsRendered(){
+  var lore=List.of("LEGENDARY | MK XIV","Long flavour text","Efficiency VIII","Fortune IV","Mending I","Seller: Guild","4 available · 500 DM each");var first=new Card(13,"First",lore,"netherite_axe");var second=new Card(14,"Second",lore,"netherite_axe");
+  assertTrue(SuppliedDocument.summary(first).subList(0,3).stream().anyMatch(x->x.contains("500 DM")));
+  String html=SuppliedDocument.html("exchange","Buy","",List.of(first,second),List.of(),java.util.Map.of(),14);
+  assertEquals(1,html.split("class='item-details'",-1).length-1);assertTrue(html.contains("data-slot='1013'"));assertTrue(html.contains("data-slot='1014'"));assertTrue(html.contains("<div class='item-details'><h2>Second</h2>"));
  }
 }
