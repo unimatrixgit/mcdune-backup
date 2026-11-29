@@ -54,10 +54,11 @@ def identity(path):
 
 def plan(artifacts, inventory, expected_source):
     mode=inventory.get('mode')
-    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife'}:
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator'}:
         raise ValueError('An explicit supported rollout mode is required')
     pillager=mode=='pillager-preserve-economy'
     crysknife=mode=='arrakis-crysknife'
+    navigator=mode=='navigator'
     artifacts = Path(artifacts).resolve(strict=True)
     manifest = json.loads((artifacts / 'release-manifest.json').read_text())
     if not re.fullmatch(r'[0-9a-f]{40}', expected_source) or manifest.get('sourceCommit') != expected_source:
@@ -95,8 +96,13 @@ def plan(artifacts, inventory, expected_source):
     if inventory.get('menuPack') is not None:
         _, menu = load_menu(artifacts, expected_source)
         verify_public_menu(inventory['menuPack']['url'], menu)
-    if (pillager or crysknife) and not(menu and menu.get('unified')):
+    if (pillager or crysknife or navigator) and not(menu and menu.get('unified')):
         raise ValueError('This rollout requires its verified unified item/skin pack')
+    if navigator:
+        from plugin_navigator_transition import verify_module as verify_navigator, verify_jarvis as verify_navigator_jarvis
+        transition=json.loads((artifacts/'navigator-transition.json').read_text())
+        if menu['sha256'] != transition['packSha256']:
+            raise ValueError('Navigator rollout must preserve the accepted Crysknife pack bytes')
     servers, ids, roots, units = [], set(), set(), set()
     for server in inventory['servers']:
         sid, unit = server['id'], server['serviceUnit']
@@ -122,7 +128,7 @@ def plan(artifacts, inventory, expected_source):
         uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified') and not crysknife)
         if menu and menu.get('unified') and not crysknife and 'dunerealmsgui' not in wanted:
             raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
-        if not (pillager or crysknife) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
+        if not (pillager or crysknife or navigator) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
         if crysknife and (
             sid != 'arrakis' or unit != 'dune-arrakis.service'
@@ -130,6 +136,12 @@ def plan(artifacts, inventory, expected_source):
             or wanted != {'jarvistranslator','duneterrain'} or selected_prerequisites
         ):
             raise ValueError('Crysknife rollout is restricted to the Arrakis JARVIS and Terrain pair')
+        if navigator:
+            planets={'arrakis','caladan','giedi_prime','kaitain','sigma_draconis_iv'}
+            target=(Path('/opt/dunerealms/lobby') if sid=='lobby' else Path('/opt/dunerealms/servers')/sid)
+            expected={'dunemenus','dunerealmsgui'} | ({'jarvistranslator'} if sid in planets else set())
+            if sid not in planets|{'lobby'} or root!=target or unit!=f'dune-{sid}.service' or wanted!=expected or selected_prerequisites:
+                raise ValueError('Navigator rollout requires its reviewed server root, unit and plugin selection')
         if pillager:
             if sid not in {'lobby','arrakis','caladan','giedi_prime','kaitain','sigma_draconis_iv'}:
                 raise ValueError('Pillager rollout requires a reviewed backend identity')
@@ -164,7 +176,7 @@ def plan(artifacts, inventory, expected_source):
             if (plugins / name).exists() and name not in old_names:
                 raise ValueError('Artifact filename collides with another plugin: ' + name)
         retained=[]; abi_result=None
-        if uses_menu:
+        if uses_menu and not navigator:
             fixture=json.loads((artifacts/'preserved-backend-abi.json').read_text())
             if pillager:
                 incoming=next((e for e in chosen if e['name'].casefold()=='jarvistranslator'),None)
@@ -224,6 +236,32 @@ def plan(artifacts, inventory, expected_source):
             replaced = {entry['filename'] for entry in previous}
             retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
                         for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
+        if navigator:
+            abi_result={}
+            runtime=existing_paths.get('mcgui')
+            if runtime is None or digest(runtime)!=PRIVATE_PREREQUISITES['MCGUI']['sha256']:
+                raise ValueError('Navigator rollout requires the pinned MCGUI runtime')
+            if sid=='lobby':
+                lobby_jarvis=existing_paths.get('jarvistranslator')
+                if lobby_jarvis is None or digest(lobby_jarvis)!=transition['lobbyJarvisSha256']:
+                    raise ValueError('Navigator rollout requires the reviewed retained Lobby JARVIS')
+            for entry in chosen:
+                name=entry['name']
+                installed=existing_paths.get(name.casefold())
+                if installed is None:
+                    raise ValueError('Navigator rollout requires an existing reviewed '+name)
+                prior=digest(installed)
+                guard=transition['modules'][name]
+                if name=='JarvisTranslator':
+                    if prior!=entry['sha256'] and prior!=transition['jarvisByServer'][sid]:
+                        raise ValueError('Navigator JARVIS baseline differs from the reviewed world runtime')
+                    abi=json.loads((artifacts/'retained-jarvis-public-abi.json').read_text())
+                    abi_result[name]=verify_navigator_jarvis(entry['source'],guard,abi,None if prior==entry['sha256'] else prior)
+                else:
+                    abi_result[name]=verify_navigator(entry['source'],guard,None if prior==entry['sha256'] else prior)
+            replaced={entry['filename'] for entry in previous}
+            retained=[{'filename':path.name,'sha256':digest(path),'metadata':metadata(path)}
+                      for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
         configurations = []
         if uses_menu or crysknife:
             if menu is None:
@@ -232,10 +270,10 @@ def plan(artifacts, inventory, expected_source):
                 target = plugins / relative
                 if target.is_symlink() or target.parent.is_symlink():
                     raise ValueError('Menu configuration path must not be a symlink')
-                if crysknife and relative == 'MCGUI/config.yml' and (
+                if (crysknife or navigator) and relative == 'MCGUI/config.yml' and (
                     not target.is_file() or target.read_bytes() != content.encode()
                 ):
-                    raise ValueError('Crysknife rollout must preserve the existing MCGUI engine configuration')
+                    raise ValueError('Rollout must preserve the existing MCGUI engine configuration')
                 previous_hash = None
                 if target.exists():
                     if not target.read_text().startswith('# Managed by DuneRealms plugin CI;'):

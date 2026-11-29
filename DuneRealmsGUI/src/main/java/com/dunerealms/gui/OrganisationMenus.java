@@ -157,11 +157,10 @@ final class OrganisationMenus implements Listener {
     put(screen, SmugglerDestinations.slot(index++), destination.name(), details + "\nView fare", icon,
         () -> select.accept(destination));
    } else {
-    put(screen, SmugglerDestinations.slot(index++), destination.name(), details + "\n" + destination.unavailableReason(),
-        Material.GRAY_DYE, () -> {
-         player.sendMessage(destination.unavailableReason());
-         smugglerNavigator(player, destinations, pageNumber, select, back);
-        });
+    int slot = SmugglerDestinations.slot(index++);
+    put(screen, slot, destination.name(), details + "\n" + destination.unavailableReason(), Material.GRAY_DYE, null);
+    screen.choices.put(slot,new BedrockForms.Choice("§8"+destination.name()+" · "+destination.unavailableReason(),details,
+        ()->smugglerNavigator(player,destinations,pageNumber,select,back)));
    }
   }
   if (page.destinations().isEmpty()) {
@@ -183,11 +182,8 @@ final class OrganisationMenus implements Listener {
   if (quote.canBoard()) {
    put(screen, 31, "Confirm paid passage", "Reserve the quoted fare. Payment settles on arrival.", Material.LIME_DYE, board);
   } else {
-   put(screen, 31, "Passage unavailable", quote.unavailableReason(), Material.GRAY_DYE,
-       () -> {
-        player.sendMessage(quote.unavailableReason());
-        confirmSmugglerPassage(player, quote, board, back);
-       });
+   put(screen, 31, "Passage unavailable", quote.unavailableReason(), Material.GRAY_DYE, null);
+   screen.choices.put(31,new BedrockForms.Choice("§8"+quote.unavailableReason(),"Passage unavailable",back));
   }
   put(screen, 45, "Back", "Smuggler Navigator", Material.ARROW, back);
   close(screen, player);
@@ -232,7 +228,7 @@ final class OrganisationMenus implements Listener {
  private static String name(JsonObject row){return row.get("name").getAsString();}
  private Panel panel(Player p,String title,boolean company){var panel=new Panel(p);panel.title=title;panel.inventory=Bukkit.createInventory(panel,54,Component.text(title,company?NamedTextColor.AQUA:NamedTextColor.GOLD));for(int slot=0;slot<54;slot++)if(slot<9||slot>=45||slot%9==0||slot%9==8){var trim=new ItemStack(company?Material.CYAN_STAINED_GLASS_PANE:Material.GREEN_STAINED_GLASS_PANE);var meta=trim.getItemMeta();meta.displayName(Component.empty());trim.setItemMeta(meta);panel.inventory.setItem(slot,trim);}return panel;}
  private Panel panel(Player p,String title,int screen){if(!artwork.test(p)||BedrockForms.isBedrock(p))return panel(p,title,screen==2);var panel=new Panel(p);panel.title=title;panel.artwork=true;panel.inventory=Bukkit.createInventory(panel,54,Component.text(GuiArtwork.background(0xE340+screen),NamedTextColor.WHITE).font(net.kyori.adventure.key.Key.key("dunerealms:house_selector")));return panel;}
- private void put(Panel panel,int slot,String title,String description,Material material,Runnable action){var item=new ItemStack(panel.artwork?Material.PAPER:material);var meta=item.getItemMeta();meta.displayName(Component.text(title,NamedTextColor.GOLD));meta.lore(Arrays.stream(description.split("\n")).map(line->Component.text(line,NamedTextColor.GRAY)).toList());if(panel.artwork)meta.setItemModel(new NamespacedKey("dunerealms","drgui_transparent"));item.setItemMeta(meta);panel.inventory.setItem(slot,item);panel.actions.put(slot,action);if(panel.artwork&&Set.of(19,22,25,37,40,43).contains(slot))for(int alias:new int[]{slot-1,slot+1}){panel.inventory.setItem(alias,item.clone());panel.actions.put(alias,action);}panel.choices.put(slot,new BedrockForms.Choice(title,description,action));}
+ private void put(Panel panel,int slot,String title,String description,Material material,Runnable action){var item=new ItemStack(panel.artwork?Material.PAPER:material);var meta=item.getItemMeta();meta.displayName(Component.text(title,NamedTextColor.GOLD));meta.lore(Arrays.stream(description.split("\n")).map(line->Component.text(line,NamedTextColor.GRAY)).toList());if(panel.artwork)meta.setItemModel(new NamespacedKey("dunerealms","drgui_transparent"));item.setItemMeta(meta);panel.inventory.setItem(slot,item);if(action==null)return;panel.actions.put(slot,action);if(panel.artwork&&Set.of(19,22,25,37,40,43).contains(slot))for(int alias:new int[]{slot-1,slot+1}){panel.inventory.setItem(alias,item.clone());panel.actions.put(alias,action);}panel.choices.put(slot,new BedrockForms.Choice(title,description,action));}
  private void close(Panel panel,Player p){put(panel,53,"Close","Return to the game",Material.BARRIER,p::closeInventory);}
  private void show(Player p,Panel panel){if(BedrockForms.isBedrock(p)){BedrockForms.show(plugin,p,panel.title,"Current organisation keys",List.copyOf(panel.choices.values()));return;}if(MCGUIMenus.show(p,panel.title,"Current organisation keys",panel.inventory,panel.actions,panel.gate))return;p.openInventory(panel.inventory);Bukkit.getScheduler().runTaskLater(plugin,panel.gate::expire,2400L);}
  @EventHandler public void click(InventoryClickEvent e){if(!(e.getView().getTopInventory().getHolder() instanceof Panel panel))return;e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player p)||!panel.owner.equals(p.getUniqueId())||e.getClickedInventory()!=panel.inventory||e.getClick()!=ClickType.LEFT)return;var action=panel.actions.get(e.getRawSlot());if(action!=null&&panel.gate.claim(p.getUniqueId()))Bukkit.getScheduler().runTask(plugin,()->{if(p.isOnline()&&p.getOpenInventory().getTopInventory()==panel.inventory)action.run();});}

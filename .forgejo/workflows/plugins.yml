@@ -50,7 +50,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/test_plugin_ci_policy.py -v
-          python3 tools/test_plugin_pillager_profile.py -v
+          pillager_input="$(mktemp -d)"
+          python3 tools/plugin_navigator_transition.py --stage-pillager-baseline "$pillager_input/baseline"
+          DUNE_PILLAGER_BASELINE_DIR="$pillager_input/baseline" python3 tools/test_plugin_pillager_profile.py -v
+          python3 tools/plugin_navigator_transition.py
           python3 tools/test_plugin_pillager_art.py -v
           python3 tools/test_plugin_fleet_install.py -v
           python3 tools/test_plugin_menu_pack.py -v

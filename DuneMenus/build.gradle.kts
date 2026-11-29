@@ -1,7 +1,7 @@
 import java.security.MessageDigest
 plugins { java }
 group = "com.dunerealms"
-version = "2.0.7-pillager1"
+version = "2.0.8-navigator1"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")

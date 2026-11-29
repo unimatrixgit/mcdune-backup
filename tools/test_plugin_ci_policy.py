@@ -36,6 +36,10 @@ def validate(text):
     for script in CHECKS:
         if 'python3 tools/' + script + ' -v' not in text:
             raise ValueError('Missing release regression check: ' + script)
+    for command in ('python3 tools/plugin_navigator_transition.py --stage-pillager-baseline',
+                    '\n          python3 tools/plugin_navigator_transition.py\n'):
+        if command not in text:
+            raise ValueError('Missing Navigator transition check: ' + command.strip())
     if re.search(r'^\s*(continue-on-error|if):', text, re.M):
         raise ValueError('Do not skip or ignore required build steps')
     # Both shell groups must propagate a failed test/build to the commit status.
@@ -73,6 +77,12 @@ class PluginCIPolicyTests(unittest.TestCase):
         for old, new in ((' DuneMenus)', ')'), ('git checkout --detach FETCH_HEAD', 'git checkout main')):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 validate(self.text.replace(old, new))
+
+    def test_legacy_baseline_and_navigator_candidate_both_remain_checked(self):
+        for command in ('python3 tools/plugin_navigator_transition.py --stage-pillager-baseline',
+                        '\n          python3 tools/plugin_navigator_transition.py\n'):
+            with self.subTest(command=command), self.assertRaises(ValueError):
+                validate(self.text.replace(command, ''))
 
 
 if __name__ == '__main__':

@@ -149,11 +149,19 @@ abstract class Menu implements InventoryHolder {
 
     private List<Card> snapshot() {
         List<Card> out = new ArrayList<>();
+        if (routeCards()) {
+            for (int slot = 0; slot < inv.getSize(); slot++) {
+                ItemStack it = inv.getItem(slot);
+                if (disabledRoute(it) && !buttons.containsKey(slot) && !plain(it).isBlank())
+                    out.add(new Card(slot, plain(it), loreOf(it), "gray_dye", false));
+            }
+        }
         for (int slot : buttons.keySet()) {
             ItemStack it = inv.getItem(slot);
             if (it == null || plain(it).isBlank()) continue;
             out.add(new Card(slot, plain(it), loreOf(it), it.getType().name().toLowerCase()));
         }
+        if (routeCards()) out.sort(java.util.Comparator.comparingInt(Card::slot));
         return out;
     }
 
@@ -161,7 +169,7 @@ abstract class Menu implements InventoryHolder {
         List<String> out = new ArrayList<>();
         for (int i = 0; i < inv.getSize(); i++) {
             ItemStack it = inv.getItem(i);
-            if (it == null || buttons.containsKey(i) || it.getType().name().endsWith("_PANE")) continue;
+            if (it == null || buttons.containsKey(i) || it.getType().name().endsWith("_PANE") || routeCards() && disabledRoute(it)) continue;
             String n = plain(it);
             if (n.isBlank()) continue;
             List<String> lore = loreOf(it).stream().filter(s -> !s.isBlank()).toList();
@@ -169,6 +177,9 @@ abstract class Menu implements InventoryHolder {
         }
         return out;
     }
+
+    private boolean routeCards() { return id().equals("travel") || id().equals("smuggler"); }
+    private static boolean disabledRoute(ItemStack item) { return item != null && item.getType()==Material.GRAY_DYE; }
 
     private void present() {
         long shown = ++presentation;

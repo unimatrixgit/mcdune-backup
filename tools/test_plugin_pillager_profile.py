@@ -17,6 +17,11 @@ from test_plugin_fleet_install import jar,Service,SOURCE
 spec=importlib.util.spec_from_file_location('pillager_installer',Path(__file__).with_name('install-plugin-fleet.py'))
 installer=importlib.util.module_from_spec(spec);spec.loader.exec_module(installer)
 ROOT=Path(__file__).resolve().parents[1]
+BASELINE=Path(os.environ['DUNE_PILLAGER_BASELINE_DIR']) if 'DUNE_PILLAGER_BASELINE_DIR' in os.environ else None
+
+
+def compiled_artifact(module, filename):
+ return BASELINE/filename if BASELINE is not None else ROOT/module/'build/libs'/filename
 
 
 class PillagerProfileTests(unittest.TestCase):
@@ -89,7 +94,7 @@ class PillagerProfileTests(unittest.TestCase):
 
 class PillagerAbiTests(unittest.TestCase):
  def test_compiled_jarvis_retains_both_actual_variants_and_missing_api_fails(self):
-  fixture=json.loads((ROOT/'JarvisConnector/src/test/resources/retained-jarvis-public-abi.json').read_text());path=ROOT/'JarvisConnector/build/libs/jarvistranslator.jar'
+  fixture=json.loads((ROOT/'JarvisConnector/src/test/resources/retained-jarvis-public-abi.json').read_text());path=compiled_artifact('JarvisConnector','jarvistranslator.jar')
   result=abi.verify_contract(path,fixture);self.assertEqual(result['classes'],83);self.assertGreaterEqual(result['descriptors'],363)
   broken=copy.deepcopy(fixture);broken['classes']['com/dunerealms/jarvis/JarvisTranslator']['methods'].append(['missingPaidBypass','()V'])
   with self.assertRaisesRegex(ValueError,'missingPaidBypass'):abi.verify_contract(path,broken)
@@ -100,7 +105,7 @@ class PillagerAbiTests(unittest.TestCase):
    self.assertIn('com/dunerealms/jarvis/'+name+'.class',fixture['unchangedClassSha256'])
   broken=copy.deepcopy(fixture);broken['unchangedClassSha256']['com/dunerealms/jarvis/ExchangeInventory.class']='0'*64
   with self.assertRaisesRegex(ValueError,'Retained implementation changed'):
-   abi.verify_contract(ROOT/'JarvisConnector/build/libs/jarvistranslator.jar',broken)
+   abi.verify_contract(compiled_artifact('JarvisConnector','jarvistranslator.jar'),broken)
  def test_menu_artwork_may_change_but_no_class_or_unrelated_resource_may_change(self):
   with tempfile.TemporaryDirectory() as tmp:
    before=Path(tmp)/'old.jar';after=Path(tmp)/'new.jar'
@@ -114,13 +119,13 @@ class PillagerAbiTests(unittest.TestCase):
    with self.assertRaises(ValueError):abi.verify_menu_resources(after,before)
  def test_current_compiled_frontends_match_accepted_classes_and_resource_content(self):
   fixture=json.loads((ROOT/'DuneMenus/src/test/resources/pillager-accepted-frontends.json').read_text())
-  result=abi.verify_menu_contract(ROOT/'DuneMenus/build/libs/DuneMenus.jar',fixture)
-  self.assertEqual(abi.archive_content_hash(ROOT/'DuneRealmsGUI/build/libs/DunerealmsGUI.jar'),fixture['guiContentTreeSha256'])
+  result=abi.verify_menu_contract(compiled_artifact('DuneMenus','DuneMenus.jar'),fixture)
+  self.assertEqual(abi.archive_content_hash(compiled_artifact('DuneRealmsGUI','DunerealmsGUI.jar')),fixture['guiContentTreeSha256'])
   self.assertEqual(result['identicalClasses'],73);self.assertEqual(result['unchangedResources'],3223)
  @unittest.skipIf(os.name=='nt','Literal GUI archive hash is enforced on canonical Linux CI; Windows ZIP metadata differs')
  def test_canonical_gui_archive_is_byte_identical_to_the_deployed_release(self):
   fixture=json.loads((ROOT/'DuneMenus/src/test/resources/pillager-accepted-frontends.json').read_text())
-  abi.verify_accepted_frontends(ROOT/'DuneMenus/build/libs/DuneMenus.jar',ROOT/'DuneRealmsGUI/build/libs/DunerealmsGUI.jar',fixture)
+  abi.verify_accepted_frontends(compiled_artifact('DuneMenus','DuneMenus.jar'),compiled_artifact('DuneRealmsGUI','DunerealmsGUI.jar'),fixture)
  def test_vendor_hash_mismatch_fails_before_loading_any_runtime(self):
   with tempfile.TemporaryDirectory() as tmp:
    p=Path(tmp)/'vendor.jar';p.write_bytes(b'not reviewed')
