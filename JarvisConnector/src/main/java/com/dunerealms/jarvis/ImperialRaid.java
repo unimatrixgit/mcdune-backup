@@ -115,7 +115,7 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
    }
    long fee=ledger.fee(settings,mineId,targetId,now);int link=ledger.level(mineId,targetId,now);
    var raid=new Raid(mineId,nameOf(mine),targetId,nameOf(target),home,now+settings.noticeMs(),now+settings.noticeMs()+settings.durationMs(),link);
-   ledger.accept(settings,mineId,targetId,now);save();raids.put(raid.id,raid);
+   ledger.accept(settings,mineId,targetId,now,plugin.getConfig().getInt("raid.war-after-retaliations",3));save();raids.put(raid.id,raid);
    var notice=Component.text("IMPERIAL RAID",NamedTextColor.GOLD).append(Component.text(" — Sardaukar are inbound for "+raid.targetName+" in "+ImperialRaidPlan.format(settings.noticeMs())+".",NamedTextColor.GRAY));
    for(var p:onlineOf(targetId))p.sendMessage(notice);
    for(var p:onlineOf(mineId))p.sendMessage(Component.text("The Sardaukar answer your order. Hit "+raid.targetName+" while they are busy. They will not touch your clan.",NamedTextColor.GOLD));

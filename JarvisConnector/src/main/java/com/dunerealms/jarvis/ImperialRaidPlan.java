@@ -38,12 +38,15 @@ final class ImperialRaidPlan {
    return Verdict.OK;
   }
   /** Records an accepted order. The raid occupies the target from the order until it ends. */
-  void accept(Settings s,String orderer,String target,long now){
+  void accept(Settings s,String orderer,String target,long now){accept(s,orderer,target,now,0);}
+  /** warAfter>0: the retaliation that reaches that level ends the loop (a war takes over), so no further right is granted. */
+  void accept(Settings s,String orderer,String target,long now,int warAfter){
    int next=level(orderer,target,now);boolean retaliation=hasRevenge(orderer,target,now);
    if(retaliation){revengeAgainst.remove(orderer);revengeUntil.remove(orderer);revengeLevel.remove(orderer);}
    else ordered.put(orderer,now);
    // The clan just raided may now answer, so a chain can continue (each link costs more).
-   revengeAgainst.put(target,orderer);revengeUntil.put(target,now+REVENGE_MS);revengeLevel.put(target,next);
+   if(warAfter>0&&next>=warAfter){revengeAgainst.remove(target);revengeUntil.remove(target);revengeLevel.remove(target);}
+   else{revengeAgainst.put(target,orderer);revengeUntil.put(target,now+REVENGE_MS);revengeLevel.put(target,next);}
    raided.put(target,now);activeUntil.put(target,now+s.noticeMs()+s.durationMs());
   }
   void finish(String target){activeUntil.remove(target);}

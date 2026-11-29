@@ -82,4 +82,12 @@ class ImperialRaidPlanTest {
   assertEquals(ImperialRaidPlan.Verdict.ORDERER_COOLDOWN,l.check(s,"b","d",true,3,T+20)); // not against others
   assertEquals(ImperialRaidPlan.Verdict.ORDERER_COOLDOWN,l.check(s,"b","a",true,3,T+10+ImperialRaidPlan.Ledger.REVENGE_MS+1));
  }
+ @Test void thirdRetaliationEndsTheLoop(){
+  var l=new ImperialRaidPlan.Ledger();
+  l.accept(s,"a","b",T,3);l.accept(s,"b","a",T+1,3);l.accept(s,"a","b",T+2,3);   // levels 0,1,2
+  assertTrue(l.hasRevenge("b","a",T+3));
+  assertEquals(3,l.level("b","a",T+3));
+  l.accept(s,"b","a",T+3,3);                                                      // level 3 -> war takes over
+  assertFalse(l.hasRevenge("a","b",T+4));assertFalse(l.hasRevenge("b","a",T+4));
+ }
 }
