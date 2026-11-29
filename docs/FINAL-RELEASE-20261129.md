@@ -20,22 +20,22 @@ At the owner's request, six Exchange listings were removed after private stock/k
 
 ## Final fleet verification and acceptance limits
 
-Chat sourcebcab was installed on lobby and reached startup completion. Only DuneMenus changed in that installation. The owner closed Minecraft before the nap; no connected-client chat or financial action was performed by the agent. Local renderer checks used the pinned private MCGUI runtime; they are not an enforced CI renderer check.
+Chat sourcebcab was installed on lobby and reached startup completion. Only DuneMenus changed in that installation. No Minecraft game window was available during the operator check; no connected-client chat or financial action was performed by the agent. Local renderer checks used the pinned private MCGUI runtime; they are not an enforced CI renderer check.
 
 Source67db was merged and artifact7519 was independently checked before deployment. Every one of the other3,569 ZIP entries was byte-identical to the prior pack. All six installer helpers were unchanged. The immutable publication used the built publisher; nginx backup: `/etc/nginx/snippets/dunerealms-gui-download-v3.conf.before-menu-20261129T132842.960693Z`. The resulting snippet hash was `45acdd77d0d872bbe1b048b4044017b9857ad29e4647c76fea2738cbc452679b`.
 
-| Server | Paper startup completion (UTC) | Changed runtime JARs versus its previous installation |
+| Server | Paper startup completion (Europe/Brussels, UTC+1) | Changed runtime JARs versus its previous installation |
 | --- | --- | --- |
-| Lobby | 13:33:09 | None; already on the same frontend bytes |
-| Arrakis | 13:35:06 | DuneMenus and DunerealmsGUI |
-| Caladan | 13:35:49 | DuneMenus and DunerealmsGUI |
-| Giedi Prime | 13:35:47 | DuneMenus and DunerealmsGUI |
-| Kaitain | 13:35:54 | DuneMenus and DunerealmsGUI |
-| Sigma Draconis IV | 13:35:55 | DuneMenus and DunerealmsGUI |
+| Lobby | 14:33:09 | None; already on the same frontend bytes |
+| Arrakis | 14:35:06 | DuneMenus and DunerealmsGUI |
+| Caladan | 14:35:49 | DuneMenus and DunerealmsGUI |
+| Giedi Prime | 14:35:47 | DuneMenus and DunerealmsGUI |
+| Kaitain | 14:35:54 | DuneMenus and DunerealmsGUI |
+| Sigma Draconis IV | 14:35:55 | DuneMenus and DunerealmsGUI |
 
 All six now run DuneMenus2.0.6 and DunerealmsGUI1.1.39 with the exact pack hash above. Non-pack server properties were semantically preserved; Paper may rewrite comments/timestamps, so full-file byte equality is not claimed. Every other JAR hash and owner/mode was preserved, including Arrakis Terrainb0777941e5c320e16731e447101b4157fb8af917951fc0e3128c4e6b73710b4f. Lobby retained two known JARVIS food/brewing errors and Kaitain25 known Typewriter errors; the other four startup captures had no errors. These counts are not a claim that every gameplay action was tested.
 
-Exact receipts and sanitized verification are in [the evidence directory](evidence/final-release-20261129/). These are operator-produced count/hash/status records, not full private world receipts or player-file maps. No financial transactions were run by the agent. Final client visual, chat, deposit and withdrawal acceptance remain unobserved while the owner is away.
+Raw log times in the JSON evidence remain UTC. Exact receipts and sanitized verification are in [the evidence directory](evidence/final-release-20261129/). These are operator-produced count/hash/status records, not full private world receipts or player-file maps. No financial transactions were run by the agent. Final client visual, chat, deposit and withdrawal acceptance remain unobserved while the owner is away.
 
 This follow-up changes CI policy and evidence only. Do not deploy its artifact. Verify the real branch-push status before enabling the proposed main protection. Back up the exact finished source/deployed manifest before opening Beta1.0.2.0 — The Pillager Update.
 
