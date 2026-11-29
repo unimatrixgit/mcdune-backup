@@ -20,12 +20,8 @@ final class CentralItemModels implements Listener {
  static boolean style(ItemStack item){
   if(item==null||!item.hasItemMeta())return false;
   var meta=item.getItemMeta();var data=meta.getPersistentDataContainer();
-  String id=data.get(new NamespacedKey("executableitems","ei-id"),PersistentDataType.STRING);
-  if(id==null)id=data.get(new NamespacedKey("dunerealms","item"),PersistentDataType.STRING);
-  String quality=data.get(new NamespacedKey("dunerealms","quality"),PersistentDataType.STRING);
-  var key=new NamespacedKey("dunerealms","equipment_mark");String mark=data.get(key,PersistentDataType.STRING);
-  if(mark==null){Integer number=data.get(key,PersistentDataType.INTEGER);if(number!=null)mark=number.toString();}
-  var before=meta.getItemModel();String target=CentralItemModelPolicy.resolve(item.getType().name(),before==null?null:before.toString(),quality,mark,id);
+  var tags=CentralItemTags.read(data);
+  var before=meta.getItemModel();String target=CentralItemModelPolicy.resolve(item.getType().name(),before==null?null:before.toString(),tags.quality(),tags.mark(),tags.nativeId());
   var after=target==null?null:NamespacedKey.fromString(target);
   if(Objects.equals(before,after))return false;
   meta.setItemModel(after);item.setItemMeta(meta);return true;
