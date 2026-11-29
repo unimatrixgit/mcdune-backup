@@ -19,6 +19,8 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
             "spice", "war", "mentat", "lore", "politics", "house", "equipment", "bank", "atm", "withdraw");
     private static final String PACK_CONTROL = "dunerealms:pack_control";
     private Backend backend;
+    private RiaInput riaInput;
+    void enterRia(Player player,java.util.function.Consumer<String> done){riaInput.ask(player,done);}
     private NativePresentationRoutes nativePresentationRoutes;
     private final Map<Player, String> loadedPacks = new HashMap<>();
     private final Map<UUID, Menu> openMenus = new HashMap<>();
@@ -45,6 +47,8 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
     public void onEnable() {
         saveDefaultConfig();
         backend = JarvisBackend.create(this);
+        riaInput=new RiaInput(this);
+        getServer().getPluginManager().registerEvents(riaInput,this);
         var messenger = getServer().getMessenger();
         messenger.registerOutgoingPluginChannel(this, PACK_CONTROL);
         messenger.registerIncomingPluginChannel(this, PACK_CONTROL, (channel, player, bytes) -> {
@@ -65,6 +69,7 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
     }
 
     @Override public void onDisable() {
+        if(riaInput!=null)riaInput.close();
         if(nativePresentationRoutes!=null)nativePresentationRoutes.close();
         for (Menu menu : List.copyOf(openMenus.values())) menu.closed();
         openMenus.clear();
