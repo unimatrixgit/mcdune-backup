@@ -34,7 +34,6 @@
         "com/dunerealms/gui/DuneGUI.class",
         "com/dunerealms/gui/GuildRoutes$Route.class",
         "com/dunerealms/gui/GuildRoutes.class",
-        "com/dunerealms/gui/HouseBridge.class",
         "com/dunerealms/gui/OrganisationMenus.class",
         "com/dunerealms/gui/QuestMenus.class"
       ],
@@ -49,7 +48,7 @@
             "com/dunerealms/gui/SmugglerDestinations$Quote.class",
             "com/dunerealms/gui/SmugglerDestinations.class"
           ],
-          "retainedTreeSha256": "42eff6929008eff94ab5866effaf1f430e0734c8805e60821791d06230a60860"
+          "retainedTreeSha256": "612b171a943c473ee4926765c362c26c6ac19251e3fafac44ed08552028d5f6f"
         }
       }
     },

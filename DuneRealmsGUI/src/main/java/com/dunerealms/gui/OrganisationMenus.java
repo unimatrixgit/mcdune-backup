@@ -130,7 +130,7 @@ final class OrganisationMenus implements Listener {
   var request=smugglerFields(origin,action,fields);
   player.closeInventory();
   try{
-   bridge.homeSmuggler(player,contact,request).whenComplete((response,failure)->Bukkit.getScheduler().runTask(plugin,()->{
+   requestHomeSmuggler(player,contact,request).whenComplete((response,failure)->Bukkit.getScheduler().runTask(plugin,()->{
     busy.remove(player.getUniqueId());if(!player.isOnline())return;
     if(failure!=null){
      Throwable cause=failure;while(cause.getCause()!=null)cause=cause.getCause();
@@ -138,6 +138,14 @@ final class OrganisationMenus implements Listener {
     }else callback.accept(response);
    }));
   }catch(Exception failure){busy.remove(player.getUniqueId());player.sendMessage("Smuggler Navigator is unavailable.");}
+ }
+ @SuppressWarnings("unchecked")
+ private static java.util.concurrent.CompletableFuture<JsonObject> requestHomeSmuggler(Player player,UUID contact,JsonObject request)
+     throws ReflectiveOperationException {
+  var translator=Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+  if(translator==null||!translator.isEnabled())throw new IllegalStateException("J.A.R.V.I.S. is unavailable.");
+  return (java.util.concurrent.CompletableFuture<JsonObject>)translator.getClass()
+      .getMethod("homeSmuggler",Player.class,UUID.class,JsonObject.class).invoke(translator,player,contact,request);
  }
  static JsonObject smugglerFields(JsonObject origin,String action,JsonObject fields){
   var request=fields.deepCopy();request.addProperty("action",action);request.add("origin",origin);return request;

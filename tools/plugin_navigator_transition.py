@@ -59,9 +59,15 @@ def verify_module(path, contract, prior_sha=None):
 def verify_jarvis(path, contract, abi, prior_sha=None):
     result = verify_module(path, contract, prior_sha)
     allowed = set(contract['changedClasses'])
+    translator = 'com/dunerealms/jarvis/JarvisTranslator'
+    classes = dict(abi['classes'])
+    methods = classes[translator]['methods'] + [
+        ['homeSmuggler', '(Lorg/bukkit/entity/Player;Ljava/util/UUID;Lcom/google/gson/JsonObject;)Ljava/util/concurrent/CompletableFuture;']
+    ]
+    classes[translator] = {**classes[translator], 'methods': methods}
     abi = {**abi, 'unchangedClassSha256': {
         name: sha for name, sha in abi['unchangedClassSha256'].items() if name not in allowed
-    }}
+    }, 'classes': classes}
     return {**result, **verify_contract(path, abi)}
 
 
