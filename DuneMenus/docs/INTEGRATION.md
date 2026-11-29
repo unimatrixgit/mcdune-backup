@@ -33,3 +33,6 @@ The example path is a parameter, not a deployment location. This task checks the
 Local Java21 Gradle verification completed successfully using cached dependencies (`--offline`) after the local JDK trust store rejected online Maven TLS. `test jar verifyMenuRenderer` built the frontend and JARVIS dependency, ran their tests and rendered all15 families/152 hitboxes. Canonical CI uses Gradle9.2.1 and is reported separately by exact commit.
 
 The build also ships the manifest-driven fleet installer and its tested rollback path. See FLEET-INSTALL.md. This is deployable tooling, not evidence that any host was changed.
+
+
+The final pack acceptance supersedes intermediate gameplay ZIPs: use only the built DuneRealms-Menu-<source>.zip composite and MENU-PACK-ROLLOUT.md. Legacy world/artwork auto-offers are removed; the actual engine's external-mode readiness assumption is supplemented by an exact-pack SUCCESSFULLY_LOADED guard. Existing active hosts have no GUI runtimes installed yet; incoming first-party services and a hash-pinned private MCGUI prerequisite restore them. Source/backend implementation preservation does not claim those services were already installed live.

@@ -109,9 +109,11 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
     void forgetPack(Player player) { loadedPacks.remove(player); }
 
     boolean itemCardPackLoaded(Player player) {
-        String expected = getConfig().getString("resource-pack.item-card-sha1", "");
-        return expected.matches("[a-f0-9]{40}") && expected.equals(loadedPacks.get(player))
-                && !Bedrock.is(player);
+        if(Bedrock.is(player))return false;
+        var services=getServer().getPluginManager().getPlugin("DunerealmsGUI");
+        if(services==null||!services.isEnabled())return false;
+        try{return Boolean.TRUE.equals(services.getClass().getMethod("menuAssetsLoaded",Player.class).invoke(services,player));}
+        catch(ReflectiveOperationException failure){return false;}
     }
 
     boolean hasOpenMenu(Player player) { return openMenus.containsKey(player.getUniqueId()); }

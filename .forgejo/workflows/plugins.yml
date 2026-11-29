@@ -10,9 +10,11 @@ on:
       - 'gui-common/**'
       - 'citizens-common/**'
       - 'network/resource-pack/shared/**'
+      - 'network/resource-pack/mcgui/**'
       - 'network/content-assets/planet-artwork/profiles.json'
       - 'tools/*gameplay*'
       - 'tools/*plugin*'
+      - 'tools/*menu*'
 
 jobs:
   plugins:
@@ -51,16 +53,17 @@ jobs:
           done
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
-      - name: Validate gameplay assets and build pack with original GUI
+      - name: Validate rollout contract and build stacked menu overlay
         shell: bash
         run: |
           set -euo pipefail
           python3 tools/test_plugin_fleet_install.py -v
+          python3 tools/test_plugin_menu_pack.py -v
           python3 tools/test_gameplay_resourcepack.py -v
-          python3 tools/build-gameplay-resourcepack.py --from-gui-config DuneRealmsGUI/src/main/resources/gui-pack.yml --output "plugin-artifacts/DuneRealms-Gameplay-${GITHUB_SHA}.zip"
+          python3 tools/build-menu-resourcepack.py --source "$GITHUB_SHA" --output "plugin-artifacts/DuneRealms-Menu-${GITHUB_SHA}.zip"
           python3 tools/write-plugin-manifest.py plugin-artifacts "$GITHUB_SHA"
-          cp tools/install-plugin-fleet.py plugin-artifacts/
-          cp DuneMenus/docs/FLEET-INSTALL.md plugin-artifacts/
+          cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/publish-plugin-menu.py plugin-artifacts/
+          cp DuneMenus/docs/FLEET-INSTALL.md DuneMenus/docs/MENU-PACK-ROLLOUT.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:

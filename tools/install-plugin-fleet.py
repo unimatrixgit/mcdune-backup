@@ -7,12 +7,14 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 import zipfile
+from plugin_menu_pack import load_menu, menu_url, verify_public_menu, config_payloads
 
 
 PRIVATE_PREREQUISITES = {
@@ -24,6 +26,12 @@ PRIVATE_PREREQUISITES = {
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def set_owner(path, owner, mode):
+    Path(path).chmod(mode)
+    if hasattr(os, 'chown'):
+        os.chown(path, owner.st_uid, owner.st_gid)
 
 
 def identity(path):
@@ -72,6 +80,10 @@ def plan(artifacts, inventory, expected_source):
         if identity(path) != {field: expected[field] for field in ('name', 'version', 'main')}:
             raise ValueError('Private prerequisite identity differs: ' + key)
         prerequisites[key] = dict(expected, source=str(path.resolve()), privatePrerequisite=True)
+    menu = None
+    if inventory.get('menuPack') is not None:
+        _, menu = load_menu(artifacts, expected_source)
+        verify_public_menu(inventory['menuPack']['url'], menu)
     servers, ids, roots, units = [], set(), set(), set()
     for server in inventory['servers']:
         sid, unit = server['id'], server['serviceUnit']
@@ -114,8 +126,23 @@ def plan(artifacts, inventory, expected_source):
             name = entry['filename']
             if (plugins / name).exists() and name not in old_names:
                 raise ValueError('Artifact filename collides with another plugin: ' + name)
+        configurations = []
+        if 'dunemenus' in wanted:
+            if menu is None:
+                raise ValueError('DuneMenus requires a verified published built menu overlay')
+            for relative, content in config_payloads(menu).items():
+                target = plugins / relative
+                if target.is_symlink() or target.parent.is_symlink():
+                    raise ValueError('Menu configuration path must not be a symlink')
+                previous_hash = None
+                if target.exists():
+                    if not target.read_text().startswith('# Managed by DuneRealms plugin CI;'):
+                        raise ValueError('Existing unmanaged menu configuration requires review')
+                    previous_hash = digest(target)
+                configurations.append({'path': relative, 'content': content,
+                    'sha256': hashlib.sha256(content.encode()).hexdigest(), 'previousSha256': previous_hash})
         servers.append({'id': sid, 'root': str(root), 'serviceUnit': unit,
-                        'artifacts': chosen, 'previous': previous})
+                        'artifacts': chosen, 'previous': previous, 'configurations': configurations})
         ids.add(sid); roots.add(root); units.add(unit)
     if not servers:
         raise ValueError('Explicit fleet inventory is empty')
@@ -143,6 +170,12 @@ def apply(deployment, backup_root, control=systemctl):
         for old in server['previous']:
             if digest(Path(server['root']) / 'plugins' / old['filename']) != old['sha256']:
                 raise ValueError('Installed plugin changed after planning')
+        for config in server.get('configurations', []):
+            target = Path(server['root']) / 'plugins' / config['path']
+            current = digest(target) if target.exists() else None
+            if current != config['previousSha256']:
+                raise ValueError('Menu configuration changed after planning')
+
     receipts = []
     for server in deployment['servers']:
         unit = server['serviceUnit']; plugins = Path(server['root']) / 'plugins'
@@ -152,6 +185,12 @@ def apply(deployment, backup_root, control=systemctl):
             shutil.copy2(plugins / old['filename'], backup / old['filename'])
             if digest(backup / old['filename']) != old['sha256']:
                 raise RuntimeError('Backup verification failed')
+        for config in server.get('configurations', []):
+            if config['previousSha256'] is not None:
+                saved = backup / 'configurations' / config['path']; saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(plugins / config['path'], saved)
+                if digest(saved) != config['previousSha256']:
+                    raise RuntimeError('Menu configuration backup verification failed')
         record = backup / 'receipt.json'; record.write_text(json.dumps(receipt, indent=2))
         active = control('is-active', '--quiet', unit).returncode == 0
         installed = []
@@ -163,16 +202,25 @@ def apply(deployment, backup_root, control=systemctl):
                 raise RuntimeError('Refusing to replace plugins unless the service is fully stopped')
             for entry in server['artifacts']:
                 fd, temporary = tempfile.mkstemp(prefix='.dune-ci-', suffix='.tmp', dir=plugins)
-                import os
                 os.close(fd)
                 temporary = Path(temporary)
                 try:
                     shutil.copy2(entry['source'], temporary)
                     if digest(temporary) != entry['sha256']:
                         raise RuntimeError('Staged checksum differs')
+                    set_owner(temporary, plugins.stat(), 0o640)
                     temporary.replace(plugins / entry['filename']); installed.append(entry['filename'])
                 finally:
                     temporary.unlink(missing_ok=True)
+            for config in server.get('configurations', []):
+                target = plugins / config['path']; new_parent = not target.parent.exists()
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if new_parent:
+                    set_owner(target.parent, plugins.stat(), 0o750)
+                target.write_bytes(config['content'].encode())
+                set_owner(target, plugins.stat(), 0o640)
+                if digest(target) != config['sha256']:
+                    raise RuntimeError('Written menu configuration hash differs')
             for old in server['previous']:
                 if old['filename'] not in installed:
                     (plugins / old['filename']).unlink()
@@ -192,6 +240,14 @@ def apply(deployment, backup_root, control=systemctl):
                 (plugins / name).unlink(missing_ok=True)
             for old in server['previous']:
                 shutil.copy2(backup / old['filename'], plugins / old['filename'])
+            for config in server.get('configurations', []):
+                target = plugins / config['path']
+                if config['previousSha256'] is None:
+                    target.unlink(missing_ok=True)
+                else:
+                    shutil.copy2(backup / 'configurations' / config['path'], target)
+                    if digest(target) != config['previousSha256']:
+                        raise RuntimeError('Menu configuration rollback hash differs')
             restarted = not active or control('start', unit).returncode == 0
             receipt.update(status='rolled-back', error=str(error), rollbackStartAccepted=restarted)
             record.write_text(json.dumps(receipt, indent=2)); raise

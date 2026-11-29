@@ -23,13 +23,13 @@ import java.util.function.Consumer;
 /** Lobby presentation only. Character authority and committed keys remain central. */
 public final class DuneGUI extends JavaPlugin implements Listener,CommandExecutor {
  public void openOrganisationServices(Player player,String kind,String id){if(!Bukkit.isPrimaryThread()||!player.isOnline())return;organisations.openHomeNpc(player,kind.equals("clan")?"clans":"companies",id);}
+ public boolean menuAssetsLoaded(Player player){return MCGUIMenus.assetsLoaded(player);}
  public boolean presentSuppliedMenu(Player player,String title,String html,Map<Integer,Runnable> actions,Runnable close){return MCGUIMenus.showDocument(player,title,html,actions,close);}
 
  public void warObjective(Player player,JsonObject target,Runnable capture){if(!Bukkit.isPrimaryThread()||!isEnabled())throw new IllegalStateException("Open objectives on the server thread");organisations.warObjective(player,target,capture);}
  private HouseBridge bridge;
  private OrganisationMenus organisations;
  private MCGUIMenus modernMenus;
- private EcologyArtwork ecologyArtwork;
  private QuestMenus quests;
  private WarMenus warMenus;
  private PolQuestNpc polQuestNpcs;
@@ -76,8 +76,6 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   organisations=new OrganisationMenus(this,bridge,p->fetch(p,null,0,null,data->mentat(p,data)),p->openGuild(p,null),p->fetch(p,null,0,null,data->select(p,data,null)),p->quests.open(p),p->exchange.open(p),p->spice.open(p),p->guiPackLoaded.contains(p.getUniqueId()));
   registrar=new NamespacedKey(this,"house_registrar"); com.dunerealms.npc.CitizensBridge.start(this,registrar,new NamespacedKey("dunerealms","quartermaster"),new NamespacedKey("dunerealms","quest_character"));
   modernMenus=new MCGUIMenus(this);
-  ecologyArtwork=new EcologyArtwork(this);
-  new PlanetTexturePacks(this);
 
   sidebar=new PersonalSidebar(this);nameplates=new PublicNameplates(this);
   for(String command:List.of("start","spice","sellall","exchange","house","mentat","drgui","drscoreboard","guildtravel","clan","company","polgui"))Objects.requireNonNull(getCommand(command)).setExecutor(this);
@@ -191,14 +189,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
  @EventHandler(priority=EventPriority.LOWEST,ignoreCancelled=true) public void legacyTravel(PlayerCommandPreprocessEvent e){String[] args=e.getMessage().substring(1).trim().toLowerCase(Locale.ROOT).split("\\s+");String label=args[0].replaceFirst("^[^:]+:","");if(label.equals("balance")||label.equals("bal")||label.equals("money")){e.setCancelled(true);if(!sidebar.enabled(e.getPlayer()))sidebar.toggle(e.getPlayer());refreshSidebar(e.getPlayer());return;}if(label.equals("exchange")){e.setCancelled(true);if(!SuppliedMenus.open(e.getPlayer(),"exchange"))exchange.open(e.getPlayer());return;}if(label.equals("server")||label.equals("duneess")&&args.length>1&&args[1].equals("travel")){e.setCancelled(true);if(!SuppliedMenus.open(e.getPlayer(),"travel"))openGuild(e.getPlayer(),null);}}
  private void offerGuiPack(Player p){offerGuiPack(p,true);}
  private void offerGuiPack(Player p,boolean force){
-  if(!p.isOnline()||BedrockForms.isBedrock(p))return;
-  var pack=guiPack(p);
-  if(!force&&pack.equals(offeredGuiPacks.get(p.getUniqueId())))return;
-  guiPackLoaded.remove(p.getUniqueId());
-  // Replace only the network pack, never the separately managed planet pack.
-  offeredGuiPacks.put(p.getUniqueId(),pack);
-  p.addResourcePack(NetworkArtworkPolicy.PACK_ID,pack.url(),java.util.HexFormat.of().parseHex(pack.hash()),"DuneRealms menus and item artwork",true);
-  if(lobby(p)){MCGUIMenus.offerPack(p);ecologyArtwork.offer(p);}
+  if(p.isOnline()&&!BedrockForms.isBedrock(p))MCGUIMenus.offerPack(p);
  }
  @EventHandler public void join(PlayerJoinEvent e){Bukkit.getScheduler().runTaskLater(this,()->{
   Player p=e.getPlayer();if(!p.isOnline())return;
@@ -209,9 +200,9 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   if(sidebar.enabled(p))refreshSidebar(p);
  },40L);}
  @EventHandler public void packStatus(PlayerResourcePackStatusEvent e){
-  if(!NetworkArtworkPolicy.PACK_ID.equals(e.getID()))return;
+  if(!MCGUIMenus.isMenuPack(e.getID()))return;
   getLogger().info("GUI pack status for "+e.getPlayer().getName()+": "+e.getStatus());
-  if(e.getStatus()==PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED){guiPackLoaded.add(e.getPlayer().getUniqueId());e.getPlayer().sendMessage(Component.text("DuneRealms artwork loaded. Reopen your menu.",NamedTextColor.GREEN));return;}
+  if(e.getStatus()==PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED){e.getPlayer().sendMessage(Component.text("DuneRealms artwork loaded. Reopen your menu.",NamedTextColor.GREEN));return;}
   guiPackLoaded.remove(e.getPlayer().getUniqueId());
   if(Set.of("FAILED_DOWNLOAD","FAILED_RELOAD","INVALID_URL","DECLINED","DISCARDED").contains(e.getStatus().name()))offeredGuiPacks.remove(e.getPlayer().getUniqueId());
  }
