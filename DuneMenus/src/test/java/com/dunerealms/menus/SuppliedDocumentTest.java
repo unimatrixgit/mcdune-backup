@@ -29,4 +29,23 @@ class SuppliedDocumentTest {
   assertTrue(SuppliedDocument.html("travel","Passage","",List.of(),List.of()).contains("main class='constellation'"));
   assertTrue(SuppliedDocument.html("missions","Journal","",List.of(),List.of()).contains("main class='journal'"));
  }
+ @Test void legacyFormattingIsRemovedWithoutLosingItemNamesOrMarks(){
+  assertEquals("Paul's chopper",SuppliedDocument.clean("\uE400§6Paul's chopper\uE401"));
+  assertEquals("LEGENDARY | MK XIV",SuppliedDocument.clean("§x§f§f§0§0§a§aLEGENDARY | MK XIV"));
+ }
+ @Test void longListingLoreIsBoundedInCardsAndRetainedInDetails(){
+  var lore=List.of("LEGENDARY | MK XIV","Used by Paul himself.","Efficiency VIII","Fortune IV","Mending I","Unbreaking IV","Seller: JARVIS HQ","1 available · 500 DM each");
+  String html=SuppliedDocument.html("exchange","Buy","",List.of(new Card(13,"Paul's chopper",lore,"netherite_axe")),List.of());
+  String button=html.substring(html.indexOf("data-slot='13'"),html.indexOf("</button>",html.indexOf("data-slot='13'")));
+  assertFalse(button.contains("Mending I"));assertTrue(html.contains("class='item-details'"));assertTrue(html.contains("Mending I"));assertTrue(html.contains("data-slot='13'"));
+ }
+ @Test void adviserLabelDoesNotInventANpcProfession(){assertEquals("Your House adviser · Stilgar",ServiceMenu.displayTitle("Your Mentat · Stilgar"));assertEquals("Exchange · Buy",ServiceMenu.displayTitle("Exchange · Buy"));}
+ @Test void houseArrowIsAnOrdinaryCardAndEveryWrappedLineIsBounded(){
+  assertEquals("card",SuppliedDocument.kind(new Card(45,"Your House",List.of(),"arrow")));
+  for(String line:SuppliedDocument.lines("Personal level, Reputation and active quests with a verylongunbrokenwordthatmustalsofit",24))assertTrue(line.length()<=24);
+ }
+ @Test void localArtworkPathsAreEscapedAndNeverRemoteOrTraversable(){
+  var card=new Card(13,"Axe",List.of(),"netherite_axe");assertTrue(SuppliedDocument.image(card,java.util.Map.of(13,"pack/assets/dunerealms/textures/item/equipment/legendary_mk14_axe.png")).contains("<img"));
+  assertFalse(SuppliedDocument.image(card,java.util.Map.of(13,"https://evil/image.png")).contains("<img"));assertFalse(SuppliedDocument.image(card,java.util.Map.of(13,"pack/assets/../secret.png")).contains("<img"));
+ }
 }

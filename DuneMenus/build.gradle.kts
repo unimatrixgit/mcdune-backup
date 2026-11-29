@@ -1,7 +1,7 @@
 import java.security.MessageDigest
 plugins { java }
 group = "com.dunerealms"
-version = "2.0.1"
+version = "2.0.2"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
@@ -48,4 +48,10 @@ tasks.register<JavaExec>("verifyMenuRenderer") {
     mainClass.set("com.dunerealms.menus.RendererVerification")
     jvmArgs("-Djava.awt.headless=true")
     args(providers.gradleProperty("rendererOutput").getOrElse(layout.buildDirectory.dir("renderer-verification").get().asFile.absolutePath))
+}
+
+// Reuse committed central artwork. No network requests occur when a menu opens.
+tasks.processResources {
+    from("../network/resource-pack/vanilla-art/overlay") { into("menu-art/pack") }
+    from("../network/resource-pack/central/overlay") { into("menu-art/pack"); include("assets/dunerealms/items/**", "assets/dunerealms/models/**", "assets/dunerealms/textures/**") }
 }

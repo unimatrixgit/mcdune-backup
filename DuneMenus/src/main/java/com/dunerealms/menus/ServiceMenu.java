@@ -20,13 +20,15 @@ final class ServiceMenu extends Menu {
                 Inventory inventory, Map<Integer, Runnable> actions) {
         super(plugin, player, null);
         this.section = section;
-        this.title = title.replaceFirst("^NPC (dashboard|turn-in) · ", "");
+        this.title = displayTitle(title);
         this.subtitle = description.lines().findFirst().orElse("");
         this.cards = inventory.getContents();
         this.actions = uniqueActions(actions);
         for (int slot : actions.keySet()) if (!this.actions.containsKey(slot)) this.cards[slot] = null;
         this.world = player.getWorld().getUID();
     }
+
+    static String displayTitle(String title) { return title.replaceFirst("^NPC (dashboard|turn-in) · ", "").replaceFirst("^Your Mentat · ", "Your House adviser · "); }
 
     static Map<Integer,Runnable> uniqueActions(Map<Integer,Runnable> actions) {
         var seen=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Runnable,Boolean>());
