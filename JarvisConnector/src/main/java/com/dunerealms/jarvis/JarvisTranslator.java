@@ -18,6 +18,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     private NativeActions actions;
     private NativeKeyWorker nativeKeys;
     private WarCampaignWorker warCampaigns;
+    private ImperialRaid imperialRaid;
     public JsonObject requestWarMuster(UUID player,JsonObject input)throws Exception{if(input.has("uuid")||input.has("server"))throw new IllegalArgumentException("War muster identity is server-owned");var q=input.deepCopy();q.addProperty("uuid",player.toString());q.addProperty("server",serverKey);return api.warMuster(q);}
     public JsonObject warReport(UUID player){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Read war reports on the server thread");if(warCampaigns!=null)return warCampaigns.report(player);var result=new JsonObject();result.addProperty("ok",true);result.add("campaigns",new com.google.gson.JsonArray());return result;}
     private OrganisationTransport transport;
@@ -122,6 +123,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         });
         try {nativeKeys=new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
         if(!serverKey.equals("lobby"))try{warCampaigns=new WarCampaignWorker(this,api,serverKey);}catch(Exception unavailable){getLogger().warning("War roster projection unavailable: "+unavailable.getClass().getSimpleName());}
+        try{imperialRaid=new ImperialRaid(this);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Imperial raids unavailable: "+unavailable.getClass().getSimpleName()+": "+unavailable.getMessage());}
         getLogger().info("Shared website API enabled. Native actions execute as server console after domain key validation; no player wildcard permissions.");
     }
     public void research(org.bukkit.entity.Player p,JsonObject permit)throws Exception {starterKit.research(p,permit);}
@@ -205,6 +207,6 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         if (!isEnabled()) return CompletableFuture.completedFuture(NativeActions.Result.UNAVAILABLE);
         return actions.execute(actor, action, keyReference);
     }
-    @Override public void onDisable() { if(warCampaigns!=null)warCampaigns.close();if(questObservations!=null)questObservations.close();if(nativeKeys!=null)nativeKeys.close();if (actions != null) actions.close(); if (api != null) api.close(); }
+    @Override public void onDisable() { if(imperialRaid!=null)imperialRaid.close();if(warCampaigns!=null)warCampaigns.close();if(questObservations!=null)questObservations.close();if(nativeKeys!=null)nativeKeys.close();if (actions != null) actions.close(); if (api != null) api.close(); }
 }
 

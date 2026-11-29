@@ -9,11 +9,20 @@ import static com.dunerealms.jarvis.NativeReflection.*;
 /** Only centrally approved estate chunks; never edits an unmanaged region. */
 final class NativeWorldGuard {
  private final Path path;private final YamlConfiguration ledger;private final ClassLoader loader;private final Object container,removeStrategy;
+ private final boolean openContainers;
  NativeWorldGuard(Plugin plugin)throws ReflectiveOperationException{
+  openContainers=plugin.getConfig().getBoolean("worldguard.open-containers",true);
   var wg=Bukkit.getPluginManager().getPlugin("WorldGuard");if(wg==null||!wg.isEnabled())throw new IllegalStateException("WorldGuard unavailable");loader=wg.getClass().getClassLoader();
   container=call(call(callStatic(loader.loadClass("com.sk89q.worldguard.WorldGuard"),"getInstance"),"getPlatform"),"getRegionContainer");
   removeStrategy=loader.loadClass("com.sk89q.worldguard.protection.managers.RemovalStrategy").getField("UNSET_PARENT_IN_CHILDREN").get(null);
   path=plugin.getDataFolder().toPath().resolve("worldguard-projection.yml");ledger=YamlConfiguration.loadConfiguration(path.toFile());
+ }
+ /** Containers in estates are deliberately unprotected (raids, theft); building stays member-only. */
+ private void openContainers(Object region)throws Exception{
+  if(!openContainers)return;
+  Object flag=loader.loadClass("com.sk89q.worldguard.protection.flags.Flags").getField("CHEST_ACCESS").get(null);
+  @SuppressWarnings({"unchecked","rawtypes"}) Object allow=Enum.valueOf((Class)loader.loadClass("com.sk89q.worldguard.protection.flags.StateFlag$State"),"ALLOW");
+  call(region,"setFlag",flag,allow);
  }
  static String prefix(String kind,String id){if(!Set.of("clan","company","protected").contains(kind))throw new IllegalArgumentException("Invalid estate kind");return "dr_"+kind+"_"+UUID.fromString(id).toString().replace("-","");}
  private Object manager(World world)throws Exception{Object m=call(container,"get",callStatic(loader.loadClass("com.sk89q.worldedit.bukkit.BukkitAdapter"),"adapt",world));if(m==null)throw new IllegalStateException("WorldGuard region storage unavailable");return m;}
@@ -38,7 +47,7 @@ final class NativeWorldGuard {
    for(var v:chunks){var c=v.getAsJsonObject();int x=c.get("x").getAsInt(),z=c.get("z").getAsInt();int bx=Math.multiplyExact(x,16),bz=Math.multiplyExact(z,16);String regionId=prefix(kind,id)+"_c_"+x+"_"+z;
     if(call(m,"getRegion",regionId)!=null&&!previous.contains(regionId))throw new IllegalStateException("WorldGuard region is not managed by JARVIS");
     Object region=construct(loader.loadClass("com.sk89q.worldguard.protection.regions.ProtectedCuboidRegion"),regionId,vector(bx,world.getMinHeight(),bz),vector(Math.addExact(bx,15),world.getMaxHeight()-1,Math.addExact(bz,15)));
-    call(region,"setMembers",domain(members));call(region,"setOwners",domain(Set.of()));call(region,"setPriority",0);objects.add(region);desired.add(regionId);
+    call(region,"setMembers",domain(members));call(region,"setOwners",domain(Set.of()));call(region,"setPriority",0);openContainers(region);objects.add(region);desired.add(regionId);
    }
    // Validate the full batch before mutating its first region. WG's default
    // membership build rules apply; no global allow flag or permission bypass.

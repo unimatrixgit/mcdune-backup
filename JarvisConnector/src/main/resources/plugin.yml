@@ -12,7 +12,14 @@ commands:
     aliases: [jarvisconnector]
     description: Show the shared API and native adapter status
     permission: dunerealms.jarvis.status
+  clanraid:
+    description: Order or manage an Imperial Sardaukar raid against a rival clan
+    usage: /clanraid order <clan> | status | cancel
 permissions:
+  dunerealms.raid.order:
+    default: op
+  dunerealms.raid.admin:
+    default: op
   dunerealms.jarvis.status:
     default: op
 
