@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 plugins { java }
 group = "com.dunerealms"
 version = "2.0.1"
@@ -21,3 +22,30 @@ tasks.jar { archiveFileName.set("DuneMenus.jar") }
 tasks.processResources { filesMatching("plugin.yml") { expand("version" to project.version) } }
 
 tasks.test { useJUnitPlatform() }
+
+// Optional, reproducible verification against the privately supplied, pinned MCGUI runtime.
+// The third-party JAR is never bundled or committed.
+val mcguiRuntime = providers.gradleProperty("mcguiRuntime")
+val rendererRuntimeFiles = mcguiRuntime.map { files(it) }.getOrElse(files())
+val rendererTest by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output + rendererRuntimeFiles
+    runtimeClasspath += sourceSets.main.get().output + rendererRuntimeFiles
+}
+val verifyRendererRuntime by tasks.registering {
+    doLast {
+        require(mcguiRuntime.isPresent) { "Supply -PmcguiRuntime=<existing MCGUI-0.8.6.jar>" }
+        val jar = file(mcguiRuntime.get())
+        require(jar.isFile) { "MCGUI runtime file not found" }
+        val hash = MessageDigest.getInstance("SHA-256").digest(jar.readBytes()).joinToString("") { "%02x".format(it) }
+        require(hash == "69a454291cc27c36cdbc680bfbde245a90a3913de53cc1591c502a5a49124300") { "MCGUI runtime differs from reviewed test input" }
+        logger.lifecycle("Renderer verification: MCGUI0.8.6 SHA-256 {}", hash)
+    }
+}
+tasks.named(rendererTest.compileJavaTaskName) { dependsOn(verifyRendererRuntime) }
+tasks.register<JavaExec>("verifyMenuRenderer") {
+    dependsOn(rendererTest.classesTaskName)
+    classpath = rendererTest.runtimeClasspath
+    mainClass.set("com.dunerealms.menus.RendererVerification")
+    jvmArgs("-Djava.awt.headless=true")
+    args(providers.gradleProperty("rendererOutput").getOrElse(layout.buildDirectory.dir("renderer-verification").get().asFile.absolutePath))
+}
