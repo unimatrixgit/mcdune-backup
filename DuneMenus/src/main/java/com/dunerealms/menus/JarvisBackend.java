@@ -206,6 +206,13 @@ final class JarvisBackend implements Backend, Listener {
         return value.matches("RIA-[A-F0-9]{32}")?value:"";
     }
 
+    @Override public CompletableFuture<Long> balance(Player player) {
+        return bankAccount(player).thenApply(account -> {
+            if(account.postbankAvailableMinor()==null)throw new Unavailable();
+            return account.postbankAvailableMinor();
+        });
+    }
+
     @Override public CompletableFuture<Account> bankAccount(Player player) {
         UUID actor=player.getUniqueId();
         return remote(player,()->{

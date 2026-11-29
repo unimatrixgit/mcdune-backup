@@ -17,6 +17,11 @@ class SuppliedDocumentTest {
   assertTrue(html.contains("class='back n1' data-slot='46'"));
   assertTrue(html.contains("class='pager n2' data-slot='53'"));
  }
+ @Test void legacyHitboxAliasesBecomeOneCardWithoutDroppingDistinctActions(){
+  Runnable same=()->{};Runnable different=()->System.nanoTime();
+  var unique=ServiceMenu.uniqueActions(java.util.Map.of(18,same,19,same,20,same,22,different));
+  assertEquals(java.util.Set.of(18,22),unique.keySet());assertSame(same,unique.get(18));assertSame(different,unique.get(22));
+ }
  @Test void eachPrimaryLayoutHasItsOwnPresentation(){
   for(String id:List.of("hub","travel","exchange","clan","company","missions","spice","war","politics","house","equipment","bank","atm")){
    String html=SuppliedDocument.html(id,id,"",List.of(),List.of());assertTrue(html.contains("frame "+id));assertTrue(html.contains(SuppliedDocument.accent(id)));

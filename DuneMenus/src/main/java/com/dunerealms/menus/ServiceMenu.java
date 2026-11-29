@@ -23,8 +23,16 @@ final class ServiceMenu extends Menu {
         this.title = title.replaceFirst("^NPC (dashboard|turn-in) · ", "");
         this.subtitle = description.lines().findFirst().orElse("");
         this.cards = inventory.getContents();
-        this.actions = Map.copyOf(actions);
+        this.actions = uniqueActions(actions);
+        for (int slot : actions.keySet()) if (!this.actions.containsKey(slot)) this.cards[slot] = null;
         this.world = player.getWorld().getUID();
+    }
+
+    static Map<Integer,Runnable> uniqueActions(Map<Integer,Runnable> actions) {
+        var seen=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Runnable,Boolean>());
+        var result=new java.util.TreeMap<Integer,Runnable>();
+        new java.util.TreeMap<>(actions).forEach((slot,action)->{if(seen.add(action))result.put(slot,action);});
+        return Map.copyOf(result);
     }
 
     String id() { return section; }

@@ -36,7 +36,7 @@ final class ExchangeMenu extends Menu {
         back(46);
         put(51, Ui.item(Material.CHEST, "<green>Collect purchases", "<gray>Move paid items to your inventory"),
                 t -> act(backend().collectPurchases(player)));
-        load(backend().balance(player), b -> put(47, Ui.item(Material.GOLD_INGOT, "<gold>Balance", "<white>" + Ui.dm(b))));
+        load(backend().balance(player), b -> put(47, Ui.item(Material.GOLD_INGOT, "<gold>Postbank available", "<white>" + Ui.dm(b))));
         if (tab.equals("sell")) drawStall(); else drawShelf();
     }
 
