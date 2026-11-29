@@ -1,6 +1,6 @@
 name: JarvisTranslator
 main: com.dunerealms.jarvis.JarvisTranslator
-version: 0.5.36-pillager1
+version: 0.5.37-crysknife1
 api-version: '1.21.8'
 description: Shared J.A.R.V.I.S. website API and native server action translator.
 softdepend: [Citizens, Citizens, CoreProtect, SCore, ExecutableItems, ExecutableCrafting, DuneEss, ImageFrame, DecentHolograms, MedievalFactions, Towny, WorldGuard]

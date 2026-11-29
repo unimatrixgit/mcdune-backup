@@ -42,6 +42,11 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public void refineSpice(org.bukkit.entity.Player player,JsonObject permit)throws Exception{spiceRefiner.execute(player,permit);}
     private ItemMetadataOverlay itemMetadata;
     private SpiceBlocks spiceBlocks;
+    private Crysknife crysknife;
+    public org.bukkit.inventory.ItemStack issueMakerTooth(){
+        if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Create items on the server thread");
+        return crysknife==null?null:crysknife.tooth();
+    }
     public org.bukkit.inventory.ItemStack compressedSpice(org.bukkit.inventory.ItemStack raw){return spiceBlocks.compress(raw);}
     public void markCreatedItem(org.bukkit.inventory.ItemStack item){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Create items on the server thread");ItemOrigin.created(item);itemMetadata.stamp(item);}
     public int spiceCount(org.bukkit.entity.Player p){return exchangeInventory.spiceCount(p);}
@@ -122,6 +127,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         try { itemMetadata=new ItemMetadataOverlay(this);exchangeInventory=new ExchangeInventory(item->itemMetadata.stamp(item),serverKey);itemPreview=new ItemDesignPreview(new ItemMetadataPolicy(getResource("item-templates.json")),new ItemCardArt(getResource("item-card-glyphs.json"))); }
         catch (java.io.IOException invalid) { throw new IllegalStateException("Shared item metadata catalogue is unavailable",invalid); }
         spiceBlocks=new SpiceBlocks(this,item->itemMetadata.stamp(item));
+        if ("arrakis".equals(serverKey)) crysknife = new Crysknife(this);
         var survivalRecipes=new SurvivalFoodRecipes(this,itemMetadata);
         new ArrakisBrewing(this,itemMetadata,survivalRecipes);
         new WeirdingModule(this,itemMetadata);
@@ -257,6 +263,6 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         if (!isEnabled()) return CompletableFuture.completedFuture(NativeActions.Result.UNAVAILABLE);
         return actions.execute(actor, action, keyReference);
     }
-    @Override public void onDisable() { if(imperialRaids!=null)imperialRaids.close();if(spiceRaiderMining!=null)spiceRaiderMining.close();if(warCampaigns!=null)warCampaigns.close();if(questObservations!=null)questObservations.close();if(nativeKeys!=null)nativeKeys.close();if (actions != null) actions.close(); if (api != null) api.close(); }
+    @Override public void onDisable() { if(crysknife!=null){crysknife.close();crysknife=null;}if(imperialRaids!=null)imperialRaids.close();if(spiceRaiderMining!=null)spiceRaiderMining.close();if(warCampaigns!=null)warCampaigns.close();if(questObservations!=null)questObservations.close();if(nativeKeys!=null)nativeKeys.close();if (actions != null) actions.close(); if (api != null) api.close(); }
 }
 
