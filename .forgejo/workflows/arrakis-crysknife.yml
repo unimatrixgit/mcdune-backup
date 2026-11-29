@@ -33,6 +33,7 @@ jobs:
           python3 tools/plugin_pillager_abi.py JarvisConnector/build/libs/jarvistranslator.jar
           python3 tools/verify-arrakis-terrain.py DuneTerrain/build/libs/DuneRealms-Terrain.jar DuneTerrain/src/test/resources/retained-arrakis-terrain.json
           python3 tools/test_plugin_fleet_install.py -v
+          python3 tools/test_plugin_pillager_profile.py PillagerProfileTests -v
           python3 tools/test_plugin_pack_properties.py -v
           mkdir crysknife-artifacts
           cp JarvisConnector/build/libs/jarvistranslator.jar DuneTerrain/build/libs/DuneRealms-Terrain.jar crysknife-artifacts/

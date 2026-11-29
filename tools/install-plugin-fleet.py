@@ -26,6 +26,8 @@ PRIVATE_PREREQUISITES = {
               'name': 'MCGUI', 'version': '0.8.6', 'main': 'ai.resourcepack.ui.MCGUIPlugin',
               'filename': 'MCGUI-0.8.6.jar'}
 }
+ARRAKIS_ROOT = Path('/opt/dunerealms/servers/arrakis')
+CRYSKNIFE_PRIOR_JARVIS_SHA256 = '663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3'
 
 
 def digest(path):
@@ -124,7 +126,7 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
         if crysknife and (
             sid != 'arrakis' or unit != 'dune-arrakis.service'
-            or root != Path('/opt/dunerealms/servers/arrakis')
+            or root != ARRAKIS_ROOT
             or wanted != {'jarvistranslator','duneterrain'} or selected_prerequisites
         ):
             raise ValueError('Crysknife rollout is restricted to the Arrakis JARVIS and Terrain pair')
@@ -207,7 +209,7 @@ def plan(artifacts, inventory, expected_source):
                     retained.append({'filename':path.name,'sha256':digest(path),'metadata':metadata(path)})
         if crysknife:
             incoming = {entry['name'].casefold(): entry for entry in chosen}
-            pins = {'jarvistranslator': '663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3',
+            pins = {'jarvistranslator': CRYSKNIFE_PRIOR_JARVIS_SHA256,
                     'duneterrain': REVIEWED_TERRAIN_SHA256}
             for name, prior_pin in pins.items():
                 installed = existing_paths.get(name)
@@ -223,13 +225,17 @@ def plan(artifacts, inventory, expected_source):
             retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
                         for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
         configurations = []
-        if uses_menu:
+        if uses_menu or crysknife:
             if menu is None:
                 raise ValueError('DuneMenus requires a verified published built menu overlay')
             for relative, content in config_payloads(menu).items():
                 target = plugins / relative
                 if target.is_symlink() or target.parent.is_symlink():
                     raise ValueError('Menu configuration path must not be a symlink')
+                if crysknife and relative == 'MCGUI/config.yml' and (
+                    not target.is_file() or target.read_bytes() != content.encode()
+                ):
+                    raise ValueError('Crysknife rollout must preserve the existing MCGUI engine configuration')
                 previous_hash = None
                 if target.exists():
                     if not target.read_text().startswith('# Managed by DuneRealms plugin CI;'):

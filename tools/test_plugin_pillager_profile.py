@@ -11,6 +11,8 @@ from unittest.mock import patch
 import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import plugin_pillager_abi as abi
+from plugin_menu_pack import config_payloads
+from plugin_pack_properties import fields, plan as plan_pack_properties
 from test_plugin_fleet_install import jar,Service,SOURCE
 spec=importlib.util.spec_from_file_location('pillager_installer',Path(__file__).with_name('install-plugin-fleet.py'))
 installer=importlib.util.module_from_spec(spec);spec.loader.exec_module(installer)
@@ -58,6 +60,31 @@ class PillagerProfileTests(unittest.TestCase):
   plan=self.plan();(self.plugins/'Core.jar').write_bytes(b'changed');service=Service()
   with self.assertRaises(ValueError):installer.apply(plan,self.root/'backup',service)
   self.assertFalse(any(c[0]=='stop' for c in service.calls))
+
+ def test_crysknife_projects_matching_pack_pins_without_changing_mcgui_engine(self):
+  pack={'unified':True,'sourceCommit':SOURCE,'sha1':'1'*40,'sha256':'2'*64,
+        'packId':'c24c7cf5-a292-539d-971f-a96d8b838162'}
+  for relative,content in config_payloads(dict(pack,sourceCommit='b'*40,sha1='3'*40)).items():
+   target=self.plugins/relative
+   target.parent.mkdir()
+   target.write_bytes(content.encode())
+  engine=self.plugins/'MCGUI/config.yml'
+  engine_before=engine.read_bytes()
+  self.inventory['mode']='arrakis-crysknife'
+  self.inventory['servers'][0].update(serviceUnit='dune-arrakis.service',artifacts=['jarvistranslator.jar','Terrain.jar'])
+  with patch.multiple(installer,ARRAKIS_ROOT=self.game.resolve(),
+       CRYSKNIFE_PRIOR_JARVIS_SHA256=installer.digest(self.plugins/'jarvistranslator.jar'),
+       load_menu=lambda *a:(None,pack),config_payloads=config_payloads), \
+       patch.object(installer.pack_properties,'plan',side_effect=plan_pack_properties):
+   deployment=self.plan()
+  installer.apply(deployment,self.root/'crysknife-rollback',Service())
+  properties=fields((self.game/'server.properties').read_bytes())
+  gui=dict(line.split(': ',1) for line in (self.plugins/'DunerealmsGUI/menu-pack.yml').read_text().splitlines()
+           if not line.startswith('#'))
+  for prop,key in [('resource-pack','url'),('resource-pack-sha1','sha1'),('resource-pack-id','pack-id')]:
+   self.assertEqual(properties[prop],json.loads(gui[key]))
+  self.assertEqual(gui['delivery'],'server')
+  self.assertEqual(engine.read_bytes(),engine_before)
 
 
 class PillagerAbiTests(unittest.TestCase):
