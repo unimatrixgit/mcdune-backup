@@ -91,6 +91,12 @@ final class OrganisationMenus implements Listener {
  }
  private void openSmuggler(Player player,UUID contact,JsonObject origin,Runnable back){
   smugglerRequest(player,contact,origin,"home_list",new JsonObject(),list->{
+   var destinations=parseHomeDestinations(list);
+   smugglerNavigator(player,destinations,0,destination->quoteSmuggler(player,contact,origin,destination,
+       ()->openSmuggler(player,contact,origin,back)),back);
+  });
+ }
+ static List<SmugglerDestinations.Destination> parseHomeDestinations(JsonObject list){
    var destinations=new ArrayList<SmugglerDestinations.Destination>();
    for(var entry:list.getAsJsonArray("destinations")){
     var row=entry.getAsJsonObject();
@@ -100,9 +106,7 @@ final class OrganisationMenus implements Listener {
     String reason=row.get("available").getAsBoolean()?null:row.get("reason").getAsString();
     destinations.add(new SmugglerDestinations.Destination(row.get("id").getAsString(),kind,row.get("name").getAsString(),world,reason));
    }
-   smugglerNavigator(player,destinations,0,destination->quoteSmuggler(player,contact,origin,destination,
-       ()->openSmuggler(player,contact,origin,back)),back);
-  });
+   return List.copyOf(destinations);
  }
  private void quoteSmuggler(Player player,UUID contact,JsonObject origin,SmugglerDestinations.Destination destination,Runnable back){
   var target=reference(destination.kind().name().toLowerCase(Locale.ROOT),destination.id());

@@ -184,14 +184,18 @@ final class HomeSmugglerTransport implements Listener {
                         saved.add("ticket", ticket);
                         write(file, saved);
                         var paid = api.homeGuild(message(actor, "home_ready", ticket.get("requestId").getAsString()));
-                        if (sameId(ticket,paid) && paid.has("needsReview") && paid.get("needsReview").getAsBoolean()) {
+                        if (requiresReview(ticket,paid)) {
                             saved.add("review", paid);
                             write(file, saved);
                             finish(actor);
                             return;
                         }
-                        if (!sameJourney(ticket, paid) || !paid.has("paid") || !paid.get("paid").getAsBoolean()
-                            || !"arrived".equals(paid.get("state").getAsString())) { finish(actor); return; }
+                        if (confirmedExpired(ticket,paid)) {
+                            Files.deleteIfExists(file);
+                            finish(actor);
+                            return;
+                        }
+                        if (!paidFor(ticket,paid)) { finish(actor); return; }
                         saved.add("ticket", paid);
                         write(file, saved);
                         Bukkit.getScheduler().runTask(plugin, () -> deliver(player, file, landing, saved));
@@ -263,6 +267,27 @@ final class HomeSmugglerTransport implements Listener {
         return sameId(a,b) && a.has("home") && a.get("home").equals(b.get("home"))
             && a.has("destination") && a.get("destination").equals(b.get("destination"))
             && a.has("fareMinor") && a.get("fareMinor").equals(b.get("fareMinor"));
+    }
+
+    static boolean paidFor(JsonObject ticket, JsonObject response) {
+        return sameJourney(ticket,response) && flag(response,"paid") && state(response,"arrived");
+    }
+
+    static boolean requiresReview(JsonObject ticket, JsonObject response) {
+        return sameId(response,ticket) && flag(response,"paid") && flag(response,"needsReview") && state(response,"review");
+    }
+
+    static boolean confirmedExpired(JsonObject ticket, JsonObject response) {
+        return sameId(response,ticket) && state(ticket,"pending") && !flag(ticket,"paid")
+            && state(response,"expired") && flag(response,"cancelled") && !flag(response,"paid");
+    }
+
+    private static boolean flag(JsonObject response, String flag) {
+        return response.has(flag) && !response.get(flag).isJsonNull() && response.get(flag).getAsBoolean();
+    }
+
+    private static boolean state(JsonObject response, String state) {
+        return response.has("state") && !response.get("state").isJsonNull() && state.equals(response.get("state").getAsString());
     }
 
     private static boolean sameBlock(Location a, Location b) {

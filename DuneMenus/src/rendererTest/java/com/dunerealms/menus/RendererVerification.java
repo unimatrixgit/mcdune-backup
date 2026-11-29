@@ -53,7 +53,7 @@ public class RendererVerification {
  private static void verifyNavigators(Path dir,Page.Loader loader)throws Exception{
   List<Card> guild=List.of(
       new Card(4,"Arrakduin",List.of("Fare: 125.00 DM"),"compass"),
-      new Card(19,"Kaladam",List.of("House passage required"),"gray_dye",false),
+      new Card(19,"Kaladam",List.of("Your House has no Imperial passage for this destination."),"gray_dye",false),
       new Card(25,"Giedermark",List.of("Current Guild embargo"),"gray_dye",false),
       new Card(37,"Kaiterhof",List.of("Fare: 125.00 DM"),"compass"),
       new Card(43,"Sigmadraken IV",List.of("World currently offline"),"gray_dye",false),
@@ -86,6 +86,8 @@ public class RendererVerification {
     if(bounds==null||bounds.isEmpty())throw new AssertionError(name+" invisible "+card.title());
     if(!card.enabled()&&(!element.hasClass("locked")||!element.select("[data-slot]").isEmpty()||element.hasAttr("data-slot")))
         throw new AssertionError(name+" disabled destination has an action "+card.title());
+    if(!card.enabled()&&!element.text().contains(card.lore().get(0)))
+        throw new AssertionError(name+" missing unavailable reason "+card.title());
     for(var text:element.select("h2,p")){
      var box=frame.boundsOf(text);
      if(box!=null&&(box.getMinX()<bounds.getMinX()-1||box.getMaxX()>bounds.getMaxX()+1
