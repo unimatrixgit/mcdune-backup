@@ -106,7 +106,14 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         return api.rihla(query);
     }
 
-    public JsonObject requestGuild(UUID player,JsonObject input)throws Exception{if(input.has("uuid")||input.has("sourceWorld"))throw new IllegalArgumentException("Guild identity and source are server-owned");var q=input.deepCopy();q.addProperty("uuid",player.toString());if(Set.of("quote","board","smuggler_quote","smuggler_board","smuggler_return").contains(q.get("action").getAsString()))q.addProperty("sourceWorld",serverKey.replace('-','_'));return api.guild(q);}
+    public JsonObject requestGuild(UUID player,JsonObject input)throws Exception{return api.guild(guildPayload(player,input,serverKey));}
+    static JsonObject guildPayload(UUID player,JsonObject input,String source){
+        if(input.has("uuid")||input.has("sourceWorld"))throw new IllegalArgumentException("Guild identity and source are server-owned");
+        var q=input.deepCopy();q.addProperty("uuid",player.toString());
+        if(Set.of("quote","board","smuggler_quote","smuggler_board","smuggler_return").contains(q.get("action").getAsString()))
+            q.addProperty("sourceWorld",source.replace('-','_'));
+        return q;
+    }
     public void returnGuild(org.bukkit.entity.Player player){guildTransport.returnToGuild(player);}
     public void dispatchGuild(org.bukkit.entity.Player player,JsonObject ticket)throws Exception{
         if(ticket.has("smuggler")&&ticket.get("smuggler").getAsBoolean())starterKit.questCharacter(player,"esmar_tuek");

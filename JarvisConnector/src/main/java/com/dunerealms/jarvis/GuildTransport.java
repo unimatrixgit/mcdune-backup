@@ -19,13 +19,16 @@ final class GuildTransport implements Listener {
  void returnToGuild(Player p){returnToGuild(p,false);}
  void returnToGuild(Player p,boolean smuggler){
   if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Request Guild return on the server thread");
-  if(!p.isOnline()||!busy.add(p.getUniqueId()))return;UUID id=p.getUniqueId(),world=p.getWorld().getUID();var q=new JsonObject();q.addProperty("action",smuggler?"smuggler_return":"travel_check");q.addProperty("uuid",id.toString());q.addProperty("sourceWorld",server);if(!smuggler)q.addProperty("destination","lobby");
+  if(!p.isOnline()||!busy.add(p.getUniqueId()))return;UUID id=p.getUniqueId(),world=p.getWorld().getUID();var q=returnRequest(id,server,smuggler);
   Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{JsonObject permit=null;try{permit=api.guild(q);}catch(Exception ignored){}var result=permit;if(!plugin.isEnabled())return;Bukkit.getScheduler().runTask(plugin,()->{busy.remove(id);if(!p.isOnline()||!p.getWorld().getUID().equals(world))return;
    if(result==null||!result.has("ok")||!result.get("ok").getAsBoolean()||!result.has("expiresAt")||result.get("expiresAt").getAsLong()<=System.currentTimeMillis()){p.sendMessage(result!=null&&result.has("message")?result.get("message").getAsString():"Guild return could not be confirmed. Please retry.");return;}
    String target=result.has("destination")&&!result.get("destination").isJsonNull()?result.get("destination").getAsString():"";
    if(!Set.of("lobby","caladan","giedi_prime","kaitain","sigma_draconis_iv","arrakis").contains(target)||target.equals(server)||!smuggler&&!target.equals("lobby")||!result.has("source")||!server.equals(result.get("source").getAsString())){p.sendMessage("The Guild return destination could not be confirmed.");return;}
    try{p.closeInventory();connect(p,target);}catch(IOException failed){p.sendMessage("Guild return could not be sent. No fare was taken.");}
   });});
+ }
+ static JsonObject returnRequest(UUID actor,String server,boolean smuggler){
+  var q=new JsonObject();q.addProperty("action",smuggler?"smuggler_return":"travel_check");q.addProperty("uuid",actor.toString());q.addProperty("sourceWorld",server);if(!smuggler)q.addProperty("destination","lobby");return q;
  }
  void dispatch(Player p,JsonObject ticket)throws IOException{
   if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Transfer must run on the server thread");

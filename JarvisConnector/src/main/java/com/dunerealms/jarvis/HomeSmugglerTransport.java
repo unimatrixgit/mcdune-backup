@@ -55,10 +55,7 @@ final class HomeSmugglerTransport implements Listener {
         boolean board = action.equals("home_board");
         if (board && !boarding.add(actor))
             return CompletableFuture.failedFuture(new IOException("Your smuggler passage is already being confirmed."));
-        var input = shown.deepCopy();
-        input.addProperty("uuid", actor.toString());
-        input.addProperty("sourceWorld", server);
-        input.add("sourceLocation", location(player.getLocation(), true));
+        var input = sourceRequest(shown, actor, server, location(player.getLocation(), true));
         var result = new CompletableFuture<JsonObject>();
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
@@ -82,6 +79,14 @@ final class HomeSmugglerTransport implements Listener {
             }
         });
         return result;
+    }
+
+    static JsonObject sourceRequest(JsonObject shown, UUID actor, String server, JsonObject proof) {
+        var input = shown.deepCopy();
+        input.addProperty("uuid", actor.toString());
+        input.addProperty("sourceWorld", server);
+        input.add("sourceLocation", proof);
+        return input;
     }
 
     private JsonObject book(UUID actor, JsonObject input) throws Exception {
@@ -212,6 +217,10 @@ final class HomeSmugglerTransport implements Listener {
     private void finish(UUID actor) { Bukkit.getScheduler().runTask(plugin, () -> arriving.remove(actor)); }
 
     private JsonObject message(UUID actor, String action, String request) {
+        return destinationRequest(actor, server, action, request);
+    }
+
+    static JsonObject destinationRequest(UUID actor, String server, String action, String request) {
         var input = new JsonObject();
         input.addProperty("action", action);
         input.addProperty("uuid", actor.toString());
@@ -220,7 +229,7 @@ final class HomeSmugglerTransport implements Listener {
         return input;
     }
 
-    private static JsonObject location(Location location, boolean observed) {
+    static JsonObject location(Location location, boolean observed) {
         var proof = new JsonObject();
         proof.addProperty("worldUuid", location.getWorld().getUID().toString());
         var position = new JsonObject();
