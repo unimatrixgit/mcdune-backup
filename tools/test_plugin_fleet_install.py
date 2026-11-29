@@ -51,7 +51,7 @@ class FleetInstallerTests(unittest.TestCase):
         jar(self.plugins / 'legacy-gui.jar', 'DunerealmsGUI', '1')
         jar(self.plugins / 'DuneNPC.jar', 'DuneNPC')
         jar(self.plugins / 'MCGUI.jar', 'MCGUI')
-        self.inventory = {'servers': [{'id': 'test', 'root': str(self.root.resolve()), 'serviceUnit': 'test-game.service', 'artifacts': ['DunerealmsGUI.jar']}]}
+        self.inventory = {'mode':'gui-preserve-backends','servers': [{'id': 'test', 'root': str(self.root.resolve()), 'serviceUnit': 'test-game.service', 'artifacts': ['DunerealmsGUI.jar']}]}
         entry = dict(installer.identity(self.artifacts / 'DunerealmsGUI.jar'), filename='DunerealmsGUI.jar', sha256=installer.digest(self.artifacts / 'DunerealmsGUI.jar'))
         (self.artifacts / 'release-manifest.json').write_text(json.dumps({'sourceCommit': SOURCE, 'plugins': [entry]}))
 
@@ -134,6 +134,17 @@ class FleetInstallerTests(unittest.TestCase):
         self.inventory['privatePrerequisites'] = {'Unknown': {'path': str(runtime.resolve()), 'sha256': sha}}
         with self.assertRaises(ValueError):
             self.deployment()
+
+    def test_gui_profile_rejects_backend_replacement_and_requires_explicit_mode(self):
+        self.inventory.pop('mode')
+        with self.assertRaises(ValueError):self.deployment()
+        self.inventory['mode']='gui-preserve-backends'
+        jar(self.artifacts/'Ess.jar','DuneEss')
+        data=json.loads((self.artifacts/'release-manifest.json').read_text())
+        data['plugins'].append(dict(installer.identity(self.artifacts/'Ess.jar'),filename='Ess.jar',sha256=installer.digest(self.artifacts/'Ess.jar')))
+        (self.artifacts/'release-manifest.json').write_text(json.dumps(data))
+        self.inventory['servers'][0]['artifacts'].append('Ess.jar')
+        with self.assertRaisesRegex(ValueError,'retain working'):self.deployment()
 
     def test_transitional_service_is_rejected_before_any_stop_or_write(self):
         service = Service()

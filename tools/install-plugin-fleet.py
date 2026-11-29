@@ -15,6 +15,8 @@ import subprocess
 import tempfile
 import zipfile
 from plugin_menu_pack import load_menu, menu_url, verify_public_menu, config_payloads
+from plugin_fleet_rollback import rollback_receipt, metadata, restore_metadata
+from plugin_backend_abi import contract_for_actual, verify as verify_backend_abi
 
 
 PRIVATE_PREREQUISITES = {
@@ -47,6 +49,8 @@ def identity(path):
 
 
 def plan(artifacts, inventory, expected_source):
+    if inventory.get("mode") != "gui-preserve-backends":
+        raise ValueError("This rollout requires explicit gui-preserve-backends mode")
     artifacts = Path(artifacts).resolve(strict=True)
     manifest = json.loads((artifacts / 'release-manifest.json').read_text())
     if not re.fullmatch(r'[0-9a-f]{40}', expected_source) or manifest.get('sourceCommit') != expected_source:
@@ -106,8 +110,11 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('Server private prerequisites must be explicitly provided and reviewed')
         chosen = [files[name] for name in selected] + [prerequisites[key] for key in selected_prerequisites]
         wanted = {entry['name'].casefold() for entry in chosen}
+        if wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
+            raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
         previous = []
         existing_identities = set()
+        existing_paths = {}
         for old in plugins.glob('*.jar'):
             if old.is_symlink():
                 raise ValueError('Symlinked plugin requires explicit operator reconciliation')
@@ -116,8 +123,10 @@ def plan(artifacts, inventory, expected_source):
             except (ValueError, KeyError, zipfile.BadZipFile, UnicodeDecodeError):
                 continue
             existing_identities.add(old_id)
+            if old_id in existing_paths:raise ValueError("Duplicate retained plugin identity requires reconciliation")
+            existing_paths[old_id]=old
             if old_id in wanted:
-                previous.append({'filename': old.name, 'sha256': digest(old)})
+                previous.append({'filename': old.name, 'sha256': digest(old), 'metadata':metadata(old)})
         if 'dunemenus' in wanted and not {'jarvistranslator', 'dunerealmsgui', 'mcgui'}.issubset(wanted | existing_identities):
             raise ValueError('DuneMenus requires preserved JARVIS, DunerealmsGUI and the existing MCGUI runtime')
         # Never overwrite a differently named plugin that happens to occupy a release filename.
@@ -126,6 +135,18 @@ def plan(artifacts, inventory, expected_source):
             name = entry['filename']
             if (plugins / name).exists() and name not in old_names:
                 raise ValueError('Artifact filename collides with another plugin: ' + name)
+        retained=[]; abi_result=None
+        if 'dunemenus' in wanted:
+            fixture=json.loads((artifacts/'preserved-backend-abi.json').read_text())
+            for plugin_name,kind in (('jarvistranslator','jarvis'),('dunecore','core'),('duneess','ess')):
+                path=existing_paths.get(plugin_name)
+                if path is None:raise ValueError('Verified retained backend is missing: '+plugin_name)
+                sha=digest(path)
+                if not any(row['kind']==kind and row['sha256']==sha for row in fixture['variants']):
+                    raise ValueError('Retained backend is not a reviewed live variant: '+plugin_name)
+                retained.append({'filename':path.name,'sha256':sha,'metadata':metadata(path)})
+            contract=contract_for_actual(existing_paths['jarvistranslator'],existing_paths['dunecore'],fixture)
+            abi_result=verify_backend_abi([entry['source'] for entry in chosen if not entry.get('privatePrerequisite')],contract)
         configurations = []
         if 'dunemenus' in wanted:
             if menu is None:
@@ -140,9 +161,9 @@ def plan(artifacts, inventory, expected_source):
                         raise ValueError('Existing unmanaged menu configuration requires review')
                     previous_hash = digest(target)
                 configurations.append({'path': relative, 'content': content,
-                    'sha256': hashlib.sha256(content.encode()).hexdigest(), 'previousSha256': previous_hash})
+                    'sha256': hashlib.sha256(content.encode()).hexdigest(), 'previousSha256': previous_hash, 'previousMetadata':metadata(target) if target.exists() else None})
         servers.append({'id': sid, 'root': str(root), 'serviceUnit': unit,
-                        'artifacts': chosen, 'previous': previous, 'configurations': configurations})
+                        'artifacts': chosen, 'previous': previous, 'configurations': configurations, 'retained':retained, 'backendAbi':abi_result})
         ids.add(sid); roots.add(root); units.add(unit)
     if not servers:
         raise ValueError('Explicit fleet inventory is empty')
@@ -170,6 +191,11 @@ def apply(deployment, backup_root, control=systemctl):
         for old in server['previous']:
             if digest(Path(server['root']) / 'plugins' / old['filename']) != old['sha256']:
                 raise ValueError('Installed plugin changed after planning')
+        for entry in server.get('retained',[]):
+            target=Path(server['root'])/'plugins'/entry['filename']
+            if digest(target)!=entry['sha256'] or metadata(target)!=entry['metadata']:
+                raise ValueError('Retained backend changed after planning')
+
         for config in server.get('configurations', []):
             target = Path(server['root']) / 'plugins' / config['path']
             current = digest(target) if target.exists() else None
@@ -180,7 +206,7 @@ def apply(deployment, backup_root, control=systemctl):
     for server in deployment['servers']:
         unit = server['serviceUnit']; plugins = Path(server['root']) / 'plugins'
         backup = backup_root / stamp / server['id']; backup.mkdir(parents=True, exist_ok=False)
-        receipt = {'sourceCommit': deployment['sourceCommit'], 'server': server, 'status': 'backed-up'}
+        receipt = {'formatVersion':2,'sourceCommit': deployment['sourceCommit'], 'server': server, 'status': 'backed-up'}
         for old in server['previous']:
             shutil.copy2(plugins / old['filename'], backup / old['filename'])
             if digest(backup / old['filename']) != old['sha256']:
@@ -193,6 +219,7 @@ def apply(deployment, backup_root, control=systemctl):
                     raise RuntimeError('Menu configuration backup verification failed')
         record = backup / 'receipt.json'; record.write_text(json.dumps(receipt, indent=2))
         active = control('is-active', '--quiet', unit).returncode == 0
+        receipt['wasActive']=active;record.write_text(json.dumps(receipt,indent=2))
         installed = []
         try:
             if active and control('stop', unit).returncode:
@@ -224,6 +251,10 @@ def apply(deployment, backup_root, control=systemctl):
             for old in server['previous']:
                 if old['filename'] not in installed:
                     (plugins / old['filename']).unlink()
+            for entry in server.get('retained',[]):
+                target=plugins/entry['filename']
+                if digest(target)!=entry['sha256'] or metadata(target)!=entry['metadata']:
+                    raise RuntimeError('Retained backend changed during GUI installation')
             if active and (control('start', unit).returncode or control('is-active', '--quiet', unit).returncode):
                 raise RuntimeError('Service did not become active after installation')
             receipt['status'] = 'installed-service-active' if active else 'installed-service-left-stopped'
@@ -240,12 +271,14 @@ def apply(deployment, backup_root, control=systemctl):
                 (plugins / name).unlink(missing_ok=True)
             for old in server['previous']:
                 shutil.copy2(backup / old['filename'], plugins / old['filename'])
+                if old.get('metadata') is not None:restore_metadata(plugins / old['filename'],old['metadata'])
             for config in server.get('configurations', []):
                 target = plugins / config['path']
                 if config['previousSha256'] is None:
                     target.unlink(missing_ok=True)
                 else:
                     shutil.copy2(backup / 'configurations' / config['path'], target)
+                    if config.get('previousMetadata') is not None:restore_metadata(target,config['previousMetadata'])
                     if digest(target) != config['previousSha256']:
                         raise RuntimeError('Menu configuration rollback hash differs')
             restarted = not active or control('start', unit).returncode == 0
@@ -257,12 +290,21 @@ def apply(deployment, backup_root, control=systemctl):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--artifacts', required=True)
-    parser.add_argument('--inventory', required=True)
+    parser.add_argument('--artifacts')
+    parser.add_argument('--inventory')
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--apply', action='store_true')
     parser.add_argument('--backup-root')
+    parser.add_argument('--rollback-receipt')
+    parser.add_argument('--legacy-owner',help='Explicit verified UID:GID for receipts without original ownership')
+    parser.add_argument('--legacy-was-active',choices=['yes','no'])
     args = parser.parse_args()
+    if args.rollback_receipt:
+        owner=tuple(map(int,args.legacy_owner.split(':'))) if args.legacy_owner else None
+        if owner is not None and (len(owner)!=2 or min(owner)<0):parser.error('Use verified non-negative UID:GID')
+        active=None if args.legacy_was_active is None else args.legacy_was_active=='yes'
+        print(json.dumps(rollback_receipt(args.rollback_receipt,args.expected_source,args.apply,legacy_owner=owner,legacy_was_active=active),indent=2));return
+    if not args.artifacts or not args.inventory:parser.error('--artifacts and --inventory are required for deployment planning')
     deployment = plan(args.artifacts, json.loads(Path(args.inventory).read_text()), args.expected_source)
     if not args.apply:
         print(json.dumps(deployment, indent=2)); return

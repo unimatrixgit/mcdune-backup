@@ -3,7 +3,7 @@ version: ${version}
 main: com.dunerealms.menus.DuneMenusPlugin
 api-version: '1.21'
 depend: [JarvisTranslator, DunerealmsGUI]
-softdepend: [floodgate]
+softdepend: [DuneEss, floodgate]
 commands:
   dm:
     description: Open a DuneRealms menu

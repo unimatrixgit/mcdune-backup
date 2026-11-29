@@ -44,6 +44,10 @@ jobs:
           mkdir -p plugin-artifacts
           for module in "${modules[@]}"; do
             gradle --no-daemon -p "$module" test jar
+          done
+          # This release restores presentation only. Never ship the known-incompatible
+          # rebuilt economy/backend modules as accidental fleet install candidates.
+          for module in DuneLobby DuneNPC DuneRealmsGUI DuneMenus; do
             for jar in "$module"/build/libs/*.jar; do
               test -f "$jar"
               artifact="plugin-artifacts/${jar##*/}"
@@ -59,11 +63,14 @@ jobs:
           set -euo pipefail
           python3 tools/test_plugin_fleet_install.py -v
           python3 tools/test_plugin_menu_pack.py -v
+          python3 tools/test_plugin_backend_abi.py -v
+          python3 tools/test_plugin_fleet_rollback.py -v
           python3 tools/test_gameplay_resourcepack.py -v
           python3 tools/build-menu-resourcepack.py --source "$GITHUB_SHA" --output "plugin-artifacts/DuneRealms-Menu-${GITHUB_SHA}.zip"
           python3 tools/write-plugin-manifest.py plugin-artifacts "$GITHUB_SHA"
-          cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/publish-plugin-menu.py plugin-artifacts/
-          cp DuneMenus/docs/FLEET-INSTALL.md DuneMenus/docs/MENU-PACK-ROLLOUT.md plugin-artifacts/
+          cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/plugin_backend_abi.py tools/plugin_fleet_rollback.py tools/publish-plugin-menu.py plugin-artifacts/
+          cp DuneMenus/src/test/resources/preserved-backend-abi.json plugin-artifacts/
+          cp DuneMenus/docs/FLEET-INSTALL.md DuneMenus/docs/MENU-PACK-ROLLOUT.md DuneMenus/docs/CANARY-RECOVERY-20261129.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:

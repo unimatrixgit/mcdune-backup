@@ -1,0 +1,2289 @@
+{
+  "description": "Public JVM signatures extracted from coordinator-verified preserved live backend variants; no plugin binaries or private configuration.",
+  "paperApi": "26.2.build.135-stable",
+  "parents": {
+    "org/bukkit/plugin/java/JavaPlugin": {
+      "name": "org/bukkit/plugin/java/JavaPlugin",
+      "super": "org/bukkit/plugin/PluginBase",
+      "fields": [],
+      "methods": [
+        [
+          "<init>",
+          "()V"
+        ],
+        [
+          "getDataFolder",
+          "()Ljava/io/File;"
+        ],
+        [
+          "getPluginLoader",
+          "()Lorg/bukkit/plugin/PluginLoader;"
+        ],
+        [
+          "getServer",
+          "()Lorg/bukkit/Server;"
+        ],
+        [
+          "isEnabled",
+          "()Z"
+        ],
+        [
+          "getDescription",
+          "()Lorg/bukkit/plugin/PluginDescriptionFile;"
+        ],
+        [
+          "getPluginMeta",
+          "()Lio/papermc/paper/plugin/configuration/PluginMeta;"
+        ],
+        [
+          "getConfig",
+          "()Lorg/bukkit/configuration/file/FileConfiguration;"
+        ],
+        [
+          "reloadConfig",
+          "()V"
+        ],
+        [
+          "saveConfig",
+          "()V"
+        ],
+        [
+          "saveDefaultConfig",
+          "()V"
+        ],
+        [
+          "saveResource",
+          "(Ljava/lang/String;Z)V"
+        ],
+        [
+          "getResource",
+          "(Ljava/lang/String;)Ljava/io/InputStream;"
+        ],
+        [
+          "setEnabled",
+          "(Z)V"
+        ],
+        [
+          "init",
+          "(Lorg/bukkit/plugin/PluginLoader;Lorg/bukkit/Server;Lorg/bukkit/plugin/PluginDescriptionFile;Ljava/io/File;Ljava/io/File;Ljava/lang/ClassLoader;)V"
+        ],
+        [
+          "init",
+          "(Lorg/bukkit/Server;Lorg/bukkit/plugin/PluginDescriptionFile;Ljava/io/File;Ljava/io/File;Ljava/lang/ClassLoader;Lio/papermc/paper/plugin/configuration/PluginMeta;Ljava/util/logging/Logger;)V"
+        ],
+        [
+          "onCommand",
+          "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Z"
+        ],
+        [
+          "onTabComplete",
+          "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Ljava/util/List;"
+        ],
+        [
+          "getCommand",
+          "(Ljava/lang/String;)Lorg/bukkit/command/PluginCommand;"
+        ],
+        [
+          "registerCommand",
+          "(Ljava/lang/String;Lio/papermc/paper/command/brigadier/BasicCommand;)V"
+        ],
+        [
+          "registerCommand",
+          "(Ljava/lang/String;Ljava/lang/String;Lio/papermc/paper/command/brigadier/BasicCommand;)V"
+        ],
+        [
+          "registerCommand",
+          "(Ljava/lang/String;Ljava/util/Collection;Lio/papermc/paper/command/brigadier/BasicCommand;)V"
+        ],
+        [
+          "registerCommand",
+          "(Ljava/lang/String;Ljava/lang/String;Ljava/util/Collection;Lio/papermc/paper/command/brigadier/BasicCommand;)V"
+        ],
+        [
+          "onLoad",
+          "()V"
+        ],
+        [
+          "onDisable",
+          "()V"
+        ],
+        [
+          "onEnable",
+          "()V"
+        ],
+        [
+          "getDefaultWorldGenerator",
+          "(Ljava/lang/String;Ljava/lang/String;)Lorg/bukkit/generator/ChunkGenerator;"
+        ],
+        [
+          "getDefaultBiomeProvider",
+          "(Ljava/lang/String;Ljava/lang/String;)Lorg/bukkit/generator/BiomeProvider;"
+        ],
+        [
+          "isNaggable",
+          "()Z"
+        ],
+        [
+          "setNaggable",
+          "(Z)V"
+        ],
+        [
+          "getLogger",
+          "()Ljava/util/logging/Logger;"
+        ],
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "getPlugin",
+          "(Ljava/lang/Class;)Lorg/bukkit/plugin/java/JavaPlugin;"
+        ],
+        [
+          "getProvidingPlugin",
+          "(Ljava/lang/Class;)Lorg/bukkit/plugin/java/JavaPlugin;"
+        ],
+        [
+          "getLifecycleManager",
+          "()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;"
+        ]
+      ]
+    },
+    "org/bukkit/plugin/PluginBase": {
+      "name": "org/bukkit/plugin/PluginBase",
+      "super": "java/lang/Object",
+      "fields": [],
+      "methods": [
+        [
+          "<init>",
+          "()V"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "getName",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "namespace",
+          "()Ljava/lang/String;"
+        ]
+      ]
+    }
+  },
+  "variants": [
+    {
+      "filename": "DuneCore.jar",
+      "sha256": "3cc3b9a918f1691503c374a035e51ed295fedf879d2fc083ea8b1dd0b89dea0a",
+      "kind": "core",
+      "classes": {
+        "com/example/dunerealms/DuneCore": {
+          "name": "com/example/dunerealms/DuneCore",
+          "super": "org/bukkit/plugin/java/JavaPlugin",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "()V"
+            ],
+            [
+              "sharedDatabase",
+              "()Lcom/example/dunerealms/SharedDatabase;"
+            ],
+            [
+              "transactNetworkInventory",
+              "(Lorg/bukkit/entity/Player;Ljava/util/function/Consumer;)V"
+            ],
+            [
+              "politics",
+              "()Lcom/example/dunerealms/Politics;"
+            ],
+            [
+              "factionOf",
+              "(Lorg/bukkit/entity/Player;)Ljava/lang/String;"
+            ],
+            [
+              "persistPlayers",
+              "()V"
+            ],
+            [
+              "announceArrakisEvent",
+              "(Ljava/lang/String;Lorg/bukkit/Location;Ljava/lang/String;)V"
+            ],
+            [
+              "onEnable",
+              "()V"
+            ],
+            [
+              "onDisable",
+              "()V"
+            ],
+            [
+              "onMenuItemUse",
+              "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+            ],
+            [
+              "onSunDamage",
+              "(Lorg/bukkit/event/entity/EntityDamageEvent;)V"
+            ],
+            [
+              "onOrdosPearl",
+              "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+            ],
+            [
+              "onOrdosChargeLaunch",
+              "(Lorg/bukkit/event/entity/ProjectileLaunchEvent;)V"
+            ],
+            [
+              "onOrdosChargeHit",
+              "(Lorg/bukkit/event/entity/ProjectileHitEvent;)V"
+            ],
+            [
+              "spiceSellPrice",
+              "()I"
+            ],
+            [
+              "travelPrice",
+              "()I"
+            ],
+            [
+              "processSpiceSale",
+              "(Lorg/bukkit/entity/Player;I)I"
+            ],
+            [
+              "hasFreeArrakisTravel",
+              "(Lorg/bukkit/entity/Player;)Z"
+            ],
+            [
+              "authorizeArrakisTravel",
+              "(Lorg/bukkit/entity/Player;)Z"
+            ],
+            [
+              "enforceArrakisArrival",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "reportSmuggling",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;I)V"
+            ],
+            [
+              "onCommand",
+              "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Z"
+            ],
+            [
+              "onTabComplete",
+              "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Ljava/util/List;"
+            ],
+            [
+              "onGuiClick",
+              "(Lorg/bukkit/event/inventory/InventoryClickEvent;)V"
+            ],
+            [
+              "onGuiDrag",
+              "(Lorg/bukkit/event/inventory/InventoryDragEvent;)V"
+            ],
+            [
+              "loadNetworkPlayer",
+              "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+            ],
+            [
+              "onNetworkQuit",
+              "(Lorg/bukkit/event/player/PlayerQuitEvent;)V"
+            ],
+            [
+              "onBountyKill",
+              "(Lorg/bukkit/event/entity/PlayerDeathEvent;)V"
+            ],
+            [
+              "onJoin",
+              "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+            ],
+            [
+              "onRespawn",
+              "(Lorg/bukkit/event/player/PlayerRespawnEvent;)V"
+            ],
+            [
+              "onWormLoaded",
+              "(Lcom/destroystokyo/paper/event/entity/EntityAddToWorldEvent;)V"
+            ],
+            [
+              "onRaiderCombust",
+              "(Lorg/bukkit/event/entity/EntityCombustEvent;)V"
+            ],
+            [
+              "onWormTarget",
+              "(Lorg/bukkit/event/entity/EntityTargetLivingEntityEvent;)V"
+            ],
+            [
+              "onWormTeleport",
+              "(Lorg/bukkit/event/entity/EntityTeleportEvent;)V"
+            ],
+            [
+              "onWormDeath",
+              "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+            ],
+            [
+              "onCombat",
+              "(Lorg/bukkit/event/entity/EntityDamageByEntityEvent;)V"
+            ],
+            [
+              "onMove",
+              "(Lorg/bukkit/event/player/PlayerMoveEvent;)V"
+            ],
+            [
+              "waterVialCraftingRole",
+              "(Ljava/util/UUID;)Ljava/lang/String;"
+            ],
+            [
+              "currentPoliticalOffices",
+              "(Ljava/util/UUID;)Ljava/util/Map;"
+            ],
+            [
+              "createFactionKit",
+              "(Ljava/lang/String;)Ljava/util/List;"
+            ],
+            [
+              "onSpice",
+              "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+            ],
+            [
+              "createMinedSpice",
+              "(Lorg/bukkit/entity/Player;ILorg/bukkit/Location;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "createMinedSpice",
+              "(Lorg/bukkit/entity/Player;ILorg/bukkit/Location;Z)Lorg/bukkit/inventory/ItemStack;"
+            ]
+          ]
+        },
+        "com/example/dunerealms/Politics": {
+          "name": "com/example/dunerealms/Politics",
+          "super": "java/lang/Object",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "(Lorg/bukkit/plugin/java/JavaPlugin;Ljava/util/Map;Lnet/milkbowl/vault/economy/Economy;Lcom/example/dunerealms/SharedDatabase;)V"
+            ],
+            [
+              "levy",
+              "(Ljava/util/UUID;I)I"
+            ],
+            [
+              "levyAmount",
+              "(I)I"
+            ],
+            [
+              "isSpiceSteward",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isHouseOfWater",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedSpice",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedWater",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "freeArrakis",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "command",
+              "(Lorg/bukkit/entity/Player;[Ljava/lang/String;)Z"
+            ],
+            [
+              "leader",
+              "(Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            [
+              "emperor",
+              "()Ljava/lang/String;"
+            ],
+            [
+              "websiteSnapshot",
+              "()Ljava/util/Map;"
+            ],
+            [
+              "isAuthorizedWaterFresh",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedSpiceFresh",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "currentPoliticalOffices",
+              "(Ljava/util/UUID;)Ljava/util/Map;"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "filename": "jarvistranslator.jar",
+      "sha256": "5c632e3db85fc58e55c1917b29916ef1865b3c9eca3e3e70b9131ef44dad1aaf",
+      "kind": "jarvis",
+      "classes": {
+        "com/dunerealms/jarvis/DunemarkDenomination": {
+          "name": "com/dunerealms/jarvis/DunemarkDenomination",
+          "super": "java/lang/Enum",
+          "fields": [
+            [
+              "COIN_001",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_002",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_005",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_010",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_020",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_050",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_1DM",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_2DM",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_5",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_10",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_20",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_50",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_100",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_200",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_500",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_1000",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_5000",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_SILVER",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_GOLD",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_ZERO_LETO",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_ZERO_HOUSE",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ]
+          ],
+          "methods": [
+            [
+              "values",
+              "()[Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "valueOf",
+              "(Ljava/lang/String;)Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "id",
+              "()Ljava/lang/String;"
+            ],
+            [
+              "faceMinor",
+              "()J"
+            ],
+            [
+              "mark",
+              "()I"
+            ],
+            [
+              "rarity",
+              "()Lorg/bukkit/inventory/ItemRarity;"
+            ],
+            [
+              "isCirculating",
+              "()Z"
+            ],
+            [
+              "displayItem",
+              "()Lorg/bukkit/inventory/ItemStack;"
+            ]
+          ]
+        },
+        "com/dunerealms/jarvis/JarvisTranslator": {
+          "name": "com/dunerealms/jarvis/JarvisTranslator",
+          "super": "org/bukkit/plugin/java/JavaPlugin",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "()V"
+            ],
+            [
+              "requestWarMuster",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "warReport",
+              "(Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "refitSnapshot",
+              "(Lorg/bukkit/entity/Player;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "refitEquipment",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)Z"
+            ],
+            [
+              "starterNpc",
+              "(Lorg/bukkit/entity/Player;)Ljava/util/UUID;"
+            ],
+            [
+              "questCharacterNpc",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;)Ljava/util/UUID;"
+            ],
+            [
+              "requestPoliticalDecisions",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "starterKit",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "husbandryTurnin",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "polSupplyTurnin",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "polCargo",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "refinerNpc",
+              "(Lorg/bukkit/entity/Player;)Ljava/util/UUID;"
+            ],
+            [
+              "refineSpice",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "compressedSpice",
+              "(Lorg/bukkit/inventory/ItemStack;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "markCreatedItem",
+              "(Lorg/bukkit/inventory/ItemStack;)V"
+            ],
+            [
+              "spiceCount",
+              "(Lorg/bukkit/entity/Player;)I"
+            ],
+            [
+              "spiceCount",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;)I"
+            ],
+            [
+              "sellSpice",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "spiceReceipts",
+              "(Lorg/bukkit/entity/Player;)Ljava/util/List;"
+            ],
+            [
+              "requestSpice",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "recoverPaidFlight",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "refreshKits",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "houseMentorIntroduction",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;)V"
+            ],
+            [
+              "smugglerIntroduction",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "recordSmugglerDelivery",
+              "(Lorg/bukkit/entity/Player;Ljava/util/UUID;Ljava/lang/String;IIZLjava/util/UUID;Ljava/util/UUID;J)V"
+            ],
+            [
+              "recordBountyActivity",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/util/UUID;J)V"
+            ],
+            [
+              "recordFaunaActivity",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/lang/String;Lorg/bukkit/entity/LivingEntity;)V"
+            ],
+            [
+              "recordHusbandryActivity",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/util/UUID;I)Z"
+            ],
+            [
+              "citizenIntroduction",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "requestExchange",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "exchangeIcon",
+              "(Lcom/google/gson/JsonObject;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "exchangePublish",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Ljava/util/UUID;Lorg/bukkit/inventory/ItemStack;IIJ)J"
+            ],
+            [
+              "exchangeCancel",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Ljava/util/UUID;J)I"
+            ],
+            [
+              "exchangeDeliver",
+              "(Lorg/bukkit/entity/Player;)I"
+            ],
+            [
+              "rihlaDepositPieces",
+              "(Lorg/bukkit/entity/Player;Ljava/util/List;)Lcom/google/gson/JsonArray;"
+            ],
+            [
+              "checkpointRihlaCash",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "requestRihla",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "requestGuild",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "returnGuild",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "dispatchGuild",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "returnSmuggler",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "requestHome",
+              "(Ljava/util/UUID;Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            [
+              "onEnable",
+              "()V"
+            ],
+            [
+              "research",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "requestQuests",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "requestItemPreview",
+              "(Ljava/util/UUID;Ljava/util/UUID;I)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "buildItemPreview",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Z)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "requestHouse",
+              "(Ljava/util/UUID;Ljava/lang/String;ILjava/util/UUID;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "legacyNotice",
+              "(Lorg/bukkit/event/server/BroadcastMessageEvent;)V"
+            ],
+            [
+              "nativeCommand",
+              "(Lorg/bukkit/event/player/PlayerCommandPreprocessEvent;)V"
+            ],
+            [
+              "worldOnline",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "menuItem",
+              "(Lorg/bukkit/entity/Player;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "announceItemInventory",
+              "(Lorg/bukkit/entity/Player;Lorg/bukkit/inventory/ItemStack;I)V"
+            ],
+            [
+              "formatItemLore",
+              "(Lorg/bukkit/inventory/ItemStack;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "requestOrganisations",
+              "(Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "requestOrganisationBranding",
+              "(Ljava/util/UUID;Ljava/lang/String;Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "organisationAction",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)Ljava/util/concurrent/CompletableFuture;"
+            ],
+            [
+              "registerNativeAction",
+              "(Ljava/lang/String;Ljava/lang/String;Lcom/dunerealms/jarvis/NativeActions$KeyResolver;)V"
+            ],
+            [
+              "registerPluginKey",
+              "(Lcom/dunerealms/jarvis/PluginKey;Lcom/dunerealms/jarvis/NativeActions$FieldResolver;)V"
+            ],
+            [
+              "executeKey",
+              "(Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;"
+            ],
+            [
+              "onDisable",
+              "()V"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "filename": "core-arrakis.jar",
+      "sha256": "fcad37b0d5ed8be119ee39e070fbddadde33a577ed0cbad8fa75e08f51ea15c2",
+      "kind": "core",
+      "classes": {
+        "com/example/dunerealms/DuneCore": {
+          "name": "com/example/dunerealms/DuneCore",
+          "super": "org/bukkit/plugin/java/JavaPlugin",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "()V"
+            ],
+            [
+              "sharedDatabase",
+              "()Lcom/example/dunerealms/SharedDatabase;"
+            ],
+            [
+              "transactNetworkInventory",
+              "(Lorg/bukkit/entity/Player;Ljava/util/function/Consumer;)V"
+            ],
+            [
+              "politics",
+              "()Lcom/example/dunerealms/Politics;"
+            ],
+            [
+              "factionOf",
+              "(Lorg/bukkit/entity/Player;)Ljava/lang/String;"
+            ],
+            [
+              "persistPlayers",
+              "()V"
+            ],
+            [
+              "announceArrakisEvent",
+              "(Ljava/lang/String;Lorg/bukkit/Location;Ljava/lang/String;)V"
+            ],
+            [
+              "onEnable",
+              "()V"
+            ],
+            [
+              "onDisable",
+              "()V"
+            ],
+            [
+              "onMenuItemUse",
+              "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+            ],
+            [
+              "onOrdosPearl",
+              "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+            ],
+            [
+              "onOrdosChargeLaunch",
+              "(Lorg/bukkit/event/entity/ProjectileLaunchEvent;)V"
+            ],
+            [
+              "onOrdosChargeHit",
+              "(Lorg/bukkit/event/entity/ProjectileHitEvent;)V"
+            ],
+            [
+              "spiceSellPrice",
+              "()I"
+            ],
+            [
+              "travelPrice",
+              "()I"
+            ],
+            [
+              "processSpiceSale",
+              "(Lorg/bukkit/entity/Player;I)I"
+            ],
+            [
+              "hasFreeArrakisTravel",
+              "(Lorg/bukkit/entity/Player;)Z"
+            ],
+            [
+              "authorizeArrakisTravel",
+              "(Lorg/bukkit/entity/Player;)Z"
+            ],
+            [
+              "enforceArrakisArrival",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "reportSmuggling",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;I)V"
+            ],
+            [
+              "onCommand",
+              "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Z"
+            ],
+            [
+              "onTabComplete",
+              "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Ljava/util/List;"
+            ],
+            [
+              "onGuiClick",
+              "(Lorg/bukkit/event/inventory/InventoryClickEvent;)V"
+            ],
+            [
+              "onGuiDrag",
+              "(Lorg/bukkit/event/inventory/InventoryDragEvent;)V"
+            ],
+            [
+              "loadNetworkPlayer",
+              "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+            ],
+            [
+              "onNetworkQuit",
+              "(Lorg/bukkit/event/player/PlayerQuitEvent;)V"
+            ],
+            [
+              "onBountyKill",
+              "(Lorg/bukkit/event/entity/PlayerDeathEvent;)V"
+            ],
+            [
+              "onJoin",
+              "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+            ],
+            [
+              "onRespawn",
+              "(Lorg/bukkit/event/player/PlayerRespawnEvent;)V"
+            ],
+            [
+              "onWormLoaded",
+              "(Lcom/destroystokyo/paper/event/entity/EntityAddToWorldEvent;)V"
+            ],
+            [
+              "onRaiderCombust",
+              "(Lorg/bukkit/event/entity/EntityCombustEvent;)V"
+            ],
+            [
+              "onWormTarget",
+              "(Lorg/bukkit/event/entity/EntityTargetLivingEntityEvent;)V"
+            ],
+            [
+              "onWormTeleport",
+              "(Lorg/bukkit/event/entity/EntityTeleportEvent;)V"
+            ],
+            [
+              "onWormDeath",
+              "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+            ],
+            [
+              "onCombat",
+              "(Lorg/bukkit/event/entity/EntityDamageByEntityEvent;)V"
+            ],
+            [
+              "onMove",
+              "(Lorg/bukkit/event/player/PlayerMoveEvent;)V"
+            ],
+            [
+              "waterVialCraftingRole",
+              "(Ljava/util/UUID;)Ljava/lang/String;"
+            ],
+            [
+              "currentPoliticalOffices",
+              "(Ljava/util/UUID;)Ljava/util/Map;"
+            ],
+            [
+              "createFactionKit",
+              "(Ljava/lang/String;)Ljava/util/List;"
+            ],
+            [
+              "onSpice",
+              "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+            ],
+            [
+              "createMinedSpice",
+              "(Lorg/bukkit/entity/Player;ILorg/bukkit/Location;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "createMinedSpice",
+              "(Lorg/bukkit/entity/Player;ILorg/bukkit/Location;Z)Lorg/bukkit/inventory/ItemStack;"
+            ]
+          ]
+        },
+        "com/example/dunerealms/Politics": {
+          "name": "com/example/dunerealms/Politics",
+          "super": "java/lang/Object",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "(Lorg/bukkit/plugin/java/JavaPlugin;Ljava/util/Map;Lnet/milkbowl/vault/economy/Economy;Lcom/example/dunerealms/SharedDatabase;)V"
+            ],
+            [
+              "levy",
+              "(Ljava/util/UUID;I)I"
+            ],
+            [
+              "levyAmount",
+              "(I)I"
+            ],
+            [
+              "isSpiceSteward",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isHouseOfWater",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedSpice",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedWater",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedWaterFresh",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedSpiceFresh",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "currentPoliticalOffices",
+              "(Ljava/util/UUID;)Ljava/util/Map;"
+            ],
+            [
+              "freeArrakis",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "command",
+              "(Lorg/bukkit/entity/Player;[Ljava/lang/String;)Z"
+            ],
+            [
+              "leader",
+              "(Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            [
+              "emperor",
+              "()Ljava/lang/String;"
+            ],
+            [
+              "websiteSnapshot",
+              "()Ljava/util/Map;"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "filename": "core-other.jar",
+      "sha256": "246de9a22709e3cfc074b63c28437b5b1f60424f8d2a0feeac7686ddda6be074",
+      "kind": "core",
+      "classes": {
+        "com/example/dunerealms/DuneCore": {
+          "name": "com/example/dunerealms/DuneCore",
+          "super": "org/bukkit/plugin/java/JavaPlugin",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "()V"
+            ],
+            [
+              "sharedDatabase",
+              "()Lcom/example/dunerealms/SharedDatabase;"
+            ],
+            [
+              "transactNetworkInventory",
+              "(Lorg/bukkit/entity/Player;Ljava/util/function/Consumer;)V"
+            ],
+            [
+              "politics",
+              "()Lcom/example/dunerealms/Politics;"
+            ],
+            [
+              "factionOf",
+              "(Lorg/bukkit/entity/Player;)Ljava/lang/String;"
+            ],
+            [
+              "persistPlayers",
+              "()V"
+            ],
+            [
+              "announceArrakisEvent",
+              "(Ljava/lang/String;Lorg/bukkit/Location;Ljava/lang/String;)V"
+            ],
+            [
+              "onEnable",
+              "()V"
+            ],
+            [
+              "onDisable",
+              "()V"
+            ],
+            [
+              "onMenuItemUse",
+              "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+            ],
+            [
+              "onSunDamage",
+              "(Lorg/bukkit/event/entity/EntityDamageEvent;)V"
+            ],
+            [
+              "onOrdosPearl",
+              "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+            ],
+            [
+              "onOrdosChargeLaunch",
+              "(Lorg/bukkit/event/entity/ProjectileLaunchEvent;)V"
+            ],
+            [
+              "onOrdosChargeHit",
+              "(Lorg/bukkit/event/entity/ProjectileHitEvent;)V"
+            ],
+            [
+              "spiceSellPrice",
+              "()I"
+            ],
+            [
+              "travelPrice",
+              "()I"
+            ],
+            [
+              "processSpiceSale",
+              "(Lorg/bukkit/entity/Player;I)I"
+            ],
+            [
+              "hasFreeArrakisTravel",
+              "(Lorg/bukkit/entity/Player;)Z"
+            ],
+            [
+              "authorizeArrakisTravel",
+              "(Lorg/bukkit/entity/Player;)Z"
+            ],
+            [
+              "enforceArrakisArrival",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "reportSmuggling",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;I)V"
+            ],
+            [
+              "onCommand",
+              "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Z"
+            ],
+            [
+              "onTabComplete",
+              "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Ljava/util/List;"
+            ],
+            [
+              "onGuiClick",
+              "(Lorg/bukkit/event/inventory/InventoryClickEvent;)V"
+            ],
+            [
+              "onGuiDrag",
+              "(Lorg/bukkit/event/inventory/InventoryDragEvent;)V"
+            ],
+            [
+              "loadNetworkPlayer",
+              "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+            ],
+            [
+              "onNetworkQuit",
+              "(Lorg/bukkit/event/player/PlayerQuitEvent;)V"
+            ],
+            [
+              "onBountyKill",
+              "(Lorg/bukkit/event/entity/PlayerDeathEvent;)V"
+            ],
+            [
+              "onJoin",
+              "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+            ],
+            [
+              "onRespawn",
+              "(Lorg/bukkit/event/player/PlayerRespawnEvent;)V"
+            ],
+            [
+              "onWormLoaded",
+              "(Lcom/destroystokyo/paper/event/entity/EntityAddToWorldEvent;)V"
+            ],
+            [
+              "onRaiderCombust",
+              "(Lorg/bukkit/event/entity/EntityCombustEvent;)V"
+            ],
+            [
+              "onWormTarget",
+              "(Lorg/bukkit/event/entity/EntityTargetLivingEntityEvent;)V"
+            ],
+            [
+              "onWormTeleport",
+              "(Lorg/bukkit/event/entity/EntityTeleportEvent;)V"
+            ],
+            [
+              "onWormDeath",
+              "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+            ],
+            [
+              "onCombat",
+              "(Lorg/bukkit/event/entity/EntityDamageByEntityEvent;)V"
+            ],
+            [
+              "onMove",
+              "(Lorg/bukkit/event/player/PlayerMoveEvent;)V"
+            ],
+            [
+              "waterVialCraftingRole",
+              "(Ljava/util/UUID;)Ljava/lang/String;"
+            ],
+            [
+              "currentPoliticalOffices",
+              "(Ljava/util/UUID;)Ljava/util/Map;"
+            ],
+            [
+              "createFactionKit",
+              "(Ljava/lang/String;)Ljava/util/List;"
+            ],
+            [
+              "onSpice",
+              "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+            ],
+            [
+              "createMinedSpice",
+              "(Lorg/bukkit/entity/Player;ILorg/bukkit/Location;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "createMinedSpice",
+              "(Lorg/bukkit/entity/Player;ILorg/bukkit/Location;Z)Lorg/bukkit/inventory/ItemStack;"
+            ]
+          ]
+        },
+        "com/example/dunerealms/Politics": {
+          "name": "com/example/dunerealms/Politics",
+          "super": "java/lang/Object",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "(Lorg/bukkit/plugin/java/JavaPlugin;Ljava/util/Map;Lnet/milkbowl/vault/economy/Economy;Lcom/example/dunerealms/SharedDatabase;)V"
+            ],
+            [
+              "levy",
+              "(Ljava/util/UUID;I)I"
+            ],
+            [
+              "levyAmount",
+              "(I)I"
+            ],
+            [
+              "isSpiceSteward",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isHouseOfWater",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedSpice",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedWater",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedWaterFresh",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedSpiceFresh",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "currentPoliticalOffices",
+              "(Ljava/util/UUID;)Ljava/util/Map;"
+            ],
+            [
+              "freeArrakis",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "command",
+              "(Lorg/bukkit/entity/Player;[Ljava/lang/String;)Z"
+            ],
+            [
+              "leader",
+              "(Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            [
+              "emperor",
+              "()Ljava/lang/String;"
+            ],
+            [
+              "websiteSnapshot",
+              "()Ljava/util/Map;"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "filename": "core-sigma.jar",
+      "sha256": "11b2222e63671cc32259b2a00bc673d2ae8f429d486ea76dc04a9c754eba5add",
+      "kind": "core",
+      "classes": {
+        "com/example/dunerealms/DuneCore": {
+          "name": "com/example/dunerealms/DuneCore",
+          "super": "org/bukkit/plugin/java/JavaPlugin",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "()V"
+            ],
+            [
+              "sharedDatabase",
+              "()Lcom/example/dunerealms/SharedDatabase;"
+            ],
+            [
+              "transactNetworkInventory",
+              "(Lorg/bukkit/entity/Player;Ljava/util/function/Consumer;)V"
+            ],
+            [
+              "politics",
+              "()Lcom/example/dunerealms/Politics;"
+            ],
+            [
+              "factionOf",
+              "(Lorg/bukkit/entity/Player;)Ljava/lang/String;"
+            ],
+            [
+              "persistPlayers",
+              "()V"
+            ],
+            [
+              "announceArrakisEvent",
+              "(Ljava/lang/String;Lorg/bukkit/Location;Ljava/lang/String;)V"
+            ],
+            [
+              "onEnable",
+              "()V"
+            ],
+            [
+              "onDisable",
+              "()V"
+            ],
+            [
+              "onMenuItemUse",
+              "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+            ],
+            [
+              "onSunDamage",
+              "(Lorg/bukkit/event/entity/EntityDamageEvent;)V"
+            ],
+            [
+              "onOrdosPearl",
+              "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+            ],
+            [
+              "onOrdosChargeLaunch",
+              "(Lorg/bukkit/event/entity/ProjectileLaunchEvent;)V"
+            ],
+            [
+              "onOrdosChargeHit",
+              "(Lorg/bukkit/event/entity/ProjectileHitEvent;)V"
+            ],
+            [
+              "spiceSellPrice",
+              "()I"
+            ],
+            [
+              "travelPrice",
+              "()I"
+            ],
+            [
+              "processSpiceSale",
+              "(Lorg/bukkit/entity/Player;I)I"
+            ],
+            [
+              "hasFreeArrakisTravel",
+              "(Lorg/bukkit/entity/Player;)Z"
+            ],
+            [
+              "authorizeArrakisTravel",
+              "(Lorg/bukkit/entity/Player;)Z"
+            ],
+            [
+              "enforceArrakisArrival",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "reportSmuggling",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;I)V"
+            ],
+            [
+              "onCommand",
+              "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Z"
+            ],
+            [
+              "onTabComplete",
+              "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Ljava/util/List;"
+            ],
+            [
+              "onGuiClick",
+              "(Lorg/bukkit/event/inventory/InventoryClickEvent;)V"
+            ],
+            [
+              "onGuiDrag",
+              "(Lorg/bukkit/event/inventory/InventoryDragEvent;)V"
+            ],
+            [
+              "loadNetworkPlayer",
+              "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+            ],
+            [
+              "onNetworkQuit",
+              "(Lorg/bukkit/event/player/PlayerQuitEvent;)V"
+            ],
+            [
+              "onBountyKill",
+              "(Lorg/bukkit/event/entity/PlayerDeathEvent;)V"
+            ],
+            [
+              "onJoin",
+              "(Lorg/bukkit/event/player/PlayerJoinEvent;)V"
+            ],
+            [
+              "onRespawn",
+              "(Lorg/bukkit/event/player/PlayerRespawnEvent;)V"
+            ],
+            [
+              "onWormLoaded",
+              "(Lcom/destroystokyo/paper/event/entity/EntityAddToWorldEvent;)V"
+            ],
+            [
+              "onRaiderCombust",
+              "(Lorg/bukkit/event/entity/EntityCombustEvent;)V"
+            ],
+            [
+              "onWormTarget",
+              "(Lorg/bukkit/event/entity/EntityTargetLivingEntityEvent;)V"
+            ],
+            [
+              "onWormTeleport",
+              "(Lorg/bukkit/event/entity/EntityTeleportEvent;)V"
+            ],
+            [
+              "onWormDeath",
+              "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+            ],
+            [
+              "onCombat",
+              "(Lorg/bukkit/event/entity/EntityDamageByEntityEvent;)V"
+            ],
+            [
+              "onMove",
+              "(Lorg/bukkit/event/player/PlayerMoveEvent;)V"
+            ],
+            [
+              "waterVialCraftingRole",
+              "(Ljava/util/UUID;)Ljava/lang/String;"
+            ],
+            [
+              "currentPoliticalOffices",
+              "(Ljava/util/UUID;)Ljava/util/Map;"
+            ],
+            [
+              "createFactionKit",
+              "(Ljava/lang/String;)Ljava/util/List;"
+            ],
+            [
+              "onSpice",
+              "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+            ],
+            [
+              "createMinedSpice",
+              "(Lorg/bukkit/entity/Player;ILorg/bukkit/Location;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "createMinedSpice",
+              "(Lorg/bukkit/entity/Player;ILorg/bukkit/Location;Z)Lorg/bukkit/inventory/ItemStack;"
+            ]
+          ]
+        },
+        "com/example/dunerealms/Politics": {
+          "name": "com/example/dunerealms/Politics",
+          "super": "java/lang/Object",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "(Lorg/bukkit/plugin/java/JavaPlugin;Ljava/util/Map;Lnet/milkbowl/vault/economy/Economy;Lcom/example/dunerealms/SharedDatabase;)V"
+            ],
+            [
+              "levy",
+              "(Ljava/util/UUID;I)I"
+            ],
+            [
+              "levyAmount",
+              "(I)I"
+            ],
+            [
+              "isSpiceSteward",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isHouseOfWater",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedSpice",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedWater",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedWaterFresh",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "isAuthorizedSpiceFresh",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "currentPoliticalOffices",
+              "(Ljava/util/UUID;)Ljava/util/Map;"
+            ],
+            [
+              "freeArrakis",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "command",
+              "(Lorg/bukkit/entity/Player;[Ljava/lang/String;)Z"
+            ],
+            [
+              "leader",
+              "(Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            [
+              "emperor",
+              "()Ljava/lang/String;"
+            ],
+            [
+              "websiteSnapshot",
+              "()Ljava/util/Map;"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "filename": "jarvis-sigma.jar",
+      "sha256": "cc6c764f43c4f5d3d2b21ba517ce7a1a709c1887f7c7dc75d5e3fdef1426d8a9",
+      "kind": "jarvis",
+      "classes": {
+        "com/dunerealms/jarvis/DunemarkDenomination": {
+          "name": "com/dunerealms/jarvis/DunemarkDenomination",
+          "super": "java/lang/Enum",
+          "fields": [
+            [
+              "COIN_001",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_002",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_005",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_010",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_020",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_050",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_1DM",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_2DM",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_5",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_10",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_20",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_50",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_100",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_200",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_500",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_1000",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_5000",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_SILVER",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "COIN_GOLD",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_ZERO_LETO",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "NOTE_ZERO_HOUSE",
+              "Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ]
+          ],
+          "methods": [
+            [
+              "values",
+              "()[Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "valueOf",
+              "(Ljava/lang/String;)Lcom/dunerealms/jarvis/DunemarkDenomination;"
+            ],
+            [
+              "id",
+              "()Ljava/lang/String;"
+            ],
+            [
+              "faceMinor",
+              "()J"
+            ],
+            [
+              "mark",
+              "()I"
+            ],
+            [
+              "rarity",
+              "()Lorg/bukkit/inventory/ItemRarity;"
+            ],
+            [
+              "isCirculating",
+              "()Z"
+            ],
+            [
+              "displayItem",
+              "()Lorg/bukkit/inventory/ItemStack;"
+            ]
+          ]
+        },
+        "com/dunerealms/jarvis/JarvisTranslator": {
+          "name": "com/dunerealms/jarvis/JarvisTranslator",
+          "super": "org/bukkit/plugin/java/JavaPlugin",
+          "fields": [],
+          "methods": [
+            [
+              "<init>",
+              "()V"
+            ],
+            [
+              "requestWarMuster",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "warReport",
+              "(Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "refitSnapshot",
+              "(Lorg/bukkit/entity/Player;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "refitEquipment",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)Z"
+            ],
+            [
+              "starterNpc",
+              "(Lorg/bukkit/entity/Player;)Ljava/util/UUID;"
+            ],
+            [
+              "questCharacterNpc",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;)Ljava/util/UUID;"
+            ],
+            [
+              "requestPoliticalDecisions",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "starterKit",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "husbandryTurnin",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "polSupplyTurnin",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "polCargo",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "refinerNpc",
+              "(Lorg/bukkit/entity/Player;)Ljava/util/UUID;"
+            ],
+            [
+              "refineSpice",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "compressedSpice",
+              "(Lorg/bukkit/inventory/ItemStack;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "markCreatedItem",
+              "(Lorg/bukkit/inventory/ItemStack;)V"
+            ],
+            [
+              "spiceCount",
+              "(Lorg/bukkit/entity/Player;)I"
+            ],
+            [
+              "spiceCount",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;)I"
+            ],
+            [
+              "sellSpice",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "spiceReceipts",
+              "(Lorg/bukkit/entity/Player;)Ljava/util/List;"
+            ],
+            [
+              "requestSpice",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "recoverPaidFlight",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "refreshKits",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "houseMentorIntroduction",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;)V"
+            ],
+            [
+              "smugglerIntroduction",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "recordSmugglerDelivery",
+              "(Lorg/bukkit/entity/Player;Ljava/util/UUID;Ljava/lang/String;IIZLjava/util/UUID;Ljava/util/UUID;J)V"
+            ],
+            [
+              "recordBountyActivity",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/util/UUID;J)V"
+            ],
+            [
+              "recordFaunaActivity",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/lang/String;Lorg/bukkit/entity/LivingEntity;)V"
+            ],
+            [
+              "recordHusbandryActivity",
+              "(Lorg/bukkit/entity/Player;Ljava/lang/String;Ljava/util/UUID;I)Z"
+            ],
+            [
+              "citizenIntroduction",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "requestExchange",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "exchangeIcon",
+              "(Lcom/google/gson/JsonObject;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "exchangePublish",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Ljava/util/UUID;Lorg/bukkit/inventory/ItemStack;IIJ)J"
+            ],
+            [
+              "exchangeCancel",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Ljava/util/UUID;J)I"
+            ],
+            [
+              "exchangeDeliver",
+              "(Lorg/bukkit/entity/Player;)I"
+            ],
+            [
+              "rihlaDepositPieces",
+              "(Lorg/bukkit/entity/Player;Ljava/util/List;)Lcom/google/gson/JsonArray;"
+            ],
+            [
+              "checkpointRihlaCash",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "requestRihla",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "requestGuild",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "returnGuild",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "dispatchGuild",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "returnSmuggler",
+              "(Lorg/bukkit/entity/Player;)V"
+            ],
+            [
+              "requestHome",
+              "(Ljava/util/UUID;Ljava/lang/String;)Ljava/lang/String;"
+            ],
+            [
+              "onEnable",
+              "()V"
+            ],
+            [
+              "research",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+            ],
+            [
+              "requestQuests",
+              "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "requestItemPreview",
+              "(Ljava/util/UUID;Ljava/util/UUID;I)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "buildItemPreview",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Z)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "requestHouse",
+              "(Ljava/util/UUID;Ljava/lang/String;ILjava/util/UUID;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "legacyNotice",
+              "(Lorg/bukkit/event/server/BroadcastMessageEvent;)V"
+            ],
+            [
+              "nativeCommand",
+              "(Lorg/bukkit/event/player/PlayerCommandPreprocessEvent;)V"
+            ],
+            [
+              "worldOnline",
+              "(Ljava/lang/String;)Z"
+            ],
+            [
+              "menuItem",
+              "(Lorg/bukkit/entity/Player;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "announceItemInventory",
+              "(Lorg/bukkit/entity/Player;Lorg/bukkit/inventory/ItemStack;I)V"
+            ],
+            [
+              "formatItemLore",
+              "(Lorg/bukkit/inventory/ItemStack;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Lorg/bukkit/inventory/ItemStack;"
+            ],
+            [
+              "requestOrganisations",
+              "(Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "requestOrganisationBranding",
+              "(Ljava/util/UUID;Ljava/lang/String;Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+            ],
+            [
+              "organisationAction",
+              "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)Ljava/util/concurrent/CompletableFuture;"
+            ],
+            [
+              "registerNativeAction",
+              "(Ljava/lang/String;Ljava/lang/String;Lcom/dunerealms/jarvis/NativeActions$KeyResolver;)V"
+            ],
+            [
+              "registerPluginKey",
+              "(Lcom/dunerealms/jarvis/PluginKey;Lcom/dunerealms/jarvis/NativeActions$FieldResolver;)V"
+            ],
+            [
+              "executeKey",
+              "(Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;"
+            ],
+            [
+              "onDisable",
+              "()V"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "filename": "DuneEss.jar",
+      "sha256": "35d6bc1946574159defd7e296d1f037c5d0be1ee21bc767801380ed9b7d5a214",
+      "kind": "ess",
+      "commands": [
+        "condense",
+        "fix",
+        "communitycode",
+        "linkwebsite",
+        "exchange",
+        "duneess",
+        "essentials",
+        "home",
+        "sethome",
+        "delhome",
+        "homes",
+        "tpa",
+        "tpaccept",
+        "tpdeny",
+        "spawn",
+        "server"
+      ],
+      "classes": {}
+    },
+    {
+      "filename": "ess-arrakis.jar",
+      "sha256": "2e4de7e769c47a036fa9f6c5f175d966aa38c336f5e537d60b07cdd1c267eb1e",
+      "kind": "ess",
+      "commands": [
+        "condense",
+        "fix",
+        "communitycode",
+        "linkwebsite",
+        "exchange",
+        "duneess",
+        "essentials",
+        "home",
+        "sethome",
+        "delhome",
+        "homes",
+        "tpa",
+        "tpaccept",
+        "tpdeny",
+        "spawn",
+        "server"
+      ],
+      "classes": {}
+    },
+    {
+      "filename": "ess-other.jar",
+      "sha256": "fd9f633b1d0a89a265a6dd91cfd863ca7c1901652030ee521941d40eb0182954",
+      "kind": "ess",
+      "commands": [
+        "condense",
+        "fix",
+        "communitycode",
+        "linkwebsite",
+        "exchange",
+        "duneess",
+        "essentials",
+        "home",
+        "sethome",
+        "delhome",
+        "homes",
+        "tpa",
+        "tpaccept",
+        "tpdeny",
+        "spawn",
+        "server"
+      ],
+      "classes": {}
+    }
+  ],
+  "reflectionRequirements": [
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestHouse",
+      "descriptor": "(Ljava/util/UUID;Ljava/lang/String;ILjava/util/UUID;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "worldOnline",
+      "descriptor": "(Ljava/lang/String;)Z"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestQuests",
+      "descriptor": "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestPoliticalDecisions",
+      "descriptor": "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestSpice",
+      "descriptor": "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "spiceCount",
+      "descriptor": "(Lorg/bukkit/entity/Player;)I"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "spiceCount",
+      "descriptor": "(Lorg/bukkit/entity/Player;Ljava/lang/String;)I"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "sellSpice",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "spiceReceipts",
+      "descriptor": "(Lorg/bukkit/entity/Player;)Ljava/util/List;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "refreshKits",
+      "descriptor": "(Lorg/bukkit/entity/Player;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "refinerNpc",
+      "descriptor": "(Lorg/bukkit/entity/Player;)Ljava/util/UUID;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "refineSpice",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "starterNpc",
+      "descriptor": "(Lorg/bukkit/entity/Player;)Ljava/util/UUID;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "questCharacterNpc",
+      "descriptor": "(Lorg/bukkit/entity/Player;Ljava/lang/String;)Ljava/util/UUID;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "research",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "refitSnapshot",
+      "descriptor": "(Lorg/bukkit/entity/Player;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "refitEquipment",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)Z"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "starterKit",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "husbandryTurnin",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "polSupplyTurnin",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "polCargo",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "houseMentorIntroduction",
+      "descriptor": "(Lorg/bukkit/entity/Player;Ljava/lang/String;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "smugglerIntroduction",
+      "descriptor": "(Lorg/bukkit/entity/Player;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "citizenIntroduction",
+      "descriptor": "(Lorg/bukkit/entity/Player;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestItemPreview",
+      "descriptor": "(Ljava/util/UUID;Ljava/util/UUID;I)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "buildItemPreview",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Z)Lorg/bukkit/inventory/ItemStack;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestExchange",
+      "descriptor": "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "exchangeIcon",
+      "descriptor": "(Lcom/google/gson/JsonObject;)Lorg/bukkit/inventory/ItemStack;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "exchangePublish",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Ljava/util/UUID;Lorg/bukkit/inventory/ItemStack;IIJ)J"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "exchangeCancel",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;Ljava/util/UUID;J)I"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "exchangeDeliver",
+      "descriptor": "(Lorg/bukkit/entity/Player;)I"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestGuild",
+      "descriptor": "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "returnSmuggler",
+      "descriptor": "(Lorg/bukkit/entity/Player;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "dispatchGuild",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "returnGuild",
+      "descriptor": "(Lorg/bukkit/entity/Player;)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestOrganisations",
+      "descriptor": "(Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "requestWarMuster",
+      "descriptor": "(Ljava/util/UUID;Lcom/google/gson/JsonObject;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "warReport",
+      "descriptor": "(Ljava/util/UUID;)Lcom/google/gson/JsonObject;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "menuItem",
+      "descriptor": "(Lorg/bukkit/entity/Player;)Lorg/bukkit/inventory/ItemStack;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "announceItemInventory",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lorg/bukkit/inventory/ItemStack;I)V"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "formatItemLore",
+      "descriptor": "(Lorg/bukkit/inventory/ItemStack;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;)Lorg/bukkit/inventory/ItemStack;"
+    },
+    {
+      "kind": "methods",
+      "owner": "com/dunerealms/jarvis/JarvisTranslator",
+      "name": "organisationAction",
+      "descriptor": "(Lorg/bukkit/entity/Player;Lcom/google/gson/JsonObject;)Ljava/util/concurrent/CompletableFuture;"
+    }
+  ],
+  "reflectionSourceSha256": "5c5ad5deb94f393e38008df3654fe72ac712320ffcee0cd02a738b8aca5af4ed"
+}

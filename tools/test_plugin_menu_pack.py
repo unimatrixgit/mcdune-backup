@@ -79,7 +79,7 @@ class MenuPackTests(unittest.TestCase):
     def configuration_plan(self, existing=False):
         root = self.root / 'server'; root.mkdir(); plugins = root / 'plugins'; plugins.mkdir()
         (root / 'server.properties').write_bytes(b'resource-pack=existing-world.zip\nresource-pack-sha1=unchanged\n')
-        for name in ('JarvisTranslator', 'DunerealmsGUI', 'MCGUI'):
+        for name in ('JarvisTranslator', 'DunerealmsGUI', 'MCGUI','DuneCore','DuneEss'):
             jar(plugins / (name + '.jar'), name)
         jar(self.artifacts / 'DuneMenus.jar', 'DuneMenus', '2.0.1')
         entry = dict(installer.identity(self.artifacts / 'DuneMenus.jar'), filename='DuneMenus.jar', sha256=installer.digest(self.artifacts / 'DuneMenus.jar'))
@@ -88,7 +88,9 @@ class MenuPackTests(unittest.TestCase):
             for relative in contract.config_payloads(self.metadata):
                 target = plugins / relative; target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(b'# Managed by DuneRealms plugin CI; previous release\nold: retained\n')
-        inventory = {'menuPack': {'url': contract.menu_url(SOURCE)}, 'servers': [{'id': 'test', 'root': str(root.resolve()), 'serviceUnit': 'test.service', 'artifacts': ['DuneMenus.jar']}]}
+        fixture={'parents':{},'reflectionRequirements':[],'variants':[{'kind':kind,'sha256':installer.digest(plugins/(name+'.jar'))} for kind,name in [('jarvis','JarvisTranslator'),('core','DuneCore'),('ess','DuneEss')]]}
+        (self.artifacts/'preserved-backend-abi.json').write_text(json.dumps(fixture))
+        inventory = {'mode':'gui-preserve-backends','menuPack': {'url': contract.menu_url(SOURCE)}, 'servers': [{'id': 'test', 'root': str(root.resolve()), 'serviceUnit': 'test.service', 'artifacts': ['DuneMenus.jar']}]}
         with patch.object(installer, 'verify_public_menu'):
             deployment = installer.plan(self.artifacts, inventory, SOURCE)
         return root, plugins, deployment
@@ -116,6 +118,13 @@ class MenuPackTests(unittest.TestCase):
         for relative, payload in before.items():
             self.assertEqual((plugins / relative).read_bytes(), payload)
             self.assertEqual(next((self.root / 'backup').glob('*/test/configurations/' + relative)).read_bytes(), payload)
+
+    def test_retained_economy_bytes_cannot_change_between_plan_and_install(self):
+        _, plugins, deployment = self.configuration_plan()
+        (plugins/'DuneEss.jar').write_bytes(b'changed backend')
+        service=Service()
+        with self.assertRaisesRegex(ValueError,'Retained backend changed'):installer.apply(deployment,self.root/'backup',service)
+        self.assertFalse(any(call[0]=='stop' for call in service.calls))
 
     def test_reload_failure_restores_route_after_successful_nginx_validation(self):
         store = self.root / 'downloads'; store.mkdir(); snippet = self.root / 'routes.conf'
