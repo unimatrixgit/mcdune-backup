@@ -9,3 +9,10 @@
 - Record exact source commit, JAR filenames/versions and SHA-256 hashes. Test and build the recorded revision; distinguish artifacts, merge and actual verified deployment.
 - Never commit credentials or print tokens/private keys. No real financial transactions or world regeneration.
 - Preserve unrelated local work and earned player progression. Treat expected migration of explicitly requested NPC types separately from deleting gameplay data.
+## Accepted GUI foundation
+
+- Preserve the current fast supplied-menu renderer and working JARVIS callbacks; polish this design rather than replacing the GUI/backend wholesale. Owner speed feedback is qualitative, not a measured performance benchmark.
+- Public command aliases and GUI buttons must enter the same working native service. Preserve uncertain purchase references and idempotent retries.
+- Keep text inside measured card bounds. Essential price and stock remain visible before purchase; optional details must not execute or confirm a purchase.
+- Use verified item artwork from actual item metadata. Same-ID block textures are flat surface previews, not native 3D renders. Unsupported complex/dynamic icons require an explicit fallback; never infer quality or MK from a title.
+- Use the canonical illustrated website logo with proportional containment. Package/cache artwork locally and keep remote requests out of menu opening.
