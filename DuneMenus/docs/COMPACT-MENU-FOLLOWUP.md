@@ -9,3 +9,7 @@ Exchange navigation uses small toolbar controls. The misleading Sell navigation 
 GUI version 1.1.37; actual plugin descriptor must agree. Pack content and backend JARs remain unchanged. Local renderer verification covers 15 families and 152 action hitboxes, text containment, centred icons, 28 long listings, Details and toolbar controls. Synthetic previews are not connected-client acceptance. Exact canonical CI and guarded rollout are required before live claims.
 
 Blocked claim-expansion buttons now report the same existing capacity/home/permission reason and reopen the claims view, rather than silently closing. No guard, entitlement, deed or claim record is bypassed. The specific Arrakis report (North worked, All did not) still requires actual estate/capacity evidence before attributing it to a backend fault.
+
+Owner-selected blocked-expansion feedback uses: I'm sorry, Dave. I cannot let you do that: <actual existing reason>. Required resulting size and unlocked limit remain accurate; a too-large expansion is not mislabelled as an already-full estate.
+
+A single adviser description includes the owner-requested subtle 'Indeed.' reference; no new action or repeated message.
