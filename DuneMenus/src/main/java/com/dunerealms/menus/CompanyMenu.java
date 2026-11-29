@@ -22,6 +22,7 @@ final class CompanyMenu extends Menu {
         backdrop(Material.BLACK_STAINED_GLASS_PANE);
         for (int r = 1; r <= 3; r++) for (int c = 1; c <= 8; c++) put(r * 9 + c, Ui.pane(Material.CYAN_STAINED_GLASS_PANE));
         back(45);
+        put(43, Ui.item(Material.MAP, "<gold>Estate services", "<gray>Claims, Home Block and deployment controls"), t -> { end(); plugin.organisationServices(player,"company",organisationId); });
         put(9,  Ui.item(Material.GOLD_INGOT, "<gold><b>Finance"));
         put(18, Ui.item(Material.PLAYER_HEAD, "<aqua><b>People"));
         put(27, Ui.item(Material.LIGHTNING_ROD, "<white><b>Operations"));

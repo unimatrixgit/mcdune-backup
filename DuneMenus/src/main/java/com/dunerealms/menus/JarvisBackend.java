@@ -916,13 +916,19 @@ final class JarvisBackend implements Backend, Listener {
     }
 
     @Override public CompletableFuture<Result> orgAction(Player player, String kind, String action, Org shown) {
-        if (shown == null || !Set.of("home","claims","wars","war-transport","motd").contains(action))
+        if (shown == null || !Set.of("home","claims","wars","war-transport","motd","vault","allies","invite","transactions","roles").contains(action))
             return CompletableFuture.failedFuture(new Unavailable());
         UUID owner = player.getUniqueId();
         return once(player, () -> remote(player, () -> organisation(owner,kind,shown.id())).thenCompose(row -> {
             if (!matchesOrganisation(shown, row) ||
                 (action.equals("war-transport") && !shown.warKey().equals(warKey(row)))) {
                 return CompletableFuture.completedFuture(Result.no("Organisation details changed. Reopen this menu."));
+            }
+            if (Set.of("vault","allies","invite","transactions","roles").contains(action)) {
+                String url="https://clans.dunerealms.com/#"+(kind.equals("clan")?"clan/clan-overview":"company/company-overview");
+                player.sendMessage(net.kyori.adventure.text.Component.text("Open "+action+" on the organisation website →")
+                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.openUrl(url)));
+                return CompletableFuture.completedFuture(Result.yes("This organisation service is managed on the website."));
             }
             if (action.equals("motd")) {
                 String message=text(row,"motd");

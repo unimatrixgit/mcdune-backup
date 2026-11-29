@@ -22,6 +22,7 @@ final class ClanMenu extends Menu {
         backdrop(Material.BLACK_STAINED_GLASS_PANE);
         for (int s : new int[]{13, 21, 23, 31}) put(s, Ui.pane(Material.GREEN_STAINED_GLASS_PANE));
         back(45);
+        put(43, Ui.item(Material.MAP, "<gold>Estate services", "<gray>Claims, Home Block and deployment controls"), t -> { end(); plugin.organisationServices(player,"clan",organisationId); });
         put(22, Ui.item(Material.WHITE_BANNER, "<green><b>Your clan", "<gray>Loading…"));
         load(backend().org(player, "clan", organisationId), o -> {
             shown = o;

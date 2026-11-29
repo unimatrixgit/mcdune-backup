@@ -82,6 +82,13 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
             new ServiceMenu(this, player, section, title, description, inventory, actions).open();
     }
 
+    void organisationServices(Player player,String kind,String id) {
+        var services=getServer().getPluginManager().getPlugin("DunerealmsGUI");
+        if(services==null||!services.isEnabled())return;
+        try {services.getClass().getMethod("openOrganisationServices",Player.class,String.class,String.class).invoke(services,player,kind,id);}
+        catch(ReflectiveOperationException failure){player.sendMessage("Organisation services are temporarily unavailable.");}
+    }
+
     public void warObjective(Player player, com.google.gson.JsonObject target, Runnable capture) {
         if (!getServer().isPrimaryThread() || !player.isOnline() || !player.hasPermission("dunemenus.use")) return;
         new WarObjectiveMenu(this, player, target.deepCopy(), capture).open();
