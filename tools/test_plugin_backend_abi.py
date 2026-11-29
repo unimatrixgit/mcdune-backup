@@ -14,11 +14,19 @@ class PreservedBackendAbiTests(unittest.TestCase):
   cls.fixture=json.loads((ROOT/'DuneMenus/src/test/resources/preserved-backend-abi.json').read_text())
   cls.front=[ROOT/path for path in ('DuneMenus/build/libs/DuneMenus.jar','DuneRealmsGUI/build/libs/DunerealmsGUI.jar','DuneNPC/build/libs/DuneRealms-NPC.jar','DuneLobby/build/libs/DuneRealms-Lobby.jar')]
   cls.source=ROOT/'DuneRealmsGUI/src/main/java/com/dunerealms/gui/HouseBridge.java'
+ def test_reviewed_deployed_pillager_jarvis_is_an_explicit_retained_variant(self):
+  sha='663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3'
+  matches=[v for v in self.fixture['variants'] if v['kind']=='jarvis' and v['sha256']==sha]
+  self.assertEqual(len(matches),1)
+  actual=abi.jar_classes(ROOT/'JarvisConnector/build/libs/jarvistranslator.jar')
+  for name,expected in matches[0]['classes'].items():
+   for kind in ('methods','fields'):
+    for member in expected[kind]:self.assertIn(member,actual[name][kind])
  def contract(self,j,c):return {'backendSha256':j['sha256'],'classes':dict(self.fixture['parents'],**j['classes'],**c['classes']),'reflectionRequirements':self.fixture['reflectionRequirements']}
  def test_current_compiled_gui_npc_and_lobby_link_to_all_actual_backend_variants(self):
   self.assertEqual(hashlib.sha256(self.source.read_text(encoding='utf-8').encode()).hexdigest(),self.fixture['reflectionSourceSha256'])
   jarvis=[v for v in self.fixture['variants'] if v['kind']=='jarvis'];cores=[v for v in self.fixture['variants'] if v['kind']=='core']
-  self.assertEqual(len(jarvis),2);self.assertEqual(len(cores),4)
+  self.assertEqual(len(jarvis),3);self.assertEqual(len(cores),4)
   for j in jarvis:
    for c in cores:
     with self.subTest(jarvis=j['filename'],core=c['filename']):

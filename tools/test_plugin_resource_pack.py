@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import hashlib
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import plugin_resource_pack as pack
@@ -45,6 +46,15 @@ class CompletePackTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp:
    out=Path(tmp)/('DuneRealms-Resources-'+'a'*40+'.zip');result=pack.build(out,'a'*40,self.vanilla);files=pack.read_zip(out)
    self.assertTrue(result['unified']);self.assertEqual(result['delivery'],'server')
+   owner=pack.ROOT/'network/resource-pack/owner-items'
+   if (owner/'baseline-02e.json').is_file():
+    baseline=json.loads((owner/'baseline-02e.json').read_text(encoding='utf-8'))['entries']
+    changes={r['path']:r['sha256'] for r in json.loads((owner/'inputs.json').read_text(encoding='utf-8'))['entries']}
+    self.assertEqual(len(changes),654)
+    self.assertEqual(set(files),set(baseline))
+    for key,expected in baseline.items():
+     if key!='pack.mcmeta':self.assertEqual(hashlib.sha256(files[key]).hexdigest(),changes.get(key,expected),key)
+
    self.assertEqual(len([n for n in files if n.startswith('assets/dunerealms/items/equipment/')]),224)
    for key in ['ecology/jerboa_cooked_meat','equipment/uncommon_mk3_helmet','equipment/uncommon_mk3_chestplate','equipment/uncommon_mk3_leggings','equipment/uncommon_mk3_boots','currency/coin_001','spy_module']:
     self.assertIn('assets/dunerealms/items/'+key+'.json',files)
