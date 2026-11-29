@@ -117,7 +117,26 @@ desert-villages:
   enabled: true
   spacing: 768
 
-# Java desert-well-style attempt rate (1 per 1000 chunks), subject to terrain checks.
+# Harkonnen garrison fortress with the vanilla pillager-outpost placement: one attempt per
+# spacing x spacing chunk region (32), 8 chunks of separation, 20% success.
 harkonnen-fortress:
   enabled: true
-  rarity: 1000
+  spacing-chunks: 32
+  separation-chunks: 8
+  frequency: 0.2
+  loot-rolls: 3          # valuables rolled from `loot` when the vault is first opened
+  garrison:
+    enabled: true
+    guards: 8            # pillagers kept near the fortress, plus one commander
+    respawn-seconds: 600
+    activation-radius: 72
+    check-seconds: 20
+  # Optional override of the vault valuables. source: vanilla | ei | tooth | kit-shovel.
+  # The vault always also holds one Harkonnen stillsuit piece. Leave empty to use the built-in list.
+  loot: []
+
+# Abandoned Fremen village: always generated beside a Harkonnen outpost (same rarity).
+abandoned-villages:
+  enabled: true
+  loot-rolls: 3
+  loot: []

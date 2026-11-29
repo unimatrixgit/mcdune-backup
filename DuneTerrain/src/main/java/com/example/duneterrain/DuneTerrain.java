@@ -38,6 +38,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
     private static final String[] PLANETS = {"arrakis", "giedi_prime", "kaitain", "caladan", "sigma_draconis_iv"};
 
     private NamespacedKey sietchLootIdKey;
+    private FortressGarrison garrison;
     final SpiceDepositProvenance spiceProvenance=new SpiceDepositProvenance();
     public boolean isGeneratedSpiceDeposit(Block block){return block!=null&&block.getWorld().getName().equals("arrakis")&&SpiceDepositProvenance.authentic(block);}
     @EventHandler(priority=org.bukkit.event.EventPriority.MONITOR,ignoreCancelled=true) public void placedSpice(org.bukkit.event.block.BlockPlaceEvent event){if(event.getBlock().getWorld().getName().equals("arrakis")){SpiceDepositProvenance.forget(event.getBlock());SpiceDepositProvenance.invalidateBloom(event.getBlock());}}
@@ -300,6 +301,12 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
         PlanetMobs.start(this);StarterRepairDrops.start(this);TrailsBridge.start(this);if(getConfig().getString("server.planet","arrakis").equalsIgnoreCase("arrakis"))ArrakisEcology.start(this);
         getServer().getPluginManager().registerEvents(new DenseSpice(this), this);
         getServer().getPluginManager().registerEvents(new HarkonnenFortress(this), this);
+        if (getConfig().getString("server.planet", "arrakis").equalsIgnoreCase("arrakis")) {
+            getServer().getPluginManager().registerEvents(new StructureCaches(this), this);
+            garrison = new FortressGarrison(this);
+            getServer().getPluginManager().registerEvents(garrison, this);
+            garrison.start();
+        }
 
         sietchLootIdKey = new NamespacedKey(this, "sietch-loot-id");
         String planet = getConfig().getString("server.planet", "arrakis").toLowerCase(Locale.ROOT);
@@ -378,7 +385,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
         PlanetChunkGenerator(DuneTerrain plugin, String planet) { this.plugin = plugin; this.planet = planet; }
         @Override public List<BlockPopulator> getDefaultPopulators(World world) {
             return planet.equals("arrakis") && world.getName().equalsIgnoreCase("arrakis")
-                ? List.of(new SietchPopulator(plugin), new SpiceBlowPopulator(plugin), new DesertVillages(plugin), new HarkonnenFortress(plugin),plugin.spiceProvenance) : List.of();
+                ? List.of(new SietchPopulator(plugin), new SpiceBlowPopulator(plugin), new DesertVillages(plugin), new HarkonnenFortress(plugin), new AbandonedVillages(plugin),plugin.spiceProvenance) : List.of();
         }
         @Override public void generateNoise(WorldInfo world, Random random, int chunkX, int chunkZ, ChunkData data) {
             if(TemperateLandscape.enabled(planet)){
