@@ -17,6 +17,9 @@ sietches:
 
 spice-blow:
   enabled: true
+  # New-generation attempt rate, matching the target runtime's desert-well rarity.
+  rarity: 1000
+  # Retained for validating historical bloom anchors; do not remove/change during migration.
   spacing: 2000
   radius: 24
   target-value: 15000
@@ -39,7 +42,7 @@ planets:
     terrain: {base-height: 70, height-variation: 11, noise-scale: 0.02}
     biome: DESERT
     surface: SAND
-    filler: RED_SAND
+    filler: SANDSTONE
     water: {level: 63, swamp-pools: false, coverage: 0.18}
     vegetation: {trees: false, tree-chance: 0.0, flowers-per-chunk: 0}
     oasis-trees: {enabled: true, spacing: 300, trunk-height: 7}

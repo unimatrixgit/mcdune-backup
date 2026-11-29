@@ -61,7 +61,7 @@ public final class ArrakisEcology implements Listener {
    if(natural(reason)&&!naturalAllowance(e.getWorld(),true)){event.setCancelled(true);return;}
    if(ChukkaMobs.isChukka(chicken)||natural(reason)||reason==CreatureSpawnEvent.SpawnReason.BREEDING||reason==CreatureSpawnEvent.SpawnReason.EGG){ChukkaMobs.prepare(chicken);return;}
   }
-  if(e instanceof Camel){var reason=event.getSpawnReason();if((reason==CreatureSpawnEvent.SpawnReason.NATURAL||reason.name().equals("CHUNK_GEN"))&&!protectedMob(e)&&random.getAsDouble()>=.5)event.setCancelled(true);return;}
+  if(e instanceof Camel){var reason=event.getSpawnReason();if((reason==CreatureSpawnEvent.SpawnReason.NATURAL||reason.name().equals("CHUNK_GEN"))&&!protectedMob(e)&&random.getAsDouble()>=.1)event.setCancelled(true);return;}
   if(event.getSpawnReason()!=CreatureSpawnEvent.SpawnReason.CUSTOM&&!protectedMob(e))event.setCancelled(true);
  }
  @EventHandler(priority=EventPriority.MONITOR) public void loaded(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent event){

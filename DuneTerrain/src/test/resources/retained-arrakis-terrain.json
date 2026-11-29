@@ -1,0 +1,612 @@
+{
+  "runtimeSha256": "012f9b0055020a94de955ec277cc46ca82a5efc8149e748ff30a333b6bc026dc",
+  "runtimeVersion": "1.0.12-arrakeen1-fauna4-trails1-surface1-fauna606",
+  "classes": {
+    "com/example/duneterrain/DenseSpice": {
+      "methods": [
+        [
+          "initialize",
+          "(Lorg/bukkit/event/world/ChunkLoadEvent;)V"
+        ],
+        [
+          "harvest",
+          "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+        ],
+        [
+          "place",
+          "(Lorg/bukkit/event/block/BlockPlaceEvent;)V"
+        ],
+        [
+          "push",
+          "(Lorg/bukkit/event/block/BlockPistonExtendEvent;)V"
+        ],
+        [
+          "pull",
+          "(Lorg/bukkit/event/block/BlockPistonRetractEvent;)V"
+        ],
+        [
+          "explode",
+          "(Lorg/bukkit/event/entity/EntityExplodeEvent;)V"
+        ],
+        [
+          "explode",
+          "(Lorg/bukkit/event/block/BlockExplodeEvent;)V"
+        ],
+        [
+          "reward",
+          "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/DesertVillages": {
+      "methods": [
+        [
+          "populate",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;IILorg/bukkit/generator/LimitedRegion;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/DuneTerrain$PersonalLoot": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "inventory",
+          "()Lorg/bukkit/inventory/Inventory;"
+        ],
+        [
+          "id",
+          "()Ljava/lang/String;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/DuneTerrain$PlanetBiomeProvider": {
+      "methods": [
+        [
+          "getBiome",
+          "(Lorg/bukkit/generator/WorldInfo;III)Lorg/bukkit/block/Biome;"
+        ],
+        [
+          "getBiomes",
+          "(Lorg/bukkit/generator/WorldInfo;)Ljava/util/List;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/DuneTerrain$PlanetChunkGenerator$GroundKey": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "shape",
+          "()Lcom/example/duneterrain/RockPlateaus$Shape;"
+        ],
+        [
+          "baseHeight",
+          "()I"
+        ],
+        [
+          "variation",
+          "()D"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/DuneTerrain$PlanetChunkGenerator": {
+      "methods": [
+        [
+          "getDefaultPopulators",
+          "(Lorg/bukkit/World;)Ljava/util/List;"
+        ],
+        [
+          "generateNoise",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;IILorg/bukkit/generator/ChunkGenerator$ChunkData;)V"
+        ],
+        [
+          "getDefaultBiomeProvider",
+          "(Lorg/bukkit/generator/WorldInfo;)Lorg/bukkit/generator/BiomeProvider;"
+        ],
+        [
+          "shouldGenerateStructures",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;II)Z"
+        ],
+        [
+          "shouldGenerateMobs",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;II)Z"
+        ],
+        [
+          "shouldGenerateDecorations",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;II)Z"
+        ],
+        [
+          "shouldGenerateCaves",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;II)Z"
+        ],
+        [
+          "getBaseHeight",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;IILorg/bukkit/HeightMap;)I"
+        ],
+        [
+          "generateCaves",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;IILorg/bukkit/generator/ChunkGenerator$ChunkData;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/DuneTerrain$SietchPopulator": {
+      "methods": [
+        [
+          "populate",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;IILorg/bukkit/generator/LimitedRegion;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/DuneTerrain$SpiceBlowPopulator": {
+      "methods": [
+        [
+          "populate",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;IILorg/bukkit/generator/LimitedRegion;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/DuneTerrain": {
+      "methods": [
+        [
+          "<init>",
+          "()V"
+        ],
+        [
+          "announceSpiceBloom",
+          "(Lorg/bukkit/Location;)V"
+        ],
+        [
+          "onBloomChunkLoad",
+          "(Lorg/bukkit/event/world/ChunkLoadEvent;)V"
+        ],
+        [
+          "onSietchChestOpen",
+          "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+        ],
+        [
+          "onSietchLootClick",
+          "(Lorg/bukkit/event/inventory/InventoryClickEvent;)V"
+        ],
+        [
+          "onSietchLootDrag",
+          "(Lorg/bukkit/event/inventory/InventoryDragEvent;)V"
+        ],
+        [
+          "onSietchLootClose",
+          "(Lorg/bukkit/event/inventory/InventoryCloseEvent;)V"
+        ],
+        [
+          "getDefaultWorldGenerator",
+          "(Ljava/lang/String;Ljava/lang/String;)Lorg/bukkit/generator/ChunkGenerator;"
+        ],
+        [
+          "getDefaultBiomeProvider",
+          "(Ljava/lang/String;Ljava/lang/String;)Lorg/bukkit/generator/BiomeProvider;"
+        ],
+        [
+          "onEnable",
+          "()V"
+        ],
+        [
+          "onServerLoad",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ],
+        [
+          "onSpiceBlowEntityMove",
+          "(Lio/papermc/paper/event/entity/EntityMoveEvent;)V"
+        ],
+        [
+          "onSpiceBlowPlayerMove",
+          "(Lorg/bukkit/event/player/PlayerMoveEvent;)V"
+        ],
+        [
+          "onSpiceBlowProjectile",
+          "(Lorg/bukkit/event/entity/ProjectileHitEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/HarkonnenFortress": {
+      "methods": [
+        [
+          "populate",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;IILorg/bukkit/generator/LimitedRegion;)V"
+        ],
+        [
+          "loot",
+          "(Lorg/bukkit/event/world/LootGenerateEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/HighlandSietches$Site": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "x",
+          "()I"
+        ],
+        [
+          "z",
+          "()I"
+        ],
+        [
+          "cacheId",
+          "()J"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/HighlandSietches": {
+      "methods": [],
+      "fields": []
+    },
+    "com/example/duneterrain/RockPlateaus$Shape": {
+      "methods": [
+        [
+          "toString",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "hashCode",
+          "()I"
+        ],
+        [
+          "equals",
+          "(Ljava/lang/Object;)Z"
+        ],
+        [
+          "seed",
+          "()J"
+        ],
+        [
+          "centerX",
+          "()J"
+        ],
+        [
+          "centerZ",
+          "()J"
+        ],
+        [
+          "radius",
+          "()D"
+        ],
+        [
+          "scale",
+          "()D"
+        ],
+        [
+          "cosine",
+          "()D"
+        ],
+        [
+          "sine",
+          "()D"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/RockPlateaus": {
+      "methods": [],
+      "fields": []
+    },
+    "com/example/duneterrain/ArrakisEcology$Items": {
+      "methods": [
+        [
+          "build",
+          "(Ljava/lang/String;)Lorg/bukkit/inventory/ItemStack;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/ArrakisEcology": {
+      "methods": [
+        [
+          "start",
+          "(Lorg/bukkit/plugin/Plugin;)V"
+        ],
+        [
+          "spawning",
+          "(Lorg/bukkit/event/entity/CreatureSpawnEvent;)V"
+        ],
+        [
+          "loaded",
+          "(Lcom/destroystokyo/paper/event/entity/EntityAddToWorldEvent;)V"
+        ],
+        [
+          "bloom",
+          "(Lorg/bukkit/plugin/Plugin;Lorg/bukkit/Location;)V"
+        ],
+        [
+          "feed",
+          "(Lorg/bukkit/event/player/PlayerInteractEntityEvent;)V"
+        ],
+        [
+          "breed",
+          "(Lorg/bukkit/event/entity/EntityBreedEvent;)V"
+        ],
+        [
+          "suffocation",
+          "(Lorg/bukkit/event/entity/EntityDamageEvent;)V"
+        ],
+        [
+          "death",
+          "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+        ],
+        [
+          "cook",
+          "(Lorg/bukkit/event/block/BlockCookEvent;)V"
+        ],
+        [
+          "disable",
+          "(Lorg/bukkit/event/server/PluginDisableEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/NativePlants": {
+      "methods": [
+        [
+          "<init>",
+          "()V"
+        ],
+        [
+          "allowed",
+          "(Ljava/lang/String;Ljava/lang/String;)Z"
+        ],
+        [
+          "place",
+          "(Lorg/bukkit/event/block/BlockPlaceEvent;)V"
+        ],
+        [
+          "crop",
+          "(Lorg/bukkit/event/block/BlockGrowEvent;)V"
+        ],
+        [
+          "grow",
+          "(Lorg/bukkit/event/world/StructureGrowEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/OceanAquifers": {
+      "methods": [
+        [
+          "<init>",
+          "()V"
+        ],
+        [
+          "flood",
+          "(Lorg/bukkit/generator/WorldInfo;IILorg/bukkit/generator/ChunkGenerator$ChunkData;Ljava/lang/String;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/SietchReservoirs": {
+      "methods": [],
+      "fields": []
+    },
+    "com/example/duneterrain/TemperateLandscape$1": {
+      "methods": [],
+      "fields": []
+    },
+    "com/example/duneterrain/TemperateLandscape": {
+      "methods": [
+        [
+          "<init>",
+          "()V"
+        ],
+        [
+          "enabled",
+          "(Ljava/lang/String;)Z"
+        ],
+        [
+          "height",
+          "(JIILjava/lang/String;)I"
+        ],
+        [
+          "lavaSurface",
+          "(JII)Z"
+        ],
+        [
+          "islandDistance",
+          "(JII)D"
+        ],
+        [
+          "biome",
+          "(Lorg/bukkit/generator/WorldInfo;IIILjava/lang/String;)Lorg/bukkit/block/Biome;"
+        ],
+        [
+          "biomes",
+          "(Ljava/lang/String;)Ljava/util/List;"
+        ],
+        [
+          "generate",
+          "(Lorg/bukkit/generator/WorldInfo;Ljava/util/Random;IILorg/bukkit/generator/ChunkGenerator$ChunkData;Ljava/lang/String;)V"
+        ]
+      ],
+      "fields": [
+        [
+          "SEA",
+          "I"
+        ]
+      ]
+    },
+    "com/example/duneterrain/StarterRepairDrops": {
+      "methods": [
+        [
+          "start",
+          "(Lorg/bukkit/plugin/Plugin;)V"
+        ],
+        [
+          "killed",
+          "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+        ],
+        [
+          "loaded",
+          "(Lorg/bukkit/event/server/ServerLoadEvent;)V"
+        ],
+        [
+          "preview",
+          "(Lorg/bukkit/event/inventory/PrepareItemCraftEvent;)V"
+        ],
+        [
+          "craft",
+          "(Lorg/bukkit/event/inventory/CraftItemEvent;)V"
+        ],
+        [
+          "automated",
+          "(Lorg/bukkit/event/block/CrafterCraftEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/TrailsBridge": {
+      "methods": [
+        [
+          "start",
+          "(Lorg/bukkit/plugin/Plugin;)V"
+        ],
+        [
+          "step",
+          "(Lorg/bukkit/event/player/PlayerMoveEvent;)V"
+        ],
+        [
+          "brush",
+          "(Lorg/bukkit/event/player/PlayerInteractEvent;)V"
+        ],
+        [
+          "placed",
+          "(Lorg/bukkit/event/block/BlockPlaceEvent;)V"
+        ],
+        [
+          "broken",
+          "(Lorg/bukkit/event/block/BlockBreakEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/FaunaModels": {
+      "methods": [
+        [
+          "close",
+          "()V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/JerboaMobs": {
+      "methods": [
+        [
+          "feed",
+          "(Lorg/bukkit/event/player/PlayerInteractEntityEvent;)V"
+        ],
+        [
+          "breed",
+          "(Lorg/bukkit/event/entity/EntityBreedEvent;)V"
+        ],
+        [
+          "target",
+          "(Lorg/bukkit/event/entity/EntityTargetLivingEntityEvent;)V"
+        ],
+        [
+          "attacked",
+          "(Lorg/bukkit/event/entity/EntityDamageByEntityEvent;)V"
+        ],
+        [
+          "shed",
+          "(Lorg/bukkit/event/entity/EntityDropItemEvent;)V"
+        ],
+        [
+          "death",
+          "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+        ],
+        [
+          "unload",
+          "(Lorg/bukkit/event/world/EntitiesUnloadEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/PlanetSoil": {
+      "methods": [
+        [
+          "start",
+          "(Lorg/bukkit/plugin/Plugin;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/ChukkaMobs": {
+      "methods": [
+        [
+          "laid",
+          "(Lorg/bukkit/event/entity/EntityDropItemEvent;)V"
+        ],
+        [
+          "hatch",
+          "(Lorg/bukkit/event/player/PlayerEggThrowEvent;)V"
+        ],
+        [
+          "breed",
+          "(Lorg/bukkit/event/entity/EntityBreedEvent;)V"
+        ],
+        [
+          "death",
+          "(Lorg/bukkit/event/entity/EntityDeathEvent;)V"
+        ]
+      ],
+      "fields": []
+    },
+    "com/example/duneterrain/FaunaProof": {
+      "methods": [],
+      "fields": []
+    }
+  },
+  "resources": {
+    "starter-repair-parts.json": {
+      "rawSha256": "79db6acf155526e379b8b26ea6b6f69785a1d345b23cf39e563ab0299cf3d2a6",
+      "canonicalSha256": "29707d610bc7960bf94fd62d5b4fc69d0218a7f6b4bb2e526d1f1ae6062c75c1"
+    }
+  }
+}
