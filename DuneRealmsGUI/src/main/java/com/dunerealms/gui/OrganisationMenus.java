@@ -34,9 +34,12 @@ final class OrganisationMenus implements Listener {
   });
  }
  void openHomeNpc(Player p,String kind,String id){
+  openHomeNpc(p,kind,id,null);
+ }
+ void openHomeNpc(Player p,String kind,String id,UUID contact){
   if(!Set.of("clans","companies").contains(kind)||!busy.add(p.getUniqueId()))return;UUID world=p.getWorld().getUID();
   Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{JsonObject data=null;try{data=bridge.organisations(p.getUniqueId());}catch(Exception ignored){}JsonObject result=data;if(!plugin.isEnabled())return;
-   Bukkit.getScheduler().runTask(plugin,()->{busy.remove(p.getUniqueId());if(!p.isOnline()||!world.equals(p.getWorld().getUID()))return;if(result!=null&&result.has(kind))for(var item:result.getAsJsonArray(kind)){var row=item.getAsJsonObject();if(row.has("id")&&id.equals(row.get("id").getAsString())){organisation(p,result,kind,row);return;}}p.sendMessage("This organisation contact is available to current authorised members.");});
+   Bukkit.getScheduler().runTask(plugin,()->{busy.remove(p.getUniqueId());if(!p.isOnline()||!world.equals(p.getWorld().getUID()))return;if(result!=null&&result.has(kind))for(var item:result.getAsJsonArray(kind)){var row=item.getAsJsonObject();if(row.has("id")&&id.equals(row.get("id").getAsString())){organisation(p,result,kind,row,contact);return;}}p.sendMessage("This organisation contact is available to current authorised members.");});
   });
  }
  void lore(Player p){
@@ -55,6 +58,9 @@ final class OrganisationMenus implements Listener {
   put(panel,45,"Back","Your organisations",Material.ARROW,()->start(p,data));close(panel,p);show(p,panel);
  }
  private void organisation(Player p,JsonObject data,String kind,JsonObject row){
+  organisation(p,data,kind,row,null);
+ }
+ private void organisation(Player p,JsonObject data,String kind,JsonObject row,UUID contact){
   boolean company=!kind.equals("clans"),manage=row.get("canManage").getAsBoolean();String title=name(row);var panel=panel(p,title,kind.equals("clans")?1:kind.equals("companies")?2:3);
   int count=row.has("members")?row.getAsJsonArray("members").size():1;String role=manage?"Leader / manager":"Member";
   JsonObject home=row.has("homeBlock")&&!row.get("homeBlock").isJsonNull()?row.getAsJsonObject("homeBlock"):null;
@@ -69,7 +75,65 @@ final class OrganisationMenus implements Listener {
   put(panel,40,"Your Mentat","Your existing personal briefing",Material.BOOK,()->mentat.accept(p));
   put(panel,49,"War report","Home Blocks conquered · Campaign progress\nWar control remains on the website",Material.IRON_SWORD,()->warStatus(p,()->organisation(p,data,kind,row)));
   boolean war=row.has("wars")&&!row.getAsJsonArray("wars").isEmpty();put(panel,43,"War Transport",war?"Deploy for an active war\nShared Imperial boarding windows":"Unavailable · no active clan war",war?Material.CROSSBOW:Material.GRAY_DYE,()->{if(war)wars(p,data,kind,row);else organisation(p,data,kind,row);});
+  if(contact!=null){
+   put(panel,47,"Smuggler Navigator","Travel between Home Blocks you own",Material.COMPASS,
+       ()->openSmuggler(p,contact,reference(kind.equals("clans")?"clan":"company",row.get("id").getAsString()),
+           ()->openHomeNpc(p,kind,row.get("id").getAsString(),contact)));
+   if(panel.artwork){
+    var item=panel.inventory.getItem(47);var meta=item.getItemMeta();meta.setItemModel(null);item.setItemMeta(meta);
+    item.setType(Material.COMPASS);panel.inventory.setItem(47,item);
+   }
+  }
   put(panel,45,"Back","Your organisations",Material.ARROW,()->start(p,data));close(panel,p);show(p,panel);
+ }
+ private static JsonObject reference(String kind,String id){
+  var result=new JsonObject();result.addProperty("kind",kind);result.addProperty("id",id);return result;
+ }
+ private void openSmuggler(Player player,UUID contact,JsonObject origin,Runnable back){
+  smugglerRequest(player,contact,origin,"home_list",new JsonObject(),list->{
+   var destinations=new ArrayList<SmugglerDestinations.Destination>();
+   for(var entry:list.getAsJsonArray("destinations")){
+    var row=entry.getAsJsonObject();
+    var kind=SmugglerDestinations.Kind.valueOf(row.get("kind").getAsString().toUpperCase(Locale.ROOT));
+    String server=row.get("server").isJsonNull()?null:row.get("server").getAsString();
+    String world=GuildRoutes.ALL.stream().filter(route->route.world().equals(server)).map(GuildRoutes.Route::name).findFirst().orElse(server);
+    String reason=row.get("available").getAsBoolean()?null:row.get("reason").getAsString();
+    destinations.add(new SmugglerDestinations.Destination(row.get("id").getAsString(),kind,row.get("name").getAsString(),world,reason));
+   }
+   smugglerNavigator(player,destinations,0,destination->quoteSmuggler(player,contact,origin,destination,
+       ()->openSmuggler(player,contact,origin,back)),back);
+  });
+ }
+ private void quoteSmuggler(Player player,UUID contact,JsonObject origin,SmugglerDestinations.Destination destination,Runnable back){
+  var target=reference(destination.kind().name().toLowerCase(Locale.ROOT),destination.id());
+  var query=new JsonObject();query.add("target",target);
+  smugglerRequest(player,contact,origin,"home_quote",query,quote->{
+   var view=new SmugglerDestinations.Quote(destination,quote.get("fareMinor").getAsLong(),
+       quote.get("affordable").getAsBoolean()?null:"Insufficient available funds in your personal account.");
+   var booking=new JsonObject();booking.add("target",target);
+   booking.addProperty("requestId",UUID.randomUUID().toString());booking.addProperty("confirmed",true);
+   for(String field:List.of("keyId","version","fareMinor"))booking.add(field,quote.get(field));
+   for(String side:List.of("origin","target")){
+    var pin=quote.getAsJsonObject(side);
+    booking.add(side+"HomeBlockId",pin.get("homeBlockId"));booking.add(side+"Revision",pin.get("claimRevision"));
+   }
+   confirmSmugglerPassage(player,view,()->smugglerRequest(player,contact,origin,"home_board",booking,
+       ticket->player.sendMessage("Smuggler passage: "+ticket.get("state").getAsString())),back);
+  });
+ }
+ private void smugglerRequest(Player player,UUID contact,JsonObject origin,String action,JsonObject fields,Consumer<JsonObject> callback){
+  if(!busy.add(player.getUniqueId()))return;
+  var request=fields.deepCopy();request.addProperty("action",action);request.add("origin",origin);
+  player.closeInventory();
+  try{
+   bridge.homeSmuggler(player,contact,request).whenComplete((response,failure)->Bukkit.getScheduler().runTask(plugin,()->{
+    busy.remove(player.getUniqueId());if(!player.isOnline())return;
+    if(failure!=null){
+     Throwable cause=failure;while(cause.getCause()!=null)cause=cause.getCause();
+     player.sendMessage(cause instanceof java.io.IOException?cause.getMessage():"Smuggler Navigator is unavailable. Reopen the contact.");
+    }else callback.accept(response);
+   }));
+  }catch(Exception failure){busy.remove(player.getUniqueId());player.sendMessage("Smuggler Navigator is unavailable.");}
  }
  void smugglerNavigator(Player player, List<SmugglerDestinations.Destination> destinations,
                         int pageNumber, Consumer<SmugglerDestinations.Destination> select, Runnable back) {

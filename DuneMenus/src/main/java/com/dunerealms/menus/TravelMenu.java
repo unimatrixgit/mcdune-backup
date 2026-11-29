@@ -33,10 +33,11 @@ final class TravelMenu extends Menu {
             for (int i = 0; i < Math.min(STARS.length, worlds.size()); i++) {
                 var w = worlds.get(i);
                 String fare = w.fareMinor() > 0 ? "<gray>Fare: <gold>" + Ui.dm(w.fareMinor()) : w.fareMinor() == 0 ? "<green>Free passage" : "";
-                put(STARS[i], Ui.item(w.up() ? w.icon() : Material.GRAY_DYE, "<gold><b>" + w.name(),
+                var icon = Ui.item(w.up() ? w.icon() : Material.GRAY_DYE, (w.up() ? "<gold><b>" : "<gray>") + w.name(),
                         "<gray>" + w.tagline(), w.online() < 0 ? "" : "<gray>Players: <white>" + w.online(), fare, "",
-                        w.up() ? "<yellow>Click to travel" : "<red>Offline right now"),
-                        t -> { if (!w.up()) return; end(); book(w); });
+                        w.up() ? "<yellow>Click to travel" : "");
+                if (w.up()) put(STARS[i], icon, t -> { end(); book(w); });
+                else put(STARS[i], icon);
             }
         });
     }

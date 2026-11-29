@@ -60,6 +60,7 @@ final class HouseBridge {
  void returnGuild(org.bukkit.entity.Player player)throws Exception{call(translator.getClass().getMethod("returnGuild",org.bukkit.entity.Player.class),player);}
  boolean worldOnline(String name) throws Exception { return Boolean.TRUE.equals(call(world, name)); }
  JsonObject organisations(UUID player)throws Exception{return (JsonObject)call(translator.getClass().getMethod("requestOrganisations",UUID.class),player);}
+ @SuppressWarnings("unchecked") java.util.concurrent.CompletableFuture<JsonObject> homeSmuggler(org.bukkit.entity.Player player,UUID contact,JsonObject input)throws Exception{return (java.util.concurrent.CompletableFuture<JsonObject>)call(translator.getClass().getMethod("homeSmuggler",org.bukkit.entity.Player.class,UUID.class,JsonObject.class),player,contact,input);}
  JsonObject warMuster(UUID player,JsonObject input)throws Exception{return (JsonObject)call(translator.getClass().getMethod("requestWarMuster",UUID.class,JsonObject.class),player,input);}
  JsonObject warReport(UUID player)throws Exception{return (JsonObject)call(translator.getClass().getMethod("warReport",UUID.class),player);}
  org.bukkit.inventory.ItemStack menuItem(org.bukkit.entity.Player player)throws Exception{return (org.bukkit.inventory.ItemStack)call(translator.getClass().getMethod("menuItem",org.bukkit.entity.Player.class),player);}

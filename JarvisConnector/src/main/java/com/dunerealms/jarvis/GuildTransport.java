@@ -22,17 +22,35 @@ final class GuildTransport implements Listener {
   if(!p.isOnline()||!busy.add(p.getUniqueId()))return;UUID id=p.getUniqueId(),world=p.getWorld().getUID();var q=new JsonObject();q.addProperty("action",smuggler?"smuggler_return":"travel_check");q.addProperty("uuid",id.toString());q.addProperty("sourceWorld",server);if(!smuggler)q.addProperty("destination","lobby");
   Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{JsonObject permit=null;try{permit=api.guild(q);}catch(Exception ignored){}var result=permit;if(!plugin.isEnabled())return;Bukkit.getScheduler().runTask(plugin,()->{busy.remove(id);if(!p.isOnline()||!p.getWorld().getUID().equals(world))return;
    if(result==null||!result.has("ok")||!result.get("ok").getAsBoolean()||!result.has("expiresAt")||result.get("expiresAt").getAsLong()<=System.currentTimeMillis()){p.sendMessage(result!=null&&result.has("message")?result.get("message").getAsString():"Guild return could not be confirmed. Please retry.");return;}
-   try{var bytes=new ByteArrayOutputStream();var out=new DataOutputStream(bytes);out.writeUTF("Connect");out.writeUTF("lobby");p.closeInventory();p.sendPluginMessage(plugin,"BungeeCord",bytes.toByteArray());}catch(IOException failed){p.sendMessage("Guild return could not be sent. No fare was taken.");}
+   String target=result.has("destination")&&!result.get("destination").isJsonNull()?result.get("destination").getAsString():"";
+   if(!Set.of("lobby","caladan","giedi_prime","kaitain","sigma_draconis_iv","arrakis").contains(target)||target.equals(server)||!smuggler&&!target.equals("lobby")||!result.has("source")||!server.equals(result.get("source").getAsString())){p.sendMessage("The Guild return destination could not be confirmed.");return;}
+   try{p.closeInventory();connect(p,target);}catch(IOException failed){p.sendMessage("Guild return could not be sent. No fare was taken.");}
   });});
  }
  void dispatch(Player p,JsonObject ticket)throws IOException{
   if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Transfer must run on the server thread");
   String target=ticket.get("destination").getAsString();
-  if(!p.isOnline()||!p.getWorld().getName().equals("guild_lobby")||!ticket.get("state").getAsString().equals("pending")||ticket.get("expiresAt").getAsLong()<=System.currentTimeMillis()||!Set.of("caladan","giedi_prime","kaitain","sigma_draconis_iv","arrakis").contains(target))throw new IOException("Passage is no longer ready for boarding");
+  boolean smuggler=ticket.has("smuggler")&&ticket.get("smuggler").getAsBoolean();
+  if(!smuggler&&!p.getWorld().getName().equals("guild_lobby"))throw new IOException("Board ordinary passage at the Guild.");
+  requirePending(p,ticket,target);
   // Preserve Core's one-use arrival permit. The central House receipt supplies
   // the authority; a sanctioned Guild passenger must not become a smuggler.
   if(target.equals("arrakis")&&!(ticket.has("smuggler")&&ticket.get("smuggler").getAsBoolean()))try{var core=Bukkit.getPluginManager().getPlugin("DuneCore");if(core==null||!core.isEnabled())throw new IllegalStateException();var field=core.getClass().getDeclaredField("sharedDatabase");field.setAccessible(true);var db=field.get(core);if(db==null)throw new IllegalStateException();db.getClass().getMethod("issueArrakisPermit",UUID.class,long.class).invoke(db,p.getUniqueId(),ticket.get("expiresAt").getAsLong());}catch(ReflectiveOperationException|RuntimeException unavailable){throw new IOException("The Arrakis arrival permit could not be recorded",unavailable);}
-  var bytes=new ByteArrayOutputStream();var out=new DataOutputStream(bytes);out.writeUTF("Connect");out.writeUTF(target);p.sendPluginMessage(plugin,"BungeeCord",bytes.toByteArray());p.sendMessage((ticket.has("smuggler")&&ticket.get("smuggler").getAsBoolean()?"Smuggler":"Spacing Guild")+" · transfer requested. The fare is collected only after arrival.");
+  connect(p,target);p.sendMessage((smuggler?"Smuggler":"Spacing Guild")+" · transfer requested. The fare is collected only after arrival.");
+ }
+ void dispatchHome(Player p,JsonObject ticket)throws IOException{
+  String target=ticket.get("destination").getAsString();
+  requirePending(p,ticket,target);
+  if(!ticket.has("home")||!ticket.has("smuggler")||!ticket.get("smuggler").getAsBoolean())throw new IOException("A current Home Block passage is required.");
+  connect(p,target);
+ }
+ private void requirePending(Player p,JsonObject ticket,String target)throws IOException{
+  if(!p.isOnline()||!ticket.get("state").getAsString().equals("pending")||ticket.get("expiresAt").getAsLong()<=System.currentTimeMillis()
+     ||target.equals(server)||!Set.of("caladan","giedi_prime","kaitain","sigma_draconis_iv","arrakis").contains(target))
+   throw new IOException("Passage is no longer ready for boarding");
+ }
+ private void connect(Player p,String target)throws IOException{
+  var bytes=new ByteArrayOutputStream();var out=new DataOutputStream(bytes);out.writeUTF("Connect");out.writeUTF(target);p.sendPluginMessage(plugin,"BungeeCord",bytes.toByteArray());
  }
  private void arrival(Player p){
   if(!Set.of("caladan","giedi_prime","kaitain","sigma_draconis_iv","arrakis").contains(server)||!p.isOnline()||!busy.add(p.getUniqueId()))return;

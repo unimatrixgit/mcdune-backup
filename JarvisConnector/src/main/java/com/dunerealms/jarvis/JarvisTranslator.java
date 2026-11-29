@@ -23,6 +23,11 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public JsonObject requestWarMuster(UUID player,JsonObject input)throws Exception{if(input.has("uuid")||input.has("server"))throw new IllegalArgumentException("War muster identity is server-owned");var q=input.deepCopy();q.addProperty("uuid",player.toString());q.addProperty("server",serverKey);return api.warMuster(q);}
     public JsonObject warReport(UUID player){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Read war reports on the server thread");if(warCampaigns!=null)return warCampaigns.report(player);var result=new JsonObject();result.addProperty("ok",true);result.add("campaigns",new com.google.gson.JsonArray());return result;}
     private OrganisationTransport transport;
+    private HomeSmugglerTransport homeSmuggler;
+    public CompletableFuture<JsonObject> homeSmuggler(org.bukkit.entity.Player player, UUID contact, JsonObject input){
+        if(homeSmuggler==null)return CompletableFuture.failedFuture(new IllegalStateException("Smuggler Navigator is unavailable."));
+        return homeSmuggler.request(player,contact,input);
+    }
     private GuildTransport guildTransport;
     private ExchangeInventory exchangeInventory;
     private QuestObservations questObservations;
@@ -103,7 +108,10 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
 
     public JsonObject requestGuild(UUID player,JsonObject input)throws Exception{if(input.has("uuid")||input.has("sourceWorld"))throw new IllegalArgumentException("Guild identity and source are server-owned");var q=input.deepCopy();q.addProperty("uuid",player.toString());if(Set.of("quote","board","smuggler_quote","smuggler_board","smuggler_return").contains(q.get("action").getAsString()))q.addProperty("sourceWorld",serverKey.replace('-','_'));return api.guild(q);}
     public void returnGuild(org.bukkit.entity.Player player){guildTransport.returnToGuild(player);}
-    public void dispatchGuild(org.bukkit.entity.Player player,JsonObject ticket)throws Exception{guildTransport.dispatch(player,ticket);}
+    public void dispatchGuild(org.bukkit.entity.Player player,JsonObject ticket)throws Exception{
+        if(ticket.has("smuggler")&&ticket.get("smuggler").getAsBoolean())starterKit.questCharacter(player,"esmar_tuek");
+        guildTransport.dispatch(player,ticket);
+    }
     public void returnSmuggler(org.bukkit.entity.Player player){starterKit.questCharacter(player,"esmar_tuek");guildTransport.returnToGuild(player,true);}
     public String requestHome(UUID player,String input)throws Exception{
         if(!isEnabled()||input==null||input.length()>1024)throw new IllegalStateException("Home bridge unavailable");
@@ -144,6 +152,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         try{refits=new EquipmentRefits(exchangeInventory,itemMetadata,starterKit,new ItemMetadataPolicy(getResource("item-templates.json")),serverKey);}catch(java.io.IOException failure){throw new IllegalStateException("Refit template catalogue unavailable",failure);}
         transport=new OrganisationTransport(this,api,serverKey);
         guildTransport=new GuildTransport(this,api,serverKey);
+        homeSmuggler=new HomeSmugglerTransport(this,api,guildTransport,serverKey);
         actions = new NativeActions(work -> Bukkit.getScheduler().runTaskAsynchronously(this, work),
             work -> Bukkit.getScheduler().runTask(this, work),
             command -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));

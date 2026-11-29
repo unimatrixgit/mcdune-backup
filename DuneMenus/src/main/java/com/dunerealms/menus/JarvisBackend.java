@@ -373,20 +373,30 @@ final class JarvisBackend implements Backend, Listener {
             var quote = accepted(jarvis.requestGuild(owner,action("quote")));
             var worlds = new ArrayList<World>();
             String key = text(house,"keyId");
-            int version = house.get("version").getAsInt();
-            for (var destination : array(quote,"destinations")) {
-                String id = destination.getAsString();
-                String name = switch (id) {
-                    case "arrakis" -> "Arrakduin";
-                    case "caladan" -> "Kaladam";
-                    case "giedi_prime" -> "Giedermark";
-                    case "kaitain" -> "Kaiterhof";
-                    case "sigma_draconis_iv" -> "Sigmadraken IV";
-                    default -> null;
-                };
-                if (name != null) worlds.add(new World(id,name,"Imperial Guild passage",Material.COMPASS,-1,
-                    yes(quote,"affordable") && !key.isBlank() && jarvis.worldOnline(id),
-                    quote.get("fareMinor").getAsLong(),key,version));
+            int version = house.has("version") && !house.get("version").isJsonNull() ? house.get("version").getAsInt() : 0;
+            var allowed = new HashSet<String>();
+            for (var destination : array(quote,"destinations")) allowed.add(destination.getAsString());
+            var catalog = new HashMap<String, JsonObject>();
+            for (var route : array(quote,"routes")) if (route.isJsonObject()) {
+                var row = route.getAsJsonObject();
+                catalog.putIfAbsent(text(row,"server"), row);
+            }
+            for (var route : List.of(Map.entry("caladan","Kaladam"), Map.entry("giedi_prime","Giedermark"),
+                    Map.entry("kaitain","Kaiterhof"), Map.entry("sigma_draconis_iv","Sigmadraken IV"),
+                    Map.entry("arrakis","Arrakduin"))) {
+                String id = route.getKey();
+                var offer = catalog.get(id);
+                String unavailable = yes(quote,"prologueRequired") ? "Complete your House Prologue"
+                    : key.isBlank() || version <= 0 ? "Confirm your current House key"
+                    : offer != null && !yes(offer,"available") ? text(offer,"reason")
+                    : offer == null && !allowed.contains(id) ? "This route is unavailable under your current Guild passage"
+                    : !yes(quote,"affordable") ? "Insufficient available funds in your personal account"
+                    : !jarvis.worldOnline(id) ? "This world is currently offline" : null;
+                if (unavailable!=null && unavailable.isBlank()) unavailable="Passage unavailable";
+                String name=offer!=null&&!text(offer,"name").isBlank()?text(offer,"name"):route.getValue();
+                long fare=offer!=null&&offer.has("fareMinor")?offer.get("fareMinor").getAsLong():quote.get("fareMinor").getAsLong();
+                worlds.add(new World(id, name, unavailable == null ? "Imperial Guild passage" : unavailable,
+                    Material.COMPASS, -1, unavailable == null, fare, key, version));
             }
             return List.copyOf(worlds);
         });
