@@ -8,7 +8,8 @@ import java.util.Map;
 /** Pure rules for an Imperial raid: no Bukkit types, so it is unit-testable without a server. */
 final class ImperialRaidPlan {
  /** All durations are milliseconds. */
- record Settings(long noticeMs,long durationMs,long ordererCooldownMs,long targetCooldownMs,int minDefendersOnline,int baseRaiders,int perDefender,int maxRaiders){
+ record Settings(long noticeMs,long durationMs,long ordererCooldownMs,long targetCooldownMs,int minDefendersOnline,int baseRaiders,int perDefender,int maxRaiders,long baseFee,long feeStep){
+  Settings(long noticeMs,long durationMs,long ordererCooldownMs,long targetCooldownMs,int minDefendersOnline,int baseRaiders,int perDefender,int maxRaiders){this(noticeMs,durationMs,ordererCooldownMs,targetCooldownMs,minDefendersOnline,baseRaiders,perDefender,maxRaiders,25_000L,5_000L);}
   static Settings defaults(){return new Settings(10*60_000L,15*60_000L,24*3_600_000L,6*3_600_000L,0,4,1,14);}
  }
  enum Verdict{OK,SAME_CLAN,NO_TARGET_HOME,RAID_ALREADY_ACTIVE,ORDERER_COOLDOWN,TARGET_PROTECTED,TOO_FEW_DEFENDERS}
@@ -20,24 +21,31 @@ final class ImperialRaidPlan {
   private final Map<String,Long> ordered=new HashMap<>(),raided=new HashMap<>();
   private final Map<String,Long> activeUntil=new HashMap<>();
   /** Retaliation right: a raided clan may raid its raider back, once, without its own cooldown. */
-  private final Map<String,String> revengeAgainst=new HashMap<>();private final Map<String,Long> revengeUntil=new HashMap<>();
+  private final Map<String,String> revengeAgainst=new HashMap<>();private final Map<String,Long> revengeUntil=new HashMap<>();private final Map<String,Integer> revengeLevel=new HashMap<>();
   static final long REVENGE_MS=24*3_600_000L;
   boolean hasRevenge(String orderer,String target,long now){return target.equals(revengeAgainst.get(orderer))&&revengeUntil.getOrDefault(orderer,0L)>now;}
+  /** Position in an unbroken tit-for-tat chain: 0 for a fresh raid, +1 for each retaliation. */
+  int level(String orderer,String target,long now){return hasRevenge(orderer,target,now)?revengeLevel.getOrDefault(orderer,0)+1:0;}
+  /** Fee in DM (major units) owed to taxes: base plus a step per sequential raid. The caller charges it. */
+  long fee(Settings s,String orderer,String target,long now){return s.baseFee()+s.feeStep()*level(orderer,target,now);}
   Verdict check(Settings s,String orderer,String target,boolean targetHasHome,int defendersOnline,long now){
    if(orderer.equals(target))return Verdict.SAME_CLAN;
    if(!targetHasHome)return Verdict.NO_TARGET_HOME;
    if(activeUntil.getOrDefault(target,0L)>now)return Verdict.RAID_ALREADY_ACTIVE;
    if(!hasRevenge(orderer,target,now)&&now-ordered.getOrDefault(orderer,Long.MIN_VALUE/2)<s.ordererCooldownMs())return Verdict.ORDERER_COOLDOWN;
-   if(now-raided.getOrDefault(target,Long.MIN_VALUE/2)<s.targetCooldownMs())return Verdict.TARGET_PROTECTED;
+   if(!hasRevenge(orderer,target,now)&&now-raided.getOrDefault(target,Long.MIN_VALUE/2)<s.targetCooldownMs())return Verdict.TARGET_PROTECTED;
    if(defendersOnline<s.minDefendersOnline())return Verdict.TOO_FEW_DEFENDERS;
    return Verdict.OK;
   }
   /** Records an accepted order. The raid occupies the target from the order until it ends. */
   void accept(Settings s,String orderer,String target,long now){
-   boolean retaliation=hasRevenge(orderer,target,now);
-   if(retaliation){revengeAgainst.remove(orderer);revengeUntil.remove(orderer);}
-   else{revengeAgainst.put(target,orderer);revengeUntil.put(target,now+REVENGE_MS);ordered.put(orderer,now);}
-   raided.put(target,now);activeUntil.put(target,now+s.noticeMs()+s.durationMs());}
+   int next=level(orderer,target,now);boolean retaliation=hasRevenge(orderer,target,now);
+   if(retaliation){revengeAgainst.remove(orderer);revengeUntil.remove(orderer);revengeLevel.remove(orderer);}
+   else ordered.put(orderer,now);
+   // The clan just raided may now answer, so a chain can continue (each link costs more).
+   revengeAgainst.put(target,orderer);revengeUntil.put(target,now+REVENGE_MS);revengeLevel.put(target,next);
+   raided.put(target,now);activeUntil.put(target,now+s.noticeMs()+s.durationMs());
+  }
   void finish(String target){activeUntil.remove(target);}
   long ordererCooldownLeft(Settings s,String orderer,long now){return Math.max(0,s.ordererCooldownMs()-(now-ordered.getOrDefault(orderer,Long.MIN_VALUE/2)));}
   long targetCooldownLeft(Settings s,String target,long now){return Math.max(0,s.targetCooldownMs()-(now-raided.getOrDefault(target,Long.MIN_VALUE/2)));}

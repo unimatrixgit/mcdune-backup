@@ -14,6 +14,11 @@ ends after the duration (default 15 min), when the party is down, or 20 s after 
 * Raiders never target or hurt members of the ordering clan (target + damage events, incl. crossbow bolts).
 * Raiders only target players; no block changes or explosion damage.
 * A clan that was raided may raid its raider back once within 24 h without its own cooldown (a retaliation grants nothing back).
+* Fee (not charged by this build): 25,000 DM to taxes, +5,000 for each sequential retaliation (`raid.base-fee`, `raid.fee-step`).
+  Retaliation chains may loop; each link bypasses both cooldowns and the chain resets if the raided clan waits more than 24 h.
+* War trigger: `ImperialRaidStartEvent.warThresholdReached()` is true on the 3rd retaliation in a row (`raid.war-after-retaliations`,
+  0 disables). **This build only fires the event and logs; it does not declare a war** — that needs a war-declaration action in
+  the website/JARVIS war service (masterkey catalogue entry + adapter) that this event can call.
 * Per-ordering-clan cooldown (24 h), per-target protection (6 h), one raid per target at a time,
   optional minimum defenders online, party size = base + defenders online, capped.
 * Cooldowns persist in `imperial-raids.yml`; raiders are non-persistent and vanish on restart.

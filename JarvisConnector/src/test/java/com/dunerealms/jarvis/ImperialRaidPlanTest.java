@@ -57,14 +57,23 @@ class ImperialRaidPlanTest {
   assertEquals(ImperialRaidPlan.Verdict.ORDERER_COOLDOWN,copy.check(s,"a","c",true,3,T+10));
   assertEquals("1m 30s",ImperialRaidPlan.format(90_000));
  }
- @Test void aRaidedClanMayRetaliateOnceWithoutCooldownAndItGrantsNothingBack(){
-  var l=new ImperialRaidPlan.Ledger();l.accept(s,"a","b",T);l.finish("b");
-  // b is raided; b's own cooldown is untouched but it may hit a at once, only a.
+ @Test void retaliationChainsAndTheFeeClimbsByTheStepEachLink(){
+  var l=new ImperialRaidPlan.Ledger();
+  assertEquals(25_000,l.fee(s,"a","b",T));
+  l.accept(s,"a","b",T);l.finish("b");
+  assertEquals(30_000,l.fee(s,"b","a",T+1000));            // first answer
   assertEquals(ImperialRaidPlan.Verdict.OK,l.check(s,"b","a",true,3,T+1000));
-  assertEquals(ImperialRaidPlan.Verdict.OK,l.check(s,"b","c",true,3,T+1000)); // no cooldown yet anyway
   l.accept(s,"b","a",T+1000);l.finish("a");
-  assertFalse(l.hasRevenge("a","b",T+2000)); // retaliation grants no revenge back
-  assertFalse(l.hasRevenge("b","a",T+2000)); // and is used up
+  assertEquals(35_000,l.fee(s,"a","b",T+2000));            // and the answer to the answer
+  assertEquals(ImperialRaidPlan.Verdict.OK,l.check(s,"a","b",true,3,T+2000)); // bypasses target protection too
+  l.accept(s,"a","b",T+2000);l.finish("b");
+  assertEquals(40_000,l.fee(s,"b","a",T+3000));
+  assertEquals(25_000,l.fee(s,"b","c",T+3000));            // anyone else pays the base
+ }
+ @Test void aBrokenChainResetsTheFee(){
+  var l=new ImperialRaidPlan.Ledger();l.accept(s,"a","b",T);l.finish("b");
+  assertEquals(30_000,l.fee(s,"b","a",T+1000));
+  assertEquals(25_000,l.fee(s,"b","a",T+ImperialRaidPlan.Ledger.REVENGE_MS+1)); // too slow: fresh raid
  }
  @Test void retaliationBypassesAnOrdererCooldownButExpires(){
   var l=new ImperialRaidPlan.Ledger();l.accept(s,"b","c",T+5000);l.finish("c");   // b is on cooldown

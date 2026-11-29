@@ -41,11 +41,11 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
  /** Everything about one raid in flight. */
  private static final class Raid{
   final String id=UUID.randomUUID().toString(),ordererId,targetId,ordererName,targetName;
-  final UUID world;final double x,y,z;final long startsAt;long endsAt;boolean started;boolean ending;long retreatAt;
+  final UUID world;final double x,y,z;final long startsAt;final int link;long endsAt;boolean started;boolean ending;long retreatAt;
   final List<UUID> units=new ArrayList<>();
-  Raid(String ordererId,String ordererName,String targetId,String targetName,Location home,long startsAt,long endsAt){
+  Raid(String ordererId,String ordererName,String targetId,String targetName,Location home,long startsAt,long endsAt,int link){
    this.ordererId=ordererId;this.ordererName=ordererName;this.targetId=targetId;this.targetName=targetName;
-   world=home.getWorld().getUID();x=home.getX();y=home.getY();z=home.getZ();this.startsAt=startsAt;this.endsAt=endsAt;
+   world=home.getWorld().getUID();x=home.getX();y=home.getY();z=home.getZ();this.startsAt=startsAt;this.endsAt=endsAt;this.link=link;
   }
   Location home(){World w=Bukkit.getWorld(world);return w==null?null:new Location(w,x,y,z);}
  }
@@ -61,7 +61,7 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
    c.getLong("raid.notice-seconds",d.noticeMs()/1000)*1000,c.getLong("raid.duration-seconds",d.durationMs()/1000)*1000,
    c.getLong("raid.orderer-cooldown-seconds",d.ordererCooldownMs()/1000)*1000,c.getLong("raid.target-cooldown-seconds",d.targetCooldownMs()/1000)*1000,
    c.getInt("raid.min-defenders-online",d.minDefendersOnline()),c.getInt("raid.base-raiders",d.baseRaiders()),
-   c.getInt("raid.raiders-per-defender",d.perDefender()),c.getInt("raid.max-raiders",d.maxRaiders()));
+   c.getInt("raid.raiders-per-defender",d.perDefender()),c.getInt("raid.max-raiders",d.maxRaiders()),c.getLong("raid.base-fee",d.baseFee()),c.getLong("raid.fee-step",d.feeStep()));
   store=new File(plugin.getDataFolder(),"imperial-raids.yml");load();
   Bukkit.getPluginManager().registerEvents(this,plugin);
   var command=plugin.getCommand("clanraid");if(command!=null){command.setExecutor(this);command.setTabCompleter(this);}
@@ -113,13 +113,14 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
     case TOO_FEW_DEFENDERS:return "Too few of that clan are online to be raided.";
     default:break;
    }
-   var raid=new Raid(mineId,nameOf(mine),targetId,nameOf(target),home,now+settings.noticeMs(),now+settings.noticeMs()+settings.durationMs());
+   long fee=ledger.fee(settings,mineId,targetId,now);int link=ledger.level(mineId,targetId,now);
+   var raid=new Raid(mineId,nameOf(mine),targetId,nameOf(target),home,now+settings.noticeMs(),now+settings.noticeMs()+settings.durationMs(),link);
    ledger.accept(settings,mineId,targetId,now);save();raids.put(raid.id,raid);
    var notice=Component.text("IMPERIAL RAID",NamedTextColor.GOLD).append(Component.text(" — Sardaukar are inbound for "+raid.targetName+" in "+ImperialRaidPlan.format(settings.noticeMs())+".",NamedTextColor.GRAY));
    for(var p:onlineOf(targetId))p.sendMessage(notice);
    for(var p:onlineOf(mineId))p.sendMessage(Component.text("The Sardaukar answer your order. Hit "+raid.targetName+" while they are busy. They will not touch your clan.",NamedTextColor.GOLD));
    plugin.getLogger().info("Imperial raid ordered by "+leader.getName()+": "+raid.ordererName+" -> "+raid.targetName);
-   return "Raid ordered against "+raid.targetName+". Sardaukar arrive in "+ImperialRaidPlan.format(settings.noticeMs())+".";
+   return "Raid ordered against "+raid.targetName+". Sardaukar arrive in "+ImperialRaidPlan.format(settings.noticeMs())+". Fee due to taxes: "+fee+" DM"+(link>0?" (retaliation #"+link+")":"")+" — not charged by this build.";
   }catch(ReflectiveOperationException|RuntimeException failure){
    plugin.getLogger().warning("Imperial raid order failed: "+failure.getClass().getSimpleName()+": "+failure.getMessage());
    return "The clan registry is unavailable right now.";
@@ -159,7 +160,9 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
   var title=Title.title(Component.text("IMPERIAL RAID",NamedTextColor.GOLD),Component.text("The Sardaukar have come for "+raid.targetName,NamedTextColor.GRAY));
   for(var p:onlineOf(raid.targetId))p.showTitle(title);
   for(var p:onlineOf(raid.ordererId))p.sendMessage(Component.text("The Sardaukar have arrived at "+raid.targetName+". Move now.",NamedTextColor.GOLD));
-  Bukkit.getPluginManager().callEvent(new ImperialRaidStartEvent(raid.ordererId,raid.targetId,home));
+  int threshold=plugin.getConfig().getInt("raid.war-after-retaliations",3);boolean war=threshold>0&&raid.link>=threshold;
+  if(war)plugin.getLogger().warning("Imperial raid feud reached retaliation "+raid.link+": "+raid.ordererName+" -> "+raid.targetName+" meets the war threshold. This build does not declare the war; a listener or the war service must.");
+  Bukkit.getPluginManager().callEvent(new ImperialRaidStartEvent(raid.ordererId,raid.targetId,home,raid.link,war));
  }
 
  private Raider spawn(Raid raid,Location at,ImperialRaidPlan.Slot slot){
