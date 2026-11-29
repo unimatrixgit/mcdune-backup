@@ -1,0 +1,24 @@
+name: Build DuneTerrain
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/sietch-tiers"]
+
+jobs:
+  build-terrain:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DuneTerrain
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+      - name: Compile and test DuneTerrain
+        run: gradle clean build --stacktrace
