@@ -15,6 +15,13 @@ import tempfile
 import zipfile
 
 
+PRIVATE_PREREQUISITES = {
+    'MCGUI': {'sha256': '69a454291cc27c36cdbc680bfbde245a90a3913de53cc1591c502a5a49124300',
+              'name': 'MCGUI', 'version': '0.8.6', 'main': 'ai.resourcepack.ui.MCGUIPlugin',
+              'filename': 'MCGUI-0.8.6.jar'}
+}
+
+
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -52,6 +59,19 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('Unapproved or duplicate plugin identity: ' + actual['name'])
         names.add(actual['name'].casefold())
         files[name] = dict(entry, source=str(path))
+    prerequisites = {}
+    for key, item in inventory.get('privatePrerequisites', {}).items():
+        if key not in PRIVATE_PREREQUISITES:
+            raise ValueError('Private prerequisite has no reviewed identity/hash: ' + key)
+        expected = PRIVATE_PREREQUISITES[key]
+        path = Path(item['path'])
+        if not path.is_absolute() or path.is_symlink() or not path.is_file():
+            raise ValueError('Private prerequisite path must identify an existing regular file')
+        if digest(path) != expected['sha256'] or item.get('sha256') != expected['sha256']:
+            raise ValueError('Private prerequisite differs from reviewed bytes: ' + key)
+        if identity(path) != {field: expected[field] for field in ('name', 'version', 'main')}:
+            raise ValueError('Private prerequisite identity differs: ' + key)
+        prerequisites[key] = dict(expected, source=str(path.resolve()), privatePrerequisite=True)
     servers, ids, roots, units = [], set(), set(), set()
     for server in inventory['servers']:
         sid, unit = server['id'], server['serviceUnit']
@@ -69,7 +89,11 @@ def plan(artifacts, inventory, expected_source):
         selected = server['artifacts']
         if not selected or len(set(selected)) != len(selected) or any(name not in files for name in selected):
             raise ValueError('Server requires an explicit valid artifact list')
-        wanted = {files[name]['name'].casefold() for name in selected}
+        selected_prerequisites = server.get('prerequisites', [])
+        if len(set(selected_prerequisites)) != len(selected_prerequisites) or any(key not in prerequisites for key in selected_prerequisites):
+            raise ValueError('Server private prerequisites must be explicitly provided and reviewed')
+        chosen = [files[name] for name in selected] + [prerequisites[key] for key in selected_prerequisites]
+        wanted = {entry['name'].casefold() for entry in chosen}
         previous = []
         existing_identities = set()
         for old in plugins.glob('*.jar'):
@@ -86,11 +110,12 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('DuneMenus requires preserved JARVIS, DunerealmsGUI and the existing MCGUI runtime')
         # Never overwrite a differently named plugin that happens to occupy a release filename.
         old_names = {row['filename'] for row in previous}
-        for name in selected:
+        for entry in chosen:
+            name = entry['filename']
             if (plugins / name).exists() and name not in old_names:
                 raise ValueError('Artifact filename collides with another plugin: ' + name)
         servers.append({'id': sid, 'root': str(root), 'serviceUnit': unit,
-                        'artifacts': [files[name] for name in selected], 'previous': previous})
+                        'artifacts': chosen, 'previous': previous})
         ids.add(sid); roots.add(root); units.add(unit)
     if not servers:
         raise ValueError('Explicit fleet inventory is empty')

@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 spec = importlib.util.spec_from_file_location('installer', Path(__file__).with_name('install-plugin-fleet.py'))
@@ -12,9 +13,9 @@ spec.loader.exec_module(installer)
 SOURCE = 'a' * 40
 
 
-def jar(path, name, version='1'):
+def jar(path, name, version='1', main='example.Main'):
     with zipfile.ZipFile(path, 'w') as archive:
-        archive.writestr('plugin.yml', f'name: {name}\nversion: {version}\nmain: example.Main\n')
+        archive.writestr('plugin.yml', f'name: {name}\nversion: {version}\nmain: {main}\n')
 
 
 class Service:
@@ -100,6 +101,35 @@ class FleetInstallerTests(unittest.TestCase):
             self.deployment()
         self.inventory['servers'][0]['artifacts'] = ['DunerealmsGUI.jar']
         jar(self.plugins / 'DunerealmsGUI.jar', 'SomeOtherPlugin')
+        with self.assertRaises(ValueError):
+            self.deployment()
+
+    def test_private_runtime_is_hash_pinned_and_installed_without_public_artifact(self):
+        runtime = self.base / 'private-mcgui.jar'
+        jar(runtime, 'MCGUI', '0.8.6', 'ai.resourcepack.ui.MCGUIPlugin')
+        sha = installer.digest(runtime)
+        self.inventory['privatePrerequisites'] = {'MCGUI': {'path': str(runtime.resolve()), 'sha256': sha}}
+        self.inventory['servers'][0]['prerequisites'] = ['MCGUI']
+        with self.assertRaises(ValueError):
+            self.deployment()
+        reviewed = dict(installer.PRIVATE_PREREQUISITES['MCGUI'], sha256=sha)
+        with patch.dict(installer.PRIVATE_PREREQUISITES, {'MCGUI': reviewed}):
+            deployment = self.deployment()
+            installer.apply(deployment, self.base / 'backups', Service())
+        self.assertEqual((self.plugins / 'MCGUI-0.8.6.jar').read_bytes(), runtime.read_bytes())
+        self.assertFalse((self.artifacts / 'MCGUI-0.8.6.jar').exists())
+        self.assertTrue((self.plugins / 'DuneNPC.jar').exists())
+
+    def test_unknown_or_identity_mismatched_private_runtime_is_rejected(self):
+        runtime = self.base / 'private-mcgui.jar'
+        jar(runtime, 'DifferentPlugin', '0.8.6')
+        sha = installer.digest(runtime)
+        self.inventory['privatePrerequisites'] = {'MCGUI': {'path': str(runtime.resolve()), 'sha256': sha}}
+        reviewed = dict(installer.PRIVATE_PREREQUISITES['MCGUI'], sha256=sha)
+        with patch.dict(installer.PRIVATE_PREREQUISITES, {'MCGUI': reviewed}):
+            with self.assertRaises(ValueError):
+                self.deployment()
+        self.inventory['privatePrerequisites'] = {'Unknown': {'path': str(runtime.resolve()), 'sha256': sha}}
         with self.assertRaises(ValueError):
             self.deployment()
 
