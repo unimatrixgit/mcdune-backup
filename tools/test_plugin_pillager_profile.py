@@ -66,6 +66,14 @@ class PillagerAbiTests(unittest.TestCase):
   result=abi.verify_contract(path,fixture);self.assertEqual(result['classes'],83);self.assertGreaterEqual(result['descriptors'],363)
   broken=copy.deepcopy(fixture);broken['classes']['com/dunerealms/jarvis/JarvisTranslator']['methods'].append(['missingPaidBypass','()V'])
   with self.assertRaisesRegex(ValueError,'missingPaidBypass'):abi.verify_contract(path,broken)
+ def test_internal_economy_and_home_npc_implementations_are_byte_pinned(self):
+  fixture=json.loads((ROOT/'JarvisConnector/src/test/resources/retained-jarvis-public-abi.json').read_text())
+  self.assertEqual(len(fixture['unchangedClassSha256']),77)
+  for name in ('ExchangeInventory','OrganisationHomeNpcs'):
+   self.assertIn('com/dunerealms/jarvis/'+name+'.class',fixture['unchangedClassSha256'])
+  broken=copy.deepcopy(fixture);broken['unchangedClassSha256']['com/dunerealms/jarvis/ExchangeInventory.class']='0'*64
+  with self.assertRaisesRegex(ValueError,'Retained implementation changed'):
+   abi.verify_contract(ROOT/'JarvisConnector/build/libs/jarvistranslator.jar',broken)
  def test_menu_artwork_may_change_but_no_class_or_unrelated_resource_may_change(self):
   with tempfile.TemporaryDirectory() as tmp:
    before=Path(tmp)/'old.jar';after=Path(tmp)/'new.jar'

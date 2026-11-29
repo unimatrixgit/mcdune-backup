@@ -13,6 +13,10 @@ REVIEWED_TERRAIN_SHA256='b0777941e5c320e16731e447101b4157fb8af917951fc0e3128c4e6
 def verify_contract(path,fixture,require_hash=False):
     if require_hash and hashlib.sha256(Path(path).read_bytes()).hexdigest()!=fixture['sha256']:
         raise ValueError('Installed vendor runtime is not the reviewed input')
+    with zipfile.ZipFile(path) as archive:
+        for name,expected in fixture.get('unchangedClassSha256',{}).items():
+            if hashlib.sha256(archive.read(name)).hexdigest()!=expected:
+                raise ValueError('Retained implementation changed: '+name)
     classes=jar_classes(path)
     count=0
     for name,expected in fixture['classes'].items():
