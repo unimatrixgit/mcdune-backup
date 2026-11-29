@@ -1,3 +1,6 @@
 *.pdf binary
 *.png binary
 *.zip binary
+network/resource-pack/vanilla-art/*.json text eol=lf
+network/resource-pack/vanilla-art/**/*.json text eol=lf
+network/resource-pack/vanilla-art/**/*.png.mcmeta text eol=lf

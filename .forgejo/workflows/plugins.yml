@@ -12,6 +12,8 @@ on:
       - 'network/resource-pack/shared/**'
       - 'network/resource-pack/mcgui/**'
       - 'network/resource-pack/central/**'
+      - 'network/resource-pack/vanilla-art/**'
+      - 'tools/generate-vanilla-dune-art.py'
       - 'tools/build-unified-resourcepack.py'
       - 'network/content-assets/planet-artwork/profiles.json'
       - 'tools/*gameplay*'
@@ -68,6 +70,7 @@ jobs:
           python3 tools/test_plugin_backend_abi.py -v
           python3 tools/test_plugin_fleet_rollback.py -v
           python3 tools/test_plugin_resource_pack.py -v
+          python3 tools/test_plugin_vanilla_art.py -v
           python3 tools/test_plugin_pack_properties.py -v
           python3 tools/test_gameplay_resourcepack.py -v
           python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "plugin-artifacts/DuneRealms-Resources-${GITHUB_SHA}.zip"

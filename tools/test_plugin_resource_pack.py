@@ -41,6 +41,21 @@ class CompletePackTests(unittest.TestCase):
    for key in ['ecology/jerboa_cooked_meat','equipment/uncommon_mk3_helmet','equipment/uncommon_mk3_chestplate','equipment/uncommon_mk3_leggings','equipment/uncommon_mk3_boots','currency/coin_001','spy_module']:
     self.assertIn('assets/dunerealms/items/'+key+'.json',files)
    self.assertIn('assets/dunerealms/font/card_art.json',files)
+   self.assertEqual(result['vanillaArtwork']['textures'],2289)
+   self.assertEqual(result['vanillaArtwork']['itemCatalog']['definitions'],1658)
+   self.assertEqual(result['vanillaArtwork']['itemCatalog']['modelReferences'],2344)
+   self.assertEqual(result['vanillaArtwork']['itemCatalog']['nativeGeneratedTrimSprites'],64)
+   meta=json.loads(files['pack.mcmeta'])
+   original_meta=json.loads(pack.read_zip(pack.ROOT/'network/resource-pack/mcgui/transport-0.8.6.zip')['pack.mcmeta'])
+   self.assertEqual(meta['overlays'],original_meta['overlays'])
+   import plugin_vanilla_art as art
+   for key in art.PROTECTED:self.assertEqual(files[key],(pack.SOURCE/'overlay'/key).read_bytes())
+   expected_custom={}
+   for directory in (pack.SOURCE/'legacy',pack.ROOT/'network/resource-pack/shared',pack.SOURCE/'overlay'):
+    for path in directory.rglob('*'):
+     if path.is_file() and path.relative_to(directory).as_posix().startswith('assets/dunerealms/'):
+      expected_custom[path.relative_to(directory).as_posix()]=path.read_bytes()
+   for key,payload in expected_custom.items():self.assertTrue(files.get(key)==payload,key)
    self.assertNotIn('assets/minecraft/font/default.json',files)
    transport=pack.read_zip(pack.ROOT/'network/resource-pack/mcgui/transport-0.8.6.zip')
    for name,payload in transport.items():
