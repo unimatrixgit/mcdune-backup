@@ -53,7 +53,7 @@ Initial authenticated raid poll failed503 after activation because the existing 
 
 The reviewed built699c66helper granted only SELECT/INSERT/UPDATE on the fixed nine original war tables to the existing service identity, with private before/after grant backup `/root/dunerealms-pillager-access-backups/2026-11-29T16-05-55-886Z`. The earlier activation/configuration backup is `/root/dunerealms-pillager-configuration-backups/2026-11-29T15-51-11-610Z`. No account creation, game-role change, balance change or ledger permission expansion was performed. GRANT is not transactional: the private grant records support recovery, not a claimed automatic atomic rollback.
 
-The helper readiness adapter rejects non-SELECT queries and transactions. Actual authenticated read-only polls now return HTTP200/ok/schema1/orders0 for `arrakis`, `caladan`, `giedi-prime`, `kaitain`, `sigma-draconis-iv`; the latter two use canonical hyphens, not filesystem underscores. See [central-readiness.json](evidence/pillager-20261129/central-readiness.json). Only after this passed did the remaining four installations proceed.
+The helper readiness adapter rejects non-SELECT queries and transactions. Actual authenticated read-only polls now return HTTP200/ok/schema1/orders0 for `arrakis`, `caladan`, `giedi-prime`, `kaitain`, `sigma-draconis-iv`; `giedi-prime` and `sigma-draconis-iv` use canonical hyphens, not filesystem underscores. See [central-readiness.json](evidence/pillager-20261129/central-readiness.json). Only after this passed did the remaining four installations proceed.
 
 ## Acceptance limits and backup provenance
 
