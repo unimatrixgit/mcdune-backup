@@ -75,6 +75,12 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
 
     Backend backend() { return backend; }
 
+    void openNativeExchange(Player player) {
+        var gui=getServer().getPluginManager().getPlugin("DunerealmsGUI");
+        if(gui!=null&&gui.isEnabled())try{gui.getClass().getMethod("openExchangeMenu",Player.class).invoke(gui,player);return;}catch(ReflectiveOperationException failure){getLogger().warning("Native Exchange entry unavailable: "+failure.getClass().getSimpleName());}
+        player.sendMessage("The native Exchange service is temporarily unavailable. Please retry later.");
+    }
+
     public void openMenu(Player player, String menu) {
         if (player.hasPermission("dunemenus.use")) create(menu, player, null).open();
     }

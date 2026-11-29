@@ -43,12 +43,14 @@ abstract class Menu implements InventoryHolder {
     abstract int rows();
     abstract void draw();
     String subtitle() { return ""; }
+    boolean launchNative() { return false; }
 
     @Override public Inventory getInventory() { return inv; }
     protected Backend backend() { return plugin.backend(); }
 
     // ---------------------------------------------------------------- lifecycle
     final void open() {
+        if (launchNative()) return;
         if (!available()) return;
         active = true;
         plugin.opened(player, this);
