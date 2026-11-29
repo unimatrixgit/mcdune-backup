@@ -1,5 +1,5 @@
 name: DuneTerrain
-version: 1.0.16-sietch1
+version: 1.0.17-structures1
 main: com.example.duneterrain.DuneTerrain
 api-version: '1.21'
 load: STARTUP
