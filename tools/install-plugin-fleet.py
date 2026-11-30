@@ -75,8 +75,9 @@ def verify_dunechest_fleet_target(sid, root, unit, incoming, installed):
 
 def plan(artifacts, inventory, expected_source):
     mode=inventory.get('mode')
-    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice'}:
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa'}:
         raise ValueError('An explicit supported rollout mode is required')
+    jerboa=mode=='arrakis-jerboa'
     raw_spice=mode=='arrakis-raw-spice'
     pillager=mode=='pillager-preserve-economy'
     crysknife=mode=='arrakis-crysknife'
@@ -90,6 +91,8 @@ def plan(artifacts, inventory, expected_source):
     allowed_names = {'DuneEss', 'DuneRealms', 'DuneCore', 'DuneLobby', 'DuneNPC', 'DunerealmsGUI', 'DuneTerrain', 'JarvisTranslator', 'DuneMenus'}
     if dunechest:
         allowed_names={'DuneChest'}
+    if jerboa:
+        allowed_names={'DuneTerrain'}
     if raw_spice:
         allowed_names={'JarvisTranslator'}
         if inventory.get('menuPack') is not None:
@@ -126,7 +129,7 @@ def plan(artifacts, inventory, expected_source):
     if inventory.get('menuPack') is not None:
         _, menu = load_menu(artifacts, expected_source)
         verify_public_menu(inventory['menuPack']['url'], menu)
-    if (pillager or crysknife or navigator or dunechest) and not(menu and menu.get('unified')):
+    if (pillager or crysknife or navigator or dunechest or jerboa) and not(menu and menu.get('unified')):
         raise ValueError('This rollout requires its verified unified item/skin pack')
     if fleet_dunechest and menu['sha256'] != '25ae69ae7198002ebff65b1eafbb454be7df235f51cdc46bb6233aa0b3ceec7a':
         raise ValueError('Fleet release must use the exact resource pack tested on Ordos')
@@ -157,11 +160,14 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('Server private prerequisites must be explicitly provided and reviewed')
         chosen = [files[name] for name in selected] + [prerequisites[key] for key in selected_prerequisites]
         wanted = {entry['name'].casefold() for entry in chosen}
-        uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified') and not (crysknife or dunechest))
-        if menu and menu.get('unified') and not (crysknife or dunechest) and 'dunerealmsgui' not in wanted:
+        uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified') and not (crysknife or dunechest or jerboa))
+        if menu and menu.get('unified') and not (crysknife or dunechest or jerboa) and 'dunerealmsgui' not in wanted:
             raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
-        if not (pillager or crysknife or navigator or dunechest or raw_spice) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
+        if not (pillager or crysknife or navigator or dunechest or raw_spice or jerboa) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
+        if jerboa and (sid != 'arrakis' or root != ARRAKIS_ROOT or unit != 'dune-arrakis.service'
+                or wanted != {'duneterrain'} or selected_prerequisites):
+            raise ValueError('Jerboa rollout may only replace Terrain on Arrakis')
         if raw_spice and (sid != 'arrakis' or root != ARRAKIS_ROOT or unit != 'dune-arrakis.service'
                 or wanted != {'jarvistranslator'} or selected_prerequisites):
             raise ValueError('Raw spice rollout may only replace JARVIS on Arrakis')
@@ -319,6 +325,17 @@ def plan(artifacts, inventory, expected_source):
             replaced={entry['filename'] for entry in previous}
             retained=[{'filename':path.name,'sha256':digest(path),'metadata':metadata(path)}
                       for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
+        if jerboa:
+            from plugin_arrakis_jerboa import BASELINE_SHA256, verify_terrain
+            installed = existing_paths.get('duneterrain')
+            if installed is None or digest(installed) not in {BASELINE_SHA256, chosen[0]['sha256']}:
+                raise ValueError('Jerboa rollout requires the retained Arrakis Terrain')
+            if not {'dunerealmsgui', 'mcgui'}.issubset(existing_paths):
+                raise ValueError('Jerboa pack delivery requires the retained GUI and MCGUI runtimes')
+            verify_terrain(chosen[0]['source'])
+            replaced = {entry['filename'] for entry in previous}
+            retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
+                        for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
         if raw_spice:
             from plugin_arrakis_raw_spice import BASELINE_SHA256, verify_jar
             installed = existing_paths.get('jarvistranslator')
@@ -329,14 +346,14 @@ def plan(artifacts, inventory, expected_source):
             retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
                         for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
         configurations = []
-        if uses_menu or crysknife or dunechest:
+        if uses_menu or crysknife or dunechest or jerboa:
             if menu is None:
                 raise ValueError('DuneMenus requires a verified published built menu overlay')
             for relative, content in config_payloads(menu).items():
                 target = plugins / relative
                 if target.is_symlink() or target.parent.is_symlink():
                     raise ValueError('Menu configuration path must not be a symlink')
-                if (crysknife or navigator or dunechest) and relative == 'MCGUI/config.yml' and (
+                if (crysknife or navigator or dunechest or jerboa) and relative == 'MCGUI/config.yml' and (
                     not target.is_file() or target.read_bytes() != content.encode()
                 ):
                     raise ValueError('Rollout must preserve the existing MCGUI engine configuration')

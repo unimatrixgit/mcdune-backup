@@ -1,7 +1,7 @@
 plugins { java }
 
 group = "com.example"
-version = "1.0.18-jarvisloot1"
+version = "1.0.19-jerboa1"
 
 repositories {
     mavenCentral()
