@@ -333,14 +333,33 @@ public final class StorageModule implements Listener, CommandExecutor {
         Inventory src = containerAt(b.getRelative(BlockFace.UP)), dst = containerAt(b.getRelative(BlockFace.DOWN));
         if (src == null || dst == null || !StorageRules.transferable(src.getType().name()) || !StorageRules.transferable(dst.getType().name())) return;
         Recipe r = Bukkit.getCraftingRecipe(p.recipe.clone(), b.getWorld()); if (r == null) return;
-        Map<Material, Integer> need = new EnumMap<>(Material.class);
-        for (ItemStack s : p.recipe) if (s != null) need.merge(s.getType(), 1, Integer::sum);
-        for (var n : need.entrySet()) if (!src.containsAtLeast(new ItemStack(n.getKey()), n.getValue())) return;
-        ItemStack result = r.getResult().clone();
+        // Pick real stacks from the source for every template slot: exact matches (same item data) first, then same material.
+        // The picked stacks are what gets validated against the recipe and what gets consumed, so a plain item can never stand in
+        // for a custom one (e.g. a vanilla hopper for a Speed Hopper MK1/MK2 in the tier-upgrade recipes).
+        ItemStack[] matrix = new ItemStack[9]; int[] picked = new int[9], used = new int[src.getSize()];
+        for (int i = 0; i < 9; i++) {
+            ItemStack t = p.recipe[i]; if (t == null) continue;
+            int pick = -1;
+            for (int pass = 0; pass < 2 && pick < 0; pass++)
+                for (int j = 0; j < src.getSize(); j++) {
+                    ItemStack st = src.getItem(j);
+                    if (st == null || st.getAmount() - used[j] < 1) continue;
+                    if (pass == 0 ? !st.isSimilar(t) : st.getType() != t.getType()) continue;
+                    pick = j; break;
+                }
+            if (pick < 0) return;
+            used[pick]++; picked[i] = pick; ItemStack one = src.getItem(pick).clone(); one.setAmount(1); matrix[i] = one;
+        }
+        Recipe actual = Bukkit.getCraftingRecipe(matrix, b.getWorld());
+        if (actual == null || !(actual instanceof Keyed ak) || !(r instanceof Keyed rk) || !ak.getKey().equals(rk.getKey())) return;
+        ItemStack result = actual.getResult().clone();
         Inventory probe = Bukkit.createInventory(null, Math.min(54, Math.max(9, (dst.getSize() + 8) / 9 * 9)));
         for (int i = 0; i < dst.getSize() && i < probe.getSize(); i++) probe.setItem(i, dst.getItem(i));
         if (!probe.addItem(result.clone()).isEmpty()) return;
-        for (var n : need.entrySet()) src.removeItem(new ItemStack(n.getKey(), n.getValue()));
+        for (int i = 0; i < 9; i++) if (matrix[i] != null) {
+            ItemStack st = src.getItem(picked[i]); if (st == null) continue;
+            if (st.getAmount() <= 1) src.setItem(picked[i], null); else { st.setAmount(st.getAmount() - 1); src.setItem(picked[i], st); }
+        }
         dst.addItem(result); data.dirty = true;
     }
 
