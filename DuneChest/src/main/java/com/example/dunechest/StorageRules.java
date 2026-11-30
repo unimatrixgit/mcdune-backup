@@ -72,10 +72,11 @@ public final class StorageRules {
         return best;
     }
 
-    /** Reserve one exact item per template slot, without changing the source inventory. */
-    static int[] matchIngredients(ItemStack[] template, ItemStack[] source) {
+    /** Build a grid of real inputs and reserve their source slots without changing the inventory. */
+    static int[] matchIngredients(ItemStack[] template, ItemStack[] source, ItemStack[] actualGrid) {
         int[] consumption = new int[source.length];
-        for (ItemStack ingredient : template) {
+        for (int gridSlot = 0; gridSlot < template.length; gridSlot++) {
+            ItemStack ingredient = template[gridSlot];
             if (ingredient == null || ingredient.isEmpty()) continue;
             int slot = 0;
             while (slot < source.length) {
@@ -85,6 +86,7 @@ public final class StorageRules {
             }
             if (slot == source.length) return null;
             consumption[slot]++;
+            actualGrid[gridSlot] = source[slot].asOne();
         }
         return consumption;
     }

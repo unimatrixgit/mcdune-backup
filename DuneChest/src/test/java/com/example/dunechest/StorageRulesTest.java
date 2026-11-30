@@ -58,10 +58,14 @@ class StorageRulesTest {
         ItemStack mk2 = new HopperStack(2, 2);
         ItemStack vanilla = new HopperStack(0, 64);
 
-        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1}, new ItemStack[]{vanilla, mk2}));
-        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1, mk1}, new ItemStack[]{vanilla, mk1}));
+        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1}, new ItemStack[]{vanilla, mk2}, new ItemStack[1]));
+        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1, mk1}, new ItemStack[]{vanilla, mk1}, new ItemStack[2]));
+        ItemStack[] actualGrid = new ItemStack[3];
         assertArrayEquals(new int[]{0, 0, 2}, StorageRules.matchIngredients(
-                new ItemStack[]{mk2, null, mk2}, new ItemStack[]{vanilla, mk1, mk2}));
+                new ItemStack[]{mk2, null, mk2}, new ItemStack[]{vanilla, mk1, mk2}, actualGrid));
+        assertTrue(mk2.isSimilar(actualGrid[0]));
+        assertNull(actualGrid[1]);
+        assertEquals(1, actualGrid[2].getAmount());
         assertEquals(2, mk2.getAmount());
     }
 
@@ -71,6 +75,7 @@ class StorageRulesTest {
         HopperStack(int tier, int amount) { this.tier = tier; this.amount = amount; }
         @Override public Material getType() { return Material.HOPPER; }
         @Override public boolean isEmpty() { return false; }
+        @Override public ItemStack asOne() { return new HopperStack(tier, 1); }
         @Override public int getAmount() { return amount; }
         @Override public boolean isSimilar(ItemStack other) {
             return other instanceof HopperStack hopper && tier == hopper.tier;

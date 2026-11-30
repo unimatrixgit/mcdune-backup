@@ -335,9 +335,13 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (src == null || dst == null || !StorageRules.transferable(src.getType().name()) || !StorageRules.transferable(dst.getType().name())) return;
         Recipe r = Bukkit.getCraftingRecipe(p.recipe.clone(), b.getWorld()); if (r == null) return;
         ItemStack[] ingredients = src.getStorageContents();
-        int[] consumption = StorageRules.matchIngredients(p.recipe, ingredients);
+        ItemStack[] actualGrid = new ItemStack[p.recipe.length];
+        int[] consumption = StorageRules.matchIngredients(p.recipe, ingredients, actualGrid);
         if (consumption == null) return;
-        ItemStack result = r.getResult().clone();
+        Recipe actual = Bukkit.getCraftingRecipe(actualGrid, b.getWorld());
+        if (!(r instanceof Keyed expected) || !(actual instanceof Keyed matched)
+                || !expected.getKey().equals(matched.getKey())) return;
+        ItemStack result = actual.getResult().clone();
         Inventory probe = Bukkit.createInventory(null, Math.min(54, Math.max(9, (dst.getSize() + 8) / 9 * 9)));
         for (int i = 0; i < dst.getSize() && i < probe.getSize(); i++) probe.setItem(i, dst.getItem(i));
         if (!probe.addItem(result.clone()).isEmpty()) return;
