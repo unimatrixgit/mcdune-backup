@@ -54,16 +54,19 @@ def identity(path):
 
 def plan(artifacts, inventory, expected_source):
     mode=inventory.get('mode')
-    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator'}:
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest'}:
         raise ValueError('An explicit supported rollout mode is required')
     pillager=mode=='pillager-preserve-economy'
     crysknife=mode=='arrakis-crysknife'
     navigator=mode=='navigator'
+    dunechest=mode=='planet-dunechest'
     artifacts = Path(artifacts).resolve(strict=True)
     manifest = json.loads((artifacts / 'release-manifest.json').read_text())
     if not re.fullmatch(r'[0-9a-f]{40}', expected_source) or manifest.get('sourceCommit') != expected_source:
         raise ValueError('Release source does not match the explicitly selected commit')
     allowed_names = {'DuneEss', 'DuneRealms', 'DuneCore', 'DuneLobby', 'DuneNPC', 'DunerealmsGUI', 'DuneTerrain', 'JarvisTranslator', 'DuneMenus'}
+    if dunechest:
+        allowed_names={'DuneChest'}
     files, names = {}, set()
     for entry in manifest['plugins']:
         name = entry['filename']
@@ -96,7 +99,7 @@ def plan(artifacts, inventory, expected_source):
     if inventory.get('menuPack') is not None:
         _, menu = load_menu(artifacts, expected_source)
         verify_public_menu(inventory['menuPack']['url'], menu)
-    if (pillager or crysknife or navigator) and not(menu and menu.get('unified')):
+    if (pillager or crysknife or navigator or dunechest) and not(menu and menu.get('unified')):
         raise ValueError('This rollout requires its verified unified item/skin pack')
     if navigator:
         from plugin_navigator_transition import verify_module as verify_navigator, verify_jarvis as verify_navigator_jarvis
@@ -125,10 +128,10 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('Server private prerequisites must be explicitly provided and reviewed')
         chosen = [files[name] for name in selected] + [prerequisites[key] for key in selected_prerequisites]
         wanted = {entry['name'].casefold() for entry in chosen}
-        uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified') and not crysknife)
-        if menu and menu.get('unified') and not crysknife and 'dunerealmsgui' not in wanted:
+        uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified') and not (crysknife or dunechest))
+        if menu and menu.get('unified') and not (crysknife or dunechest) and 'dunerealmsgui' not in wanted:
             raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
-        if not (pillager or crysknife or navigator) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
+        if not (pillager or crysknife or navigator or dunechest) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
         if crysknife and (
             sid != 'arrakis' or unit != 'dune-arrakis.service'
@@ -142,6 +145,12 @@ def plan(artifacts, inventory, expected_source):
             expected={'dunemenus','dunerealmsgui'} | ({'jarvistranslator'} if sid in planets else set())
             if sid not in planets|{'lobby'} or root!=target or unit!=f'dune-{sid}.service' or wanted!=expected or selected_prerequisites:
                 raise ValueError('Navigator rollout requires its reviewed server root, unit and plugin selection')
+        if dunechest and (
+            sid not in {'arrakis','caladan','giedi_prime','kaitain','sigma_draconis_iv'}
+            or root!=Path('/opt/dunerealms/servers')/sid or unit!=f'dune-{sid}.service'
+            or wanted!={'dunechest'} or selected_prerequisites
+        ):
+            raise ValueError('DuneChest rollout requires an exact planet root and only the DuneChest artifact')
         if pillager:
             if sid not in {'lobby','arrakis','caladan','giedi_prime','kaitain','sigma_draconis_iv'}:
                 raise ValueError('Pillager rollout requires a reviewed backend identity')
@@ -262,15 +271,24 @@ def plan(artifacts, inventory, expected_source):
             replaced={entry['filename'] for entry in previous}
             retained=[{'filename':path.name,'sha256':digest(path),'metadata':metadata(path)}
                       for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
+        if dunechest:
+            if not {'dunerealmsgui','mcgui'}.issubset(existing_paths):
+                raise ValueError('DuneChest pack delivery requires the installed GUI and MCGUI runtimes')
+            installed=existing_paths.get('dunechest')
+            if installed is not None and digest(installed)!=chosen[0]['sha256']:
+                raise ValueError('Existing DuneChest differs from this first fleet release')
+            replaced={entry['filename'] for entry in previous}
+            retained=[{'filename':path.name,'sha256':digest(path),'metadata':metadata(path)}
+                      for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
         configurations = []
-        if uses_menu or crysknife:
+        if uses_menu or crysknife or dunechest:
             if menu is None:
                 raise ValueError('DuneMenus requires a verified published built menu overlay')
             for relative, content in config_payloads(menu).items():
                 target = plugins / relative
                 if target.is_symlink() or target.parent.is_symlink():
                     raise ValueError('Menu configuration path must not be a symlink')
-                if (crysknife or navigator) and relative == 'MCGUI/config.yml' and (
+                if (crysknife or navigator or dunechest) and relative == 'MCGUI/config.yml' and (
                     not target.is_file() or target.read_bytes() != content.encode()
                 ):
                     raise ValueError('Rollout must preserve the existing MCGUI engine configuration')

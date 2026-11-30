@@ -58,9 +58,18 @@ tasks.processResources {
         into("menu-art/pack")
         include("assets/dunerealms/items/**", "assets/dunerealms/models/**", "assets/dunerealms/textures/**")
         // These Arrakis gameplay models are delivered by the server pack.
-        for (item in listOf("crysknife", "maker_tooth")) {
+        for (item in listOf("crysknife", "maker_tooth", "wrench")) {
             exclude("assets/dunerealms/items/$item.json", "assets/dunerealms/models/item/$item.json",
                 "assets/dunerealms/textures/item/$item.png")
+        }
+        exclude("assets/dunerealms/items/ender_chest.json", "assets/dunerealms/models/item/ender_chest.json",
+            "assets/dunerealms/models/block/ender_chest.json", "assets/dunerealms/textures/block/ender_chest_*.png")
+        for (tier in 1..3) {
+            for (model in listOf("speed_hopper_$tier", "speed_hopper_${tier}_side")) {
+                exclude("assets/dunerealms/items/$model.json", "assets/dunerealms/models/item/$model.json",
+                    "assets/dunerealms/models/block/$model.json")
+            }
+            exclude("assets/dunerealms/textures/block/speed_hopper_$tier.png")
         }
     }
 }

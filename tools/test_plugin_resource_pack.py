@@ -90,7 +90,8 @@ class CompletePackTests(unittest.TestCase):
      native_items={f'assets/dunerealms/{kind}/{item}.{extension}'
       for item in ('crysknife','maker_tooth')
       for kind,extension in (('items','json'),('models/item','json'),('textures/item','png'))}
-     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'}|native_items)
+     from plugin_dunechest_pack import ASSETS
+     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'}|native_items|ASSETS)
     else:self.assertEqual(set(files),set(baseline))
     for key,expected in baseline.items():
      if key!='pack.mcmeta':self.assertEqual(hashlib.sha256(files[key]).hexdigest(),changes.get(key,expected),key)
