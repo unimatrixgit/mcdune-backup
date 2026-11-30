@@ -223,7 +223,11 @@ public final class StorageModule implements Listener, CommandExecutor {
     private static int gridSlot(int g) { return (g / 3) * 9 + (g % 3) + 1; }
     private void openRecipe(Player pl, String key, StorageData.Placed p) {
         Inventory inv = menu("recipe", key, 27, "Auto Crafter Recipe");
+        ItemStack filler = icon(Material.GRAY_STAINED_GLASS_PANE, " ");
+        for (int i = 0; i < 27; i++) inv.setItem(i, filler);
         for (int g = 0; g < 9; g++) inv.setItem(gridSlot(g), p.recipe[g] == null ? null : p.recipe[g].clone());
+        inv.setItem(13, icon(Material.ARROW, "Makes"));
+        inv.setItem(22, icon(Material.PAPER, "Set the recipe", "Put an item on your cursor and click a grid slot.", "Click a slot with an empty cursor to clear it.", "Closing this screen saves the recipe."));
         previewRecipe(inv, pl.getWorld()); pl.openInventory(inv);
     }
     private void previewRecipe(Inventory inv, World w) {
