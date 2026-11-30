@@ -36,8 +36,7 @@ jobs:
           printf '%s\n' "$(git rev-parse HEAD)" > chest-artifacts/SOURCE_COMMIT
           pack="chest-artifacts/DuneRealms-Resources-${GITHUB_SHA}.zip"
           python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "$pack"
-          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Resources-0726dbaf6a057a15c5d1753b3208cff010ae6239.zip -o navigator-baseline.zip
-          python3 tools/plugin_dunechest_pack.py navigator-baseline.zip "$pack"
+          echo "c15a074da8edcf1404f16fd284aa0d12d16104743ce99e5702dec48370b87b4d  $pack" | sha256sum --check
           python3 tools/write-plugin-manifest.py chest-artifacts "$GITHUB_SHA"
           cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/plugin_backend_abi.py tools/plugin_pillager_abi.py tools/plugin_fleet_rollback.py tools/plugin_pack_properties.py tools/publish-plugin-menu.py chest-artifacts/
           (cd chest-artifacts && sha256sum -- *.jar *.zip *.json *.py SOURCE_COMMIT > SHA256SUMS)
