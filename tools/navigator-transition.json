@@ -53,9 +53,10 @@
       }
     },
     "JarvisTranslator": {
-      "version": "0.5.38-navigator1",
+      "version": "0.5.39-rawspice1",
       "changedClasses": [
         "com/dunerealms/jarvis/GuildTransport.class",
+        "com/dunerealms/jarvis/ItemMetadataOverlay.class",
         "com/dunerealms/jarvis/JarvisTranslator.class",
         "com/dunerealms/jarvis/OrganisationTransport.class",
         "com/dunerealms/jarvis/SharedGameApi.class"
@@ -67,13 +68,13 @@
             "com/dunerealms/jarvis/CrysknifeRules.class",
             "com/dunerealms/jarvis/HomeSmugglerTransport.class"
           ],
-          "retainedTreeSha256": "296d4823a7a721355d741bd3d6179911d03825c2f8b20b079bbc3489683536ee"
+          "retainedTreeSha256": "fa0170f6f542233abc3b918e18fdd5dd40f18f1731792a9cf9237387075b8b0f"
         },
         "1128d8d1a9ab7b0d257089e52c46c9a7dc6096e3b8bfbf241169474d503ee5ab": {
           "addedClasses": [
             "com/dunerealms/jarvis/HomeSmugglerTransport.class"
           ],
-          "retainedTreeSha256": "34711cc8b84d1477a5270f21dc672404c77fc8e41af7769018c57a22ad107182"
+          "retainedTreeSha256": "dadf275ef5f27a9a8cba75d80ef3d1a58958c0eb75a767b8b9fb94d30059f891"
         }
       }
     }

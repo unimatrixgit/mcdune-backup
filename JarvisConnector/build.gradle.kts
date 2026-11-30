@@ -1,6 +1,6 @@
 plugins { java }
 group = "com.dunerealms"
-version = "0.5.38-navigator1"
+version = "0.5.39-rawspice1"
 repositories { mavenCentral(); maven("https://repo.papermc.io/repository/maven-public/") }
 dependencies {
  compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")

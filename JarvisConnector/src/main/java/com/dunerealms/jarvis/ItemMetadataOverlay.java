@@ -76,6 +76,7 @@ final class ItemMetadataOverlay implements Listener {
    // Commodity drops must not differ by miner, House or price changes.
    // Preserve Core's spice identity; do not add per-unit serial metadata.
    meta.setMaxStackSize(64);
+   meta.setItemModel(new NamespacedKey("dunerealms","spice_common"));
    meta.displayName(Component.text("Melange Spice",NamedTextColor.GREEN).decoration(TextDecoration.ITALIC,false));
    meta.lore(List.of(Component.text("Harvested from the sands of Arrakis.",NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,true)));
   }

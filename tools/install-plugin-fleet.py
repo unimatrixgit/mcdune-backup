@@ -75,8 +75,9 @@ def verify_dunechest_fleet_target(sid, root, unit, incoming, installed):
 
 def plan(artifacts, inventory, expected_source):
     mode=inventory.get('mode')
-    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest'}:
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice'}:
         raise ValueError('An explicit supported rollout mode is required')
+    raw_spice=mode=='arrakis-raw-spice'
     pillager=mode=='pillager-preserve-economy'
     crysknife=mode=='arrakis-crysknife'
     navigator=mode=='navigator'
@@ -89,6 +90,10 @@ def plan(artifacts, inventory, expected_source):
     allowed_names = {'DuneEss', 'DuneRealms', 'DuneCore', 'DuneLobby', 'DuneNPC', 'DunerealmsGUI', 'DuneTerrain', 'JarvisTranslator', 'DuneMenus'}
     if dunechest:
         allowed_names={'DuneChest'}
+    if raw_spice:
+        allowed_names={'JarvisTranslator'}
+        if inventory.get('menuPack') is not None:
+            raise ValueError('Raw spice rollout must retain current resource pack configuration')
     files, names = {}, set()
     for entry in manifest['plugins']:
         name = entry['filename']
@@ -155,8 +160,11 @@ def plan(artifacts, inventory, expected_source):
         uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified') and not (crysknife or dunechest))
         if menu and menu.get('unified') and not (crysknife or dunechest) and 'dunerealmsgui' not in wanted:
             raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
-        if not (pillager or crysknife or navigator or dunechest) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
+        if not (pillager or crysknife or navigator or dunechest or raw_spice) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
+        if raw_spice and (sid != 'arrakis' or root != ARRAKIS_ROOT or unit != 'dune-arrakis.service'
+                or wanted != {'jarvistranslator'} or selected_prerequisites):
+            raise ValueError('Raw spice rollout may only replace JARVIS on Arrakis')
         if crysknife and (
             sid != 'arrakis' or unit != 'dune-arrakis.service'
             or root != ARRAKIS_ROOT
@@ -311,6 +319,15 @@ def plan(artifacts, inventory, expected_source):
             replaced={entry['filename'] for entry in previous}
             retained=[{'filename':path.name,'sha256':digest(path),'metadata':metadata(path)}
                       for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
+        if raw_spice:
+            from plugin_arrakis_raw_spice import BASELINE_SHA256, verify_jar
+            installed = existing_paths.get('jarvistranslator')
+            if installed is None or digest(installed) not in {BASELINE_SHA256, chosen[0]['sha256']}:
+                raise ValueError('Raw spice rollout requires the retained Arrakis JARVIS')
+            verify_jar(chosen[0]['source'])
+            replaced = {entry['filename'] for entry in previous}
+            retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
+                        for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
         configurations = []
         if uses_menu or crysknife or dunechest:
             if menu is None:
