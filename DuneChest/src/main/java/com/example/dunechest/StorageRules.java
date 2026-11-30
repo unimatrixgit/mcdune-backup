@@ -3,6 +3,7 @@ package com.example.dunechest;
 import java.util.*;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
+import org.bukkit.inventory.ItemStack;
 
 /** Pure rules for the custom storage blocks: hopper tiers, filters, ender-chest colour frequencies and pad geometry. */
 public final class StorageRules {
@@ -69,6 +70,23 @@ public final class StorageRules {
         Material best = null; int max = 0;
         for (var e : counts.entrySet()) if (e.getValue() > max) { max = e.getValue(); best = e.getKey(); }
         return best;
+    }
+
+    /** Reserve one exact item per template slot, without changing the source inventory. */
+    static int[] matchIngredients(ItemStack[] template, ItemStack[] source) {
+        int[] consumption = new int[source.length];
+        for (ItemStack ingredient : template) {
+            if (ingredient == null || ingredient.isEmpty()) continue;
+            int slot = 0;
+            while (slot < source.length) {
+                ItemStack stack = source[slot];
+                if (stack != null && stack.getAmount() > consumption[slot] && ingredient.isSimilar(stack)) break;
+                slot++;
+            }
+            if (slot == source.length) return null;
+            consumption[slot]++;
+        }
+        return consumption;
     }
 
     static final Set<String> BLOCKED_TARGETS = Set.of("BREWING", "CRAFTER", "JUKEBOX", "LECTERN", "COMPOSTER", "DECORATED_POT", "CHISELED_BOOKSHELF", "BEACON", "ENCHANTING", "ANVIL", "SMITHING");

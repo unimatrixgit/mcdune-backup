@@ -53,6 +53,30 @@ class StorageRulesTest {
         assertTrue(StorageRules.padCentre(BlockFace.NORTH, 0)[0] > StorageRules.padCentre(BlockFace.NORTH, 2)[0]);
     }
 
+    @Test void crafterReservesOnlyMatchingHopperTiersAndCountsEachIngredient() {
+        ItemStack mk1 = new HopperStack(1, 1);
+        ItemStack mk2 = new HopperStack(2, 2);
+        ItemStack vanilla = new HopperStack(0, 64);
+
+        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1}, new ItemStack[]{vanilla, mk2}));
+        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1, mk1}, new ItemStack[]{vanilla, mk1}));
+        assertArrayEquals(new int[]{0, 0, 2}, StorageRules.matchIngredients(
+                new ItemStack[]{mk2, null, mk2}, new ItemStack[]{vanilla, mk1, mk2}));
+        assertEquals(2, mk2.getAmount());
+    }
+
+    // Model the Bukkit metadata comparison without booting a Paper server.
+    private static final class HopperStack extends ItemStack {
+        private final int tier, amount;
+        HopperStack(int tier, int amount) { this.tier = tier; this.amount = amount; }
+        @Override public Material getType() { return Material.HOPPER; }
+        @Override public boolean isEmpty() { return false; }
+        @Override public int getAmount() { return amount; }
+        @Override public boolean isSimilar(ItemStack other) {
+            return other instanceof HopperStack hopper && tier == hopper.tier;
+        }
+    }
+
     @Test void mostCommonItemPicksBiggestTotal() {
         var counts = new java.util.LinkedHashMap<Material, Integer>();
         counts.put(Material.DIRT, 50); counts.put(Material.STONE, 40);

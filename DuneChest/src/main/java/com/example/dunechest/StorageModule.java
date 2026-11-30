@@ -334,14 +334,19 @@ public final class StorageModule implements Listener, CommandExecutor {
         Inventory src = containerAt(b.getRelative(BlockFace.UP)), dst = containerAt(b.getRelative(BlockFace.DOWN));
         if (src == null || dst == null || !StorageRules.transferable(src.getType().name()) || !StorageRules.transferable(dst.getType().name())) return;
         Recipe r = Bukkit.getCraftingRecipe(p.recipe.clone(), b.getWorld()); if (r == null) return;
-        Map<Material, Integer> need = new EnumMap<>(Material.class);
-        for (ItemStack s : p.recipe) if (s != null) need.merge(s.getType(), 1, Integer::sum);
-        for (var n : need.entrySet()) if (!src.containsAtLeast(new ItemStack(n.getKey()), n.getValue())) return;
+        ItemStack[] ingredients = src.getStorageContents();
+        int[] consumption = StorageRules.matchIngredients(p.recipe, ingredients);
+        if (consumption == null) return;
         ItemStack result = r.getResult().clone();
         Inventory probe = Bukkit.createInventory(null, Math.min(54, Math.max(9, (dst.getSize() + 8) / 9 * 9)));
         for (int i = 0; i < dst.getSize() && i < probe.getSize(); i++) probe.setItem(i, dst.getItem(i));
         if (!probe.addItem(result.clone()).isEmpty()) return;
-        for (var n : need.entrySet()) src.removeItem(new ItemStack(n.getKey(), n.getValue()));
+        for (int slot = 0; slot < consumption.length; slot++) {
+            if (consumption[slot] == 0) continue;
+            ItemStack stack = ingredients[slot];
+            int remaining = stack.getAmount() - consumption[slot];
+            src.setItem(slot, remaining == 0 ? null : stack.asQuantity(remaining));
+        }
         dst.addItem(result); data.dirty = true;
     }
 
