@@ -75,8 +75,9 @@ def verify_dunechest_fleet_target(sid, root, unit, incoming, installed):
 
 def plan(artifacts, inventory, expected_source):
     mode=inventory.get('mode')
-    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa'}:
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa','compact-menus'}:
         raise ValueError('An explicit supported rollout mode is required')
+    compact_menus=mode=='compact-menus'
     jerboa=mode=='arrakis-jerboa'
     raw_spice=mode=='arrakis-raw-spice'
     pillager=mode=='pillager-preserve-economy'
@@ -91,6 +92,10 @@ def plan(artifacts, inventory, expected_source):
     allowed_names = {'DuneEss', 'DuneRealms', 'DuneCore', 'DuneLobby', 'DuneNPC', 'DunerealmsGUI', 'DuneTerrain', 'JarvisTranslator', 'DuneMenus'}
     if dunechest:
         allowed_names={'DuneChest'}
+    if compact_menus:
+        allowed_names={'DuneMenus'}
+        if inventory.get('menuPack') is not None:
+            raise ValueError('Compact menus require retaining the current resource pack')
     if jerboa:
         allowed_names={'DuneTerrain'}
     if raw_spice:
@@ -160,11 +165,16 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('Server private prerequisites must be explicitly provided and reviewed')
         chosen = [files[name] for name in selected] + [prerequisites[key] for key in selected_prerequisites]
         wanted = {entry['name'].casefold() for entry in chosen}
-        uses_menu='dunemenus' in wanted or bool(menu and menu.get('unified') and not (crysknife or dunechest or jerboa))
+        uses_menu=not compact_menus and ('dunemenus' in wanted or bool(menu and menu.get('unified') and not (crysknife or dunechest or jerboa)))
         if menu and menu.get('unified') and not (crysknife or dunechest or jerboa) and 'dunerealmsgui' not in wanted:
             raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
         if not (pillager or crysknife or navigator or dunechest or raw_spice or jerboa) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
+        if compact_menus:
+            expected_root = Path('/opt/dunerealms/lobby') if sid == 'lobby' else Path('/opt/dunerealms/servers') / sid
+            if (sid not in DUNECHEST_PLANETS | {'lobby'} or root != expected_root or unit != f'dune-{sid}.service'
+                    or wanted != {'dunemenus'} or selected_prerequisites):
+                raise ValueError('Compact menus may only replace DuneMenus on a reviewed server')
         if jerboa and (sid != 'arrakis' or root != ARRAKIS_ROOT or unit != 'dune-arrakis.service'
                 or wanted != {'duneterrain'} or selected_prerequisites):
             raise ValueError('Jerboa rollout may only replace Terrain on Arrakis')
@@ -325,6 +335,17 @@ def plan(artifacts, inventory, expected_source):
             replaced={entry['filename'] for entry in previous}
             retained=[{'filename':path.name,'sha256':digest(path),'metadata':metadata(path)}
                       for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
+        if compact_menus:
+            from plugin_compact_menus import BASELINE_SHA256, verify_jar
+            installed = existing_paths.get('dunemenus')
+            if installed is None or digest(installed) not in {BASELINE_SHA256, chosen[0]['sha256']}:
+                raise ValueError('Compact menus require the reviewed installed DuneMenus')
+            if not {'dunerealmsgui', 'jarvistranslator', 'mcgui'}.issubset(existing_paths):
+                raise ValueError('Compact menus require the retained GUI, JARVIS and MCGUI runtimes')
+            verify_jar(chosen[0]['source'])
+            replaced = {entry['filename'] for entry in previous}
+            retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
+                        for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
         if jerboa:
             from plugin_arrakis_jerboa import BASELINE_SHA256, verify_terrain
             installed = existing_paths.get('duneterrain')
