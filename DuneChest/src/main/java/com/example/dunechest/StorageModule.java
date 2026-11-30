@@ -17,6 +17,8 @@ import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -123,6 +125,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             case ENDER_CHEST -> { if (!canUse(pl, p)) say(pl, "This Ender Chest is private."); else tuneMenu(pl, key); }
             case SPEED_HOPPER -> openFilter(pl, key, p);
             case AUTO_CRAFTER -> openRecipe(pl, key, p);
+            case BEACON -> beaconMenu(pl, key);
         }
     }
     @EventHandler public void interact(PlayerInteractEvent e) {
@@ -148,6 +151,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             }
             case SPEED_HOPPER -> { if (sneak && empty) { e.setCancelled(true); openFilter(pl, key, p); } }
             case AUTO_CRAFTER -> { if (sneak && !empty) return; e.setCancelled(true); openRecipe(pl, key, p); }
+            case BEACON -> { if (sneak && !empty) return; e.setCancelled(true); beaconMenu(pl, key); }
         }
     }
     private String describe(int[] c) { return DyeColor.values()[c[0]].name() + " / " + DyeColor.values()[c[1]].name() + " / " + DyeColor.values()[c[2]].name(); }
@@ -289,6 +293,8 @@ public final class StorageModule implements Listener, CommandExecutor {
             switch (p.kind) {
                 case SPEED_HOPPER -> { if (b.getType() != Material.HOPPER) { remove(en.getKey()); continue; } hopper(b, p); if (counter % 25 == 0) hopperDisplay(en.getKey(), b, p); }
                 case AUTO_CRAFTER -> { if (b.getType() != Material.CRAFTING_TABLE) { remove(en.getKey()); continue; } if (counter % 10 == 0) crafter(b, p); }
+                case BEACON -> { if (b.getType() != Material.SEA_LANTERN) { remove(en.getKey()); continue; }
+                    if (counter % 80 == 0) beaconPulse(b, p); if (counter % 25 == 0) beaconDisplay(en.getKey(), b); }
                 case ENDER_CHEST -> { if (b.getType() != Material.ENDER_CHEST && b.getType() != Material.BARREL) { remove(en.getKey()); continue; } if (counter % 25 == 0) displays(en.getKey(), b, p); }
             }
         }
@@ -388,6 +394,93 @@ public final class StorageModule implements Listener, CommandExecutor {
         dst.addItem(result); data.dirty = true;
     }
 
+
+    // ---------- Dune Beacon: vanilla beacon rules without the beam or the sky requirement ----------
+    private static final Set<Material> PAYMENT = Set.of(Material.IRON_INGOT, Material.GOLD_INGOT, Material.EMERALD, Material.DIAMOND, Material.NETHERITE_INGOT);
+    private static PotionEffectType effect(String name) {
+        return switch (name) { case "SPEED" -> PotionEffectType.SPEED; case "HASTE" -> PotionEffectType.HASTE; case "RESISTANCE" -> PotionEffectType.RESISTANCE;
+            case "JUMP_BOOST" -> PotionEffectType.JUMP_BOOST; case "STRENGTH" -> PotionEffectType.STRENGTH; case "REGENERATION" -> PotionEffectType.REGENERATION; default -> null; };
+    }
+    private static String pretty(String name) { String n = name.toLowerCase(Locale.ROOT).replace('_', ' '); return Character.toUpperCase(n.charAt(0)) + n.substring(1); }
+    private static Material effectIcon(String name) {
+        return switch (name) { case "SPEED" -> Material.SUGAR; case "HASTE" -> Material.GOLDEN_PICKAXE; case "RESISTANCE" -> Material.IRON_CHESTPLATE;
+            case "JUMP_BOOST" -> Material.RABBIT_FOOT; case "STRENGTH" -> Material.BLAZE_POWDER; default -> Material.GOLDEN_APPLE; };
+    }
+    /** Pyramid level 0-4 from the layers of beacon base blocks below, exactly like vanilla. */
+    private int beaconLevel(Block b) {
+        int level = 0;
+        for (int layer = 1; layer <= 4; layer++) {
+            int y = b.getY() - layer; if (y < b.getWorld().getMinHeight()) break;
+            boolean full = true;
+            for (int x = -layer; x <= layer && full; x++) for (int z = -layer; z <= layer; z++)
+                if (!Tag.BEACON_BASE_BLOCKS.isTagged(b.getWorld().getBlockAt(b.getX() + x, y, b.getZ() + z).getType())) { full = false; break; }
+            if (!full) break; level = layer;
+        }
+        return level;
+    }
+    private void beaconPulse(Block b, StorageData.Placed p) {
+        if (p.primary == null) return;
+        int level = beaconLevel(b); if (!BeaconRules.validChoice(level, p.primary, p.secondary)) return;
+        int range = BeaconRules.range(level), dur = BeaconRules.durationTicks(level) + 80;
+        var primary = effect(p.primary); if (primary == null) return;
+        int amp = BeaconRules.primaryAmplifier(level, p.primary, p.secondary); boolean regen = BeaconRules.regeneration(level, p.primary, p.secondary);
+        double cx = b.getX() + 0.5, cz = b.getZ() + 0.5;
+        for (Player pl : b.getWorld().getPlayers()) {
+            Location l = pl.getLocation(); if (Math.abs(l.getX() - cx) > range + 0.5 || Math.abs(l.getZ() - cz) > range + 0.5) continue;
+            pl.addPotionEffect(new PotionEffect(primary, dur, amp, true, true, true));
+            if (regen) pl.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, dur, 0, true, true, true));
+        }
+    }
+    private void beaconDisplay(String key, Block b) {
+        String sig = "beacon"; var ids = displays.get(key);
+        if (sig.equals(signatures.get(key)) && ids != null && ids.stream().allMatch(id -> { Entity en = Bukkit.getEntity(id); return en != null && en.isValid(); })) return;
+        if (ids != null) ids.forEach(this::kill);
+        var body = b.getWorld().spawn(b.getLocation().add(0.5, 0.5, 0.5), ItemDisplay.class, id -> {
+            id.setItemStack(items.create(StorageItems.BEACON, 1)); id.setPersistent(false); id.setBrightness(new Display.Brightness(15, 15)); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.002f, 1.002f, 1.002f), new AxisAngle4f()));
+        });
+        displays.put(key, new ArrayList<>(List.of(body.getUniqueId()))); signatures.put(key, sig);
+    }
+    private String payText() { return "Costs 1 iron ingot, gold ingot, emerald, diamond or netherite ingot"; }
+
+    private void beaconMenu(Player pl, String key) {
+        var p = data.blocks.get(key); if (p == null || p.kind != StorageData.Kind.BEACON) return;
+        Block b = locate(key, p).getBlock(); int level = beaconLevel(b);
+        Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
+        String now = p.primary == null ? "No effect set" : pretty(p.primary) + (p.secondary == null ? "" : " + " + (p.secondary.equals(p.primary) ? "power II" : pretty(p.secondary)));
+        model.setItem(4, legacyIcon(Material.SEA_LANTERN, "Dune Beacon", level == 0 ? "No pyramid below - build iron, gold, emerald, diamond or netherite blocks" : "Level " + level + " - range " + BeaconRules.range(level) + " blocks", now));
+        var options = BeaconRules.primaries(level); int slot = 10;
+        for (String name : options) { final String choice = name; int sl = slot++;
+            model.setItem(sl, legacyIcon(effectIcon(name), pretty(name), level >= 4 ? "Choose, then pick a secondary" : "Click to set", level >= 4 ? "" : payText()));
+            actions.put(sl, () -> { if (level >= 4) beaconSecondary(pl, key, choice, level); else beaconConfirm(pl, key, choice, null); });
+        }
+        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Dune Beacon", model, actions);
+    }
+    private void beaconSecondary(Player pl, String key, String primary, int level) {
+        Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
+        model.setItem(4, legacyIcon(effectIcon(primary), pretty(primary), "Pick the secondary effect", payText()));
+        int slot = 10;
+        for (String sec : BeaconRules.secondaries(level, primary)) { final String choice = sec; int sl = slot++;
+            model.setItem(sl, legacyIcon(effectIcon(sec), sec.equals(primary) ? pretty(primary) + " II" : pretty(sec), "Click to set"));
+            actions.put(sl, () -> beaconConfirm(pl, key, primary, choice)); }
+        model.setItem(slot, legacyIcon(Material.BARRIER, "No secondary", "Primary only"));
+        actions.put(slot, () -> beaconConfirm(pl, key, primary, null));
+        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Dune Beacon", model, actions);
+    }
+    private void beaconConfirm(Player pl, String key, String primary, String secondary) {
+        var p = data.blocks.get(key); if (p == null || p.kind != StorageData.Kind.BEACON) return;
+        int level = beaconLevel(locate(key, p).getBlock());
+        if (!BeaconRules.validChoice(level, primary, secondary)) { say(pl, "That effect is not available at this beacon's level."); return; }
+        if (pl.getGameMode() != GameMode.CREATIVE) {
+            ItemStack pay = null; for (ItemStack st : pl.getInventory().getContents()) if (st != null && PAYMENT.contains(st.getType()) && !st.hasItemMeta()) { pay = st; break; }
+            if (pay == null) { say(pl, payText() + "."); return; }
+            pay.setAmount(pay.getAmount() - 1);
+        }
+        p.primary = primary; p.secondary = secondary; data.dirty = true;
+        say(pl, "Beacon set: " + pretty(primary) + (secondary == null ? "" : " + " + (secondary.equals(primary) ? "power II" : pretty(secondary))) + ".");
+        beaconPulse(locate(key, p).getBlock(), p);
+    }
+
     // ---------- display entities (pads on top, most common item on the front) ----------
     /** Custom-model overlay (scaled 1.01) over the vanilla hopper so Speed Hoppers look distinct; spout follows the hopper's facing. */
     private void hopperDisplay(String key, Block b, StorageData.Placed p) {
@@ -453,7 +546,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (a.length < 2 || !a[0].equalsIgnoreCase("give")) { s.sendMessage("/dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench> [amount]"); return true; }
         Player t = Bukkit.getPlayerExact(a[1]); if (t == null || a.length < 3) { s.sendMessage("Player offline or missing item."); return true; }
         ItemStack item = switch (a[2].toLowerCase(Locale.ROOT)) { case "ender" -> items.create(StorageItems.ENDER, 1); case "hopper1" -> items.create(StorageItems.HOPPER, 1);
-            case "hopper2" -> items.create(StorageItems.HOPPER, 2); case "hopper3" -> items.create(StorageItems.HOPPER, 3); case "crafter" -> items.create(StorageItems.CRAFTER, 1); case "wrench" -> items.create(StorageItems.WRENCH, 1); default -> null; };
+            case "hopper2" -> items.create(StorageItems.HOPPER, 2); case "hopper3" -> items.create(StorageItems.HOPPER, 3); case "crafter" -> items.create(StorageItems.CRAFTER, 1); case "wrench" -> items.create(StorageItems.WRENCH, 1); case "beacon" -> items.create(StorageItems.BEACON, 1); default -> null; };
         if (item == null) { s.sendMessage("Unknown item."); return true; }
         int n = 1; try { if (a.length > 3) n = Math.max(1, Math.min(64, Integer.parseInt(a[3]))); } catch (NumberFormatException ignored) { }
         item.setAmount(n); t.getInventory().addItem(item).values().forEach(r -> t.getWorld().dropItemNaturally(t.getLocation(), r)); s.sendMessage("Gave " + n + " " + a[2] + " to " + t.getName()); return true;
