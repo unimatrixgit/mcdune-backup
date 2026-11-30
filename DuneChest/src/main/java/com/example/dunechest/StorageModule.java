@@ -244,7 +244,10 @@ public final class StorageModule implements Listener, CommandExecutor {
         var top = e.getView().getTopInventory();
         if (top.getHolder() instanceof StorageData.FreqHolder) { data.dirty = true; return; }
         Menu m = menuOf(e.getView(), e.getWhoClicked()); if (m == null) return;
-        e.setCancelled(true);
+        // Clicks in the player's own inventory must stay free so an item can be picked up onto the cursor; only the moves that
+        // would push items into (or pull them out of) the template window are blocked.
+        boolean inTop = e.getRawSlot() >= 0 && e.getRawSlot() < top.getSize();
+        if (inTop || e.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY || e.getAction() == InventoryAction.COLLECT_TO_CURSOR) e.setCancelled(true);
         var p = data.blocks.get(m.blockKey); if (p == null || !(e.getWhoClicked() instanceof Player pl)) return;
         if (e.getRawSlot() < 0 || e.getRawSlot() >= top.getSize()) return;
         int slot = e.getRawSlot(); ItemStack cursor = e.getCursor();
