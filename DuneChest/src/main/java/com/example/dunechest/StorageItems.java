@@ -23,7 +23,7 @@ public final class StorageItems {
     }
 
     public ItemStack create(String id, int tierNumber) {
-        Material base = switch (id) { case ENDER -> Material.BARREL; case HOPPER -> Material.HOPPER; case WRENCH -> Material.BLAZE_ROD; default -> Material.CRAFTING_TABLE; };
+        Material base = switch (id) { case ENDER -> Material.BARREL; case HOPPER -> Material.HOPPER; case WRENCH -> Material.KNOWLEDGE_BOOK; default -> Material.CRAFTING_TABLE; };
         ItemStack item = new ItemStack(base); ItemMeta m = item.getItemMeta();
         var pdc = m.getPersistentDataContainer(); pdc.set(type, PersistentDataType.STRING, id);
         List<Component> lore = new ArrayList<>();
@@ -34,7 +34,7 @@ public final class StorageItems {
             case HOPPER -> { int t = Math.max(1, Math.min(3, tierNumber)); var tr = StorageRules.Tier.of(t); pdc.set(tier, PersistentDataType.INTEGER, t);
                 m.displayName(name("Speed Hopper Mk " + "I".repeat(t), t == 1 ? NamedTextColor.GOLD : t == 2 ? NamedTextColor.AQUA : NamedTextColor.LIGHT_PURPLE));
                 lore.add(gray(String.format(Locale.ROOT, "%.0f items/s (vanilla 2.5)", tr.itemsPerSecond()))); lore.add(gray("Sneak + empty hand: item filter.")); lore.add(gray("Or left-click with a Wrench.")); m.setItemModel(new NamespacedKey("dunerealms", "speed_hopper_" + t)); }
-            case WRENCH -> { m.displayName(name("Wrench", NamedTextColor.GOLD)); lore.add(gray("Left-click an Ender Chest, Speed Hopper or Auto Crafter")); lore.add(gray("to open its panel. Works on Bedrock too.")); m.setItemModel(new NamespacedKey("dunerealms", "wrench")); }
+            case WRENCH -> { m.displayName(name("Wrench", NamedTextColor.GOLD)); lore.add(gray("Left-click an Ender Chest, Speed Hopper or Auto Crafter")); lore.add(gray("to open its panel. Works on Bedrock too.")); m.setItemModel(new NamespacedKey("dunerealms", "wrench")); m.setMaxStackSize(1); }
             default -> { m.displayName(name("Auto Crafter", NamedTextColor.GREEN)); lore.add(gray("Crafts from the container above into the container below.")); lore.add(gray("Right-click to set the recipe.")); }
         }
         m.lore(lore); m.setEnchantmentGlintOverride(true);
