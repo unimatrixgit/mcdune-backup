@@ -220,6 +220,12 @@ public final class StorageModule implements Listener, CommandExecutor {
         inv.setItem(8, icon(Material.PAPER, "Click a slot with an item to set it", "Click with an empty cursor to clear"));
         pl.openInventory(inv);
     }
+    /** A workbench-type view may not report our holder, so recipe screens are also tracked per player. */
+    private final Map<UUID, Menu> recipeSessions = new HashMap<>();
+    private Menu menuOf(InventoryView view, HumanEntity who) {
+        if (view.getTopInventory().getHolder() instanceof Menu m) return m;
+        return view.getType() == InventoryType.WORKBENCH ? recipeSessions.get(who.getUniqueId()) : null;
+    }
     /** Vanilla crafting-table window: slot 0 is the result, slots 1-9 the 3x3 grid. */
     private static int gridSlot(int g) { return g + 1; }
     private void openRecipe(Player pl, String key, StorageData.Placed p) {
@@ -227,6 +233,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         Inventory inv = Bukkit.createInventory(h, InventoryType.WORKBENCH, Component.text("Auto Crafter Recipe")); h.inventory = inv;
         for (int g = 0; g < 9; g++) inv.setItem(gridSlot(g), p.recipe[g] == null ? null : p.recipe[g].clone());
         previewRecipe(inv, pl.getWorld()); pl.openInventory(inv);
+        if (pl.getOpenInventory().getType() == InventoryType.WORKBENCH) recipeSessions.put(pl.getUniqueId(), h);
     }
     private void previewRecipe(Inventory inv, World w) {
         ItemStack[] m = new ItemStack[9]; for (int g = 0; g < 9; g++) m[g] = inv.getItem(gridSlot(g));
@@ -236,10 +243,10 @@ public final class StorageModule implements Listener, CommandExecutor {
     @EventHandler public void click(InventoryClickEvent e) {
         var top = e.getView().getTopInventory();
         if (top.getHolder() instanceof StorageData.FreqHolder) { data.dirty = true; return; }
-        if (!(top.getHolder() instanceof Menu m)) return;
+        Menu m = menuOf(e.getView(), e.getWhoClicked()); if (m == null) return;
         e.setCancelled(true);
         var p = data.blocks.get(m.blockKey); if (p == null || !(e.getWhoClicked() instanceof Player pl)) return;
-        if (e.getClickedInventory() != top) return;
+        if (e.getRawSlot() < 0 || e.getRawSlot() >= top.getSize()) return;
         int slot = e.getRawSlot(); ItemStack cursor = e.getCursor();
         switch (m.kind) {
             case "filter" -> {
@@ -252,11 +259,11 @@ public final class StorageModule implements Listener, CommandExecutor {
             default -> { }
         }
     }
-    @EventHandler public void drag(InventoryDragEvent e) { if (e.getView().getTopInventory().getHolder() instanceof Menu) e.setCancelled(true); }
+    @EventHandler public void drag(InventoryDragEvent e) { if (menuOf(e.getView(), e.getWhoClicked()) != null) e.setCancelled(true); }
     @EventHandler public void close(InventoryCloseEvent e) {
         var inv = e.getInventory();
         if (inv.getHolder() instanceof StorageData.FreqHolder) { data.dirty = true; signatures.clear(); return; }
-        if (!(inv.getHolder() instanceof Menu m)) return;
+        Menu m = menuOf(e.getView(), e.getPlayer()); if (m == null) return; recipeSessions.remove(e.getPlayer().getUniqueId());
         var p = data.blocks.get(m.blockKey); if (p == null) return;
         if (m.kind.equals("filter")) {
             p.filter = new ArrayList<>(); for (int i = 0; i < 5; i++) { var s = inv.getItem(i); if (s != null && !s.getType().isAir() && !p.filter.contains(s.getType())) p.filter.add(s.getType()); }
