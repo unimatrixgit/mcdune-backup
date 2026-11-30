@@ -248,7 +248,11 @@ public final class StorageModule implements Listener, CommandExecutor {
             default -> { }
         }
     }
-    @EventHandler public void drag(InventoryDragEvent e) { if (menuOf(e.getView(), e.getWhoClicked()) != null) e.setCancelled(true); }
+    @EventHandler public void drag(InventoryDragEvent e) {
+        if (menuOf(e.getView(), e.getWhoClicked()) == null) return;
+        int size = e.getView().getTopInventory().getSize();
+        if (e.getRawSlots().stream().anyMatch(sl -> sl < size)) e.setCancelled(true);   // dragging inside the player's own inventory stays free
+    }
     @EventHandler public void close(InventoryCloseEvent e) {
         var inv = e.getInventory();
         if (inv.getHolder() instanceof StorageData.FreqHolder) { data.dirty = true; signatures.clear(); return; }
