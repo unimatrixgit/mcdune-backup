@@ -100,6 +100,13 @@ public final class StorageModule implements Listener, CommandExecutor {
     @EventHandler(ignoreCancelled = true) public void explode(BlockExplodeEvent e) { e.blockList().removeIf(b -> data.at(b) != null); }
 
     // ---------- interaction ----------
+    /** The wrench is built on a knowledge book, which vanilla consumes on right-click. Never let any right-click use it up. */
+    @EventHandler(priority = EventPriority.LOWEST) public void wrenchNotConsumed(PlayerInteractEvent e) {
+        var a = e.getAction(); if (a != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK && a != org.bukkit.event.block.Action.RIGHT_CLICK_AIR) return;
+        ItemStack held = e.getItem(); if (held == null || !StorageItems.WRENCH.equals(items.typeOf(held))) return;
+        e.setUseItemInHand(Event.Result.DENY);
+    }
+
     /** Wrench: left-click a storage block to open its panel (works on Bedrock, and picks the exact block when several are adjacent). */
     @EventHandler(priority = EventPriority.HIGH) public void wrench(PlayerInteractEvent e) {
         if (e.getAction() != org.bukkit.event.block.Action.LEFT_CLICK_BLOCK || e.getClickedBlock() == null) return;
