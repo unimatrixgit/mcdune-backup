@@ -5,6 +5,8 @@ import java.util.*;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
 import org.junit.jupiter.api.Test;
 
 class StorageRulesTest {
@@ -80,6 +82,15 @@ class StorageRulesTest {
         @Override public boolean isSimilar(ItemStack other) {
             return other instanceof HopperStack hopper && tier == hopper.tier;
         }
+    }
+
+    @Test void recipeWindowAllowsCursorMovesButBlocksCrossInventoryActions() {
+        assertTrue(StorageRules.canUseRecipeCursor(ClickType.LEFT, InventoryAction.PICKUP_ALL));
+        assertTrue(StorageRules.canUseRecipeCursor(ClickType.RIGHT, InventoryAction.PICKUP_HALF));
+        assertTrue(StorageRules.canUseRecipeCursor(ClickType.RIGHT, InventoryAction.PLACE_ONE));
+        assertFalse(StorageRules.canUseRecipeCursor(ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY));
+        assertFalse(StorageRules.canUseRecipeCursor(ClickType.DOUBLE_CLICK, InventoryAction.COLLECT_TO_CURSOR));
+        assertFalse(StorageRules.canUseRecipeCursor(ClickType.NUMBER_KEY, InventoryAction.HOTBAR_SWAP));
     }
 
     @Test void mostCommonItemPicksBiggestTotal() {

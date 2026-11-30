@@ -255,6 +255,12 @@ public final class StorageModule implements Listener, CommandExecutor {
         var top = e.getView().getTopInventory();
         if (top.getHolder() instanceof StorageData.FreqHolder) { data.dirty = true; return; }
         if (!(top.getHolder() instanceof Menu m)) return;
+        int rawSlot = e.getRawSlot();
+        if (m.recipeBlock != null && rawSlot >= top.getSize()
+                && e.getClickedInventory() == e.getView().getBottomInventory()
+                && StorageRules.canUseRecipeCursor(e.getClick(), e.getAction())) {
+            return;
+        }
         e.setCancelled(true);
         var p = data.blocks.get(m.blockKey); if (p == null || !(e.getWhoClicked() instanceof Player pl)) return;
         if (e.getClickedInventory() != top) return;

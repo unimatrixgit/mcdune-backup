@@ -4,6 +4,8 @@ import java.util.*;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
 
 /** Pure rules for the custom storage blocks: hopper tiers, filters, ender-chest colour frequencies and pad geometry. */
 public final class StorageRules {
@@ -89,6 +91,16 @@ public final class StorageRules {
             actualGrid[gridSlot] = source[slot].asOne();
         }
         return consumption;
+    }
+
+    /** Only ordinary cursor moves below the preview may be handled by the server. */
+    static boolean canUseRecipeCursor(ClickType click, InventoryAction action) {
+        if (click != ClickType.LEFT && click != ClickType.RIGHT) return false;
+        return switch (action) {
+            case PICKUP_ALL, PICKUP_SOME, PICKUP_HALF, PICKUP_ONE,
+                 PLACE_ALL, PLACE_SOME, PLACE_ONE, SWAP_WITH_CURSOR -> true;
+            default -> false;
+        };
     }
 
     static final Set<String> BLOCKED_TARGETS = Set.of("BREWING", "CRAFTER", "JUKEBOX", "LECTERN", "COMPOSTER", "DECORATED_POT", "CHISELED_BOOKSHELF", "BEACON", "ENCHANTING", "ANVIL", "SMITHING");
