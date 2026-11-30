@@ -7,6 +7,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.*;
 import org.bukkit.block.*;
+import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.type.Barrel;
 import org.bukkit.command.*;
 import org.bukkit.entity.*;
@@ -34,6 +35,14 @@ public final class StorageModule implements Listener, CommandExecutor {
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final Map<String, List<UUID>> displays = new HashMap<>(); private final Map<String, String> signatures = new HashMap<>();
     private int counter;
+    private final Map<UUID, RecipeSession> recipeSessions = new HashMap<>();
+    private record RecipeSession(InventoryView view, Menu menu) {}
+
+    private Menu menuOf(InventoryView view) {
+        if (view.getTopInventory().getHolder() instanceof Menu menu) return menu;
+        RecipeSession session = recipeSessions.get(view.getPlayer().getUniqueId());
+        return session != null && session.view() == view ? session.menu() : null;
+    }
 
     /** Menu holder: kind is tune, filter or recipe; blockKey names the tracked block. */
     private static final class Menu implements InventoryHolder {
@@ -74,7 +83,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         String[] a = key.split(";"); World w = Bukkit.getWorld(a[0]); if (w == null) return null;
         return p.loc = new Location(w, Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
     }
-    private BlockFace front(Block b) { return b.getBlockData() instanceof Barrel bar ? bar.getFacing() : BlockFace.SOUTH; }
+    private BlockFace front(Block b) { return b.getBlockData() instanceof Directional facing ? facing.getFacing() : BlockFace.SOUTH; }
     private String freq(StorageData.Placed p) { return StorageRules.frequency(p.colors, p.priv ? p.owner : null); }
     private boolean canUse(Player pl, StorageData.Placed p) { return !p.priv || p.owner == null || p.owner.equals(pl.getUniqueId()) || pl.hasPermission("dune.admin"); }
 
@@ -85,6 +94,10 @@ public final class StorageModule implements Listener, CommandExecutor {
         Block b = e.getBlockPlaced();
         if (p.kind == StorageData.Kind.ENDER_CHEST && b.getBlockData() instanceof Barrel bar) {
             bar.setFacing(e.getPlayer().getFacing().getOppositeFace()); bar.setOpen(false); b.setBlockData(bar);
+        }
+        if (p.kind == StorageData.Kind.ENDER_CHEST && b.getBlockData() instanceof org.bukkit.block.data.type.EnderChest chest) {
+            chest.setFacing(e.getPlayer().getFacing().getOppositeFace());
+            b.setBlockData(chest);
         }
         data.blocks.put(StorageData.key(b), p); data.dirty = true;
     }
@@ -140,7 +153,10 @@ public final class StorageModule implements Listener, CommandExecutor {
         String key = StorageData.key(b);
         switch (p.kind) {
             case ENDER_CHEST -> {
-                if (sneak && !empty) return;
+                if (sneak && !empty) {
+                    e.setUseInteractedBlock(Event.Result.DENY);
+                    return;
+                }
                 e.setCancelled(true);
                 if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
                 if (isDye(hand.getType()) && e.getBlockFace() == BlockFace.UP && e.getInteractionPoint() != null) {
@@ -231,11 +247,15 @@ public final class StorageModule implements Listener, CommandExecutor {
     /** Vanilla crafting-table window: slot 0 is the result, slots 1-9 the 3x3 grid. */
     private static int gridSlot(int g) { return g + 1; }
     private void openRecipe(Player pl, String key, StorageData.Placed p) {
-        pl.openInventory(recipePreview(key, p, pl.getWorld()));
+        Menu holder = new Menu("recipe", key, p);
+        InventoryView view = pl.openInventory(recipePreview(holder, pl.getWorld()));
+        if (view != null && view.getType() == InventoryType.WORKBENCH) {
+            recipeSessions.put(pl.getUniqueId(), new RecipeSession(view, holder));
+        }
     }
 
-    private Inventory recipePreview(String key, StorageData.Placed placed, World world) {
-        var holder = new Menu("recipe", key, placed);
+    private Inventory recipePreview(Menu holder, World world) {
+        StorageData.Placed placed = holder.recipeBlock;
         Inventory preview = Bukkit.createInventory(holder, InventoryType.WORKBENCH, Component.text("Auto Crafter Recipe"));
         holder.inventory = preview;
         for (int g = 0; g < placed.recipe.length; g++) {
@@ -254,16 +274,17 @@ public final class StorageModule implements Listener, CommandExecutor {
     @EventHandler public void click(InventoryClickEvent e) {
         var top = e.getView().getTopInventory();
         if (top.getHolder() instanceof StorageData.FreqHolder) { data.dirty = true; return; }
-        if (!(top.getHolder() instanceof Menu m)) return;
+        Menu m = menuOf(e.getView());
+        if (m == null) return;
         int rawSlot = e.getRawSlot();
-        if (m.recipeBlock != null && rawSlot >= top.getSize()
-                && e.getClickedInventory() == e.getView().getBottomInventory()
+        if (rawSlot >= top.getSize()
+                && e.getClickedInventory() != null
                 && StorageRules.canUseRecipeCursor(e.getClick(), e.getAction())) {
             return;
         }
         e.setCancelled(true);
         var p = data.blocks.get(m.blockKey); if (p == null || !(e.getWhoClicked() instanceof Player pl)) return;
-        if (e.getClickedInventory() != top) return;
+        if (rawSlot < 0 || rawSlot >= top.getSize()) return;
         int slot = e.getRawSlot(); ItemStack cursor = e.getCursor();
         switch (m.kind) {
             case "filter" -> {
@@ -277,11 +298,18 @@ public final class StorageModule implements Listener, CommandExecutor {
             default -> { }
         }
     }
-    @EventHandler public void drag(InventoryDragEvent e) { if (e.getView().getTopInventory().getHolder() instanceof Menu) e.setCancelled(true); }
+    @EventHandler public void drag(InventoryDragEvent e) {
+        if (menuOf(e.getView()) == null) return;
+        int size = e.getView().getTopInventory().getSize();
+        if (e.getRawSlots().stream().anyMatch(slot -> slot < size)) e.setCancelled(true);
+    }
     @EventHandler public void close(InventoryCloseEvent e) {
         var inv = e.getInventory();
         if (inv.getHolder() instanceof StorageData.FreqHolder) { data.dirty = true; signatures.clear(); return; }
-        if (!(inv.getHolder() instanceof Menu m)) return;
+        Menu m = menuOf(e.getView());
+        if (m == null) return;
+        recipeSessions.computeIfPresent(e.getPlayer().getUniqueId(),
+                (id, session) -> session.view() == e.getView() ? null : session);
         var p = data.blocks.get(m.blockKey);
         if (m.recipeBlock != null) {
             saveRecipeAndClearPreview(inv, m.recipeBlock == p ? p : null);
@@ -328,7 +356,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             switch (p.kind) {
                 case SPEED_HOPPER -> { if (b.getType() != Material.HOPPER) { remove(en.getKey()); continue; } hopper(b, p); if (counter % 25 == 0) hopperDisplay(en.getKey(), b, p); }
                 case AUTO_CRAFTER -> { if (b.getType() != Material.CRAFTING_TABLE) { remove(en.getKey()); continue; } if (counter % 10 == 0) crafter(b, p); }
-                case ENDER_CHEST -> { if (b.getType() != Material.BARREL) { remove(en.getKey()); continue; } if (counter % 25 == 0) displays(en.getKey(), b, p); }
+                case ENDER_CHEST -> { if (b.getType() != Material.BARREL && b.getType() != Material.ENDER_CHEST) { remove(en.getKey()); continue; } if (counter % 25 == 0) displays(en.getKey(), b, p); }
             }
         }
         if (counter % 300 == 0 && data.dirty) data.save();
@@ -436,6 +464,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
 
     private void displays(String key, Block b, StorageData.Placed p) {
+        boolean barrel = b.getType() == Material.BARREL;
         BlockFace f = front(b); Material common = StorageRules.mostCommon(Arrays.asList(data.inventory(freq(p)).getContents()));
         String sig = f + "|" + StorageRules.colorsToString(p.colors) + "|" + common;
         var ids = displays.get(key);
@@ -445,24 +474,34 @@ public final class StorageModule implements Listener, CommandExecutor {
         Location centre = b.getLocation().add(0.5, 0.5, 0.5);
         centre.setYaw(switch (f) { case WEST -> 90f; case NORTH -> 180f; case EAST -> -90f; default -> 0f; });
         var body = w.spawn(centre, ItemDisplay.class, id -> {
-            id.setItemStack(items.create(StorageItems.ENDER, 1)); id.setPersistent(false); id.setBrightness(new Display.Brightness(15, 15)); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            ItemStack shell = items.create(StorageItems.ENDER, 1);
+            if (barrel) {
+                ItemMeta meta = shell.getItemMeta();
+                meta.setItemModel(new NamespacedKey("dunerealms", "ender_chest_barrel_display"));
+                shell.setItemMeta(meta);
+            }
+            id.setItemStack(shell); id.setPersistent(false); id.setBrightness(new Display.Brightness(15, 15)); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.01f, 1.01f, 1.01f), new AxisAngle4f()));
         });
         made.add(body.getUniqueId());
         for (int i = 0; i < 3; i++) {
             double[] c = StorageRules.padCentre(f, i); final int idx = i;
+            float width = barrel ? 0.27f : 0.20f;
+            float padY = barrel ? 1.012f : 0.879f;
             var d = w.spawn(b.getLocation(), BlockDisplay.class, bd -> {
                 bd.setBlock(wool(p.colors[idx]).createBlockData()); bd.setPersistent(false); bd.setBrightness(new Display.Brightness(15, 15));
-                bd.setTransformation(new Transformation(new Vector3f((float) (c[0] - 0.135), 1.012f, (float) (c[1] - 0.135)), new AxisAngle4f(), new Vector3f(0.27f, 0.05f, 0.27f), new AxisAngle4f()));
+                bd.setTransformation(new Transformation(new Vector3f((float) (c[0] - width / 2), padY, (float) (c[1] - width / 2)),
+                        new AxisAngle4f(), new Vector3f(width, barrel ? 0.05f : 0.035f, width), new AxisAngle4f()));
             });
             made.add(d.getUniqueId());
         }
         if (common != null) {
-            Location at = b.getLocation().add(0.5 + f.getModX() * 0.52, 0.55, 0.5 + f.getModZ() * 0.52);
+            double depth = barrel ? 0.52 : 0.45;
+            Location at = b.getLocation().add(0.5 + f.getModX() * depth, barrel ? 0.55 : 0.30, 0.5 + f.getModZ() * depth);
             at.setYaw(switch (f) { case WEST -> 90f; case NORTH -> 180f; case EAST -> -90f; default -> 0f; });
             var d = w.spawn(at, ItemDisplay.class, id -> {
                 id.setItemStack(new ItemStack(common)); id.setPersistent(false); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.45f, 0.45f, 0.45f), new AxisAngle4f()));
+                id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(barrel ? 0.45f : 0.32f), new AxisAngle4f()));
             });
             made.add(d.getUniqueId());
         }

@@ -8,6 +8,8 @@ from plugin_resource_pack import read_zip
 PACK_BASELINE_SHA256 = '446c0b60fa6e6752ff5260bb22c9a76280b7b10ffa03c3cca4b08f4d9320105b'
 MODELS = ['ender_chest', *(f'speed_hopper_{tier}{facing}' for tier in range(1,4) for facing in ('','_side'))]
 ASSETS = {
+    'assets/dunerealms/items/ender_chest_barrel_display.json',
+    'assets/dunerealms/models/block/ender_chest_barrel_display.json',
     *(f'assets/dunerealms/{category}/{model}.json' for category in ('items','models/item','models/block') for model in MODELS),
     *(f'assets/dunerealms/textures/block/speed_hopper_{tier}.png' for tier in range(1,4)),
     *(f'assets/dunerealms/textures/block/ender_chest_{face}.png' for face in ('bottom','front','side','top')),

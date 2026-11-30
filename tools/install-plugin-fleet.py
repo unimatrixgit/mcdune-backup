@@ -277,7 +277,7 @@ def plan(artifacts, inventory, expected_source):
             installed=existing_paths.get('dunechest')
             approved_dunechest = {
                 chosen[0]['sha256'],
-                '49668bc342a4e15edec1a6e38e590378d2783d03c7af049b0b96bc92b210d9e9',
+                'bd80ff028e58b24e4ee023827d9fa6dca3ae857dc867a27caca5ef399544ec85',
             }
             if installed is not None and digest(installed) not in approved_dunechest:
                 raise ValueError('Existing DuneChest differs from the approved release or predecessor')

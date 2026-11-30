@@ -89,12 +89,16 @@ public final class DuneChestPaperValidation extends JavaPlugin implements Listen
 
     private void validateRecipePreview(StorageModule module, World world, Class<?> placedType,
                                        Object placed, ItemStack mk1, ItemStack mk2) throws ReflectiveOperationException {
-        Method open = module.getClass().getDeclaredMethod("recipePreview", String.class, placedType, World.class);
+        Class<?> holderType = Class.forName("com.example.dunechest.StorageModule$Menu",
+                true, module.getClass().getClassLoader());
+        var holder = holderType.getDeclaredConstructor(String.class, String.class, placedType);
+        holder.setAccessible(true);
+        Method open = module.getClass().getDeclaredMethod("recipePreview", holderType, World.class);
         open.setAccessible(true);
         Method close = module.getClass().getDeclaredMethod("saveRecipeAndClearPreview", Inventory.class, placedType);
         close.setAccessible(true);
 
-        Inventory preview = (Inventory) open.invoke(module, "validation", placed, world);
+        Inventory preview = (Inventory) open.invoke(module, holder.newInstance("recipe", "validation", placed), world);
         if (preview.getType() != InventoryType.WORKBENCH || preview.getSize() != 10 || preview.getHolder() == null
                 || !mk2.equals(preview.getItem(0)) || !mk1.equals(preview.getItem(5))) {
             throw new AssertionError("Recipe preview did not expose the expected workbench layout");
@@ -102,7 +106,7 @@ public final class DuneChestPaperValidation extends JavaPlugin implements Listen
         close.invoke(module, preview, placed);
         if (!preview.isEmpty()) throw new AssertionError("Recipe preview did not clear on normal close");
 
-        Inventory orphan = (Inventory) open.invoke(module, "validation", placed, world);
+        Inventory orphan = (Inventory) open.invoke(module, holder.newInstance("recipe", "validation", placed), world);
         close.invoke(module, orphan, null);
         if (!orphan.isEmpty()) throw new AssertionError("Orphaned recipe preview did not clear");
     }

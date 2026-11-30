@@ -63,7 +63,8 @@ tasks.processResources {
                 "assets/dunerealms/textures/item/$item.png")
         }
         exclude("assets/dunerealms/items/ender_chest.json", "assets/dunerealms/models/item/ender_chest.json",
-            "assets/dunerealms/models/block/ender_chest.json", "assets/dunerealms/textures/block/ender_chest_*.png")
+            "assets/dunerealms/models/block/ender_chest.json", "assets/dunerealms/models/block/ender_chest_barrel_display.json",
+            "assets/dunerealms/items/ender_chest_barrel_display.json", "assets/dunerealms/textures/block/ender_chest_*.png")
         for (tier in 1..3) {
             for (model in listOf("speed_hopper_$tier", "speed_hopper_${tier}_side")) {
                 exclude("assets/dunerealms/items/$model.json", "assets/dunerealms/models/item/$model.json",

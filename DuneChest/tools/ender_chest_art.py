@@ -69,14 +69,29 @@ def w(rel, obj):
     p = os.path.join(root, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w").write(json.dumps(obj, separators=(",", ":")))
 
+def face(tex, uv, cull=None):
+    f = {"texture": "#" + tex, "uv": uv}
+    if cull: f["cullface"] = cull
+    return f
+# Chest-shaped model (14x14x14 footprint like the vanilla ender chest it is drawn over): base, lid, brass latch.
 w("models/block/ender_chest.json", {
     "parent": "minecraft:block/block",
     "textures": {"particle": "dunerealms:block/ender_chest_side", "side": "dunerealms:block/ender_chest_side", "front": "dunerealms:block/ender_chest_front",
                  "top": "dunerealms:block/ender_chest_top", "bottom": "dunerealms:block/ender_chest_bottom"},
-    "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {
-        "down": {"texture": "#bottom", "cullface": "down"}, "up": {"texture": "#top", "cullface": "up"},
-        "north": {"texture": "#side", "cullface": "north"}, "south": {"texture": "#front", "cullface": "south"},
-        "west": {"texture": "#side", "cullface": "west"}, "east": {"texture": "#side", "cullface": "east"}}}]})
+    "elements": [
+        {"from": [1, 0, 1], "to": [15, 10, 15], "faces": {
+            "down": face("bottom", [1, 1, 15, 15]), "up": face("side", [1, 1, 15, 15]),
+            "north": face("side", [1, 6, 15, 16]), "south": face("front", [1, 6, 15, 16]),
+            "west": face("side", [1, 6, 15, 16]), "east": face("side", [1, 6, 15, 16])}},
+        {"from": [1, 10, 1], "to": [15, 14, 15], "faces": {
+            "up": face("top", [1, 1, 15, 15]), "down": face("side", [1, 1, 15, 15]),
+            "north": face("side", [1, 0, 15, 4]), "south": face("front", [1, 0, 15, 4]),
+            "west": face("side", [1, 0, 15, 4]), "east": face("side", [1, 0, 15, 4])}},
+        {"from": [7, 9, 15], "to": [9, 13, 16], "faces": {
+            "south": face("front", [7, 3, 8.5, 5]), "north": face("front", [7, 3, 8.5, 5]), "up": face("front", [7, 3, 8.5, 5]),
+            "down": face("front", [7, 3, 8.5, 5]), "west": face("front", [7, 3, 8.5, 5]), "east": face("front", [7, 3, 8.5, 5])}}]})
 w("models/item/ender_chest.json", {"parent": "dunerealms:block/ender_chest"})
 w("items/ender_chest.json", {"model": {"type": "minecraft:model", "model": "dunerealms:item/ender_chest"}})
+w("models/block/ender_chest_barrel_display.json", {'parent': 'minecraft:block/block', 'textures': {'particle': 'dunerealms:block/ender_chest_side', 'side': 'dunerealms:block/ender_chest_side', 'front': 'dunerealms:block/ender_chest_front', 'top': 'dunerealms:block/ender_chest_top', 'bottom': 'dunerealms:block/ender_chest_bottom'}, 'elements': [{'from': [0, 0, 0], 'to': [16, 16, 16], 'faces': {'down': {'texture': '#bottom', 'cullface': 'down'}, 'up': {'texture': '#top', 'cullface': 'up'}, 'north': {'texture': '#side', 'cullface': 'north'}, 'south': {'texture': '#front', 'cullface': 'south'}, 'west': {'texture': '#side', 'cullface': 'west'}, 'east': {'texture': '#side', 'cullface': 'east'}}}]})
+w("items/ender_chest_barrel_display.json", {"model": {"type": "minecraft:model", "model": "dunerealms:block/ender_chest_barrel_display"}})
 print("wrote ender chest art to", root)
