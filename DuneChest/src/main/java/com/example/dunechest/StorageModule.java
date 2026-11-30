@@ -220,19 +220,17 @@ public final class StorageModule implements Listener, CommandExecutor {
         inv.setItem(8, icon(Material.PAPER, "Click a slot with an item to set it", "Click with an empty cursor to clear"));
         pl.openInventory(inv);
     }
-    private static int gridSlot(int g) { return (g / 3) * 9 + (g % 3) + 1; }
+    /** Vanilla crafting-table window: slot 0 is the result, slots 1-9 the 3x3 grid. */
+    private static int gridSlot(int g) { return g + 1; }
     private void openRecipe(Player pl, String key, StorageData.Placed p) {
-        Inventory inv = menu("recipe", key, 27, "Auto Crafter Recipe");
-        ItemStack filler = icon(Material.GRAY_STAINED_GLASS_PANE, " ");
-        for (int i = 0; i < 27; i++) inv.setItem(i, filler);
+        var h = new Menu("recipe", key);
+        Inventory inv = Bukkit.createInventory(h, InventoryType.WORKBENCH, Component.text("Auto Crafter Recipe")); h.inventory = inv;
         for (int g = 0; g < 9; g++) inv.setItem(gridSlot(g), p.recipe[g] == null ? null : p.recipe[g].clone());
-        inv.setItem(13, icon(Material.ARROW, "Makes"));
-        inv.setItem(22, icon(Material.PAPER, "Set the recipe", "Put an item on your cursor and click a grid slot.", "Click a slot with an empty cursor to clear it.", "Closing this screen saves the recipe."));
         previewRecipe(inv, pl.getWorld()); pl.openInventory(inv);
     }
     private void previewRecipe(Inventory inv, World w) {
         ItemStack[] m = new ItemStack[9]; for (int g = 0; g < 9; g++) m[g] = inv.getItem(gridSlot(g));
-        Recipe r = Bukkit.getCraftingRecipe(m, w); inv.setItem(14, r == null ? icon(Material.BARRIER, "No recipe") : r.getResult());
+        Recipe r = Bukkit.getCraftingRecipe(m, w); inv.setItem(0, r == null ? null : r.getResult());
     }
 
     @EventHandler public void click(InventoryClickEvent e) {
@@ -266,6 +264,8 @@ public final class StorageModule implements Listener, CommandExecutor {
         } else if (m.kind.equals("recipe")) {
             for (int g = 0; g < 9; g++) { var s = inv.getItem(gridSlot(g)); p.recipe[g] = s == null || s.getType().isAir() ? null : s.asOne(); }
             data.dirty = true;
+            // The grid only holds template copies: clear it so the vanilla window cannot hand them back to the player.
+            for (int i = 0; i < 10; i++) inv.setItem(i, null);
         }
     }
 
