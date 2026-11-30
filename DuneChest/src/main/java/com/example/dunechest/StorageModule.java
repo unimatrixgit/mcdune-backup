@@ -243,7 +243,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
 
     private void openFilter(Player pl, String key, StorageData.Placed p) {
-        Inventory inv = menu("filter", key, 9, "Hopper Filter");
+        Inventory inv = menu("filter", key, 9, StorageItems.hopperName(p.tier));
         for (int i = 0; i < 5 && i < p.filter.size(); i++) inv.setItem(i, new ItemStack(p.filter.get(i)));
         inv.setItem(6, icon(p.whitelist ? Material.LIME_DYE : Material.RED_DYE, p.whitelist ? "Whitelist" : "Blacklist", "Click to switch", "Empty filter accepts everything."));
         inv.setItem(8, icon(Material.PAPER, "Click a slot with an item to set it", "Click with an empty cursor to clear"));
@@ -261,7 +261,7 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     private Inventory recipePreview(Menu holder, World world) {
         StorageData.Placed placed = holder.recipeBlock;
-        Inventory preview = Bukkit.createInventory(holder, InventoryType.WORKBENCH, Component.text("Auto Crafter Recipe"));
+        Inventory preview = Bukkit.createInventory(holder, InventoryType.WORKBENCH, Component.text(StorageItems.REPLICATOR_NAME));
         holder.inventory = preview;
         for (int g = 0; g < placed.recipe.length; g++) {
             ItemStack item = placed.recipe[g];
@@ -437,7 +437,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         Recipe r = Bukkit.getCraftingRecipe(p.recipe.clone(), b.getWorld()); if (r == null) return;
         ItemStack[] ingredients = src.getStorageContents();
         ItemStack[] actualGrid = new ItemStack[p.recipe.length];
-        int[] consumption = StorageRules.matchIngredients(p.recipe, ingredients, actualGrid);
+        int[] consumption = StorageRules.matchIngredients(p.recipe, ingredients, actualGrid, items::matchesCraftingIngredient);
         if (consumption == null) return;
         Recipe actual = Bukkit.getCraftingRecipe(actualGrid, b.getWorld());
         if (!(r instanceof Keyed expected) || !(actual instanceof Keyed matched)
@@ -514,13 +514,13 @@ public final class StorageModule implements Listener, CommandExecutor {
         int level = beaconLevel(b);
         Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
         String now = p.primary == null ? "No effect set" : pretty(p.primary) + (p.secondary == null ? "" : " + " + (p.secondary.equals(p.primary) ? "power II" : pretty(p.secondary)));
-        model.setItem(4, legacyIcon(Material.SEA_LANTERN, "Dune Beacon", level == 0 ? "No pyramid below - build iron, gold, emerald, diamond or netherite blocks" : "Level " + level + " - range " + BeaconRules.range(level) + " blocks", now));
+        model.setItem(4, legacyIcon(Material.SEA_LANTERN, StorageItems.POWERCORE_NAME, level == 0 ? "No pyramid below - build iron, gold, emerald, diamond or netherite blocks" : "Level " + level + " - range " + BeaconRules.range(level) + " blocks", now));
         var options = BeaconRules.primaries(level); int slot = 10;
         for (String name : options) { final String choice = name; int sl = slot++;
             model.setItem(sl, legacyIcon(effectIcon(name), pretty(name), level >= 4 ? "Choose, then pick a secondary" : "Click to set", level >= 4 ? "" : payText()));
             actions.put(sl, () -> { if (level >= 4) beaconSecondary(pl, key, p, choice); else beaconConfirm(pl, key, p, choice, null); });
         }
-        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Dune Beacon", model, actions);
+        com.example.dunegui.NativeMenus.inventory(plugin, pl, StorageItems.POWERCORE_NAME, model, actions);
     }
     private void beaconSecondary(Player pl, String key, StorageData.Placed expected, String primary) {
         Block block = currentBeacon(pl, key, expected);
@@ -535,7 +535,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             actions.put(sl, () -> beaconConfirm(pl, key, expected, primary, choice)); }
         model.setItem(slot, legacyIcon(Material.BARRIER, "No secondary", "Primary only"));
         actions.put(slot, () -> beaconConfirm(pl, key, expected, primary, null));
-        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Dune Beacon", model, actions);
+        com.example.dunegui.NativeMenus.inventory(plugin, pl, StorageItems.POWERCORE_NAME, model, actions);
     }
     private static boolean beaconPayment(ItemStack item) {
         if (item == null || item.isEmpty() || !PAYMENT.contains(item.getType())) return false;
@@ -574,7 +574,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             inventory.setItem(paymentSlot, payment.getAmount() == 1 ? null : payment.asQuantity(payment.getAmount() - 1));
         }
         p.primary = primary; p.secondary = secondary; data.dirty = true;
-        say(pl, "Beacon set: " + pretty(primary) + (secondary == null ? "" : " + " + (secondary.equals(primary) ? "power II" : pretty(secondary))) + ".");
+        say(pl, StorageItems.POWERCORE_NAME + " set: " + pretty(primary) + (secondary == null ? "" : " + " + (secondary.equals(primary) ? "power II" : pretty(secondary))) + ".");
         beaconPulse(block, p);
     }
 
@@ -644,13 +644,13 @@ public final class StorageModule implements Listener, CommandExecutor {
     /** Click-free way in for clients that cannot sneak-click: opens the settings of the storage block being looked at (within 5 blocks). */
     private void settingsAtCrosshair(Player pl) {
         Block b = pl.getTargetBlockExact(5); var p = b == null ? null : data.at(b);
-        if (p == null) { say(pl, "Look at an Ender Chest or Speed Hopper (within 5 blocks), or left-click it with a Wrench."); return; }
+        if (p == null) { say(pl, "Look at a DuneChest device within 5 blocks, or left-click it with a Wrench."); return; }
         panel(pl, b, p);
     }
     // ---------- /dunechest give ----------
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
         if (a.length >= 1 && a[0].equalsIgnoreCase("panel") && s instanceof Player pl) { settingsAtCrosshair(pl); return true; }
-        if (!s.hasPermission("dune.admin")) { s.sendMessage("Look at an Ender Chest or Speed Hopper and use a Wrench or /dunechest panel."); return true; }
+        if (!s.hasPermission("dune.admin")) { s.sendMessage("Look at a DuneChest device and use a Wrench or /dunechest panel."); return true; }
         if (a.length < 2 || !a[0].equalsIgnoreCase("give")) { s.sendMessage("/dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon> [amount]"); return true; }
         Player t = Bukkit.getPlayerExact(a[1]); if (t == null || a.length < 3) { s.sendMessage("Player offline or missing item."); return true; }
         ItemStack item = switch (a[2].toLowerCase(Locale.ROOT)) { case "ender" -> items.create(StorageItems.ENDER, 1); case "hopper1" -> items.create(StorageItems.HOPPER, 1);

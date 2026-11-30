@@ -13,6 +13,13 @@ import org.bukkit.plugin.Plugin;
 /** The three custom items, their recipes, and how to recognise them. */
 public final class StorageItems {
     public static final String ENDER = "ender_chest", HOPPER = "speed_hopper", CRAFTER = "auto_crafter", WRENCH = "wrench", BEACON = "dune_beacon";
+    static final String POWERCORE_NAME = "Ixian Powercore MK XIV";
+    static final String REPLICATOR_NAME = "Ixian Replicator MK XIV";
+
+    static String hopperName(int tier) {
+        return "Ixian sorting devices MK " + (StorageRules.Tier.of(tier).ordinal() + 1);
+    }
+
     private final Plugin plugin; final NamespacedKey type, tier, colors, owner, priv, filter, whitelist, primary, secondary;
 
     StorageItems(Plugin plugin) {
@@ -33,13 +40,13 @@ public final class StorageItems {
                 lore.add(gray("Chests with the same three colours share one inventory."));
                 lore.add(gray("Right-click a dye on a pad, or use the colour menu.")); lore.add(gray("Right-click a diamond to make it private.")); lore.add(gray("Sneak + empty hand: colour menu.")); m.setItemModel(new NamespacedKey("dunerealms", "ender_chest")); }
             case HOPPER -> { int t = Math.max(1, Math.min(3, tierNumber)); var tr = StorageRules.Tier.of(t); pdc.set(tier, PersistentDataType.INTEGER, t);
-                m.displayName(name("Speed Hopper Mk " + "I".repeat(t), t == 1 ? NamedTextColor.GOLD : t == 2 ? NamedTextColor.AQUA : NamedTextColor.LIGHT_PURPLE));
+                m.displayName(name(hopperName(t), hopperColour(t)));
                 lore.add(gray(String.format(Locale.ROOT, "%.0f items/s (vanilla 2.5)", tr.itemsPerSecond()))); lore.add(gray("Sneak + empty hand: item filter.")); lore.add(gray("Or left-click with a Wrench.")); m.setItemModel(new NamespacedKey("dunerealms", "speed_hopper_" + t)); }
-            case BEACON -> { m.displayName(name("Dune Beacon", NamedTextColor.AQUA));
+            case BEACON -> { m.displayName(name(POWERCORE_NAME, NamedTextColor.AQUA));
                 lore.add(gray("Works like a vanilla beacon, but with no beam")); lore.add(gray("and no need for open sky.")); lore.add(gray("Right-click to choose its effects."));
                 m.setItemModel(new NamespacedKey("dunerealms", "dune_beacon")); }
-            case WRENCH -> { m.displayName(name("Wrench", NamedTextColor.GOLD)); lore.add(gray("Left-click an Ender Chest, Speed Hopper or Auto Crafter")); lore.add(gray("to open its panel. Works on Bedrock too.")); m.setItemModel(new NamespacedKey("dunerealms", "wrench")); m.setMaxStackSize(1); }
-            default -> { m.displayName(name("Auto Crafter", NamedTextColor.GREEN)); lore.add(gray("Crafts from the container above into the container below.")); lore.add(gray("Right-click to set the recipe.")); }
+            case WRENCH -> { m.displayName(name("Wrench", NamedTextColor.GOLD)); lore.add(gray("Left-click a DuneChest device to open its panel.")); lore.add(gray("Works on Bedrock too.")); m.setItemModel(new NamespacedKey("dunerealms", "wrench")); m.setMaxStackSize(1); }
+            default -> { m.displayName(name(REPLICATOR_NAME, NamedTextColor.GREEN)); lore.add(gray("Crafts from the container above into the container below.")); lore.add(gray("Right-click to set the recipe.")); }
         }
         m.lore(lore); m.setEnchantmentGlintOverride(true);
         item.setItemMeta(m); return item;
@@ -50,6 +57,41 @@ public final class StorageItems {
         ItemStack it = new ItemStack(Material.HOPPER); ItemMeta m = it.getItemMeta();
         m.setItemModel(new NamespacedKey("dunerealms", "speed_hopper_" + Math.max(1, Math.min(3, tierNumber)) + (side ? "_side" : "")));
         it.setItemMeta(m); return it;
+    }
+
+    private static NamedTextColor hopperColour(int tier) {
+        return tier == 1 ? NamedTextColor.GOLD : tier == 2 ? NamedTextColor.AQUA : NamedTextColor.LIGHT_PURPLE;
+    }
+
+    private static Component legacyHopperName(int tier) {
+        return name("Speed Hopper Mk " + "I".repeat(tier), hopperColour(tier));
+    }
+
+    private static ItemStack withDisplayName(ItemStack original, Component label) {
+        ItemStack copy = original.asOne();
+        ItemMeta meta = copy.getItemMeta();
+        meta.displayName(label);
+        copy.setItemMeta(meta);
+        return copy;
+    }
+
+    private static RecipeChoice.ExactChoice hopperChoice(ItemStack current, int tier) {
+        return new RecipeChoice.ExactChoice(current, withDisplayName(current, legacyHopperName(tier)));
+    }
+
+    boolean matchesCraftingIngredient(ItemStack template, ItemStack source) {
+        if (template.isSimilar(source)) return true;
+        if (template.getType() != Material.HOPPER || source.getType() != Material.HOPPER
+                || !HOPPER.equals(typeOf(template)) || !HOPPER.equals(typeOf(source))) return false;
+        int tier = tierOf(template);
+        if (tier < 1 || tier > 3 || tierOf(source) != tier) return false;
+        Component oldName = legacyHopperName(tier);
+        Component currentName = name(hopperName(tier), hopperColour(tier));
+        Component templateName = template.getItemMeta().displayName();
+        Component sourceName = source.getItemMeta().displayName();
+        boolean sameTierRename = oldName.equals(templateName) && currentName.equals(sourceName)
+                || currentName.equals(templateName) && oldName.equals(sourceName);
+        return sameTierRename && withDisplayName(template, sourceName).isSimilar(source);
     }
 
     private static Component name(String s, NamedTextColor c) { return Component.text(s, c).decoration(TextDecoration.ITALIC, false); }
@@ -93,8 +135,8 @@ public final class StorageItems {
         ItemStack ender = create(ENDER, 1), mk1 = create(HOPPER, 1), mk2 = create(HOPPER, 2), mk3 = create(HOPPER, 3), crafter = create(CRAFTER, 1);
         shaped("ender_chest", ender, new String[]{"OEO", "OBO", "OOO"}, 'O', Material.OBSIDIAN, 'E', Material.ENDER_EYE, 'B', Material.BARREL);
         shaped("speed_hopper_1", mk1, new String[]{"GRG", "RHR", "GRG"}, 'G', Material.GOLD_INGOT, 'R', Material.REDSTONE, 'H', Material.HOPPER);
-        shaped("speed_hopper_2", mk2, new String[]{"DRD", "RIR", "DRD"}, 'D', Material.DIAMOND, 'R', Material.REDSTONE_BLOCK, 'I', new RecipeChoice.ExactChoice(mk1));
-        shaped("speed_hopper_3", mk3, new String[]{"NRN", "RIR", "NRN"}, 'N', Material.NETHERITE_INGOT, 'R', Material.REDSTONE_BLOCK, 'I', new RecipeChoice.ExactChoice(mk2));
+        shaped("speed_hopper_2", mk2, new String[]{"DRD", "RIR", "DRD"}, 'D', Material.DIAMOND, 'R', Material.REDSTONE_BLOCK, 'I', hopperChoice(mk1, 1));
+        shaped("speed_hopper_3", mk3, new String[]{"NRN", "RIR", "NRN"}, 'N', Material.NETHERITE_INGOT, 'R', Material.REDSTONE_BLOCK, 'I', hopperChoice(mk2, 2));
         var bk = new NamespacedKey(plugin, "dune_beacon"); Bukkit.removeRecipe(bk);
         var br = new org.bukkit.inventory.ShapelessRecipe(bk, create(BEACON, 1)); br.addIngredient(Material.BEACON); br.addIngredient(Material.ENDER_EYE); Bukkit.addRecipe(br);
         shaped("wrench", create(WRENCH, 1), new String[]{"I I", " I ", " S "}, 'I', Material.IRON_INGOT, 'S', Material.STICK);

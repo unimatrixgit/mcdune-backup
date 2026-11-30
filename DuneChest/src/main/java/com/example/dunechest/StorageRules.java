@@ -1,6 +1,7 @@
 package com.example.dunechest;
 
 import java.util.*;
+import java.util.function.BiPredicate;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
@@ -75,7 +76,8 @@ public final class StorageRules {
     }
 
     /** Build a grid of real inputs and reserve their source slots without changing the inventory. */
-    static int[] matchIngredients(ItemStack[] template, ItemStack[] source, ItemStack[] actualGrid) {
+    static int[] matchIngredients(ItemStack[] template, ItemStack[] source, ItemStack[] actualGrid,
+                                  BiPredicate<ItemStack, ItemStack> matches) {
         int[] consumption = new int[source.length];
         for (int gridSlot = 0; gridSlot < template.length; gridSlot++) {
             ItemStack ingredient = template[gridSlot];
@@ -83,7 +85,7 @@ public final class StorageRules {
             int slot = 0;
             while (slot < source.length) {
                 ItemStack stack = source[slot];
-                if (stack != null && stack.getAmount() > consumption[slot] && ingredient.isSimilar(stack)) break;
+                if (stack != null && stack.getAmount() > consumption[slot] && matches.test(ingredient, stack)) break;
                 slot++;
             }
             if (slot == source.length) return null;

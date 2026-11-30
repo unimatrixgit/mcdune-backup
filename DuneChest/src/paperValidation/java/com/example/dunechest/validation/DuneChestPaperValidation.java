@@ -5,6 +5,9 @@ import com.example.dunechest.StorageModule;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -35,7 +38,7 @@ public final class DuneChestPaperValidation extends JavaPlugin implements Listen
         Bukkit.getScheduler().runTask(this, () -> {
             try {
                 validateCrafter();
-                getLogger().info("DUNECHEST_VALIDATION {\"ok\":true,\"cases\":6}");
+                getLogger().info("DUNECHEST_VALIDATION {\"ok\":true,\"cases\":7}");
             } catch (Exception | AssertionError failure) {
                 getLogger().log(java.util.logging.Level.SEVERE, "DUNECHEST_VALIDATION {\"ok\":false}", failure);
             } finally {
@@ -85,6 +88,18 @@ public final class DuneChestPaperValidation extends JavaPlugin implements Listen
             throw new AssertionError("Valid upgrade did not credit and debit the exact stacks");
         }
         validateRecipePreview(module, table.getWorld(), placedType, placed, mk1, mk2);
+
+        ItemStack legacy = mk1.clone();
+        var legacyMeta = legacy.getItemMeta();
+        legacyMeta.displayName(Component.text("Speed Hopper Mk I", NamedTextColor.GOLD)
+                .decoration(TextDecoration.ITALIC, false));
+        legacy.setItemMeta(legacyMeta);
+        load(input, legacy, 4, redstone);
+        output.clear();
+        craft.invoke(module, table, placed);
+        if (!output.containsAtLeast(mk2, 1) || !input.isEmpty()) {
+            throw new AssertionError("Renaming the hopper broke upgrades using the previous name");
+        }
     }
 
     private void validateRecipePreview(StorageModule module, World world, Class<?> placedType,

@@ -60,11 +60,11 @@ class StorageRulesTest {
         ItemStack mk2 = new HopperStack(2, 2);
         ItemStack vanilla = new HopperStack(0, 64);
 
-        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1}, new ItemStack[]{vanilla, mk2}, new ItemStack[1]));
-        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1, mk1}, new ItemStack[]{vanilla, mk1}, new ItemStack[2]));
+        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1}, new ItemStack[]{vanilla, mk2}, new ItemStack[1], ItemStack::isSimilar));
+        assertNull(StorageRules.matchIngredients(new ItemStack[]{mk1, mk1}, new ItemStack[]{vanilla, mk1}, new ItemStack[2], ItemStack::isSimilar));
         ItemStack[] actualGrid = new ItemStack[3];
         assertArrayEquals(new int[]{0, 0, 2}, StorageRules.matchIngredients(
-                new ItemStack[]{mk2, null, mk2}, new ItemStack[]{vanilla, mk1, mk2}, actualGrid));
+                new ItemStack[]{mk2, null, mk2}, new ItemStack[]{vanilla, mk1, mk2}, actualGrid, ItemStack::isSimilar));
         assertTrue(mk2.isSimilar(actualGrid[0]));
         assertNull(actualGrid[1]);
         assertEquals(1, actualGrid[2].getAmount());
