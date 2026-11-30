@@ -162,34 +162,48 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
     private static String colourName(int c) { String n = DyeColor.values()[StorageRules.wrap(c)].name().toLowerCase(Locale.ROOT).replace('_', ' '); return Character.toUpperCase(n.charAt(0)) + n.substring(1); }
 
+    private static ChatColor chat(int c) {
+        return switch (DyeColor.values()[StorageRules.wrap(c)]) {
+            case WHITE -> ChatColor.WHITE; case ORANGE -> ChatColor.GOLD; case MAGENTA -> ChatColor.LIGHT_PURPLE; case LIGHT_BLUE -> ChatColor.AQUA;
+            case YELLOW -> ChatColor.YELLOW; case LIME -> ChatColor.GREEN; case PINK -> ChatColor.LIGHT_PURPLE; case GRAY -> ChatColor.DARK_GRAY;
+            case LIGHT_GRAY -> ChatColor.GRAY; case CYAN -> ChatColor.DARK_AQUA; case PURPLE -> ChatColor.DARK_PURPLE; case BLUE -> ChatColor.BLUE;
+            case BROWN -> ChatColor.GOLD; case GREEN -> ChatColor.DARK_GREEN; case RED -> ChatColor.RED; case BLACK -> ChatColor.DARK_GRAY;
+        };
+    }
+    private String coloured(int[] c) { return chat(c[0]) + colourName(c[0]) + ChatColor.GRAY + " \u00b7 " + chat(c[1]) + colourName(c[1]) + ChatColor.GRAY + " \u00b7 " + chat(c[2]) + colourName(c[2]); }
+
     private void tuneMenu(Player pl, String key) {
         var p = data.blocks.get(key); if (p == null || p.kind != StorageData.Kind.ENDER_CHEST) return;
         if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
         Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
-        int[] slots = {11, 13, 15};
+        // Info line first, then the three pads, then the actions: the renderer lays tiles out in slot order.
+        model.setItem(4, legacyIcon(Material.ENDER_EYE, ChatColor.LIGHT_PURPLE + "Frequency", coloured(p.colors),
+                p.priv ? ChatColor.YELLOW + "Private" + ChatColor.GRAY + " \u00b7 only you can open it" : ChatColor.GREEN + "Shared" + ChatColor.GRAY + " \u00b7 every chest with these colours links"));
+        int[] slots = {10, 11, 12};
         for (int i = 0; i < 3; i++) { final int pad = i;
-            model.setItem(slots[i], legacyIcon(wool(p.colors[i]), "Pad " + (i + 1) + ": " + colourName(p.colors[i]), "Click to choose a colour"));
+            model.setItem(slots[i], legacyIcon(wool(p.colors[i]), ChatColor.GOLD + "Pad " + (i + 1), chat(p.colors[i]) + colourName(p.colors[i]), "Click to change"));
             actions.put(slots[i], () -> pickerMenu(pl, key, pad)); }
-        model.setItem(4, legacyIcon(Material.ENDER_EYE, "Frequency", describe(p.colors), p.priv ? "Private" : "Shared by everyone with this frequency"));
-        model.setItem(22, legacyIcon(Material.DIAMOND, p.priv ? "Private - click to share" : "Shared - click to make private", "Private chests only open for their owner"));
-        actions.put(22, () -> { var q = data.blocks.get(key); if (q == null) return; q.priv = !q.priv; q.owner = q.priv ? pl.getUniqueId() : null; changed(key, q); tuneMenu(pl, key); });
-        model.setItem(26, legacyIcon(Material.BARREL, "Open storage", "27 slots shared by this frequency"));
-        actions.put(26, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl, q)) pl.openInventory(data.inventory(freq(q))); });
+        model.setItem(14, legacyIcon(Material.DIAMOND, p.priv ? ChatColor.YELLOW + "Private" : ChatColor.GREEN + "Shared", p.priv ? "Click to share it" : "Click to make it private"));
+        actions.put(14, () -> { var q = data.blocks.get(key); if (q == null) return; q.priv = !q.priv; q.owner = q.priv ? pl.getUniqueId() : null; changed(key, q); tuneMenu(pl, key); });
+        model.setItem(15, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "27 slots shared by this frequency"));
+        actions.put(15, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl, q)) pl.openInventory(data.inventory(freq(q))); });
         com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest", model, actions);
     }
 
     private void pickerMenu(Player pl, String key, int pad) {
         var p = data.blocks.get(key); if (p == null || !canUse(pl, p)) return;
         Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
-        for (int c = 0; c < 16; c++) { final int colour = c; int slot = (c / 8) * 9 + (c % 8) + 1 + 0;
-            ItemStack icon = legacyIcon(dye(c), colourName(c) + (p.colors[pad] == c ? "  (current)" : ""), "Set pad " + (pad + 1) + " to " + colourName(c).toLowerCase(Locale.ROOT));
-            if (p.colors[pad] == c) { ItemMeta m = icon.getItemMeta(); m.setEnchantmentGlintOverride(true); icon.setItemMeta(m); }
+        model.setItem(4, legacyIcon(Material.ENDER_EYE, ChatColor.LIGHT_PURPLE + "Pad " + (pad + 1), "Now " + chat(p.colors[pad]) + colourName(p.colors[pad]), "Pick a colour below"));
+        for (int c = 0; c < 16; c++) { final int colour = c; int slot = 9 + c;
+            boolean cur = p.colors[pad] == c;
+            ItemStack icon = legacyIcon(dye(c), chat(c) + colourName(c) + (cur ? ChatColor.GREEN + " (current)" : ""), cur ? "Already set" : "Set pad " + (pad + 1) + " to this colour");
+            if (cur) { ItemMeta m = icon.getItemMeta(); m.setEnchantmentGlintOverride(true); icon.setItemMeta(m); }
             model.setItem(slot, icon);
             actions.put(slot, () -> { var q = data.blocks.get(key); if (q == null) return; q.colors[pad] = colour; changed(key, q); tuneMenu(pl, key); });
         }
-        model.setItem(22, legacyIcon(Material.ARROW, "Back"));
-        actions.put(22, () -> tuneMenu(pl, key));
-        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest - Pad " + (pad + 1), model, actions);
+        model.setItem(26, legacyIcon(Material.ARROW, ChatColor.GRAY + "Back"));
+        actions.put(26, () -> tuneMenu(pl, key));
+        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest \u00b7 Pad " + (pad + 1), model, actions);
     }
 
     private void openFilter(Player pl, String key, StorageData.Placed p) {
