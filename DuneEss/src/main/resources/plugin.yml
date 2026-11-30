@@ -7,6 +7,10 @@ softdepend: [floodgate, ViaVersion, DuneCore, DuneTerrain]
 prefix: DuneRealms Essentials
 description: DuneRealms Essentials - Dunemarks economy, Vault provider, spice sales, and Arrakduin travel
 commands:
+  storage:
+    description: Give custom storage items (Ender Chest, Speed Hopper, Auto Crafter)
+    usage: /storage give <player> <ender|hopper1|hopper2|hopper3|crafter> [amount]
+    permission: dune.admin
   dune:
     description: DuneRealms commands
     usage: /dune help
@@ -33,11 +37,16 @@ commands:
   essentials:
     description: Open DuneRealms Essentials
     permission: duneess.basics
+  rescue:
+    description: Emergency teleport and heal for 1,000 DM
+    usage: /rescue
   home:
-    description: Teleport to a saved home
+    description: Teleport to a saved home on your current world
+    usage: /home [world] [name]
     permission: duneess.basics
   sethome:
-    description: Save a named home
+    description: Save a named home on your current world
+    usage: /sethome [world] [name]
     permission: duneess.basics
   delhome:
     description: Remove a named home

@@ -76,6 +76,9 @@ public final class DuneEss extends JavaPlugin implements CommandExecutor, TabCom
     );
     private record HelpEntry(String command, String description, Material icon) {}
 
+    private com.example.duneess.storage.StorageModule storage;
+    public com.example.duneess.storage.StorageModule storage() { return storage; }
+
     @Override public void onEnable() {
         saveDefaultConfig();
         loadCoreSettings();
@@ -96,11 +99,15 @@ public final class DuneEss extends JavaPlugin implements CommandExecutor, TabCom
         exchangeMenu = new ExchangeMenu(this);
         exchangeMenu.register();
         DuneCommands.register(this);
+        storage = new com.example.duneess.storage.StorageModule(this);
+        storage.start();
+        Objects.requireNonNull(getCommand("storage")).setExecutor(storage);
         for (Player player : Bukkit.getOnlinePlayers()) economy.createPlayerAccount(player);
         getLogger().info("DuneRealms Essentials enabled as the Dunemarks Vault provider.");
     }
 
     @Override public void onDisable() {
+        if (storage != null) storage.stop();
         getServer().getServicesManager().unregister(Economy.class, economy);
     }
 
