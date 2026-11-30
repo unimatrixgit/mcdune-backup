@@ -30,9 +30,9 @@ jobs:
           set -euo pipefail
           gradle --no-daemon -p JarvisConnector test jar
           python3 tools/test_plugin_fleet_install.py -v
+          python3 tools/plugin_arrakis_raw_spice.py JarvisConnector/build/libs/jarvistranslator.jar
           mkdir raw-spice-artifacts
-          curl --fail --location --retry 2 https://www.dunerealms.com/git/api/v1/repos/unimatrix/plugins/actions/artifacts/8602/zip -o retained-navigator.zip
-          python3 tools/plugin_arrakis_raw_spice.py retained-navigator.zip JarvisConnector/build/libs/jarvistranslator.jar raw-spice-artifacts/jarvistranslator.jar
+          cp JarvisConnector/build/libs/jarvistranslator.jar raw-spice-artifacts/
           printf '%s\n' "$(git rev-parse HEAD)" > raw-spice-artifacts/SOURCE_COMMIT
           python3 tools/write-plugin-manifest.py raw-spice-artifacts "$GITHUB_SHA"
           cp tools/{install-plugin-fleet,plugin_arrakis_raw_spice,plugin_menu_pack,plugin_backend_abi,plugin_fleet_rollback,plugin_pack_properties,plugin_pillager_abi,reset-arrakis-terrain}.py raw-spice-artifacts/
