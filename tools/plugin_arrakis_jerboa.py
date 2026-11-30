@@ -6,7 +6,7 @@ import zipfile
 BASELINE_SHA256 = 'bad1022e2dab960808641fea15e3a6968d4aafeaaa46bedf4ee5c5e87bbd3534'
 BASELINE_PACK = '25ae69ae7198002ebff65b1eafbb454be7df235f51cdc46bb6233aa0b3ceec7a'
 RETAINED_TREE = '1ad55afb10d0876e584a9ca6530c622cb0364e724c6a8d3d6b25259b9ae43e78'
-DESCRIPTOR_SHA256 = '7c0d29f057b9053cd78cd479b9a4a33d43346733414dcaca3c52123f73f8e175'
+DESCRIPTOR_SHA256 = '6a065d36f5bf1857ab5b0ffa662fc8d7016fda556704479d7570a47a2c62aab1'
 JERBOA_CLASS = 'com/example/duneterrain/JerboaMobs.class'
 ASSETS = {
     *(f'assets/dunerealms/models/entity/jerboa{pose}.json' for pose in ('', '_curled', '_walk_left', '_walk_right')),
