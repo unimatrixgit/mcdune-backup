@@ -28,7 +28,7 @@
       }
     },
     "DunerealmsGUI": {
-      "version": "1.1.40-navigator1",
+      "version": "1.1.41-house1",
       "changedClasses": [
         "com/dunerealms/gui/DuneGUI$1.class",
         "com/dunerealms/gui/DuneGUI.class",
