@@ -1,4 +1,6 @@
-import importlib.util,unittest
+import importlib.util,unittest,tempfile,sys
+from unittest.mock import patch
+from types import SimpleNamespace
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('view',Path(__file__).with_name('lobby-arrakis-view-distance.py'));module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 class WorldViewDistance(unittest.TestCase):
@@ -17,4 +19,16 @@ class WorldViewDistance(unittest.TestCase):
   config=b'world-settings:\n  default:\n    view-distance: default\n    simulation-distance: default\n  other:\n    view-distance: 7\n'
   updated=module.pin_default(module.patch(config)[0],prior)
   self.assertIn(b'  default:\n    view-distance: 5\n    simulation-distance: default\n',updated);self.assertIn(b'  lobby_arrakis:\n    view-distance: 20\n',updated);self.assertIn(b'  other:\n    view-distance: 7\n',updated)
+ def test_stale_config_abort_restarts_without_overwriting_newer_files(self):
+  with tempfile.TemporaryDirectory() as name:
+   root=Path(name);(root/'lobby_base/dimensions/minecraft/lobby_arrakis').mkdir(parents=True)
+   before=b'world-settings:\n  default:\n    view-distance: default\n';(root/'spigot.yml').write_bytes(before);(root/'server.properties').write_bytes(b'view-distance=5\nsimulation-distance=3\n')
+   calls=[]
+   def control(*args):
+    calls.append(args)
+    if args[0]=='stop':(root/'server.properties').write_bytes(b'view-distance=5\nsimulation-distance=3\nmotd=newer\n')
+    return SimpleNamespace(returncode=0,stdout='inactive' if any(c[0]=='stop' for c in calls) else 'active')
+   with patch.object(module,'ROOT',root),patch.object(module,'RECEIPT_ROOT',root/'ops'),patch.object(module,'control',control),patch.object(sys,'argv',['helper','--apply']):
+    with self.assertRaisesRegex(RuntimeError,'no files written'):module.main()
+   self.assertEqual((root/'spigot.yml').read_bytes(),before);self.assertIn(b'motd=newer',(root/'server.properties').read_bytes());self.assertIn(('start',module.UNIT),calls)
 if __name__=='__main__':unittest.main()

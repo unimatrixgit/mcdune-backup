@@ -2,6 +2,7 @@
 import argparse,datetime,hashlib,json,os,re,stat,subprocess,tempfile
 from pathlib import Path
 ROOT=Path('/opt/dunerealms/lobby')
+RECEIPT_ROOT=Path('/var/lib/dunerealms-operations/lobby-arrakis-view-distance')
 UNIT='dune-lobby.service'
 def sha(data):return hashlib.sha256(data).hexdigest()
 def patch(data):
@@ -56,18 +57,22 @@ def main():
  if args.apply and any(old!=new for _,old,new,_ in changes):
   state=control('show',UNIT,'--property=ActiveState','--value').stdout.strip()
   if state not in ('active','inactive'):raise ValueError('Lobby service is in transition')
-  active=state=='active';directory=Path('/var/lib/dunerealms-operations/lobby-arrakis-view-distance')/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ');directory.mkdir(parents=True,mode=0o700)
+  active=state=='active';directory=RECEIPT_ROOT/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ');directory.mkdir(parents=True,mode=0o700)
   for path,old,_,_ in changes:
    saved=directory/(path.name+'.before');saved.write_bytes(old);saved.chmod(0o600)
   if active and (control('stop',UNIT).returncode or control('show',UNIT,'--property=ActiveState','--value').stdout.strip()!='inactive'):raise RuntimeError('Lobby did not stop')
+  if any(path.read_bytes()!=old for path,old,_,_ in changes):
+   if active:control('start',UNIT)
+   raise RuntimeError('Lobby configuration changed after planning; no files written')
+  written=[]
   try:
-   if any(path.read_bytes()!=old for path,old,_,_ in changes):raise RuntimeError('Lobby configuration changed after planning')
-   for path,_,new,meta in changes:write(path,new,meta)
+   for path,old,new,meta in changes:
+    write(path,new,meta);written.append((path,old,meta))
    if active and control('start',UNIT).returncode:raise RuntimeError('Lobby start failed')
    result.update(applied=True,receipt=str(directory/'receipt.json'))
   except Exception:
    control('stop',UNIT)
-   for path,old,_,meta in changes:write(path,old,meta)
+   for path,old,meta in written:write(path,old,meta)
    if active:control('start',UNIT)
    raise
   (directory/'receipt.json').write_text(json.dumps(result,indent=2))
