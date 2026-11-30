@@ -7,10 +7,12 @@ import java.lang.reflect.Method;
 import java.util.Arrays;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.inventory.Inventory;
@@ -33,7 +35,7 @@ public final class DuneChestPaperValidation extends JavaPlugin implements Listen
         Bukkit.getScheduler().runTask(this, () -> {
             try {
                 validateCrafter();
-                getLogger().info("DUNECHEST_VALIDATION {\"ok\":true,\"cases\":4}");
+                getLogger().info("DUNECHEST_VALIDATION {\"ok\":true,\"cases\":6}");
             } catch (Exception | AssertionError failure) {
                 getLogger().log(java.util.logging.Level.SEVERE, "DUNECHEST_VALIDATION {\"ok\":false}", failure);
             } finally {
@@ -82,6 +84,27 @@ public final class DuneChestPaperValidation extends JavaPlugin implements Listen
                 || input.getItem(2) != null || !mk1.equals(input.getItem(3))) {
             throw new AssertionError("Valid upgrade did not credit and debit the exact stacks");
         }
+        validateRecipePreview(module, table.getWorld(), placedType, placed, mk1, mk2);
+    }
+
+    private void validateRecipePreview(StorageModule module, World world, Class<?> placedType,
+                                       Object placed, ItemStack mk1, ItemStack mk2) throws ReflectiveOperationException {
+        Method open = module.getClass().getDeclaredMethod("recipePreview", String.class, placedType, World.class);
+        open.setAccessible(true);
+        Method close = module.getClass().getDeclaredMethod("saveRecipeAndClearPreview", Inventory.class, placedType);
+        close.setAccessible(true);
+
+        Inventory preview = (Inventory) open.invoke(module, "validation", placed, world);
+        if (preview.getType() != InventoryType.WORKBENCH || preview.getSize() != 10 || preview.getHolder() == null
+                || !mk2.equals(preview.getItem(0)) || !mk1.equals(preview.getItem(5))) {
+            throw new AssertionError("Recipe preview did not expose the expected workbench layout");
+        }
+        close.invoke(module, preview, placed);
+        if (!preview.isEmpty()) throw new AssertionError("Recipe preview did not clear on normal close");
+
+        Inventory orphan = (Inventory) open.invoke(module, "validation", placed, world);
+        close.invoke(module, orphan, null);
+        if (!orphan.isEmpty()) throw new AssertionError("Orphaned recipe preview did not clear");
     }
 
     private static Inventory chest(Block block) {

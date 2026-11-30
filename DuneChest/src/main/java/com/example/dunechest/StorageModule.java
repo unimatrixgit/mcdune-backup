@@ -37,8 +37,15 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     /** Menu holder: kind is tune, filter or recipe; blockKey names the tracked block. */
     private static final class Menu implements InventoryHolder {
-        final String kind, blockKey; Inventory inventory;
-        Menu(String kind, String blockKey) { this.kind = kind; this.blockKey = blockKey; }
+        final String kind, blockKey;
+        final StorageData.Placed recipeBlock;
+        Inventory inventory;
+        Menu(String kind, String blockKey) { this(kind, blockKey, null); }
+        Menu(String kind, String blockKey, StorageData.Placed recipeBlock) {
+            this.kind = kind;
+            this.blockKey = blockKey;
+            this.recipeBlock = recipeBlock;
+        }
         @Override public Inventory getInventory() { return inventory; }
     }
 
@@ -221,15 +228,27 @@ public final class StorageModule implements Listener, CommandExecutor {
         inv.setItem(8, icon(Material.PAPER, "Click a slot with an item to set it", "Click with an empty cursor to clear"));
         pl.openInventory(inv);
     }
-    private static int gridSlot(int g) { return (g / 3) * 9 + (g % 3) + 1; }
+    /** Vanilla crafting-table window: slot 0 is the result, slots 1-9 the 3x3 grid. */
+    private static int gridSlot(int g) { return g + 1; }
     private void openRecipe(Player pl, String key, StorageData.Placed p) {
-        Inventory inv = menu("recipe", key, 27, "Auto Crafter Recipe");
-        for (int g = 0; g < 9; g++) inv.setItem(gridSlot(g), p.recipe[g] == null ? null : p.recipe[g].clone());
-        previewRecipe(inv, pl.getWorld()); pl.openInventory(inv);
+        pl.openInventory(recipePreview(key, p, pl.getWorld()));
     }
+
+    private Inventory recipePreview(String key, StorageData.Placed placed, World world) {
+        var holder = new Menu("recipe", key, placed);
+        Inventory preview = Bukkit.createInventory(holder, InventoryType.WORKBENCH, Component.text("Auto Crafter Recipe"));
+        holder.inventory = preview;
+        for (int g = 0; g < placed.recipe.length; g++) {
+            ItemStack item = placed.recipe[g];
+            preview.setItem(gridSlot(g), item == null ? null : item.clone());
+        }
+        previewRecipe(preview, world);
+        return preview;
+    }
+
     private void previewRecipe(Inventory inv, World w) {
         ItemStack[] m = new ItemStack[9]; for (int g = 0; g < 9; g++) m[g] = inv.getItem(gridSlot(g));
-        Recipe r = Bukkit.getCraftingRecipe(m, w); inv.setItem(14, r == null ? icon(Material.BARRIER, "No recipe") : r.getResult());
+        Recipe r = Bukkit.getCraftingRecipe(m, w); inv.setItem(0, r == null ? null : r.getResult());
     }
 
     @EventHandler public void click(InventoryClickEvent e) {
@@ -246,6 +265,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                 if (slot == 6) { p.whitelist = !p.whitelist; top.setItem(6, icon(p.whitelist ? Material.LIME_DYE : Material.RED_DYE, p.whitelist ? "Whitelist" : "Blacklist", "Click to switch", "Empty filter accepts everything.")); data.dirty = true; }
             }
             case "recipe" -> {
+                if (p != m.recipeBlock) return;
                 for (int g = 0; g < 9; g++) if (slot == gridSlot(g)) { top.setItem(slot, cursor == null || cursor.getType().isAir() ? null : cursor.asOne()); previewRecipe(top, pl.getWorld()); }
             }
             default -> { }
@@ -256,13 +276,29 @@ public final class StorageModule implements Listener, CommandExecutor {
         var inv = e.getInventory();
         if (inv.getHolder() instanceof StorageData.FreqHolder) { data.dirty = true; signatures.clear(); return; }
         if (!(inv.getHolder() instanceof Menu m)) return;
-        var p = data.blocks.get(m.blockKey); if (p == null) return;
+        var p = data.blocks.get(m.blockKey);
+        if (m.recipeBlock != null) {
+            saveRecipeAndClearPreview(inv, m.recipeBlock == p ? p : null);
+            return;
+        }
+        if (p == null) return;
         if (m.kind.equals("filter")) {
             p.filter = new ArrayList<>(); for (int i = 0; i < 5; i++) { var s = inv.getItem(i); if (s != null && !s.getType().isAir() && !p.filter.contains(s.getType())) p.filter.add(s.getType()); }
             data.dirty = true;
-        } else if (m.kind.equals("recipe")) {
-            for (int g = 0; g < 9; g++) { var s = inv.getItem(gridSlot(g)); p.recipe[g] = s == null || s.getType().isAir() ? null : s.asOne(); }
+        }
+    }
+
+    private void saveRecipeAndClearPreview(Inventory preview, StorageData.Placed target) {
+        try {
+            if (target == null) return;
+            for (int g = 0; g < target.recipe.length; g++) {
+                ItemStack item = preview.getItem(gridSlot(g));
+                target.recipe[g] = item == null || item.isEmpty() ? null : item.asOne();
+            }
             data.dirty = true;
+        } finally {
+            // Nothing in the recipe window is a real player item.
+            preview.clear();
         }
     }
 
