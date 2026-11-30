@@ -1,4 +1,4 @@
-"""Set only Lobby's lobby_arrakis view-distance to ten chunks."""
+"""Set only Lobby's lobby_arrakis view-distance to twenty chunks."""
 import argparse,datetime,hashlib,json,os,re,stat,subprocess,tempfile
 from pathlib import Path
 ROOT=Path('/opt/dunerealms/lobby')
@@ -19,9 +19,9 @@ def patch(data):
   if values:
    at=values[0];m=re.fullmatch(r'    view-distance: (default|[0-9]+)\s*\r?\n?',lines[at])
    if not m:raise ValueError('Unsupported world view-distance value')
-   previous=m[1];lines[at]='    view-distance: 10'+newline
-  else:previous='inherited';lines.insert(a,'    view-distance: 10'+newline)
- else:previous='inherited';lines[end:end]=['  lobby_arrakis:'+newline,'    view-distance: 10'+newline]
+   previous=m[1];lines[at]='    view-distance: 20'+newline
+  else:previous='inherited';lines.insert(a,'    view-distance: 20'+newline)
+ else:previous='inherited';lines[end:end]=['  lobby_arrakis:'+newline,'    view-distance: 20'+newline]
  return ''.join(lines).encode('utf-8'),previous
 def control(*args):return subprocess.run(['systemctl',*args],capture_output=True,text=True,check=False)
 def write(path,data,meta):
@@ -35,7 +35,7 @@ def main():
  target=ROOT/'spigot.yml';world=ROOT/'lobby_base/dimensions/minecraft/lobby_arrakis'
  if target.is_symlink() or not target.is_file() or not world.is_dir() or world.is_symlink():raise ValueError('Verified Lobby world/config missing')
  before=target.read_bytes();after,previous=patch(before);meta=target.stat()
- result={'world':'lobby_arrakis','viewDistance':10,'previousOverride':previous,'beforeSha256':sha(before),'afterSha256':sha(after),'applied':False}
+ result={'world':'lobby_arrakis','viewDistance':20,'previousOverride':previous,'beforeSha256':sha(before),'afterSha256':sha(after),'applied':False}
  if args.apply and before!=after:
   state=control('show',UNIT,'--property=ActiveState','--value').stdout.strip()
   if state not in ('active','inactive'):raise ValueError('Lobby service is in transition')
