@@ -62,6 +62,8 @@ tasks.processResources {
             exclude("assets/dunerealms/items/$item.json", "assets/dunerealms/models/item/$item.json",
                 "assets/dunerealms/textures/item/$item.png")
         }
+        exclude("assets/dunerealms/items/dune_beacon.json", "assets/dunerealms/models/item/dune_beacon.json",
+            "assets/dunerealms/models/block/dune_beacon.json", "assets/dunerealms/textures/block/dune_beacon_*.png")
         exclude("assets/dunerealms/items/ender_chest.json", "assets/dunerealms/models/item/ender_chest.json",
             "assets/dunerealms/models/block/ender_chest.json", "assets/dunerealms/models/block/ender_chest_barrel_display.json",
             "assets/dunerealms/items/ender_chest_barrel_display.json", "assets/dunerealms/textures/block/ender_chest_*.png")

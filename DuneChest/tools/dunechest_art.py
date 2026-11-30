@@ -73,3 +73,27 @@ save("textures/item/wrench.png", im)
 w("models/item/wrench.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": "dunerealms:item/wrench"}})
 w("items/wrench.json", {"model": {"type": "minecraft:model", "model": "dunerealms:item/wrench"}})
 print("wrote DuneChest art to", root)
+
+# ---- Dune Beacon: opaque frame-and-crystal cube drawn over a sea lantern (no beam; the base block supplies the light) ----
+FR = [(20, 16, 32), (26, 20, 42), (14, 11, 26), (32, 24, 52)]
+fr = Image.new("RGBA", (S, S)); fp = fr.load()
+for y in range(S):
+    for x in range(S): fp[x, y] = rng.choice(FR) + (255,)
+fd = ImageDraw.Draw(fr); fd.rectangle([0, 0, S - 1, S - 1], outline=(8, 6, 16, 255)); fd.rectangle([2, 2, S - 3, S - 3], outline=(60, 44, 100, 255))
+save("textures/block/dune_beacon_frame.png", fr)
+cr = Image.new("RGBA", (S, S)); cp = cr.load()
+for y in range(S):
+    for x in range(S):
+        t = y / (S - 1); cp[x, y] = (int(40 + 40 * (1 - t)), int(170 + 50 * (1 - t)), int(190 + 50 * (1 - t)), 255)
+cd = ImageDraw.Draw(cr); cd.rectangle([0, 0, S - 1, S - 1], outline=(20, 110, 130, 255)); cd.rectangle([1, 1, S - 2, S - 2], outline=(150, 235, 245, 255))
+cx = cy = S // 2                                        # nether-star style sparkle
+for r in range(1, 9): cd.point((cx - r, cy), fill=(235, 255, 255, 255)); cd.point((cx + r, cy), fill=(235, 255, 255, 255)); cd.point((cx, cy - r), fill=(235, 255, 255, 255)); cd.point((cx, cy + r), fill=(235, 255, 255, 255))
+cd.rectangle([cx - 2, cy - 2, cx + 2, cy + 2], fill=(255, 255, 255, 255))
+save("textures/block/dune_beacon_crystal.png", cr)
+allf = lambda t: {k: {"texture": "#" + t} for k in ("down", "up", "north", "south", "west", "east")}
+w("models/block/dune_beacon.json", {"parent": "minecraft:block/block",
+    "textures": {"particle": "dunerealms:block/dune_beacon_frame", "frame": "dunerealms:block/dune_beacon_frame", "crystal": "dunerealms:block/dune_beacon_crystal"},
+    "elements": [{"from": [0, 0, 0], "to": [16, 3, 16], "faces": allf("frame")}, {"from": [0, 13, 0], "to": [16, 16, 16], "faces": allf("frame")},
+                 {"from": [1, 3, 1], "to": [15, 13, 15], "faces": allf("crystal")}]})
+w("models/item/dune_beacon.json", {"parent": "dunerealms:block/dune_beacon"})
+w("items/dune_beacon.json", {"model": {"type": "minecraft:model", "model": "dunerealms:item/dune_beacon"}})

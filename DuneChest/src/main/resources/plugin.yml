@@ -1,5 +1,5 @@
 name: DuneChest
-version: 1.0.5
+version: 1.0.6
 main: com.example.dunechest.DuneChest
 api-version: '1.21.8'
 softdepend: [floodgate, DuneMenus, DuneEss]
@@ -8,4 +8,4 @@ description: DuneChest - colour-linked Ender Chests, Speed Hoppers and Auto Craf
 commands:
   dunechest:
     description: DuneChest storage panel and admin give
-    usage: /dunechest panel | /dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench> [amount]
+    usage: /dunechest panel | /dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon> [amount]

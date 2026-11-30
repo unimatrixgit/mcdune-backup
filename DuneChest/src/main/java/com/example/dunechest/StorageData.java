@@ -13,11 +13,11 @@ import org.bukkit.plugin.Plugin;
 
 /** Persistent state of the custom storage blocks on this planet: placed blocks and colour-frequency inventories. */
 final class StorageData {
-    enum Kind { ENDER_CHEST, SPEED_HOPPER, AUTO_CRAFTER }
+    enum Kind { ENDER_CHEST, SPEED_HOPPER, AUTO_CRAFTER, BEACON }
 
     static final class Placed {
         Kind kind; int[] colors = new int[3]; UUID owner; boolean priv; int tier = 1; boolean whitelist = false;
-        List<Material> filter = new ArrayList<>(); ItemStack[] recipe = new ItemStack[9]; int cooldown; Location loc;
+        List<Material> filter = new ArrayList<>(); ItemStack[] recipe = new ItemStack[9]; int cooldown; Location loc; String primary, secondary;
     }
 
     /** Holder of a frequency inventory so listeners recognise it. */
@@ -56,7 +56,7 @@ final class StorageData {
                 try {
                     Placed p = new Placed(); p.kind = Kind.valueOf(s.getString("kind", "ENDER_CHEST"));
                     p.colors = StorageRules.parseColors(s.getString("colors")); String o = s.getString("owner"); p.owner = o == null ? null : UUID.fromString(o);
-                    p.priv = s.getBoolean("private"); p.tier = s.getInt("tier", 1); p.whitelist = s.getBoolean("whitelist");
+                    p.primary = s.getString("primary"); p.secondary = s.getString("secondary"); p.priv = s.getBoolean("private"); p.tier = s.getInt("tier", 1); p.whitelist = s.getBoolean("whitelist");
                     for (String m : s.getStringList("filter")) { Material mat = Material.matchMaterial(m); if (mat != null) p.filter.add(mat); }
                     List<?> rec = s.getList("recipe");
                     if (rec != null) for (int i = 0; i < 9 && i < rec.size(); i++) p.recipe[i] = rec.get(i) instanceof ItemStack st ? st : null;
@@ -78,7 +78,7 @@ final class StorageData {
         for (var e : blocks.entrySet()) {
             String b = "blocks." + e.getKey().replace('.', '_'); Placed p = e.getValue();
             yb.set(b + ".kind", p.kind.name()); yb.set(b + ".colors", StorageRules.colorsToString(p.colors)); yb.set(b + ".owner", p.owner == null ? null : p.owner.toString());
-            yb.set(b + ".private", p.priv); yb.set(b + ".tier", p.tier); yb.set(b + ".whitelist", p.whitelist);
+            yb.set(b + ".primary", p.primary); yb.set(b + ".secondary", p.secondary); yb.set(b + ".private", p.priv); yb.set(b + ".tier", p.tier); yb.set(b + ".whitelist", p.whitelist);
             yb.set(b + ".filter", p.filter.stream().map(Enum::name).toList()); yb.set(b + ".recipe", Arrays.asList(p.recipe));
         }
         var yi = new YamlConfiguration();
