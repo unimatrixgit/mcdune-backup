@@ -100,6 +100,24 @@ public final class StorageModule implements Listener, CommandExecutor {
     @EventHandler(ignoreCancelled = true) public void explode(BlockExplodeEvent e) { e.blockList().removeIf(b -> data.at(b) != null); }
 
     // ---------- interaction ----------
+    /** Wrench: left-click a storage block to open its panel (works on Bedrock, and picks the exact block when several are adjacent). */
+    @EventHandler(priority = EventPriority.HIGH) public void wrench(PlayerInteractEvent e) {
+        if (e.getAction() != org.bukkit.event.block.Action.LEFT_CLICK_BLOCK || e.getClickedBlock() == null) return;
+        if (!StorageItems.WRENCH.equals(items.typeOf(e.getPlayer().getInventory().getItemInMainHand()))) return;
+        var p = data.at(e.getClickedBlock()); if (p == null) return;
+        e.setCancelled(true); panel(e.getPlayer(), e.getClickedBlock(), p);
+    }
+    @EventHandler(priority = EventPriority.LOWEST) public void wrenchNoBreak(BlockBreakEvent e) {
+        if (StorageItems.WRENCH.equals(items.typeOf(e.getPlayer().getInventory().getItemInMainHand())) && data.at(e.getBlock()) != null) e.setCancelled(true);
+    }
+    private void panel(Player pl, Block b, StorageData.Placed p) {
+        String key = StorageData.key(b);
+        switch (p.kind) {
+            case ENDER_CHEST -> { if (!canUse(pl, p)) say(pl, "This Ender Chest is private."); else tuneMenu(pl, key); }
+            case SPEED_HOPPER -> openFilter(pl, key, p);
+            case AUTO_CRAFTER -> openRecipe(pl, key, p);
+        }
+    }
     @EventHandler public void interact(PlayerInteractEvent e) {
         if (e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null) return;
         Block b = e.getClickedBlock(); var p = data.at(b); if (p == null) return;
@@ -118,12 +136,10 @@ public final class StorageModule implements Listener, CommandExecutor {
                     p.priv = !p.priv; p.owner = p.priv ? pl.getUniqueId() : null; changed(key, p);
                     say(pl, p.priv ? "Ender Chest is now private to you." : "Ender Chest is now shared."); return;
                 }
-                // Java: sneak + right-click tunes the colours. Bedrock has no practical sneak-click, so a plain right-click opens
-                // the colour menu there (its "Open storage" tile reaches the 27 slots).
-                if (sneak || com.example.dunegui.NativeMenus.isBedrock(pl)) { tuneMenu(pl, key); return; }
+                if (sneak) { tuneMenu(pl, key); return; }
                 pl.openInventory(data.inventory(freq(p)));
             }
-            case SPEED_HOPPER -> { if ((sneak || com.example.dunegui.NativeMenus.isBedrock(pl)) && empty) { e.setCancelled(true); openFilter(pl, key, p); } }
+            case SPEED_HOPPER -> { if (sneak && empty) { e.setCancelled(true); openFilter(pl, key, p); } }
             case AUTO_CRAFTER -> { if (sneak && !empty) return; e.setCancelled(true); openRecipe(pl, key, p); }
         }
     }
@@ -366,22 +382,17 @@ public final class StorageModule implements Listener, CommandExecutor {
     /** Click-free way in for clients that cannot sneak-click: opens the settings of the storage block being looked at (within 5 blocks). */
     private void settingsAtCrosshair(Player pl) {
         Block b = pl.getTargetBlockExact(5); var p = b == null ? null : data.at(b);
-        if (p == null) { say(pl, "Look at an Ender Chest or Speed Hopper (within 5 blocks)."); return; }
-        String key = StorageData.key(b);
-        switch (p.kind) {
-            case ENDER_CHEST -> { if (!canUse(pl, p)) say(pl, "This Ender Chest is private."); else tuneMenu(pl, key); }
-            case SPEED_HOPPER -> openFilter(pl, key, p);
-            case AUTO_CRAFTER -> openRecipe(pl, key, p);
-        }
+        if (p == null) { say(pl, "Look at an Ender Chest or Speed Hopper (within 5 blocks), or left-click it with a Wrench."); return; }
+        panel(pl, b, p);
     }
     // ---------- /dunechest give ----------
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
         if (a.length >= 1 && a[0].equalsIgnoreCase("panel") && s instanceof Player pl) { settingsAtCrosshair(pl); return true; }
-        if (!s.hasPermission("dune.admin")) { s.sendMessage("Look at an Ender Chest or Speed Hopper and use /dunechest panel."); return true; }
-        if (a.length < 2 || !a[0].equalsIgnoreCase("give")) { s.sendMessage("/dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter> [amount]"); return true; }
+        if (!s.hasPermission("dune.admin")) { s.sendMessage("Look at an Ender Chest or Speed Hopper and use a Wrench or /dunechest panel."); return true; }
+        if (a.length < 2 || !a[0].equalsIgnoreCase("give")) { s.sendMessage("/dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench> [amount]"); return true; }
         Player t = Bukkit.getPlayerExact(a[1]); if (t == null || a.length < 3) { s.sendMessage("Player offline or missing item."); return true; }
         ItemStack item = switch (a[2].toLowerCase(Locale.ROOT)) { case "ender" -> items.create(StorageItems.ENDER, 1); case "hopper1" -> items.create(StorageItems.HOPPER, 1);
-            case "hopper2" -> items.create(StorageItems.HOPPER, 2); case "hopper3" -> items.create(StorageItems.HOPPER, 3); case "crafter" -> items.create(StorageItems.CRAFTER, 1); default -> null; };
+            case "hopper2" -> items.create(StorageItems.HOPPER, 2); case "hopper3" -> items.create(StorageItems.HOPPER, 3); case "crafter" -> items.create(StorageItems.CRAFTER, 1); case "wrench" -> items.create(StorageItems.WRENCH, 1); default -> null; };
         if (item == null) { s.sendMessage("Unknown item."); return true; }
         int n = 1; try { if (a.length > 3) n = Math.max(1, Math.min(64, Integer.parseInt(a[3]))); } catch (NumberFormatException ignored) { }
         item.setAmount(n); t.getInventory().addItem(item).values().forEach(r -> t.getWorld().dropItemNaturally(t.getLocation(), r)); s.sendMessage("Gave " + n + " " + a[2] + " to " + t.getName()); return true;

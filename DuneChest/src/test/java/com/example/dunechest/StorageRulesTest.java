@@ -54,10 +54,10 @@ class StorageRulesTest {
     }
 
     @Test void mostCommonItemPicksBiggestTotal() {
-        var stacks = new ArrayList<ItemStack>();
-        stacks.add(new ItemStack(Material.DIRT, 10)); stacks.add(new ItemStack(Material.STONE, 40)); stacks.add(new ItemStack(Material.DIRT, 40)); stacks.add(null);
-        assertEquals(Material.DIRT, StorageRules.mostCommon(stacks));
-        assertNull(StorageRules.mostCommon(new ArrayList<>()));
+        var counts = new java.util.LinkedHashMap<Material, Integer>();
+        counts.put(Material.DIRT, 50); counts.put(Material.STONE, 40);
+        assertEquals(Material.DIRT, StorageRules.pick(counts));
+        assertNull(StorageRules.pick(new java.util.LinkedHashMap<>()));
         assertFalse(StorageRules.transferable("BREWING")); assertTrue(StorageRules.transferable("CHEST"));
     }
 }

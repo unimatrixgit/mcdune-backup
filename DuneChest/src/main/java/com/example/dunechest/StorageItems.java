@@ -12,7 +12,7 @@ import org.bukkit.plugin.Plugin;
 
 /** The three custom items, their recipes, and how to recognise them. */
 public final class StorageItems {
-    public static final String ENDER = "ender_chest", HOPPER = "speed_hopper", CRAFTER = "auto_crafter";
+    public static final String ENDER = "ender_chest", HOPPER = "speed_hopper", CRAFTER = "auto_crafter", WRENCH = "wrench";
     private final Plugin plugin; final NamespacedKey type, tier, colors, owner, priv, filter, whitelist;
 
     StorageItems(Plugin plugin) {
@@ -23,7 +23,7 @@ public final class StorageItems {
     }
 
     public ItemStack create(String id, int tierNumber) {
-        Material base = switch (id) { case ENDER -> Material.BARREL; case HOPPER -> Material.HOPPER; default -> Material.CRAFTING_TABLE; };
+        Material base = switch (id) { case ENDER -> Material.BARREL; case HOPPER -> Material.HOPPER; case WRENCH -> Material.BLAZE_ROD; default -> Material.CRAFTING_TABLE; };
         ItemStack item = new ItemStack(base); ItemMeta m = item.getItemMeta();
         var pdc = m.getPersistentDataContainer(); pdc.set(type, PersistentDataType.STRING, id);
         List<Component> lore = new ArrayList<>();
@@ -34,6 +34,7 @@ public final class StorageItems {
             case HOPPER -> { int t = Math.max(1, Math.min(3, tierNumber)); var tr = StorageRules.Tier.of(t); pdc.set(tier, PersistentDataType.INTEGER, t);
                 m.displayName(name("Speed Hopper Mk " + "I".repeat(t), t == 1 ? NamedTextColor.GOLD : t == 2 ? NamedTextColor.AQUA : NamedTextColor.LIGHT_PURPLE));
                 lore.add(gray(String.format(Locale.ROOT, "%.0f items/s (vanilla 2.5)", tr.itemsPerSecond()))); lore.add(gray("Sneak + empty hand: item filter.")); }
+            case WRENCH -> { m.displayName(name("Wrench", NamedTextColor.GOLD)); lore.add(gray("Left-click an Ender Chest, Speed Hopper or Auto Crafter")); lore.add(gray("to open its panel. Works on Bedrock too.")); }
             default -> { m.displayName(name("Auto Crafter", NamedTextColor.GREEN)); lore.add(gray("Crafts from the container above into the container below.")); lore.add(gray("Right-click to set the recipe.")); }
         }
         m.lore(lore); m.setEnchantmentGlintOverride(true);
@@ -79,6 +80,7 @@ public final class StorageItems {
         shaped("speed_hopper_1", mk1, new String[]{"GRG", "RHR", "GRG"}, 'G', Material.GOLD_INGOT, 'R', Material.REDSTONE, 'H', Material.HOPPER);
         shaped("speed_hopper_2", mk2, new String[]{"DRD", "RIR", "DRD"}, 'D', Material.DIAMOND, 'R', Material.REDSTONE_BLOCK, 'I', new RecipeChoice.ExactChoice(mk1));
         shaped("speed_hopper_3", mk3, new String[]{"NRN", "RIR", "NRN"}, 'N', Material.NETHERITE_INGOT, 'R', Material.REDSTONE_BLOCK, 'I', new RecipeChoice.ExactChoice(mk2));
+        shaped("wrench", create(WRENCH, 1), new String[]{"I I", " I ", " S "}, 'I', Material.IRON_INGOT, 'S', Material.STICK);
         shaped("auto_crafter", crafter, new String[]{"IRI", "RTR", "IDI"}, 'I', Material.IRON_INGOT, 'R', Material.REDSTONE, 'T', Material.CRAFTING_TABLE, 'D', Material.DROPPER);
     }
 

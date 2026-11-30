@@ -61,6 +61,11 @@ public final class StorageRules {
     public static Material mostCommon(Iterable<org.bukkit.inventory.ItemStack> stacks) {
         Map<Material, Integer> counts = new LinkedHashMap<>();
         for (var s : stacks) if (s != null && !s.getType().isAir()) counts.merge(s.getType(), s.getAmount(), Integer::sum);
+        return pick(counts);
+    }
+
+    /** Material with the largest total (first seen wins ties), or null when empty. */
+    public static Material pick(Map<Material, Integer> counts) {
         Material best = null; int max = 0;
         for (var e : counts.entrySet()) if (e.getValue() > max) { max = e.getValue(); best = e.getKey(); }
         return best;
