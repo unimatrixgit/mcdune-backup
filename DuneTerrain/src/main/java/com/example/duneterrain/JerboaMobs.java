@@ -18,12 +18,13 @@ import net.kyori.adventure.text.format.NamedTextColor;
 final class JerboaMobs implements Listener {
  static final NamespacedKey KIND=new NamespacedKey("dunerealms","jerboa"),ROLLED=new NamespacedKey("dunerealms","jerboa_mother_rolled");
  private static final NamespacedKey EI=new NamespacedKey("executableitems","ei-id");
- static final double SPEED=.225, MOTHER_CHANCE=.005;
+ static final double SPEED=.34, MOTHER_CHANCE=.005;
  private final Plugin plugin;
  private final ArrakisEcology.Items items;
  private final java.util.function.DoubleSupplier random;
  private final Set<UUID> replacing=new HashSet<>();
  private final Map<UUID,UUID> retaliation=new HashMap<>();
+ private final Map<UUID,Long> lastHurt=new HashMap<>();
  private final Map<UUID,Long> instantFeeds=new HashMap<>();
  private final FaunaModels models;
  private long ticks;
@@ -52,7 +53,9 @@ final class JerboaMobs implements Listener {
    if(entity instanceof Cat cat&&isJerboa(cat)){migrate(cat);continue;}
    if(isJerboa(entity)){
     valid.add(entity.getUniqueId());entity.setSilent(true);boolean curled=entity instanceof Armadillo a&&a.getState()!=Armadillo.State.IDLE;
-    String model=curled?"jerboa_curled":entity.getVelocity().lengthSquared()>.001?(entity.getTicksLived()/4%2==0?"jerboa_walk_left":"jerboa_walk_right"):"jerboa";
+    String model=curled?"jerboa_curled":entity.getVelocity().lengthSquared()>.001?(ticks/4%2==0?"jerboa_walk_left":"jerboa_walk_right"):"jerboa";
+    if(entity instanceof Armadillo a&&curled&&!recentlyHurt(a))a.rollOut();
+    if(entity instanceof Mob mob&&!curled)scurry(mob);
     models.track(entity,model,entity instanceof Armadillo c&&!c.isAdult()?.48:mother(entity)?2:1);
     if(!curled&&random.getAsDouble()<.01)entity.getWorld().playSound(entity.getLocation(),"dunerealms:jerboa.idle",SoundCategory.NEUTRAL,.35f,mother(entity)?.8f:1.1f);
     if(entity instanceof Armadillo cat){if(cat.isAdult()&&!cat.getPersistentDataContainer().has(ROLLED,PersistentDataType.BYTE))rollMother(cat);}
@@ -61,9 +64,28 @@ final class JerboaMobs implements Listener {
     valid.add(entity.getUniqueId());models.track(entity,"tiny_worm",((Wolf)entity).isAdult()?.8:.45);
    }
   }
-  models.retain(valid);retaliation.keySet().retainAll(valid);instantFeeds.entrySet().removeIf(e->e.getValue()+1000<System.currentTimeMillis());
+  models.retain(valid);retaliation.keySet().retainAll(valid);lastHurt.keySet().retainAll(valid);instantFeeds.entrySet().removeIf(e->e.getValue()+1000<System.currentTimeMillis());
   if((ticks+=4)%1200==0)for(var adult:world.getEntitiesByClass(Armadillo.class))autoBreed(adult);
  }
+ /** Mouse-like movement: bolt away from nearby players in short, jinking dashes, and skitter around when undisturbed. */
+ private void scurry(Mob mob){
+  if(((ticks/4)+mob.getEntityId())%2!=0)return;
+  Location at=mob.getLocation();Player threat=null;double best=36;
+  for(Player player:mob.getWorld().getNearbyPlayers(at,6)){if(player.getGameMode()==GameMode.SPECTATOR||player.isSneaking())continue;double d=player.getLocation().distanceSquared(at);if(d<best){best=d;threat=player;}}
+  if(threat!=null){
+   var away=at.toVector().subtract(threat.getLocation().toVector()).setY(0);
+   if(away.lengthSquared()<1e-4)away=new org.bukkit.util.Vector(random.getAsDouble()-.5,0,random.getAsDouble()-.5);
+   if(away.lengthSquared()<1e-4)return;
+   away.normalize().rotateAroundY((random.getAsDouble()-.5)*.9).multiply(8);
+   mob.getPathfinder().moveTo(at.clone().add(away),1.7);return;
+  }
+  if(random.getAsDouble()<.12&&mob.getPathfinder().getCurrentPath()==null){
+   double angle=random.getAsDouble()*Math.PI*2,run=2+random.getAsDouble()*3;
+   mob.getPathfinder().moveTo(at.clone().add(Math.cos(angle)*run,0,Math.sin(angle)*run),1.5);
+  }
+ }
+ private boolean recentlyHurt(Entity e){Long at=lastHurt.get(e.getUniqueId());return at!=null&&System.currentTimeMillis()-at<4000;}
+ @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void hurt(EntityDamageEvent event){if(isJerboa(event.getEntity()))lastHurt.put(event.getEntity().getUniqueId(),System.currentTimeMillis());}
  private void autoBreed(Armadillo adult){
   if(!isJerboa(adult)||!adult.isAdult()||!adult.canBreed()||adult.getLoveModeTicks()>0||!adult.isTicking()||random.getAsDouble()>=.20)return;
   var nearby=adult.getNearbyEntities(8,4,8);
