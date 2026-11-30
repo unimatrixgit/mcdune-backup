@@ -73,7 +73,7 @@ class SuppliedDocumentTest {
    while(m.find())slots.add(m.group(1));
    assertEquals(slots.size(),new java.util.HashSet<>(slots).size(),id+" duplicate action slot");
    assertFalse(slots.contains("2"),id+" locked card has an action");
-   for(String slot:slots)assertTrue(cards.stream().anyMatch(c->(""+c.slot()).equals(slot)),id+" unknown slot "+slot);
+   for(String slot:slots){int value=Integer.parseInt(slot);int real=value>=1000?value-1000:value;assertTrue(cards.stream().anyMatch(c->c.slot()==real&&c.enabled()),id+" unknown or locked slot "+slot);}
   }
  }
  @Test void bundledArtFilesExist(){
