@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gradle --no-daemon -p DuneChest test jar
+          gradle --no-daemon -p DuneChest test jar paperValidationJar
           python3 tools/test_plugin_fleet_install.py -v
           python3 tools/test_plugin_pack_properties.py -v
           mkdir chest-artifacts
@@ -45,4 +45,9 @@ jobs:
         with:
           name: DuneRealms-Planet-DuneChest
           path: chest-artifacts/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneChest-Paper-Validation
+          path: DuneChest/build/libs/DuneChestPaperValidation.jar
           if-no-files-found: error

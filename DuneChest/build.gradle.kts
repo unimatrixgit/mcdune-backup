@@ -18,3 +18,11 @@ tasks.jar { archiveFileName.set("DuneChest.jar") }
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
 tasks.test { useJUnitPlatform() }
+
+val paperValidation by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output + configurations.compileClasspath.get()
+}
+tasks.register<Jar>("paperValidationJar") {
+    archiveFileName.set("DuneChestPaperValidation.jar")
+    from(paperValidation.output)
+}
