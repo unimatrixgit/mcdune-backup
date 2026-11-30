@@ -1,0 +1,30 @@
+name: Build NexusStorage
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/storage-blocks"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: NexusStorage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+      - name: Compile, test and package
+        run: gradle clean build --stacktrace
+      - name: Hash the jar
+        run: sha256sum build/libs/*.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NexusStorage-jar
+          path: NexusStorage/build/libs/NexusStorage-*.jar

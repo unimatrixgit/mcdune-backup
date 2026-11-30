@@ -1,0 +1,48 @@
+name: NexusStorage
+version: 1.0.0
+main: dev.nexusstorage.NexusStorage
+api-version: '1.21.8'
+author: NexusStorage
+description: Colour-linked Quantum Chests, Turbo Hoppers, Auto Fabricators and a beam-free Stasis Beacon. No client mods.
+commands:
+  nexus:
+    description: NexusStorage panel and admin give
+    usage: /nexus panel | /nexus give <player> <ender|hopper1|hopper2|hopper3|crafter|calibrator|beacon> [amount]
+    aliases: [nexusstorage]
+permissions:
+  nexusstorage.use:
+    description: Open and use Quantum Chests, Turbo Hoppers, Auto Fabricators and Stasis Beacons
+    default: true
+  nexusstorage.place:
+    description: Place the storage blocks
+    default: true
+  nexusstorage.craft:
+    description: Craft the storage items
+    default: true
+  nexusstorage.calibrator:
+    description: Use the Calibrator (left-click a block to open its panel)
+    default: true
+  nexusstorage.panel:
+    description: Use /nexus panel
+    default: true
+  nexusstorage.private:
+    description: Make a Quantum Chest private to yourself
+    default: true
+  nexusstorage.bypass:
+    description: Open other players' private Quantum Chests
+    default: op
+  nexusstorage.admin:
+    description: Use /nexus give
+    default: op
+  nexusstorage.*:
+    description: All NexusStorage permissions
+    default: op
+    children:
+      nexusstorage.use: true
+      nexusstorage.place: true
+      nexusstorage.craft: true
+      nexusstorage.calibrator: true
+      nexusstorage.panel: true
+      nexusstorage.private: true
+      nexusstorage.bypass: true
+      nexusstorage.admin: true

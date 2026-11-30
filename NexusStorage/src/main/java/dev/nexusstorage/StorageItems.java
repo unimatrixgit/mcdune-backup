@@ -1,0 +1,113 @@
+package dev.nexusstorage;
+
+import java.util.*;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.*;
+import org.bukkit.inventory.*;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+
+/** The three custom items, their recipes, and how to recognise them. */
+public final class StorageItems {
+    public static final String ENDER = "ender_chest", HOPPER = "speed_hopper", CRAFTER = "auto_crafter", WRENCH = "calibrator", BEACON = "stasis_beacon";
+    private final Plugin plugin; final NamespacedKey type, tier, colors, owner, priv, filter, whitelist, primary, secondary;
+
+    StorageItems(Plugin plugin) {
+        this.plugin = plugin;
+        type = new NamespacedKey(plugin, "storage_type"); tier = new NamespacedKey(plugin, "storage_tier"); colors = new NamespacedKey(plugin, "storage_colors");
+        owner = new NamespacedKey(plugin, "storage_owner"); priv = new NamespacedKey(plugin, "storage_private");
+        primary = new NamespacedKey(plugin, "beacon_primary"); secondary = new NamespacedKey(plugin, "beacon_secondary");
+        filter = new NamespacedKey(plugin, "storage_filter"); whitelist = new NamespacedKey(plugin, "storage_whitelist");
+    }
+
+    public ItemStack create(String id, int tierNumber) {
+        Material base = switch (id) { case ENDER -> Material.ENDER_CHEST; case HOPPER -> Material.HOPPER; case WRENCH -> Material.KNOWLEDGE_BOOK; case BEACON -> Material.SEA_LANTERN; default -> Material.CRAFTING_TABLE; };
+        ItemStack item = new ItemStack(base); ItemMeta m = item.getItemMeta();
+        var pdc = m.getPersistentDataContainer(); pdc.set(type, PersistentDataType.STRING, id);
+        List<Component> lore = new ArrayList<>();
+        switch (id) {
+            case ENDER -> { m.displayName(name("Quantum Chest", NamedTextColor.LIGHT_PURPLE)); pdc.set(colors, PersistentDataType.STRING, "0,0,0");
+                lore.add(gray("Chests with the same three colours share one inventory."));
+                lore.add(gray("Right-click a dye on a pad, or use the colour menu.")); lore.add(gray("Right-click a diamond to make it private.")); lore.add(gray("Sneak + empty hand: colour menu.")); m.setItemModel(new NamespacedKey("nexusstorage", "ender_chest")); }
+            case HOPPER -> { int t = Math.max(1, Math.min(3, tierNumber)); var tr = StorageRules.Tier.of(t); pdc.set(tier, PersistentDataType.INTEGER, t);
+                m.displayName(name("Turbo Hopper Mk " + "I".repeat(t), t == 1 ? NamedTextColor.GOLD : t == 2 ? NamedTextColor.AQUA : NamedTextColor.LIGHT_PURPLE));
+                lore.add(gray(String.format(Locale.ROOT, "%.0f items/s (vanilla 2.5)", tr.itemsPerSecond()))); lore.add(gray("Sneak + empty hand: item filter.")); lore.add(gray("Or left-click with a Calibrator.")); m.setItemModel(new NamespacedKey("nexusstorage", "speed_hopper_" + t)); }
+            case BEACON -> { m.displayName(name("Stasis Beacon", NamedTextColor.AQUA));
+                lore.add(gray("Works like a vanilla beacon, but with no beam")); lore.add(gray("and no need for open sky.")); lore.add(gray("Right-click to choose its effects."));
+                m.setItemModel(new NamespacedKey("nexusstorage", "stasis_beacon")); }
+            case WRENCH -> { m.displayName(name("Calibrator", NamedTextColor.GOLD)); lore.add(gray("Left-click an Quantum Chest, Turbo Hopper or Auto Fabricator")); lore.add(gray("to open its panel. Works on Bedrock too.")); m.setItemModel(new NamespacedKey("nexusstorage", "calibrator")); m.setMaxStackSize(1); }
+            default -> { m.displayName(name("Auto Fabricator", NamedTextColor.GREEN)); lore.add(gray("Crafts from the container above into the container below.")); lore.add(gray("Right-click to set the recipe.")); }
+        }
+        m.lore(lore); m.setEnchantmentGlintOverride(true);
+        item.setItemMeta(m); return item;
+    }
+
+    /** Item used by the overlay display on a placed Turbo Hopper: custom model, spout down or sideways. */
+    ItemStack hopperDisplayItem(int tierNumber, boolean side) {
+        ItemStack it = new ItemStack(Material.HOPPER); ItemMeta m = it.getItemMeta();
+        m.setItemModel(new NamespacedKey("nexusstorage", "speed_hopper_" + Math.max(1, Math.min(3, tierNumber)) + (side ? "_side" : "")));
+        it.setItemMeta(m); return it;
+    }
+
+    private static Component name(String s, NamedTextColor c) { return Component.text(s, c).decoration(TextDecoration.ITALIC, false); }
+    private static Component gray(String s) { return Component.text(s, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false); }
+
+    public String typeOf(ItemStack item) { return item == null || !item.hasItemMeta() ? null : item.getItemMeta().getPersistentDataContainer().get(type, PersistentDataType.STRING); }
+    int tierOf(ItemStack item) { Integer t = item.getItemMeta().getPersistentDataContainer().get(tier, PersistentDataType.INTEGER); return t == null ? 1 : t; }
+
+    /** Item for a picked-up placed block, carrying its settings. */
+    ItemStack fromPlaced(StorageData.Placed p) {
+        String id = switch (p.kind) { case ENDER_CHEST -> ENDER; case SPEED_HOPPER -> HOPPER; case AUTO_CRAFTER -> CRAFTER; case BEACON -> BEACON; };
+        ItemStack item = create(id, p.tier); ItemMeta m = item.getItemMeta(); var pdc = m.getPersistentDataContainer();
+        if (p.kind == StorageData.Kind.ENDER_CHEST) {
+            pdc.set(colors, PersistentDataType.STRING, StorageRules.colorsToString(p.colors));
+            if (p.priv && p.owner != null) { pdc.set(priv, PersistentDataType.BYTE, (byte) 1); pdc.set(owner, PersistentDataType.STRING, p.owner.toString()); }
+        } else if (p.kind == StorageData.Kind.BEACON) {
+            if (p.primary != null) pdc.set(primary, PersistentDataType.STRING, p.primary);
+            if (p.secondary != null) pdc.set(secondary, PersistentDataType.STRING, p.secondary);
+        } else if (p.kind == StorageData.Kind.SPEED_HOPPER && !p.filter.isEmpty()) {
+            pdc.set(filter, PersistentDataType.STRING, String.join(",", p.filter.stream().map(Enum::name).toList())); pdc.set(whitelist, PersistentDataType.BYTE, (byte) (p.whitelist ? 1 : 0));
+        }
+        item.setItemMeta(m); return item;
+    }
+
+    /** Settings stored on the item being placed. */
+    StorageData.Placed toPlaced(ItemStack item, UUID placer) {
+        String id = typeOf(item); var pdc = item.getItemMeta().getPersistentDataContainer(); var p = new StorageData.Placed();
+        switch (id == null ? "" : id) {
+            case ENDER -> { p.kind = StorageData.Kind.ENDER_CHEST; p.colors = StorageRules.parseColors(pdc.get(colors, PersistentDataType.STRING));
+                p.priv = pdc.has(priv, PersistentDataType.BYTE); String o = pdc.get(owner, PersistentDataType.STRING); p.owner = o == null ? null : UUID.fromString(o); if (p.priv && p.owner == null) p.owner = placer; }
+            case HOPPER -> { p.kind = StorageData.Kind.SPEED_HOPPER; p.tier = tierOf(item); String f = pdc.get(filter, PersistentDataType.STRING);
+                if (f != null && !f.isEmpty()) for (String s : f.split(",")) { Material m = Material.matchMaterial(s); if (m != null) p.filter.add(m); }
+                Byte w = pdc.get(whitelist, PersistentDataType.BYTE); p.whitelist = w != null && w == 1; }
+            case BEACON -> { p.kind = StorageData.Kind.BEACON; p.primary = pdc.get(primary, PersistentDataType.STRING); p.secondary = pdc.get(secondary, PersistentDataType.STRING); }
+            default -> p.kind = StorageData.Kind.AUTO_CRAFTER;
+        }
+        return p;
+    }
+
+    void registerRecipes() {
+        ItemStack ender = create(ENDER, 1), mk1 = create(HOPPER, 1), mk2 = create(HOPPER, 2), mk3 = create(HOPPER, 3), crafter = create(CRAFTER, 1);
+        shaped("ender_chest", ender, new String[]{"OEO", "OBO", "OOO"}, 'O', Material.OBSIDIAN, 'E', Material.ENDER_EYE, 'B', Material.BARREL);
+        shaped("speed_hopper_1", mk1, new String[]{"GRG", "RHR", "GRG"}, 'G', Material.GOLD_INGOT, 'R', Material.REDSTONE, 'H', Material.HOPPER);
+        shaped("speed_hopper_2", mk2, new String[]{"DRD", "RIR", "DRD"}, 'D', Material.DIAMOND, 'R', Material.REDSTONE_BLOCK, 'I', new RecipeChoice.ExactChoice(mk1));
+        shaped("speed_hopper_3", mk3, new String[]{"NRN", "RIR", "NRN"}, 'N', Material.NETHERITE_INGOT, 'R', Material.REDSTONE_BLOCK, 'I', new RecipeChoice.ExactChoice(mk2));
+        var bk = new NamespacedKey(plugin, "stasis_beacon"); Bukkit.removeRecipe(bk);
+        var br = new org.bukkit.inventory.ShapelessRecipe(bk, create(BEACON, 1)); br.addIngredient(Material.BEACON); br.addIngredient(Material.ENDER_EYE); Bukkit.addRecipe(br);
+        shaped("wrench", create(WRENCH, 1), new String[]{"I I", " I ", " S "}, 'I', Material.IRON_INGOT, 'S', Material.STICK);
+        shaped("auto_crafter", crafter, new String[]{"IRI", "RTR", "IDI"}, 'I', Material.IRON_INGOT, 'R', Material.REDSTONE, 'T', Material.CRAFTING_TABLE, 'D', Material.DROPPER);
+    }
+
+    private void shaped(String key, ItemStack result, String[] shape, Object... ingredients) {
+        var nk = new NamespacedKey(plugin, key); Bukkit.removeRecipe(nk);
+        var r = new ShapedRecipe(nk, result); r.shape(shape);
+        for (int i = 0; i < ingredients.length; i += 2) {
+            char c = (Character) ingredients[i];
+            if (ingredients[i + 1] instanceof Material mat) r.setIngredient(c, mat); else r.setIngredient(c, (RecipeChoice) ingredients[i + 1]);
+        }
+        Bukkit.addRecipe(r);
+    }
+}

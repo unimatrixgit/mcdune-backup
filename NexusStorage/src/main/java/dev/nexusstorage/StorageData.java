@@ -1,0 +1,93 @@
+package dev.nexusstorage;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+import org.bukkit.*;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+
+/** Persistent state of the custom storage blocks in this world: placed blocks and colour-frequency inventories. */
+final class StorageData {
+    enum Kind { ENDER_CHEST, SPEED_HOPPER, AUTO_CRAFTER, BEACON }
+
+    static final class Placed {
+        Kind kind; int[] colors = new int[3]; UUID owner; boolean priv; int tier = 1; boolean whitelist = false;
+        List<Material> filter = new ArrayList<>(); ItemStack[] recipe = new ItemStack[9]; int cooldown; Location loc; String primary, secondary;
+    }
+
+    /** Holder of a frequency inventory so listeners recognise it. */
+    static final class FreqHolder implements InventoryHolder {
+        final String key; Inventory inventory;
+        FreqHolder(String key) { this.key = key; }
+        @Override public Inventory getInventory() { return inventory; }
+    }
+
+    private final Plugin plugin; private final File blocksFile, invFile;
+    final Map<String, Placed> blocks = new LinkedHashMap<>();
+    final Map<String, FreqHolder> inventories = new HashMap<>();
+    boolean dirty;
+
+    StorageData(Plugin plugin) { this.plugin = plugin; blocksFile = new File(plugin.getDataFolder(), "storage-blocks.yml"); invFile = new File(plugin.getDataFolder(), "storage-inventories.yml"); }
+
+    static String key(Location l) { return l.getWorld().getName() + ";" + l.getBlockX() + ";" + l.getBlockY() + ";" + l.getBlockZ(); }
+    static String key(org.bukkit.block.Block b) { return key(b.getLocation()); }
+
+    Placed at(org.bukkit.block.Block b) { return blocks.get(key(b)); }
+    Placed at(Location l) { return l == null || l.getWorld() == null ? null : blocks.get(key(l)); }
+
+    Inventory inventory(String frequency) {
+        var holder = inventories.computeIfAbsent(frequency, k -> new FreqHolder(k));
+        if (holder.inventory == null) holder.inventory = Bukkit.createInventory(holder, 27, net.kyori.adventure.text.Component.text("Quantum Chest"));
+        return holder.inventory;
+    }
+
+    // ---------- persistence ----------
+    void load() {
+        blocks.clear(); inventories.clear();
+        if (blocksFile.exists()) {
+            var y = YamlConfiguration.loadConfiguration(blocksFile); var sec = y.getConfigurationSection("blocks");
+            if (sec != null) for (String k : sec.getKeys(false)) {
+                ConfigurationSection s = sec.getConfigurationSection(k); if (s == null) continue;
+                try {
+                    Placed p = new Placed(); p.kind = Kind.valueOf(s.getString("kind", "ENDER_CHEST"));
+                    p.colors = StorageRules.parseColors(s.getString("colors")); String o = s.getString("owner"); p.owner = o == null ? null : UUID.fromString(o);
+                    p.primary = s.getString("primary"); p.secondary = s.getString("secondary"); p.priv = s.getBoolean("private"); p.tier = s.getInt("tier", 1); p.whitelist = s.getBoolean("whitelist");
+                    for (String m : s.getStringList("filter")) { Material mat = Material.matchMaterial(m); if (mat != null) p.filter.add(mat); }
+                    List<?> rec = s.getList("recipe");
+                    if (rec != null) for (int i = 0; i < 9 && i < rec.size(); i++) p.recipe[i] = rec.get(i) instanceof ItemStack st ? st : null;
+                    blocks.put(k, p);
+                } catch (RuntimeException ex) { plugin.getLogger().warning("Skipped bad storage block " + k + ": " + ex.getMessage()); }
+            }
+        }
+        if (invFile.exists()) {
+            var y = YamlConfiguration.loadConfiguration(invFile); var sec = y.getConfigurationSection("inventories");
+            if (sec != null) for (String k : sec.getKeys(false)) {
+                String freq = k.replace('/', ':'); var inv = inventory(freq); List<?> items = sec.getList(k);
+                if (items != null) for (int i = 0; i < items.size() && i < inv.getSize(); i++) inv.setItem(i, items.get(i) instanceof ItemStack st ? st : null);
+            }
+        }
+    }
+
+    void save() {
+        var yb = new YamlConfiguration();
+        for (var e : blocks.entrySet()) {
+            String b = "blocks." + e.getKey().replace('.', '_'); Placed p = e.getValue();
+            yb.set(b + ".kind", p.kind.name()); yb.set(b + ".colors", StorageRules.colorsToString(p.colors)); yb.set(b + ".owner", p.owner == null ? null : p.owner.toString());
+            yb.set(b + ".primary", p.primary); yb.set(b + ".secondary", p.secondary); yb.set(b + ".private", p.priv); yb.set(b + ".tier", p.tier); yb.set(b + ".whitelist", p.whitelist);
+            yb.set(b + ".filter", p.filter.stream().map(Enum::name).toList()); yb.set(b + ".recipe", Arrays.asList(p.recipe));
+        }
+        var yi = new YamlConfiguration();
+        for (var e : inventories.entrySet()) {
+            if (e.getValue().inventory == null) continue;
+            boolean any = false; for (ItemStack s : e.getValue().inventory.getContents()) if (s != null && !s.getType().isAir()) { any = true; break; }
+            if (any) yi.set("inventories." + e.getKey().replace(':', '/'), Arrays.asList(e.getValue().inventory.getContents()));
+        }
+        try { plugin.getDataFolder().mkdirs(); yb.save(blocksFile); yi.save(invFile); dirty = false; }
+        catch (IOException ex) { plugin.getLogger().warning("Could not save storage data: " + ex.getMessage()); }
+    }
+}
