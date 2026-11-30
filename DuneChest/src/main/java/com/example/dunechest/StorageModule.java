@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -318,14 +319,16 @@ public final class StorageModule implements Listener, CommandExecutor {
         Block above = b.getRelative(BlockFace.UP); Inventory source = containerAt(above);
         Predicate<ItemStack> ok = s -> StorageRules.accepts(p.whitelist, p.filter, s.getType());
         if (source != null && StorageRules.transferable(source.getType().name())) { if (move(source, own, tier.amount, ok, true, true) > 0) moved = true; }
-        else if (source == null && !above.getType().isSolid()) { if (suck(above, own, tier.amount, ok) > 0) moved = true; }
+        else if (source == null) { if (suck(b, own, tier.amount, ok) > 0) moved = true; }
         if (moved && (data.at(out) != null || data.at(above) != null)) data.dirty = true;
         p.cooldown = tier.interval;
     }
 
-    private int suck(Block above, Inventory own, int max, Predicate<ItemStack> ok) {
+    /** Vanilla pickup area: the hopper's bowl plus the block above it (x 0-1, y 11/16 to 2, z 0-1). */
+    private int suck(Block hopper, Inventory own, int max, Predicate<ItemStack> ok) {
         int moved = 0;
-        for (Entity en : above.getWorld().getNearbyEntities(above.getBoundingBox(), x -> x instanceof Item)) {
+        var area = new BoundingBox(hopper.getX(), hopper.getY() + 0.6875, hopper.getZ(), hopper.getX() + 1, hopper.getY() + 2, hopper.getZ() + 1);
+        for (Entity en : hopper.getWorld().getNearbyEntities(area, x -> x instanceof Item it && it.isValid())) {
             Item item = (Item) en; ItemStack s = item.getItemStack(); if (!ok.test(s)) continue;
             int take = Math.min(max - moved, s.getAmount()); ItemStack part = s.clone(); part.setAmount(take);
             var left = own.addItem(part); int done = take - (left.isEmpty() ? 0 : left.values().iterator().next().getAmount());
