@@ -1,6 +1,8 @@
 package com.example.dunechest;
 
 import java.util.*;
+import java.util.function.Predicate;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -75,23 +77,66 @@ public final class StorageItems {
         return copy;
     }
 
-    private static RecipeChoice.ExactChoice hopperChoice(ItemStack current, int tier) {
-        return new RecipeChoice.ExactChoice(current, withDisplayName(current, legacyHopperName(tier)));
+    private static final NamespacedKey JARVIS_HEADER = new NamespacedKey("dunerealms", "metadata_lore_header");
+    private static final NamespacedKey JARVIS_ORIGIN = new NamespacedKey("dunerealms", "origin_world");
+    private static final List<NamespacedKey> JARVIS_GRADE_FIELDS = List.of(
+            "quality", "equipment_mark", "item_class", "metadata_policy").stream()
+            .map(key -> new NamespacedKey("dunerealms", key)).toList();
+
+    private RecipeChoice hopperChoice(ItemStack current, int tier) {
+        try {
+            var factory = RecipeChoice.class.getMethod("predicateChoice", Predicate.class, ItemStack.class);
+            Predicate<ItemStack> exactDevice = item -> item != null && !item.isEmpty()
+                    && matchesCraftingIngredient(current, item);
+            return (RecipeChoice) factory.invoke(null, exactDevice, current);
+        } catch (NoSuchMethodException unavailable) {
+            return new RecipeChoice.ExactChoice(current, withDisplayName(current, legacyHopperName(tier)));
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot register the exact hopper upgrade ingredient", failure);
+        }
     }
 
     boolean matchesCraftingIngredient(ItemStack template, ItemStack source) {
         if (template.isSimilar(source)) return true;
-        if (template.getType() != Material.HOPPER || source.getType() != Material.HOPPER
+        if (template.getType() != source.getType()) return false;
+        ItemStack comparableTemplate = withoutJarvisDecoration(template);
+        ItemStack comparableSource = withoutJarvisDecoration(source);
+        if (comparableTemplate.isSimilar(comparableSource)) return true;
+        if (template.getType() != Material.HOPPER
                 || !HOPPER.equals(typeOf(template)) || !HOPPER.equals(typeOf(source))) return false;
         int tier = tierOf(template);
         if (tier < 1 || tier > 3 || tierOf(source) != tier) return false;
         Component oldName = legacyHopperName(tier);
         Component currentName = name(hopperName(tier), hopperColour(tier));
-        Component templateName = template.getItemMeta().displayName();
-        Component sourceName = source.getItemMeta().displayName();
+        Component templateName = comparableTemplate.getItemMeta().displayName();
+        Component sourceName = comparableSource.getItemMeta().displayName();
         boolean sameTierRename = oldName.equals(templateName) && currentName.equals(sourceName)
                 || currentName.equals(templateName) && oldName.equals(sourceName);
-        return sameTierRename && withDisplayName(template, sourceName).isSimilar(source);
+        return sameTierRename && withDisplayName(comparableTemplate, sourceName).isSimilar(comparableSource);
+    }
+
+    /** Compare without JARVIS grading and origin display fields. The supplied item is never modified. */
+    private static ItemStack withoutJarvisDecoration(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        var data = meta.getPersistentDataContainer();
+        if (!data.has(JARVIS_HEADER) && !data.has(JARVIS_ORIGIN)
+                && JARVIS_GRADE_FIELDS.stream().noneMatch(data::has)) return item;
+        var lore = new ArrayList<>(meta.hasLore() ? meta.lore() : List.<Component>of());
+        var plain = PlainTextComponentSerializer.plainText();
+        String header = data.get(JARVIS_HEADER, PersistentDataType.STRING);
+        if (header != null && !lore.isEmpty() && header.equals(plain.serialize(lore.getFirst()))) {
+            lore.removeFirst();
+            if (!lore.isEmpty() && plain.serialize(lore.getFirst()).isBlank()) lore.removeFirst();
+        }
+        if (data.has(JARVIS_ORIGIN, PersistentDataType.STRING) && !lore.isEmpty()
+                && plain.serialize(lore.getLast()).startsWith("Origin world: ")) lore.removeLast();
+        data.remove(JARVIS_HEADER);
+        data.remove(JARVIS_ORIGIN);
+        JARVIS_GRADE_FIELDS.forEach(data::remove);
+        meta.lore(lore.isEmpty() ? null : lore);
+        ItemStack copy = item.asOne();
+        copy.setItemMeta(meta);
+        return copy;
     }
 
     private static Component name(String s, NamedTextColor c) { return Component.text(s, c).decoration(TextDecoration.ITALIC, false); }

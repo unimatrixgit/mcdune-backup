@@ -10,6 +10,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -20,6 +21,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Test-only plugin for an isolated Paper server with a disposable world. */
@@ -38,7 +40,7 @@ public final class DuneChestPaperValidation extends JavaPlugin implements Listen
         Bukkit.getScheduler().runTask(this, () -> {
             try {
                 validateCrafter();
-                getLogger().info("DUNECHEST_VALIDATION {\"ok\":true,\"cases\":7}");
+                getLogger().info("DUNECHEST_VALIDATION {\"ok\":true,\"cases\":9}");
             } catch (Exception | AssertionError failure) {
                 getLogger().log(java.util.logging.Level.SEVERE, "DUNECHEST_VALIDATION {\"ok\":false}", failure);
             } finally {
@@ -100,6 +102,38 @@ public final class DuneChestPaperValidation extends JavaPlugin implements Listen
         if (!output.containsAtLeast(mk2, 1) || !input.isEmpty()) {
             throw new AssertionError("Renaming the hopper broke upgrades using the previous name");
         }
+
+        ItemStack stamped = jarvisDecorated(legacy);
+        output.clear();
+        load(input, jarvisDecorated(mk3), 4, redstone);
+        assertRejected(craft, module, table, placed, input, output);
+
+        input.setItem(0, stamped.asQuantity(2));
+        input.setItem(1, jarvisDecorated(input.getItem(1)));
+        input.setItem(2, jarvisDecorated(input.getItem(2)));
+        craft.invoke(module, table, placed);
+        if (!output.containsAtLeast(mk2, 1) || !stamped.equals(input.getItem(0))
+                || input.getItem(1) != null || input.getItem(2) != null) {
+            throw new AssertionError("Stamped ingredients did not upgrade with the original metadata preserved");
+        }
+    }
+
+    private static ItemStack jarvisDecorated(ItemStack source) {
+        ItemStack stamped = source.clone();
+        var meta = stamped.getItemMeta();
+        var data = meta.getPersistentDataContainer();
+        var fields = java.util.Map.of("quality", "common", "equipment_mark", "1",
+                "item_class", "resource", "metadata_policy", "validation",
+                "metadata_lore_header", "COMMON | MK I", "origin_world", "arrakis");
+        fields.forEach((key, value) -> data.set(new NamespacedKey("dunerealms", key), PersistentDataType.STRING, value));
+        var lore = new java.util.ArrayList<Component>();
+        lore.add(Component.text("COMMON | MK I"));
+        lore.add(Component.empty());
+        if (meta.hasLore()) lore.addAll(meta.lore());
+        lore.add(Component.text("Origin world: Arrakis"));
+        meta.lore(lore);
+        stamped.setItemMeta(meta);
+        return stamped;
     }
 
     private void validateRecipePreview(StorageModule module, World world, Class<?> placedType,
