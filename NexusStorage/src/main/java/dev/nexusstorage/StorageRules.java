@@ -10,7 +10,7 @@ public final class StorageRules {
 
     /** Speed hopper tier: moves {@code amount} items every {@code interval} ticks (vanilla: 1 item every 8 ticks). */
     public enum Tier {
-        MK1(4, 1), MK2(4, 2), MK3(2, 4);
+        T1(4, 1), T2(4, 2), T3(2, 4);
         public final int interval, amount;
         Tier(int interval, int amount) { this.interval = interval; this.amount = amount; }
         public static Tier of(int n) { return values()[Math.max(1, Math.min(3, n)) - 1]; }

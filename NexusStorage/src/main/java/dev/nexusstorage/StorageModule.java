@@ -54,7 +54,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
     public void stop() { tasks.forEach(BukkitTask::cancel); displays.values().forEach(l -> l.forEach(this::kill)); displays.clear(); data.save(); }
 
-    /** For the JARVIS Exchange: build a custom item by id (ender_chest, speed_hopper with tier, auto_crafter). */
+    /** API for other plugins (shops, rewards): build a custom item by id (ender_chest, speed_hopper with tier 1-3, auto_crafter, stasis_beacon, calibrator). */
     public ItemStack issue(String id, int tier) { return items.create(id, tier); }
 
     // ---------- helpers ----------
@@ -388,7 +388,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         Recipe r = Bukkit.getCraftingRecipe(p.recipe.clone(), b.getWorld()); if (r == null) return;
         // Pick real stacks from the source for every template slot: exact matches (same item data) first, then same material.
         // The picked stacks are what gets validated against the recipe and what gets consumed, so a plain item can never stand in
-        // for a custom one (e.g. a vanilla hopper for a Turbo Hopper MK1/MK2 in the tier-upgrade recipes).
+        // for a custom one (e.g. a vanilla hopper for a Turbo Hopper tier I/II in the tier-upgrade recipes).
         ItemStack[] matrix = new ItemStack[9]; int[] picked = new int[9], used = new int[src.getSize()];
         for (int i = 0; i < 9; i++) {
             ItemStack t = p.recipe[i]; if (t == null) continue;

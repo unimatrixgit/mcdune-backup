@@ -1,0 +1,21 @@
+# NexusStorage configuration
+resource-pack:
+  # The textures and models live inside this plugin. On every start they are written to
+  #   plugins/NexusStorage/NexusStorage-ResourcePack.zip
+  # You can merge that zip into your own pack, or let the plugin serve and send it (below).
+
+  # Serve the pack from a tiny built-in web server (no external hosting needed).
+  host:
+    enabled: false
+    bind: 0.0.0.0
+    port: 8123
+
+  # Address players download the pack from. It must be reachable from the internet, for example:
+  #   http://play.example.com:8123/NexusStorage-ResourcePack.zip
+  # Leave empty to not send the pack automatically (use your own pack or server.properties instead).
+  public-url: ""
+
+  # Send the pack to players when they join (needs public-url).
+  send-on-join: true
+  required: false
+  prompt: "NexusStorage textures"

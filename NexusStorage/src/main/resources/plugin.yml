@@ -1,7 +1,7 @@
 name: NexusStorage
 version: 1.0.0
 main: dev.nexusstorage.NexusStorage
-api-version: '1.21.8'
+api-version: '1.21'
 author: NexusStorage
 description: Colour-linked Quantum Chests, Turbo Hoppers, Auto Fabricators and a beam-free Stasis Beacon. No client mods.
 commands:

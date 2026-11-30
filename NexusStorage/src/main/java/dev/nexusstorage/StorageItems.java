@@ -33,7 +33,7 @@ public final class StorageItems {
                 lore.add(gray("Chests with the same three colours share one inventory."));
                 lore.add(gray("Right-click a dye on a pad, or use the colour menu.")); lore.add(gray("Right-click a diamond to make it private.")); lore.add(gray("Sneak + empty hand: colour menu.")); m.setItemModel(new NamespacedKey("nexusstorage", "ender_chest")); }
             case HOPPER -> { int t = Math.max(1, Math.min(3, tierNumber)); var tr = StorageRules.Tier.of(t); pdc.set(tier, PersistentDataType.INTEGER, t);
-                m.displayName(name("Turbo Hopper Mk " + "I".repeat(t), t == 1 ? NamedTextColor.GOLD : t == 2 ? NamedTextColor.AQUA : NamedTextColor.LIGHT_PURPLE));
+                m.displayName(name(t == 1 ? "Turbo Hopper" : "Turbo Hopper " + "I".repeat(t), t == 1 ? NamedTextColor.GOLD : t == 2 ? NamedTextColor.AQUA : NamedTextColor.LIGHT_PURPLE));
                 lore.add(gray(String.format(Locale.ROOT, "%.0f items/s (vanilla 2.5)", tr.itemsPerSecond()))); lore.add(gray("Sneak + empty hand: item filter.")); lore.add(gray("Or left-click with a Calibrator.")); m.setItemModel(new NamespacedKey("nexusstorage", "speed_hopper_" + t)); }
             case BEACON -> { m.displayName(name("Stasis Beacon", NamedTextColor.AQUA));
                 lore.add(gray("Works like a vanilla beacon, but with no beam")); lore.add(gray("and no need for open sky.")); lore.add(gray("Right-click to choose its effects."));

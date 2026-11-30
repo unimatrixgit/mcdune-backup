@@ -13,8 +13,8 @@ class StorageRulesTest {
         assertEquals(2.5, vanilla);
         double prev = vanilla;
         for (var t : StorageRules.Tier.values()) { assertTrue(t.itemsPerSecond() > prev, t.name()); prev = t.itemsPerSecond(); }
-        assertEquals(5.0, StorageRules.Tier.MK1.itemsPerSecond()); assertEquals(10.0, StorageRules.Tier.MK2.itemsPerSecond()); assertEquals(40.0, StorageRules.Tier.MK3.itemsPerSecond());
-        assertEquals(StorageRules.Tier.MK3, StorageRules.Tier.of(9)); assertEquals(StorageRules.Tier.MK1, StorageRules.Tier.of(0));
+        assertEquals(5.0, StorageRules.Tier.T1.itemsPerSecond()); assertEquals(10.0, StorageRules.Tier.T2.itemsPerSecond()); assertEquals(40.0, StorageRules.Tier.T3.itemsPerSecond());
+        assertEquals(StorageRules.Tier.T3, StorageRules.Tier.of(9)); assertEquals(StorageRules.Tier.T1, StorageRules.Tier.of(0));
     }
 
     @Test void filtersWhitelistAndBlacklist() {
