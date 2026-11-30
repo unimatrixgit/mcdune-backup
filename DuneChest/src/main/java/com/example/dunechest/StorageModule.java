@@ -7,7 +7,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.*;
 import org.bukkit.block.*;
-import org.bukkit.block.data.type.Barrel;
+import org.bukkit.block.data.type.EnderChest;
 import org.bukkit.command.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
@@ -67,7 +67,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         String[] a = key.split(";"); World w = Bukkit.getWorld(a[0]); if (w == null) return null;
         return p.loc = new Location(w, Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
     }
-    private BlockFace front(Block b) { return b.getBlockData() instanceof Barrel bar ? bar.getFacing() : BlockFace.SOUTH; }
+    private BlockFace front(Block b) { return b.getBlockData() instanceof EnderChest ec ? ec.getFacing() : BlockFace.SOUTH; }
     private String freq(StorageData.Placed p) { return StorageRules.frequency(p.colors, p.priv ? p.owner : null); }
     private boolean canUse(Player pl, StorageData.Placed p) { return !p.priv || p.owner == null || p.owner.equals(pl.getUniqueId()) || pl.hasPermission("dune.admin"); }
 
@@ -76,8 +76,8 @@ public final class StorageModule implements Listener, CommandExecutor {
         String id = items.typeOf(e.getItemInHand()); if (id == null) return;
         var p = items.toPlaced(e.getItemInHand(), e.getPlayer().getUniqueId());
         Block b = e.getBlockPlaced();
-        if (p.kind == StorageData.Kind.ENDER_CHEST && b.getBlockData() instanceof Barrel bar) {
-            bar.setFacing(e.getPlayer().getFacing().getOppositeFace()); bar.setOpen(false); b.setBlockData(bar);
+        if (p.kind == StorageData.Kind.ENDER_CHEST && b.getBlockData() instanceof EnderChest ec) {
+            ec.setFacing(e.getPlayer().getFacing().getOppositeFace()); b.setBlockData(ec);
         }
         data.blocks.put(StorageData.key(b), p); data.dirty = true;
     }
@@ -285,7 +285,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             switch (p.kind) {
                 case SPEED_HOPPER -> { if (b.getType() != Material.HOPPER) { remove(en.getKey()); continue; } hopper(b, p); if (counter % 25 == 0) hopperDisplay(en.getKey(), b, p); }
                 case AUTO_CRAFTER -> { if (b.getType() != Material.CRAFTING_TABLE) { remove(en.getKey()); continue; } if (counter % 10 == 0) crafter(b, p); }
-                case ENDER_CHEST -> { if (b.getType() != Material.BARREL) { remove(en.getKey()); continue; } if (counter % 25 == 0) displays(en.getKey(), b, p); }
+                case ENDER_CHEST -> { if (b.getType() != Material.ENDER_CHEST && b.getType() != Material.BARREL) { remove(en.getKey()); continue; } if (counter % 25 == 0) displays(en.getKey(), b, p); }
             }
         }
         if (counter % 300 == 0 && data.dirty) data.save();
@@ -420,16 +420,16 @@ public final class StorageModule implements Listener, CommandExecutor {
             double[] c = StorageRules.padCentre(f, i); final int idx = i;
             var d = w.spawn(b.getLocation(), BlockDisplay.class, bd -> {
                 bd.setBlock(wool(p.colors[idx]).createBlockData()); bd.setPersistent(false); bd.setBrightness(new Display.Brightness(15, 15));
-                bd.setTransformation(new Transformation(new Vector3f((float) (c[0] - 0.135), 1.012f, (float) (c[1] - 0.135)), new AxisAngle4f(), new Vector3f(0.27f, 0.05f, 0.27f), new AxisAngle4f()));
+                bd.setTransformation(new Transformation(new Vector3f((float) (c[0] - 0.1), 0.879f, (float) (c[1] - 0.1)), new AxisAngle4f(), new Vector3f(0.2f, 0.035f, 0.2f), new AxisAngle4f()));
             });
             made.add(d.getUniqueId());
         }
         if (common != null) {
-            Location at = b.getLocation().add(0.5 + f.getModX() * 0.52, 0.55, 0.5 + f.getModZ() * 0.52);
+            Location at = b.getLocation().add(0.5 + f.getModX() * 0.45, 0.30, 0.5 + f.getModZ() * 0.45);
             at.setYaw(switch (f) { case WEST -> 90f; case NORTH -> 180f; case EAST -> -90f; default -> 0f; });
             var d = w.spawn(at, ItemDisplay.class, id -> {
                 id.setItemStack(new ItemStack(common)); id.setPersistent(false); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.45f, 0.45f, 0.45f), new AxisAngle4f()));
+                id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(0.32f, 0.32f, 0.32f), new AxisAngle4f()));
             });
             made.add(d.getUniqueId());
         }

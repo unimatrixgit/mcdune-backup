@@ -23,7 +23,7 @@ public final class StorageItems {
     }
 
     public ItemStack create(String id, int tierNumber) {
-        Material base = switch (id) { case ENDER -> Material.BARREL; case HOPPER -> Material.HOPPER; case WRENCH -> Material.KNOWLEDGE_BOOK; default -> Material.CRAFTING_TABLE; };
+        Material base = switch (id) { case ENDER -> Material.ENDER_CHEST; case HOPPER -> Material.HOPPER; case WRENCH -> Material.KNOWLEDGE_BOOK; default -> Material.CRAFTING_TABLE; };
         ItemStack item = new ItemStack(base); ItemMeta m = item.getItemMeta();
         var pdc = m.getPersistentDataContainer(); pdc.set(type, PersistentDataType.STRING, id);
         List<Component> lore = new ArrayList<>();
