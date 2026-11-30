@@ -69,7 +69,7 @@ class SuppliedDocumentTest {
    assertFalse(html.matches("(?is).*(href\\s*=|https?:|javascript:|<script|\\son[a-z]+\\s*=|<iframe|<form).*"),id+" has a link or script");
    var src=java.util.regex.Pattern.compile("src='([^']*)'").matcher(html);
    while(src.find())assertTrue(allowedSrc.matcher(src.group(1)).matches()&&!src.group(1).contains(".."),id+" bad image "+src.group(1));
-   var slots=new java.util.ArrayList<String>();var m=java.util.regex.Pattern.compile("data-slot='(\\d+)'").matcher(html);
+   var slots=new java.util.ArrayList<String>();var m=java.util.regex.Pattern.compile("data-slot='(\\d+)'").matcher(html.replaceAll("(?s)<style>.*?</style>",""));
    while(m.find())slots.add(m.group(1));
    assertEquals(slots.size(),new java.util.HashSet<>(slots).size(),id+" duplicate action slot");
    assertFalse(slots.contains("2"),id+" locked card has an action");
