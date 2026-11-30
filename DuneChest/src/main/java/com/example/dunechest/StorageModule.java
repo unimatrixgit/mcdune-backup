@@ -179,6 +179,9 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
     private String coloured(int[] c) { return chat(c[0]) + colourName(c[0]) + ChatColor.GRAY + " \u00b7 " + chat(c[1]) + colourName(c[1]) + ChatColor.GRAY + " \u00b7 " + chat(c[2]) + colourName(c[2]); }
 
+    /** A menu click runs inside the screen that is still closing; reopening on the next ticks keeps the new screen live. */
+    private void later(Runnable r) { Bukkit.getScheduler().runTaskLater(plugin, r, 2L); }
+
     private void tuneMenu(Player pl, String key) {
         var p = data.blocks.get(key); if (p == null || p.kind != StorageData.Kind.ENDER_CHEST) return;
         if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
@@ -189,9 +192,9 @@ public final class StorageModule implements Listener, CommandExecutor {
         int[] slots = {10, 11, 12};
         for (int i = 0; i < 3; i++) { final int pad = i;
             model.setItem(slots[i], legacyIcon(wool(p.colors[i]), ChatColor.GOLD + "Pad " + (i + 1), chat(p.colors[i]) + colourName(p.colors[i]), "Click to change"));
-            actions.put(slots[i], () -> pickerMenu(pl, key, pad)); }
+            actions.put(slots[i], () -> later(() -> pickerMenu(pl, key, pad))); }
         model.setItem(14, legacyIcon(Material.DIAMOND, p.priv ? ChatColor.YELLOW + "Private" : ChatColor.GREEN + "Shared", p.priv ? "Click to share it" : "Click to make it private"));
-        actions.put(14, () -> { var q = data.blocks.get(key); if (q == null) return; q.priv = !q.priv; q.owner = q.priv ? pl.getUniqueId() : null; changed(key, q); tuneMenu(pl, key); });
+        actions.put(14, () -> { var q = data.blocks.get(key); if (q == null) return; q.priv = !q.priv; q.owner = q.priv ? pl.getUniqueId() : null; changed(key, q); later(() -> tuneMenu(pl, key)); });
         model.setItem(15, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "27 slots shared by this frequency"));
         actions.put(15, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl, q)) pl.openInventory(data.inventory(freq(q))); });
         com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest", model, actions);
@@ -206,10 +209,10 @@ public final class StorageModule implements Listener, CommandExecutor {
             ItemStack icon = legacyIcon(dye(c), chat(c) + colourName(c) + (cur ? ChatColor.GREEN + " (current)" : ""), cur ? "Already set" : "Set pad " + (pad + 1) + " to this colour");
             if (cur) { ItemMeta m = icon.getItemMeta(); m.setEnchantmentGlintOverride(true); icon.setItemMeta(m); }
             model.setItem(slot, icon);
-            actions.put(slot, () -> { var q = data.blocks.get(key); if (q == null) return; q.colors[pad] = colour; changed(key, q); tuneMenu(pl, key); });
+            actions.put(slot, () -> { var q = data.blocks.get(key); if (q == null) return; q.colors[pad] = colour; changed(key, q); later(() -> tuneMenu(pl, key)); });
         }
         model.setItem(26, legacyIcon(Material.ARROW, ChatColor.GRAY + "Back"));
-        actions.put(26, () -> tuneMenu(pl, key));
+        actions.put(26, () -> later(() -> tuneMenu(pl, key)));
         com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest \u00b7 Pad " + (pad + 1), model, actions);
     }
 
