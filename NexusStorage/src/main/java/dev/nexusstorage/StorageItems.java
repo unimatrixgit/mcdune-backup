@@ -38,7 +38,7 @@ public final class StorageItems {
             case BEACON -> { m.displayName(name("Stasis Beacon", NamedTextColor.AQUA));
                 lore.add(gray("Works like a vanilla beacon, but with no beam")); lore.add(gray("and no need for open sky.")); lore.add(gray("Right-click to choose its effects."));
                 m.setItemModel(new NamespacedKey("nexusstorage", "stasis_beacon")); }
-            case WRENCH -> { m.displayName(name("Calibrator", NamedTextColor.GOLD)); lore.add(gray("Left-click an Quantum Chest, Turbo Hopper or Auto Fabricator")); lore.add(gray("to open its panel. Works on Bedrock too.")); m.setItemModel(new NamespacedKey("nexusstorage", "calibrator")); m.setMaxStackSize(1); }
+            case WRENCH -> { m.displayName(name("Calibrator", NamedTextColor.GOLD)); lore.add(gray("Left-click a Quantum Chest, Turbo Hopper or Auto Fabricator")); lore.add(gray("to open its panel. Works on Bedrock too.")); m.setItemModel(new NamespacedKey("nexusstorage", "calibrator")); m.setMaxStackSize(1); }
             default -> { m.displayName(name("Auto Fabricator", NamedTextColor.GREEN)); lore.add(gray("Crafts from the container above into the container below.")); lore.add(gray("Right-click to set the recipe.")); }
         }
         m.lore(lore); m.setEnchantmentGlintOverride(true);

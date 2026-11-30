@@ -134,7 +134,6 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (StorageItems.WRENCH.equals(items.typeOf(e.getPlayer().getInventory().getItemInMainHand())) && data.at(e.getBlock()) != null) e.setCancelled(true);
     }
     private void panel(Player pl, Block b, StorageData.Placed p) {
-        if (!pl.hasPermission("nexusstorage.use")) { e.setCancelled(true); say(pl, "You may not use this."); return; }
         String key = StorageData.key(b);
         switch (p.kind) {
             case ENDER_CHEST -> { if (!canUse(pl, p)) say(pl, "This Quantum Chest is private."); else tuneMenu(pl, key); }
@@ -147,6 +146,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null) return;
         Block b = e.getClickedBlock(); var p = data.at(b); if (p == null) return;
         Player pl = e.getPlayer(); ItemStack hand = pl.getInventory().getItemInMainHand(); boolean empty = hand.getType().isAir(), sneak = pl.isSneaking();
+        if (!pl.hasPermission("nexusstorage.use")) { e.setCancelled(true); say(pl, "You may not use this."); return; }
         String key = StorageData.key(b);
         switch (p.kind) {
             case ENDER_CHEST -> {
