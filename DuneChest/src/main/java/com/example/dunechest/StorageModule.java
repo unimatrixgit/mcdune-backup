@@ -262,7 +262,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             var p = en.getValue(); Location loc = locate(en.getKey(), p); if (loc == null || !loc.getWorld().isChunkLoaded(loc.getBlockX() >> 4, loc.getBlockZ() >> 4)) continue;
             Block b = loc.getBlock();
             switch (p.kind) {
-                case SPEED_HOPPER -> { if (b.getType() != Material.HOPPER) { remove(en.getKey()); continue; } hopper(b, p); }
+                case SPEED_HOPPER -> { if (b.getType() != Material.HOPPER) { remove(en.getKey()); continue; } hopper(b, p); if (counter % 25 == 0) hopperDisplay(en.getKey(), b, p); }
                 case AUTO_CRAFTER -> { if (b.getType() != Material.CRAFTING_TABLE) { remove(en.getKey()); continue; } if (counter % 10 == 0) crafter(b, p); }
                 case ENDER_CHEST -> { if (b.getType() != Material.BARREL) { remove(en.getKey()); continue; } if (counter % 25 == 0) displays(en.getKey(), b, p); }
             }
@@ -345,6 +345,23 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
 
     // ---------- display entities (pads on top, most common item on the front) ----------
+    /** Custom-model overlay (scaled 1.01) over the vanilla hopper so Speed Hoppers look distinct; spout follows the hopper's facing. */
+    private void hopperDisplay(String key, Block b, StorageData.Placed p) {
+        BlockFace face = b.getBlockData() instanceof org.bukkit.block.data.type.Hopper h ? h.getFacing() : BlockFace.DOWN;
+        String sig = face + "|" + p.tier;
+        var ids = displays.get(key);
+        if (sig.equals(signatures.get(key)) && ids != null && ids.stream().allMatch(id -> { Entity en = Bukkit.getEntity(id); return en != null && en.isValid(); })) return;
+        if (ids != null) ids.forEach(this::kill);
+        boolean side = face != BlockFace.DOWN;
+        Location centre = b.getLocation().add(0.5, 0.5, 0.5);
+        centre.setYaw(switch (face) { case WEST -> 90f; case NORTH -> 180f; case EAST -> -90f; default -> 0f; });
+        var body = b.getWorld().spawn(centre, ItemDisplay.class, id -> {
+            id.setItemStack(items.hopperDisplayItem(p.tier, side)); id.setPersistent(false); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.01f, 1.01f, 1.01f), new AxisAngle4f()));
+        });
+        displays.put(key, new ArrayList<>(List.of(body.getUniqueId()))); signatures.put(key, sig);
+    }
+
     private void displays(String key, Block b, StorageData.Placed p) {
         BlockFace f = front(b); Material common = StorageRules.mostCommon(Arrays.asList(data.inventory(freq(p)).getContents()));
         String sig = f + "|" + StorageRules.colorsToString(p.colors) + "|" + common;
