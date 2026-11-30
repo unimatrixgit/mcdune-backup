@@ -389,7 +389,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         Location centre = b.getLocation().add(0.5, 0.5, 0.5);
         centre.setYaw(switch (face) { case WEST -> 90f; case NORTH -> 180f; case EAST -> -90f; default -> 0f; });
         var body = b.getWorld().spawn(centre, ItemDisplay.class, id -> {
-            id.setItemStack(items.hopperDisplayItem(p.tier, side)); id.setPersistent(false); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            id.setItemStack(items.hopperDisplayItem(p.tier, side)); id.setPersistent(false); id.setBrightness(new Display.Brightness(15, 15)); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.01f, 1.01f, 1.01f), new AxisAngle4f()));
         });
         displays.put(key, new ArrayList<>(List.of(body.getUniqueId()))); signatures.put(key, sig);
@@ -405,14 +405,14 @@ public final class StorageModule implements Listener, CommandExecutor {
         Location centre = b.getLocation().add(0.5, 0.5, 0.5);
         centre.setYaw(switch (f) { case WEST -> 90f; case NORTH -> 180f; case EAST -> -90f; default -> 0f; });
         var body = w.spawn(centre, ItemDisplay.class, id -> {
-            id.setItemStack(items.create(StorageItems.ENDER, 1)); id.setPersistent(false); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            id.setItemStack(items.create(StorageItems.ENDER, 1)); id.setPersistent(false); id.setBrightness(new Display.Brightness(15, 15)); id.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.01f, 1.01f, 1.01f), new AxisAngle4f()));
         });
         made.add(body.getUniqueId());
         for (int i = 0; i < 3; i++) {
             double[] c = StorageRules.padCentre(f, i); final int idx = i;
             var d = w.spawn(b.getLocation(), BlockDisplay.class, bd -> {
-                bd.setBlock(wool(p.colors[idx]).createBlockData()); bd.setPersistent(false);
+                bd.setBlock(wool(p.colors[idx]).createBlockData()); bd.setPersistent(false); bd.setBrightness(new Display.Brightness(15, 15));
                 bd.setTransformation(new Transformation(new Vector3f((float) (c[0] - 0.135), 1.012f, (float) (c[1] - 0.135)), new AxisAngle4f(), new Vector3f(0.27f, 0.05f, 0.27f), new AxisAngle4f()));
             });
             made.add(d.getUniqueId());
