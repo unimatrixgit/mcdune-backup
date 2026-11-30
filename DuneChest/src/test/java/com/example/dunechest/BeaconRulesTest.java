@@ -2,9 +2,19 @@ package com.example.dunechest;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class BeaconRulesTest {
+    @Test void acceptsOrdinaryJarvisMetadataAndRejectsCustomIdentities() {
+        assertTrue(BeaconRules.ordinaryPaymentMetadata(Set.of()));
+        assertTrue(BeaconRules.ordinaryPaymentMetadata(Set.of("dunerealms:quality",
+                "dunerealms:equipment_mark", "dunerealms:item_class", "dunerealms:metadata_policy",
+                "dunerealms:metadata_lore_header", "dunerealms:origin_world")));
+        assertFalse(BeaconRules.ordinaryPaymentMetadata(Set.of("dunerealms:quality", "executableitems:ei-id")));
+        assertFalse(BeaconRules.ordinaryPaymentMetadata(Set.of("dunerealms:item")));
+    }
+
     @Test void primariesGrowWithLevel() {
         assertEquals(List.of(), BeaconRules.primaries(0));
         assertEquals(List.of("SPEED", "HASTE"), BeaconRules.primaries(1));

@@ -23,6 +23,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
@@ -482,9 +483,11 @@ public final class StorageModule implements Listener, CommandExecutor {
         int range = BeaconRules.range(level), dur = BeaconRules.durationTicks(level);
         var primary = effect(p.primary); if (primary == null) return;
         int amp = BeaconRules.primaryAmplifier(level, p.primary, p.secondary); boolean regen = BeaconRules.regeneration(level, p.primary, p.secondary);
-        double cx = b.getX() + 0.5, cz = b.getZ() + 0.5;
+        BoundingBox area = new BoundingBox(b.getX() - range, b.getY() - range, b.getZ() - range,
+                b.getX() + 1 + range, b.getY() + 1 + range + b.getWorld().getMaxHeight() - b.getWorld().getMinHeight(),
+                b.getZ() + 1 + range);
         for (Player pl : b.getWorld().getPlayers()) {
-            Location l = pl.getLocation(); if (Math.abs(l.getX() - cx) > range + 0.5 || Math.abs(l.getZ() - cz) > range + 0.5) continue;
+            if (pl.getGameMode() == GameMode.SPECTATOR || !area.overlaps(pl.getBoundingBox())) continue;
             pl.addPotionEffect(new PotionEffect(primary, dur, amp, true, true, true));
             if (regen) pl.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, dur, 0, true, true, true));
         }
@@ -525,6 +528,15 @@ public final class StorageModule implements Listener, CommandExecutor {
         actions.put(slot, () -> beaconConfirm(pl, key, primary, null));
         com.example.dunegui.NativeMenus.inventory(plugin, pl, "Dune Beacon", model, actions);
     }
+    private static boolean beaconPayment(ItemStack item) {
+        if (item == null || item.isEmpty() || !PAYMENT.contains(item.getType())) return false;
+        ItemMeta meta = item.getItemMeta();
+        return !meta.hasDisplayName() && !meta.hasItemName() && !meta.hasItemModel()
+                && !meta.hasCustomModelData() && !meta.hasEnchants()
+                && BeaconRules.ordinaryPaymentMetadata(meta.getPersistentDataContainer().getKeys().stream()
+                        .map(NamespacedKey::toString).collect(java.util.stream.Collectors.toSet()));
+    }
+
     private void beaconConfirm(Player pl, String key, String primary, String secondary) {
         var p = data.blocks.get(key); if (p == null || p.kind != StorageData.Kind.BEACON) return;
         int level = beaconLevel(locate(key, p).getBlock());
@@ -535,7 +547,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             int paymentSlot = 0;
             while (paymentSlot < slots.length) {
                 ItemStack item = slots[paymentSlot];
-                if (item != null && PAYMENT.contains(item.getType()) && !item.hasItemMeta()) break;
+                if (beaconPayment(item)) break;
                 paymentSlot++;
             }
             if (paymentSlot == slots.length) { say(pl, payText() + "."); return; }

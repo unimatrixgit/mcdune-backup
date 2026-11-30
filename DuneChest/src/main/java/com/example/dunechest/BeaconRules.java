@@ -1,9 +1,18 @@
 package com.example.dunechest;
 
 import java.util.List;
+import java.util.Set;
 
 /** Pure vanilla-beacon rules (no Bukkit types): effect availability per pyramid level, range and duration. */
 public final class BeaconRules {
+    private static final Set<String> COMMODITY_METADATA = Set.of(
+            "dunerealms:quality", "dunerealms:equipment_mark", "dunerealms:item_class",
+            "dunerealms:metadata_policy", "dunerealms:metadata_lore_header", "dunerealms:origin_world");
+
+    static boolean ordinaryPaymentMetadata(Set<String> keys) {
+        return COMMODITY_METADATA.containsAll(keys);
+    }
+
     private BeaconRules() {}
 
     public static final List<String> LEVEL1 = List.of("SPEED", "HASTE"), LEVEL2 = List.of("RESISTANCE", "JUMP_BOOST"), LEVEL3 = List.of("STRENGTH");
