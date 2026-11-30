@@ -31,4 +31,12 @@ class WorldViewDistance(unittest.TestCase):
    with patch.object(module,'ROOT',root),patch.object(module,'RECEIPT_ROOT',root/'ops'),patch.object(module,'control',control),patch.object(sys,'argv',['helper','--apply']):
     with self.assertRaisesRegex(RuntimeError,'no files written'):module.main()
    self.assertEqual((root/'spigot.yml').read_bytes(),before);self.assertIn(b'motd=newer',(root/'server.properties').read_bytes());self.assertIn(('start',module.UNIT),calls)
+ def test_paper_exit_130_failed_unit_is_safely_stopped_and_restarted(self):
+  with tempfile.TemporaryDirectory() as name:
+   root=Path(name);(root/'lobby_base/dimensions/minecraft/lobby_arrakis').mkdir(parents=True);(root/'spigot.yml').write_bytes(b'world-settings:\n  default:\n    view-distance: default\n');(root/'server.properties').write_bytes(b'view-distance=5\nsimulation-distance=3\n')
+   calls=[]
+   def control(*args):
+    calls.append(args);return SimpleNamespace(returncode=0,stdout='failed' if any(c[0]=='stop' for c in calls) else 'active')
+   with patch.object(module,'ROOT',root),patch.object(module,'RECEIPT_ROOT',root/'ops'),patch.object(module,'control',control),patch.object(module,'write',lambda p,data,meta:p.write_bytes(data)),patch.object(sys,'argv',['helper','--apply']):module.main()
+   self.assertIn(b'view-distance=20',(root/'server.properties').read_bytes());self.assertIn(('start',module.UNIT),calls)
 if __name__=='__main__':unittest.main()

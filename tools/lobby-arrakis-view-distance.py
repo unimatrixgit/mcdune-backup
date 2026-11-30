@@ -56,11 +56,11 @@ def main():
  result={'world':'lobby_arrakis','viewDistance':20,'serverPropertiesViewDistance':20,'otherWorldDefaultPreserved':old_global,'previousOverride':previous,'beforeSha256':sha(before),'afterSha256':sha(after),'propertiesBeforeSha256':sha(prop_before),'propertiesAfterSha256':sha(prop_after),'applied':False}
  if args.apply and any(old!=new for _,old,new,_ in changes):
   state=control('show',UNIT,'--property=ActiveState','--value').stdout.strip()
-  if state not in ('active','inactive'):raise ValueError('Lobby service is in transition')
-  active=state=='active';directory=RECEIPT_ROOT/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ');directory.mkdir(parents=True,mode=0o700)
+  if state not in ('active','inactive','failed'):raise ValueError('Lobby service is in transition')
+  active=state in ('active','failed');directory=RECEIPT_ROOT/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ');directory.mkdir(parents=True,mode=0o700)
   for path,old,_,_ in changes:
    saved=directory/(path.name+'.before');saved.write_bytes(old);saved.chmod(0o600)
-  if active and (control('stop',UNIT).returncode or control('show',UNIT,'--property=ActiveState','--value').stdout.strip()!='inactive'):raise RuntimeError('Lobby did not stop')
+  if active and (control('stop',UNIT).returncode or control('show',UNIT,'--property=ActiveState','--value').stdout.strip() not in ('inactive','failed')):raise RuntimeError('Lobby did not stop')
   if any(path.read_bytes()!=old for path,old,_,_ in changes):
    if active:control('start',UNIT)
    raise RuntimeError('Lobby configuration changed after planning; no files written')
