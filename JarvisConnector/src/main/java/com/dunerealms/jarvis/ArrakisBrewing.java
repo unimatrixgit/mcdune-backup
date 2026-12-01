@@ -37,6 +37,7 @@ final class ArrakisBrewing implements Listener {
   meta.getPersistentDataContainer().set(BOOSTED,PersistentDataType.BYTE,(byte)1);item.setItemMeta(meta);return item;
  }
  @EventHandler(priority=EventPriority.HIGHEST) public void loaded(ServerLoadEvent event){
+  if(SurvivalFoodRecipes.lobbyProfile(plugin))return;
   try{water=recipes.nativeItem("jerboa_water_vial");life=recipes.nativeItem("water_of_life");metadata.stamp(water);metadata.stamp(life);
    var brewer=Bukkit.getPotionBrewer();brewer.removePotionMix(MIX);
    brewer.addPotionMix(new PotionMix(MIX,water,PotionMix.createPredicateChoice(item->vial(item,"blood_vial")),PotionMix.createPredicateChoice(ArrakisBrewing::spice)));
