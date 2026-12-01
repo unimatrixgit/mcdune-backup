@@ -55,11 +55,13 @@
     "JarvisTranslator": {
       "version": "0.5.39-rawspice1",
       "changedClasses": [
+        "com/dunerealms/jarvis/ArrakisBrewing.class",
         "com/dunerealms/jarvis/GuildTransport.class",
         "com/dunerealms/jarvis/ItemMetadataOverlay.class",
         "com/dunerealms/jarvis/JarvisTranslator.class",
         "com/dunerealms/jarvis/OrganisationTransport.class",
-        "com/dunerealms/jarvis/SharedGameApi.class"
+        "com/dunerealms/jarvis/SharedGameApi.class",
+        "com/dunerealms/jarvis/SurvivalFoodRecipes.class"
       ],
       "baselines": {
         "663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3": {
@@ -68,13 +70,13 @@
             "com/dunerealms/jarvis/CrysknifeRules.class",
             "com/dunerealms/jarvis/HomeSmugglerTransport.class"
           ],
-          "retainedTreeSha256": "fa0170f6f542233abc3b918e18fdd5dd40f18f1731792a9cf9237387075b8b0f"
+          "retainedTreeSha256": "8911416b818c4353b1fa582e9cd60e7e9155eebe4c1128b78d36e8e673e116eb"
         },
         "1128d8d1a9ab7b0d257089e52c46c9a7dc6096e3b8bfbf241169474d503ee5ab": {
           "addedClasses": [
             "com/dunerealms/jarvis/HomeSmugglerTransport.class"
           ],
-          "retainedTreeSha256": "dadf275ef5f27a9a8cba75d80ef3d1a58958c0eb75a767b8b9fb94d30059f891"
+          "retainedTreeSha256": "a2d03421445554b59dd6631282ce8a7f483ad131d9e797e529192f289f864f75"
         }
       }
     }
