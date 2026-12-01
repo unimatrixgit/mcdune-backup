@@ -92,6 +92,16 @@ class CompatibilityGuard(unittest.TestCase):
         self.assertEqual(config.read_text(), 'new independent setting\n')
         self.assertEqual((self.root/repair.RELATIVE).read_bytes(), b'old extension')
 
+    def test_only_identical_staging_shutdown_rewrite_is_allowed(self):
+        before = repair.snapshot(self.root)
+        staging = self.root/'plugins/Typewriter/staging/dunerealms_navigator.json'
+        st = staging.stat()
+        import os
+        os.utime(staging, ns=(st.st_atime_ns, st.st_mtime_ns + 1000000000))
+        self.assertTrue(repair.unchanged(before, repair.snapshot(self.root)))
+        staging.write_text('{"changed":true}')
+        self.assertFalse(repair.unchanged(before, repair.snapshot(self.root)))
+
 
 if __name__ == '__main__':
     unittest.main()

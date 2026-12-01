@@ -85,6 +85,19 @@ def control(*args):
     return subprocess.run(['systemctl', *args], text=True, capture_output=True, check=True).stdout.strip()
 
 
+def unchanged(before, after):
+    if set(before) != set(after):
+        return False
+    for key, value in before.items():
+        # Typewriter writes the same staging JSON at shutdown. Only its mtime may change.
+        if key == 'plugins/Typewriter/staging/dunerealms_navigator.json':
+            if any(value[field] != after[key][field] for field in ['sha256', 'uid', 'gid', 'mode']):
+                return False
+        elif value != after[key]:
+            return False
+    return True
+
+
 def apply(candidate, backup, root=ROOT, unit=UNIT, service=control):
     before = plan(candidate, root, unit)
     if service('is-active', unit) != 'active':
@@ -100,7 +113,7 @@ def apply(candidate, backup, root=ROOT, unit=UNIT, service=control):
     try:
         if service('show', unit, '--property=ActiveState', '--value') not in ['inactive', 'failed']:
             raise RuntimeError('Kaitain did not stop')
-        if snapshot(root) != before:
+        if not unchanged(before, snapshot(root)):
             raise ValueError('Reviewed files changed after planning')
         stat = target.stat()
         fd, name = tempfile.mkstemp(prefix='.basic-', dir=target.parent)
@@ -117,7 +130,7 @@ def apply(candidate, backup, root=ROOT, unit=UNIT, service=control):
         finally:
             temporary.unlink(missing_ok=True)
         after = snapshot(root)
-        if set(after) != set(before) or any(v != after[k] for k, v in before.items() if k != RELATIVE):
+        if not unchanged({k:v for k,v in before.items() if k != RELATIVE}, {k:v for k,v in after.items() if k != RELATIVE}):
             raise ValueError('Unrelated file drift before restart')
         service('start', unit)
         receipt['status'] = 'start-accepted'
