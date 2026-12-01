@@ -75,9 +75,10 @@ def verify_dunechest_fleet_target(sid, root, unit, incoming, installed):
 
 def plan(artifacts, inventory, expected_source):
     mode=inventory.get('mode')
-    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa','compact-menus'}:
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa','compact-menus','lobby-food'}:
         raise ValueError('An explicit supported rollout mode is required')
     compact_menus=mode=='compact-menus'
+    lobby_food=mode=='lobby-food'
     jerboa=mode=='arrakis-jerboa'
     raw_spice=mode=='arrakis-raw-spice'
     pillager=mode=='pillager-preserve-economy'
@@ -98,10 +99,10 @@ def plan(artifacts, inventory, expected_source):
             raise ValueError('Compact menus require retaining the current resource pack')
     if jerboa:
         allowed_names={'DuneTerrain'}
-    if raw_spice:
+    if raw_spice or lobby_food:
         allowed_names={'JarvisTranslator'}
         if inventory.get('menuPack') is not None:
-            raise ValueError('Raw spice rollout must retain current resource pack configuration')
+            raise ValueError('Scoped JARVIS rollout must retain current resource pack configuration')
     files, names = {}, set()
     for entry in manifest['plugins']:
         name = entry['filename']
@@ -168,7 +169,7 @@ def plan(artifacts, inventory, expected_source):
         uses_menu=not compact_menus and ('dunemenus' in wanted or bool(menu and menu.get('unified') and not (crysknife or dunechest or jerboa)))
         if menu and menu.get('unified') and not (crysknife or dunechest or jerboa) and 'dunerealmsgui' not in wanted:
             raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
-        if not (pillager or crysknife or navigator or dunechest or raw_spice or jerboa) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
+        if not (pillager or crysknife or navigator or dunechest or raw_spice or jerboa or lobby_food) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
         if compact_menus:
             expected_root = Path('/opt/dunerealms/lobby') if sid == 'lobby' else Path('/opt/dunerealms/servers') / sid
@@ -181,6 +182,9 @@ def plan(artifacts, inventory, expected_source):
         if raw_spice and (sid != 'arrakis' or root != ARRAKIS_ROOT or unit != 'dune-arrakis.service'
                 or wanted != {'jarvistranslator'} or selected_prerequisites):
             raise ValueError('Raw spice rollout may only replace JARVIS on Arrakis')
+        if lobby_food and (sid != 'lobby' or root != Path('/opt/dunerealms/lobby') or unit != 'dune-lobby.service'
+                or wanted != {'jarvistranslator'} or selected_prerequisites):
+            raise ValueError('Lobby food rollout may only replace JARVIS on Lobby')
         if crysknife and (
             sid != 'arrakis' or unit != 'dune-arrakis.service'
             or root != ARRAKIS_ROOT
@@ -363,6 +367,15 @@ def plan(artifacts, inventory, expected_source):
             if installed is None or digest(installed) not in {BASELINE_SHA256, chosen[0]['sha256']}:
                 raise ValueError('Raw spice rollout requires the retained Arrakis JARVIS')
             verify_jar(chosen[0]['source'])
+            replaced = {entry['filename'] for entry in previous}
+            retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
+                        for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
+        if lobby_food:
+            from plugin_lobby_food import verify_candidate
+            installed = existing_paths.get('jarvistranslator')
+            if installed is None:
+                raise ValueError('Lobby food rollout requires the retained Lobby JARVIS')
+            verify_candidate(installed, chosen[0]['source'], artifacts, expected_source)
             replaced = {entry['filename'] for entry in previous}
             retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
                         for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
