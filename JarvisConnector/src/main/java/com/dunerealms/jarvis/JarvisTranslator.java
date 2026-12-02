@@ -16,7 +16,7 @@ import org.bukkit.event.server.BroadcastMessageEvent;
 public final class JarvisTranslator extends JavaPlugin implements Listener {
     private SharedGameApi api;
     private NativeActions actions;
-    private NativeKeyWorker nativeKeys;
+    private NativeKeys nativeKeys;
     private WarCampaignWorker warCampaigns;
     private ImperialRaidWorker imperialRaids;
     private SpiceRaiderMining spiceRaiderMining;
@@ -176,7 +176,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
             if(nativeKeys!=null)sender.sendMessage(nativeKeys.status());
             return true;
         });
-        try {nativeKeys=new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
+        try {nativeKeys="dunegroups".equalsIgnoreCase(getConfig().getString("native.backend","legacy"))?new DuneGroupsKeyWorker(this,api):new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
         if(!serverKey.equals("lobby"))try{warCampaigns=new WarCampaignWorker(this,api,serverKey);}catch(Exception unavailable){getLogger().warning("War roster projection unavailable: "+unavailable.getClass().getSimpleName());}
         if(!serverKey.equals("lobby"))try{imperialRaids=new ImperialRaidWorker(this,api,serverKey,item->itemMetadata.stamp(item));}catch(Exception unavailable){getLogger().warning("Imperial raids unavailable: "+unavailable.getClass().getSimpleName());}
         if(serverKey.equals("arrakis"))try{spiceRaiderMining=new SpiceRaiderMining(this,item->itemMetadata.stamp(item));}catch(Exception unavailable){getLogger().warning("Spice-raider mining unavailable: "+unavailable.getClass().getSimpleName());}

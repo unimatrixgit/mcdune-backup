@@ -1,4 +1,4 @@
-name: Test DuneMenus
+name: Test DuneGroups and JARVIS bridge
 on:
   workflow_dispatch:
   push:
@@ -12,4 +12,9 @@ jobs:
         with: {distribution: temurin, java-version: '21'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.14'}
+      - run: gradle -p DuneGroups build --stacktrace
+      - run: gradle -p JarvisConnector compileJava --stacktrace
       - run: gradle -p DuneMenus test -x :JarvisConnector:test --stacktrace
+      - run: mkdir -p out && cp DuneGroups/build/libs/DuneGroups.jar out/
+      - uses: actions/upload-artifact@v4
+        with: {name: DuneGroups, path: out/DuneGroups.jar}

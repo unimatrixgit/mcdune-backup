@@ -3,7 +3,7 @@ main: com.dunerealms.jarvis.JarvisTranslator
 version: 0.5.39-rawspice1
 api-version: '1.21.8'
 description: Shared J.A.R.V.I.S. website API and native server action translator.
-softdepend: [Citizens, Citizens, CoreProtect, SCore, ExecutableItems, ExecutableCrafting, DuneEss, ImageFrame, DecentHolograms, MedievalFactions, Towny, WorldGuard]
+softdepend: [Citizens, Citizens, CoreProtect, SCore, ExecutableItems, ExecutableCrafting, DuneEss, ImageFrame, DecentHolograms, MedievalFactions, Towny, WorldGuard, DuneGroups]
 commands:
   clanraid:
     description: Order an Imperial raid through the authorised clan bank
