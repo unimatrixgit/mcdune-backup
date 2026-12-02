@@ -14,7 +14,7 @@ class OrganisationDirectoryTest {
   return JsonParser.parseString("{\"clans\":["+clans+"],\"companies\":["+companies+"],\"offices\":["+offices+"],\"wars\":["+wars+"],\"review\":["+review+"]}").getAsJsonObject();
  }
  private static String clan(String id,String life,boolean protectedClan,String parent){
-  return "{\"id\":\""+id+"\",\"name\":\"Clan "+id.charAt(15)+"\",\"tag\":\"T\",\"lifecycle\":\""+life+"\",\"hidden\":false,\"protected\":"+protectedClan+(parent.isEmpty()?"":",\"parent\":"+parent)
+  return "{\"id\":\""+id+"\",\"name\":\"Clan "+id.substring(id.length()-1)+"\",\"tag\":\"T\",\"lifecycle\":\""+life+"\",\"hidden\":false,\"protected\":"+protectedClan+(parent.isEmpty()?"":",\"parent\":"+parent)
    +",\"members\":[{\"uuid\":\""+P1+"\",\"role\":\"owner\"},{\"uuid\":\""+P2+"\",\"role\":\"officer\"},{\"uuid\":\""+P3+"\",\"role\":\"member\"}],"
    +"\"homeBlock\":{\"source\":\"minecraft\",\"worldUuid\":\""+W+"\",\"position\":{\"x\":10,\"y\":70,\"z\":-5},\"claimRevision\":4}}";
  }
@@ -32,7 +32,7 @@ class OrganisationDirectoryTest {
   assertEquals(4,g.home().revision());assertEquals(10,g.home().x());assertEquals(-5,g.home().z());
   assertEquals("owner",d.company(K1).members().get(UUID.fromString(P1)));assertEquals("officer",d.company(K1).members().get(UUID.fromString(P2)));
   assertTrue(d.office(O1).neutral());
-  assertEquals(C1,d.clanOfPlayer(UUID.fromString(P3)).equals(C1)||d.clanOfPlayer(UUID.fromString(P3)).equals(C2)?C1:"x");
+  assertEquals(C1,d.clanOfPlayer(UUID.fromString(P3)));
  }
 
  @Test void activeAndEndedWarsAreSeparate(){
