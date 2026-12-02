@@ -24,14 +24,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Build and test DuneChat and its GUI identity hook
+      - name: Build and test DuneChat
         shell: bash
         run: |
           set -euo pipefail
           gradle --no-daemon -p DuneChat test jar
-          gradle --no-daemon -p DuneRealmsGUI test jar
           mkdir dunechat-artifacts
-          cp DuneChat/build/libs/DuneChat.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar dunechat-artifacts/
+          cp DuneChat/build/libs/DuneChat.jar dunechat-artifacts/
           printf '%s\n' "$(git rev-parse HEAD)" > dunechat-artifacts/SOURCE_COMMIT
           (cd dunechat-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3

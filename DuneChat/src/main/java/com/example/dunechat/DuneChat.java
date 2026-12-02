@@ -2,8 +2,6 @@ package com.example.dunechat;
 
 import com.example.dunechat.ChatLogic.Channel;
 import com.example.dunechat.ChatLogic.Identity;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -17,6 +15,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
@@ -27,13 +26,15 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Chat prefixes (race, clan, company) and private clan, company and staff channels.
- * Identity comes from the central JARVIS briefing, pushed in by DuneRealmsGUI through {@link #identity}.
+ * Identity and private membership come from the installed JARVIS read APIs.
  * Chat is per server; there is no cross-server relay.
  */
 public final class DuneChat extends JavaPlugin implements Listener, CommandExecutor {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
     private final Map<UUID, Identity> identities = new ConcurrentHashMap<>();
     private final Map<UUID, ChatLogic.Membership> memberships = new ConcurrentHashMap<>();
+    private final Map<UUID, Player> refreshing = new ConcurrentHashMap<>();
+    private ChatIdentitySource identitySource;
     private final Map<UUID, Channel> mode = new ConcurrentHashMap<>();
     private record CommandMessage(UUID sender, Channel channel) {}
     private final ThreadLocal<CommandMessage> commandMessage = new ThreadLocal<>();
@@ -46,6 +47,11 @@ public final class DuneChat extends JavaPlugin implements Listener, CommandExecu
         saveDefaultConfig();
         order = getConfig().getStringList("prefix-order");
         max = Math.max(4, getConfig().getInt("max-prefix-length", 16));
+        try {
+            identitySource = new ChatIdentitySource(getServer().getPluginManager().getPlugin("JarvisTranslator"));
+        } catch (ReflectiveOperationException | IllegalStateException unavailable) {
+            getLogger().warning("JARVIS identity unavailable; organisation channels are unavailable.");
+        }
         if (getServer().getPluginManager().isPluginEnabled("DiscordSRV")) {
             try {
                 discordPrivacy = new DiscordPrivacy(this);
@@ -54,6 +60,7 @@ public final class DuneChat extends JavaPlugin implements Listener, CommandExecu
             }
         }
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getScheduler().runTaskTimer(this, () -> Bukkit.getOnlinePlayers().forEach(this::refresh), 20L, 400L);
         for (String c : List.of("clanchat", "companychat", "staffchat", "globalchat", "chatspy")) {
             var cmd = getCommand(c);
             if (cmd != null) cmd.setExecutor(this);
@@ -64,25 +71,27 @@ public final class DuneChat extends JavaPlugin implements Listener, CommandExecu
         if (discordPrivacy != null) discordPrivacy.close();
     }
 
-    /** Called by DuneRealmsGUI (by reflection) whenever the central briefing for a player changes. */
-    public void identity(UUID player, String briefingJson, String faction, String race) {
-        Identity next = Identity.NONE;
-        try {
-            if (briefingJson != null) next = ChatLogic.parse(JsonParser.parseString(briefingJson).getAsJsonObject(), faction, race, max);
-        } catch (RuntimeException malformed) { getLogger().warning("Ignored malformed identity for " + player); }
-        identities.put(player, next);
-    }
+    @EventHandler public void onJoin(PlayerJoinEvent event) { refresh(event.getPlayer()); }
 
-    /** Called with an authenticated JARVIS organisation-list response for this player. */
-    public void memberships(UUID player, String json) {
-        ChatLogic.Membership membership = ChatLogic.Membership.NONE;
-        try {
-            if (json != null) membership = ChatLogic.memberships(
-                JsonParser.parseString(json).getAsJsonObject(), player, System.currentTimeMillis());
-        } catch (RuntimeException invalid) {
-            getLogger().warning("Ignored malformed chat membership projection");
-        }
-        memberships.put(player, membership);
+    private void refresh(Player player) {
+        UUID id = player.getUniqueId();
+        if (identitySource == null || refreshing.putIfAbsent(id, player) != null) return;
+        getServer().getScheduler().runTaskAsynchronously(this, () -> {
+            Identity display = Identity.NONE;
+            ChatLogic.Membership membership = ChatLogic.Membership.NONE;
+            try { display = ChatLogic.house(identitySource.house(id), max); }
+            catch (ReflectiveOperationException | RuntimeException unavailable) { /* Default display. */ }
+            try { membership = ChatLogic.memberships(identitySource.organisations(id), id, System.currentTimeMillis()); }
+            catch (ReflectiveOperationException | RuntimeException unavailable) { /* Private access fails closed. */ }
+            Identity nextDisplay = display;
+            ChatLogic.Membership nextMembership = membership;
+            if (!isEnabled()) return;
+            getServer().getScheduler().runTask(this, () -> {
+                if (!refreshing.remove(id, player) || Bukkit.getPlayer(id) != player || !player.isOnline()) return;
+                identities.put(id, nextDisplay);
+                memberships.put(id, nextMembership);
+            });
+        });
     }
 
     private Identity of(Player p) {
@@ -103,7 +112,7 @@ public final class DuneChat extends JavaPlugin implements Listener, CommandExecu
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent e) {
-        UUID id = e.getPlayer().getUniqueId(); identities.remove(id); memberships.remove(id); mode.remove(id); spies.remove(id);
+        UUID id = e.getPlayer().getUniqueId(); identities.remove(id); memberships.remove(id); refreshing.remove(id, e.getPlayer()); mode.remove(id); spies.remove(id);
     }
 
     /** Never un-cancels: if another plugin cancelled the chat (mute, filter), we leave it alone. */

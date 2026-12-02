@@ -61,6 +61,19 @@ final class ChatLogic {
             "", clean(clanTag.isBlank() ? clanName : clanTag, max), "", clean(companyName, max));
     }
 
+    static Identity house(JsonObject data, int max) {
+        if (data == null) return Identity.NONE;
+        String faction = text(data, "selection");
+        JsonArray choices = data.getAsJsonArray("choices");
+        if (!faction.isBlank() && choices != null) {
+            for (JsonElement element : choices) {
+                JsonObject choice = element.getAsJsonObject();
+                if (faction.equals(text(choice, "id"))) return parse(data, faction, text(choice, "name"), max);
+            }
+        }
+        return parse(data, "", "", max);
+    }
+
     record Membership(String clan, String company, long observedAt) {
         static final Membership NONE = new Membership("", "", 0);
     }

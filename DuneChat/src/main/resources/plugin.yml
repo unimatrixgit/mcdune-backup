@@ -3,6 +3,7 @@ version: 1.0.0
 main: com.example.dunechat.DuneChat
 api-version: '1.21.8'
 softdepend: [DiscordSRV]
+depend: [JarvisTranslator]
 description: Chat prefixes for race, clan and company, plus private clan, company and staff channels.
 commands:
   clanchat:
