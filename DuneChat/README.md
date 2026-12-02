@@ -1,36 +1,17 @@
 # DuneChat
 
-Chat prefixes and private channels. Built on canonical main `5d727d7`. Not pushed. Not tested in game.
+DuneChat formats public Minecraft chat and provides local private channels.
 
-## What players see
-Public chat: `[STAFF]/[VIP] [Race] [CLAN TAG] [Company] Name: message`. Order is `prefix-order` in config.yml. Race colour follows the house colour used by the nameplates.
-
-| Command | Does |
+| Command | Action |
 |---|---|
-| `/cc <msg>` (`/clanchat`) | one message to your clan. `/cc` alone toggles clan chat mode |
-| `/coc <msg>` (`/companychat`) | same for your company |
-| `/sc <msg>` (`/staffchat`) | staff only, permission `dunechat.staff` |
-| `/g` (`/gc`) | back to public chat |
-| `/chatspy` | staff with `dunechat.spy` also see clan and company chat |
+| /cc [message] | Toggle clan chat or send one message |
+| /coc [message] | Toggle company chat or send one message |
+| /sc [message] | Toggle staff chat or send one message |
+| /g | Return to public chat |
+| /chatspy | Toggle clan and company visibility with the explicit spy permission |
 
-You can be in one clan and one company at the same time; each has its own private channel. Private chat is logged to the console (`log-private-chat`).
+Public prefixes use the existing JARVIS House briefing. Private clan and company delivery requires matching organisation UUIDs and current, explicit membership in the authenticated organisation roster. Public display labels grant no chat access. Staff commands require dunechat.staff. Chat spy requires dunechat.spy.
 
-## Where the data comes from
-The same central briefing the nameplates use (`briefing.identity`: staff, vip, clans, companies), pushed in by a 5-line hook in DuneRealmsGUI (`DuneGUI.pushChatIdentity`, reflection, no hard dependency). Group membership keys on the central id when the briefing carries one, otherwise on the name, so please confirm the briefing includes ids.
+The plugin uses Paper's chat pipeline so menu prompts and existing chat cancellation handlers retain precedence. DiscordSRV keeps its public route. The privacy hook suppresses private messages before Discord forwarding. Deploy with DiscordSRV configured to use modern Paper events and respect event cancellation, including menu prompt input. Private console logging defaults off.
 
-## Safety
-- Names and tags are stripped of `& § % < >` and control characters before they reach a prefix; the message itself is never colour-parsed.
-- Never un-cancels chat: a mute or filter from another plugin still wins.
-- Leaving a clan or company while in its channel drops you back to public chat.
-
-## Install
-1. Build: `gradle -p DuneChat build` -> `build/libs/DuneChat.jar`.
-2. Apply the DuneRealmsGUI change (DuneGUI.java, plugin.yml softdepend), rebuild DuneRealmsGUI.
-3. Grant `dunechat.staff` / `dunechat.spy` through LuckPerms.
-
-## Verified / not verified
-CI: DuneChat compiles; 7 unit tests (parsing, prefix order, injection, group isolation, staff rules). The DuneRealmsGUI edit was not compiled in CI (that module needs another module missing from the cut-down CI tree; the errors seen were unrelated). Not tested: real chat events, other chat plugins (LuckPerms prefixes, DuneEss, DuneMenus chat prompts), Bedrock clients.
-
-## Limits
-- Per server only: planets are separate servers, so clan/company/staff chat does not cross servers. A proxy relay would be a separate piece.
-- No mute, filter, cooldown or channel history.
+Build with gradle -p DuneChat test jar. The release artifact contains DuneChat.jar. Existing GUI and JARVIS archives are retained.
