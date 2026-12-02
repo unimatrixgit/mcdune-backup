@@ -17,7 +17,7 @@ final class OrganisationDirectory {
  private final Map<String,Group> clans,companies,offices;private final List<War> wars;
 
  private OrganisationDirectory(Map<String,Group> clans,Map<String,Group> companies,Map<String,Group> offices,List<War> wars){
-  this.clans=Map.copyOf(clans);this.companies=Map.copyOf(companies);this.offices=Map.copyOf(offices);this.wars=List.copyOf(wars);
+  this.clans=Collections.unmodifiableSortedMap(new TreeMap<>(clans));this.companies=Collections.unmodifiableSortedMap(new TreeMap<>(companies));this.offices=Collections.unmodifiableSortedMap(new TreeMap<>(offices));this.wars=List.copyOf(wars);
  }
 
  private static String str(JsonObject o,String f){JsonElement e=o==null?null:o.get(f);return e==null||e.isJsonNull()||!e.isJsonPrimitive()?"":e.getAsString();}
