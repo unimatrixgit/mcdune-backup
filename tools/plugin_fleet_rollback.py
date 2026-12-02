@@ -54,8 +54,11 @@ def rollback_receipt(receipt_path, expected_source, apply=False, run=control, le
     configs=server.get('configurations',[])
     for entry in configs:
         relative=entry['path']
+        sid = server['id']
+        reviewed = {'arrakis', 'caladan', 'giedi_prime', 'kaitain', 'sigma_draconis_iv', 'lobby'}
+        target = Path('/opt/dunerealms/lobby') if sid == 'lobby' else Path('/opt/dunerealms/servers') / sid
         private_jarvis = (relative == 'JarvisTranslator/config.yml' and entry.get('transform') == 'enable-dunegroups'
-                          and server['id'] == 'arrakis' and root == Path('/opt/dunerealms/servers/arrakis'))
+                          and sid in reviewed and root == target and unit == f'dune-{sid}.service')
         private_discord = (relative == 'DiscordSRV/config.yml' and entry.get('transform') == 'enable-modern-discord'
                            and server['id'] == 'arrakis' and root == Path('/opt/dunerealms/servers/arrakis'))
         if relative not in ('MCGUI/config.yml','DunerealmsGUI/menu-pack.yml') and not (private_jarvis or private_discord):

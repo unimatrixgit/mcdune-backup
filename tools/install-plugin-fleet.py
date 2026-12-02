@@ -75,10 +75,10 @@ def verify_dunechest_fleet_target(sid, root, unit, incoming, installed):
 
 def plan(artifacts, inventory, expected_source):
     mode=inventory.get('mode')
-    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa','compact-menus','lobby-food','lobby-account','arrakis-dunegroups','arrakis-dunechat'}:
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa','compact-menus','lobby-food','lobby-account','arrakis-dunegroups','fleet-dunegroups','arrakis-dunechat'}:
         raise ValueError('An explicit supported rollout mode is required')
     compact_menus=mode=='compact-menus'
-    dunegroups=mode=='arrakis-dunegroups'
+    dunegroups=mode in {'arrakis-dunegroups','fleet-dunegroups'}
     dunechat=mode=='arrakis-dunechat'
     lobby_food=mode=='lobby-food'
     lobby_account=mode=='lobby-account'
@@ -199,12 +199,15 @@ def plan(artifacts, inventory, expected_source):
         if raw_spice and (sid != 'arrakis' or root != ARRAKIS_ROOT or unit != 'dune-arrakis.service'
                 or wanted != {'jarvistranslator'} or selected_prerequisites):
             raise ValueError('Raw spice rollout may only replace JARVIS on Arrakis')
-        if dunegroups and (sid != 'arrakis' or root != ARRAKIS_ROOT or unit != 'dune-arrakis.service'
-                or wanted != {'jarvistranslator','dunegroups'} or selected_prerequisites):
-            raise ValueError('DuneGroups canary requires the exact Arrakis service and approved plugin pair')
         if dunechat and (sid != 'arrakis' or root != ARRAKIS_ROOT or unit != 'dune-arrakis.service'
                 or wanted != {'dunechat'} or selected_prerequisites):
             raise ValueError('DuneChat canary requires the exact Arrakis service and standalone plugin')
+        if dunegroups:
+            target = Path('/opt/dunerealms/lobby') if sid == 'lobby' else Path('/opt/dunerealms/servers') / sid
+            approved = {'arrakis'} if mode == 'arrakis-dunegroups' else DUNECHEST_PLANETS | {'lobby'}
+            if (sid not in approved or root != target or unit != f'dune-{sid}.service'
+                    or wanted != {'jarvistranslator','dunegroups'} or selected_prerequisites):
+                raise ValueError('DuneGroups requires an exact reviewed server and plugin pair')
         if lobby_food and (sid != 'lobby' or root != Path('/opt/dunerealms/lobby') or unit != 'dune-lobby.service'
                 or wanted != {'jarvistranslator'} or selected_prerequisites):
             raise ValueError('Lobby food rollout may only replace JARVIS on Lobby')
@@ -434,7 +437,7 @@ def plan(artifacts, inventory, expected_source):
             retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
                         for path in sorted(plugins.glob('*.jar'))]
         if dunegroups:
-            from plugin_dunegroups import CONFIG_BASELINE, VENDORS, enable_backend, transition, verify_artifact
+            from plugin_dunegroups import CONFIG_BASELINES, VENDORS, enable_backend, transition, verify_artifact
             incoming = {entry['name'].casefold(): entry for entry in chosen}
             upstream = artifacts / 'upstream'
             verify_artifact(upstream, expected_source)
@@ -443,7 +446,7 @@ def plan(artifacts, inventory, expected_source):
                 raise ValueError('DuneGroups canary requires retained JARVIS, WorldGuard and a first installation')
             if digest(upstream/'DuneGroups.jar') != incoming['dunegroups']['sha256']:
                 raise ValueError('DuneGroups differs from the canonical build')
-            transition(installed, upstream/'jarvistranslator.jar', Path(incoming['jarvistranslator']['source']))
+            transition(installed, upstream/'jarvistranslator.jar', Path(incoming['jarvistranslator']['source']), server=sid)
             for identity_key, (filename, sha) in VENDORS.items():
                 vendor = existing_paths.get(identity_key)
                 if vendor is None or vendor.name != filename or digest(vendor) != sha:
@@ -453,12 +456,14 @@ def plan(artifacts, inventory, expected_source):
             retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
                         for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
             config = plugins/'JarvisTranslator/config.yml'
-            if config.is_symlink() or config.parent.is_symlink() or digest(config) != CONFIG_BASELINE:
-                raise ValueError('Unexpected private Arrakis JARVIS config revision')
-            updated = enable_backend(config.read_bytes().decode('utf-8')).encode('utf-8')
+            preimage = digest(config) if config.is_file() else None
+            if config.is_symlink() or config.parent.is_symlink() or preimage != CONFIG_BASELINES[sid]:
+                raise ValueError('Unexpected private JARVIS config revision')
+            config_text = config.read_bytes().decode('utf-8') if preimage else None
+            updated = enable_backend(config_text, sid).encode('utf-8')
             configurations.append({'path': 'JarvisTranslator/config.yml', 'transform': 'enable-dunegroups',
                                    'sha256': hashlib.sha256(updated).hexdigest(),
-                                   'previousSha256': CONFIG_BASELINE, 'previousMetadata': metadata(config)})
+                                   'previousSha256': preimage, 'previousMetadata': metadata(config) if preimage else None})
         if uses_menu or crysknife or dunechest or jerboa:
             if menu is None:
                 raise ValueError('DuneMenus requires a verified published built menu overlay')
@@ -563,15 +568,23 @@ def apply(deployment, backup_root, control=systemctl):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 if new_parent:
                     set_owner(target.parent, plugins.stat(), 0o750)
-                if config.get('transform') in {'enable-dunegroups', 'enable-modern-discord'}:
-                    if config['transform'] == 'enable-dunegroups':
-                        from plugin_dunegroups import enable_backend as update
-                    else:
-                        from plugin_dunechat import enable_modern_discord as update
+                if config.get('transform') == 'enable-modern-discord':
+                    from plugin_dunechat import enable_modern_discord
                     if digest(target) != config['previousSha256']:
                         raise ValueError('Private configuration changed after service stop')
-                    target.write_bytes(update(target.read_bytes().decode('utf-8')).encode('utf-8'))
+                    target.write_bytes(enable_modern_discord(target.read_bytes().decode('utf-8')).encode('utf-8'))
                     restore_metadata(target, config['previousMetadata'])
+                elif config.get('transform') == 'enable-dunegroups':
+                    from plugin_dunegroups import enable_backend
+                    preimage = digest(target) if target.is_file() else None
+                    if preimage != config['previousSha256']:
+                        raise ValueError('Private JARVIS config changed after service stop')
+                    content = target.read_bytes().decode('utf-8') if preimage else None
+                    target.write_bytes(enable_backend(content, server['id']).encode('utf-8'))
+                    if config['previousMetadata'] is None:
+                        set_owner(target, plugins.stat(), 0o640)
+                    else:
+                        restore_metadata(target, config['previousMetadata'])
                 else:
                     target.write_bytes(config['content'].encode())
                     set_owner(target, plugins.stat(), 0o640)

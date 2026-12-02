@@ -21,3 +21,11 @@ tasks.processResources {
 }
 
 sourceSets.main { java.srcDir("../citizens-common/src/main/java") }
+
+tasks.register<JavaCompile>("compileLobbyDuneGroupsBridge") {
+    dependsOn(tasks.classes)
+    source("src/lobbyDuneGroups/java/com/dunerealms/jarvis/NativeKeyWorker.java")
+    classpath = sourceSets.main.get().output + configurations.compileClasspath.get()
+    destinationDirectory.set(layout.buildDirectory.dir("classes/lobby-dunegroups"))
+    javaCompiler.set(javaToolchains.compilerFor { languageVersion.set(JavaLanguageVersion.of(21)) })
+}
