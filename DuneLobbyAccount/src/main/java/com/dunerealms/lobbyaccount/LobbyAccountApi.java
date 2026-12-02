@@ -75,6 +75,7 @@ final class LobbyAccountApi implements AutoCloseable {
             if (ack ? !"delivered".equals(state) : state == null || !PROVISION_STATES.contains(state)) throw unavailable();
             String username = string(data, "username");
             String password = string(data, "password");
+            if ("manual_link_required".equals(state) && "".equals(username)) username = null;
             if (username != null && !username.matches("[a-z0-9_]{1,64}")) throw unavailable();
             if ("created".equals(state)) {
                 if (username == null || password == null || !password.matches("[!-~]{20,128}")) throw unavailable();

@@ -65,6 +65,9 @@ class LobbyAccountContractTest {
         }
         assertEquals("delivered", LobbyAccountApi.parse(response(true, "delivered").toString(), request, true).state());
         assertThrows(IOException.class, () -> LobbyAccountApi.parse(response(true, "created").toString(), request, true));
+        JsonObject manual = response(false, "manual_link_required");
+        manual.addProperty("username", "");
+        assertNull(LobbyAccountApi.parse(manual.toString(), request, false).username());
     }
 
     private JsonObject response(boolean ack, String state) {
