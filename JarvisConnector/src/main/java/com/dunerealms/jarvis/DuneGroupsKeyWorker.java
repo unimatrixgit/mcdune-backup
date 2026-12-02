@@ -38,7 +38,7 @@ final class DuneGroupsKeyWorker implements NativeKeys {
    String server=plugin.getConfig().getString("native.server-key",folder);
    if(!Set.of("lobby","caladan","giedi-prime","kaitain","sigma-draconis-iv","arrakis").contains(server))throw new IllegalStateException("Native server key is not configured");
    var state=api.nativeState(server);if(closed)return;
-   var clans=state.getAsJsonArray("clans"),companies=state.getAsJsonArray("companies");
+   JsonArray clans=state.getAsJsonArray("clans"),companies=state.getAsJsonArray("companies");
    if(clans==null||companies==null||clans.size()>512||companies.size()>512)throw new IllegalStateException("Native inventory invalid");
    var review=state.has("review")&&!state.get("review").isJsonNull()?state.getAsJsonArray("review"):null;
    String desired=clans.toString()+companies+(state.has("relocations")?state.get("relocations"):"")+(review==null?"":review);
