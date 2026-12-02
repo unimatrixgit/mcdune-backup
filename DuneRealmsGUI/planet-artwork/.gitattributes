@@ -1,0 +1,10 @@
+# Preserve upstream asset bytes so checkout line endings cannot change pack pins.
+pixel-perfection-ce/** -text -diff -whitespace
+release-v1/*.zip -text
+release-v1/*.json text eol=lf
+release-v1/*.yml text eol=lf
+profiles.json text eol=lf
+release-v2/*.zip -text
+release-v2/*.json text eol=lf
+release-v2/*.yml text eol=lf
+flat-sand/*.png -text

@@ -1,0 +1,43 @@
+{
+  "name": "&fCooked Chukka Drumstick",
+  "material": "COOKED_CHICKEN",
+  "lore": [
+    "&fCOMMON | MK II",
+    "&7S1 · ARRAKIS"
+  ],
+  "glow": false,
+  "disableStack": false,
+  "keepItemOnDeath": false,
+  "storeItemInfo": false,
+  "canBeUsedOnlyByTheOwner": false,
+  "cancelEventIfNoPermission": false,
+  "config_5": true,
+  "config_update": false,
+  "usageFeatures": {
+    "usage": -1,
+    "isRefreshableClean": false,
+    "usageLimit": -1
+  },
+  "hiders": {
+    "hideUsage": true
+  },
+  "giveFirstJoinFeatures": {
+    "giveFirstJoin": false
+  },
+  "activators": {},
+  "variables": {},
+  "foodFeatures": {
+    "isMeat": true,
+    "nutrition": 6,
+    "saturation": 9,
+    "canAlwaysEat": false
+  },
+  "consumableFeatures": {
+    "enable": true,
+    "animation": "EAT",
+    "sound": "ENTITY_GENERIC_EAT",
+    "hasConsumeParticles": true,
+    "consumeSeconds": 2
+  },
+  "itemModel": "dunerealms:ecology/chukka_cooked_meat"
+}

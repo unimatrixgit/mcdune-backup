@@ -15,3 +15,6 @@ jobs:
       - run: gradle -p DuneGroups build --stacktrace
       - run: gradle -p JarvisConnector compileJava compileTestJava --stacktrace
       - run: gradle -p JarvisConnector test --tests '*OrganisationDirectoryTest' --tests '*NativeProjectionScope*' --tests '*TerrainAuthorityTest' --tests '*NativeCommandPolicyTest' --stacktrace
+      - run: gradle -p DuneChat build --stacktrace
+      - run: gradle -p DuneRealmsGUI compileJava --stacktrace
+        continue-on-error: true

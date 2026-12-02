@@ -1,0 +1,8 @@
+# Prefix order in public chat. Remove an entry to hide it.
+prefix-order: [staff, race, clan, company]
+max-prefix-length: 16
+clan-chat-label: "CLAN"
+company-chat-label: "COMPANY"
+staff-chat-label: "STAFF"
+# Staff see private clan/company chat (also written to the console log) when they toggle /chatspy.
+log-private-chat: true

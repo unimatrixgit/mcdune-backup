@@ -1,0 +1,30 @@
+name: DuneChat
+version: 1.0.0
+main: com.example.dunechat.DuneChat
+api-version: '1.21.8'
+description: Chat prefixes for race, clan and company, plus private clan, company and staff channels.
+commands:
+  clanchat:
+    aliases: [cc]
+    description: Send to your private clan chat, or toggle it
+    usage: /cc [message]
+  companychat:
+    aliases: [coc]
+    description: Send to your private company chat, or toggle it
+    usage: /coc [message]
+  staffchat:
+    aliases: [sc]
+    description: Staff-only chat
+    usage: /sc [message]
+  globalchat:
+    aliases: [gc, g]
+    description: Return to public chat
+    usage: /g
+  chatspy:
+    description: Staff - watch clan and company chats
+    usage: /chatspy
+permissions:
+  dunechat.staff:
+    default: op
+  dunechat.spy:
+    default: op

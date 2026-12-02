@@ -1,0 +1,92 @@
+[
+  {
+    "path": "art/banner.png",
+    "url": "https://www.dunerealms.com/assets/exchange-political-positions-v1.png",
+    "sha256": "25284e507cc352aacc4ff7b4b59c3cb74de1eb4bd4d9e378c5eccae75f0869d6"
+  },
+  {
+    "path": "art/clan.png",
+    "url": "https://www.dunerealms.com/assets/seals/order-crysknife-v1.png",
+    "sha256": "527c1b6f566ce423190b90240d6af25a8da76cb2338392d1c0ff161fd968a82c"
+  },
+  {
+    "path": "art/company.png",
+    "url": "https://www.dunerealms.com/assets/items/office_water.png",
+    "sha256": "a11d9404b98834d113f97f657e333fdc92d10020e82366732d660464c609f90c"
+  },
+  {
+    "path": "art/house.png",
+    "url": "https://www.dunerealms.com/assets/seals/office-house_leader.png",
+    "sha256": "f1664138efaf925b0cdd3329893cf9ac376b714c98cbe2227ee92338542122ed"
+  },
+  {
+    "path": "art/house_atreides.png",
+    "url": "https://www.dunerealms.com/assets/seals/house-aerdrecht-v1.png",
+    "sha256": "6a41b52c1371d54f1b51444333851503b544af663c933110162f6bd5508d1975"
+  },
+  {
+    "path": "art/house_corrino.png",
+    "url": "https://www.dunerealms.com/assets/seals/house-korenholt-v1.png",
+    "sha256": "49db2d1c6879f5802fb24dacc7f08621882f5559938434659d782e4fab286d9d"
+  },
+  {
+    "path": "art/house_fremen.png",
+    "url": "https://www.dunerealms.com/assets/seals/office-house_leader.png",
+    "sha256": "f1664138efaf925b0cdd3329893cf9ac376b714c98cbe2227ee92338542122ed"
+  },
+  {
+    "path": "art/house_harkonnen.png",
+    "url": "https://www.dunerealms.com/assets/seals/house-harkveen-v1.png",
+    "sha256": "cbe223385c57e7b14501f84f5d278cc24a472a833e7dda823bee4c9a02d979da"
+  },
+  {
+    "path": "art/house_ordos.png",
+    "url": "https://www.dunerealms.com/assets/seals/house-oordwijk-v1.png",
+    "sha256": "fc34eb0626a9d6b17d21b385158d6c95db8665091335aae7154ba0a0919ef984"
+  },
+  {
+    "path": "art/logo.png",
+    "url": "https://www.dunerealms.com/assets/dunerealms-season-logo-v2.png",
+    "sha256": "267fe0d0b5adb4f2fb657d1d6827d030e7f837c94335d0a3643210b908f47931"
+  },
+  {
+    "path": "art/mentat.png",
+    "url": "https://www.dunerealms.com/assets/gui/mentat-atreides-v1.png",
+    "sha256": "84015c0c9bb79873e9233312cedf41582ab2e253477e0ea0ff28b5c09351ed1d"
+  },
+  {
+    "path": "art/mentat_atreides.png",
+    "url": "https://www.dunerealms.com/assets/gui/mentat-atreides-v1.png",
+    "sha256": "84015c0c9bb79873e9233312cedf41582ab2e253477e0ea0ff28b5c09351ed1d"
+  },
+  {
+    "path": "art/mentat_corrino.png",
+    "url": "https://www.dunerealms.com/assets/gui/mentat-corrino-v1.png",
+    "sha256": "d63d9accbe3d88ccadc11e47eae0611f2abb4953cf113ad45cbc920d0f1ffb0f"
+  },
+  {
+    "path": "art/mentat_fremen.png",
+    "url": "https://www.dunerealms.com/assets/gui/mentat-fremen-v1.png",
+    "sha256": "3e65c3a14cf8b1a3eb00b19befbd6a7aadf64873ceb15aca9ad104a04bb4ed95"
+  },
+  {
+    "path": "art/mentat_harkonnen.png",
+    "url": "https://www.dunerealms.com/assets/gui/mentat-harkonnen-v1.png",
+    "sha256": "c3602848e1a5f35ac4eb75eb1be64bf59922e37863d5951e7cd4f1231211c1b3"
+  },
+  {
+    "path": "art/mentat_ordos.png",
+    "url": "https://www.dunerealms.com/assets/gui/mentat-ordos-v1.png",
+    "sha256": "d7db44e2bf2c5547c59deb870f52b9667ca3ba8b755edd1ccdbab77d1480e259"
+  },
+  {
+    "path": "art/politics.png",
+    "url": "https://www.dunerealms.com/assets/seals/office-landsraad.png",
+    "sha256": "b66f41ae47b616bc3e79c7af463c129dedfe2fbfbabffa525be3a6e7b8fbc3c5"
+  },
+  {
+    "path": "art/quests.png",
+    "url": "https://www.dunerealms.com/assets/exchange-quests-v1.png",
+    "sha256": "3c3b03cafdfd37e371fc4791183b20483a4fe9b89832d11ac207fff89c697190"
+  }
+]

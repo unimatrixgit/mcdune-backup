@@ -1,0 +1,42 @@
+{
+  "name": "&aRaw Jerboa meat",
+  "material": "RABBIT",
+  "lore": [
+    "&aUNCOMMON | MK III",
+    "&7S1 · ARRAKIS"
+  ],
+  "glow": false,
+  "disableStack": false,
+  "keepItemOnDeath": false,
+  "storeItemInfo": false,
+  "canBeUsedOnlyByTheOwner": false,
+  "cancelEventIfNoPermission": false,
+  "config_5": true,
+  "config_update": false,
+  "usageFeatures": {
+    "usage": -1,
+    "isRefreshableClean": false,
+    "usageLimit": -1
+  },
+  "hiders": {
+    "hideUsage": true
+  },
+  "giveFirstJoinFeatures": {
+    "giveFirstJoin": false
+  },
+  "activators": {},
+  "variables": {},
+  "foodFeatures": {
+    "isMeat": true,
+    "nutrition": 2,
+    "saturation": 2,
+    "canAlwaysEat": false
+  },
+  "consumableFeatures": {
+    "enable": true,
+    "animation": "EAT",
+    "sound": "ENTITY_GENERIC_EAT",
+    "hasConsumeParticles": true,
+    "consumeSeconds": 2
+  }
+}
