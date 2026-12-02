@@ -80,10 +80,10 @@ def state(unit):
     return service('show', unit, '--property=ActiveState', '--value')
 
 
-def verify_bundle(bundle, source):
+def verify_bundle(bundle, source, expected=ASSETS):
     rows = (bundle / 'SHA256SUMS').read_text().splitlines()
     sums = dict(row.split('  ', 1)[::-1] for row in rows)
-    if not re.fullmatch(r'[0-9a-f]{40}', source) or len(rows) != len(ASSETS) or sums.keys() != ASSETS:
+    if not re.fullmatch(r'[0-9a-f]{40}', source) or len(rows) != len(expected) or sums.keys() != expected:
         raise ValueError('Unexpected canonical artifact manifest')
     if any(fingerprint(bundle / name)[0] != digest for name, digest in sums.items()):
         raise ValueError('Canonical artifact checksum mismatch')
@@ -153,56 +153,63 @@ def run(planet, bundle, source, candidate, expected_candidate, apply, receipt):
                   'chunkFileCount': len(chunk_files(dimension)), 'status': 'planned'}
         if not apply:
             return report
-        with receipt.open('x') as stream, ExitStack() as stack:
-            os.fchmod(stream.fileno(), 0o600)
-            originals = {target: stage(target, target.read_bytes(), previous[target], stack) for target in targets}
-            staged = {target: stage(target, candidate.read_bytes(), previous[target], stack)
-                      for target, candidate in targets.items()}
-            if any(fingerprint(path) != previous[target] for target, path in originals.items()):
-                raise ValueError('Previous bytes changed during staging')
-            if any(fingerprint(path)[0] != report['incoming'][str(target)] for target, path in staged.items()):
-                raise ValueError('Incoming bytes changed during staging')
-            replaced, deleting = [], False
-            try:
-                service('stop', unit)
-                if state(unit) not in {'inactive', 'failed'} or service('show', unit, '--property=MainPID', '--value') != '0':
-                    raise ValueError('Planet service failed to stop')
-                if snapshot_server(root) != before or any(fingerprint(target) != value for target, value in previous.items()):
-                    raise ValueError('Protected server files changed during shutdown')
-                if any(fingerprint(dimension / name) != value for name, value in identity.items()):
-                    raise ValueError('Primary seed or Paper identity changed during shutdown')
-                exclusions = {pack, *originals.values(), *staged.values()}
-                protected = world_snapshot(world, exclusions)
-                chunks = chunk_files(dimension)
-                for target, candidate in staged.items():
-                    os.replace(candidate, target)
-                    replaced.append(target)
-                for file in chunks:
-                    file.unlink()
-                    deleting = True
-                if world_snapshot(world, exclusions) != protected:
-                    raise ValueError('Protected world files changed before restart')
-                expected_server = before
-                expected_server['jars'][jar.name] = (report['incoming'][str(jar)], *previous[jar][1:])
-                if snapshot_server(root) != expected_server or any(
-                        fingerprint(target) != (report['incoming'][str(target)], *previous[target][1:]) for target in targets):
-                    raise ValueError('Installed or retained bytes changed before restart')
-                report['chunkFileCount'] = len(chunks)
-                report['protectedWorldFileCount'] = len(protected)
-                service('start', unit)
-                report['status'] = 'start-accepted'
-            except BaseException:
-                report['status'] = 'needs-review' if deleting else 'aborted-before-world-reset'
-                if not deleting:
-                    for target in reversed(replaced):
-                        os.replace(originals[target], target)
-                    if state(unit) in {'inactive', 'failed'}:
-                        service('start', unit)
-                raise
-            finally:
-                json.dump(report, stream, indent=2)
-                stream.write('\n')
-        return report
+        return apply_transition(root, world, dimension, unit, before, identity, previous, targets, report, receipt)
+
+
+def apply_transition(root, world, dimension, unit, before, identity, previous, targets, report, receipt):
+    with receipt.open('x') as stream, ExitStack() as stack:
+        os.fchmod(stream.fileno(), 0o600)
+        originals = {target: stage(target, target.read_bytes(), previous[target], stack) for target in targets}
+        staged = {target: stage(target, candidate.read_bytes(), previous[target], stack)
+                  for target, candidate in targets.items()}
+        if any(fingerprint(path) != previous[target] for target, path in originals.items()):
+            raise ValueError('Previous bytes changed during staging')
+        if any(fingerprint(path)[0] != report['incoming'][str(target)] for target, path in staged.items()):
+            raise ValueError('Incoming bytes changed during staging')
+        replaced, deleting = [], False
+        try:
+            service('stop', unit)
+            if state(unit) not in {'inactive', 'failed'} or service('show', unit, '--property=MainPID', '--value') != '0':
+                raise ValueError('Planet service failed to stop')
+            if snapshot_server(root) != before or any(fingerprint(target) != value for target, value in previous.items()):
+                raise ValueError('Protected server files changed during shutdown')
+            if any(fingerprint(dimension / name) != value for name, value in identity.items()):
+                raise ValueError('Primary seed or Paper identity changed during shutdown')
+            exclusions = {target for target in targets if target.is_relative_to(world)}
+            exclusions.update(originals.values(), staged.values())
+            protected = world_snapshot(world, exclusions)
+            chunks = chunk_files(dimension)
+            for target, candidate in staged.items():
+                os.replace(candidate, target)
+                replaced.append(target)
+            for file in chunks:
+                file.unlink()
+                deleting = True
+            if world_snapshot(world, exclusions) != protected:
+                raise ValueError('Protected world files changed before restart')
+            expected_server = before
+            for target in targets:
+                if target.parent == root / 'plugins':
+                    expected_server['jars'][target.name] = (report['incoming'][str(target)], *previous[target][1:])
+            if snapshot_server(root) != expected_server or any(
+                    fingerprint(target) != (report['incoming'][str(target)], *previous[target][1:]) for target in targets):
+                raise ValueError('Installed or retained bytes changed before restart')
+            report['chunkFileCount'] = len(chunks)
+            report['protectedWorldFileCount'] = len(protected)
+            service('start', unit)
+            report['status'] = 'start-accepted'
+        except BaseException:
+            report['status'] = 'needs-review' if deleting else 'aborted-before-world-reset'
+            if not deleting:
+                for target in reversed(replaced):
+                    os.replace(originals[target], target)
+                if state(unit) in {'inactive', 'failed'}:
+                    service('start', unit)
+            raise
+        finally:
+            json.dump(report, stream, indent=2)
+            stream.write('\n')
+    return report
 
 
 if __name__ == '__main__':
