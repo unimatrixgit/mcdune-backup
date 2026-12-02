@@ -1,0 +1,4 @@
+# DuneGroups only projects JARVIS home blocks. It has no claims, build protection or commands that create groups.
+# Kinds that are PvP-free on their home chunk: company, protected (offices). Clans stay PvP.
+pvp-free-kinds: [company, protected]
+pvp-free-message: "PvP is disabled on company land."

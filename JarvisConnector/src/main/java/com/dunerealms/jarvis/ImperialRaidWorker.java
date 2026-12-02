@@ -15,10 +15,10 @@ final class ImperialRaidWorker implements AutoCloseable {
  private final JavaPlugin plugin;private final SharedGameApi api;private final String server;private final ImperialRaid raid;
  private final ImperialRaidRequests requests;private final AtomicBoolean busy=new AtomicBoolean();private final Set<UUID> ordering=java.util.concurrent.ConcurrentHashMap.newKeySet(),acknowledged=java.util.concurrent.ConcurrentHashMap.newKeySet();
  private final BukkitTask poll;private volatile boolean closed;private String lastError="";private final long bootAt=System.currentTimeMillis();
- ImperialRaidWorker(JavaPlugin plugin,SharedGameApi api,String server,Consumer<ItemStack> stamp)throws Exception{
+ ImperialRaidWorker(JavaPlugin plugin,SharedGameApi api,String server,Consumer<ItemStack> stamp,ClanDirectory clans)throws Exception{
   this.plugin=plugin;this.api=api;this.server=server;if(server.equals("lobby"))throw new IllegalArgumentException("Travel to a planet to order a raid");
   requests=new ImperialRaidRequests(plugin.getDataFolder().toPath().resolve("imperial-raid-requests.json"));
-  raid=new ImperialRaid(plugin,stamp);raid.orderRequests(this::order);raid.pendingRequests(this::resolve);
+  raid=new ImperialRaid(plugin,stamp,clans);raid.orderRequests(this::order);raid.pendingRequests(this::resolve);
   poll=Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,this::refresh,40,100);
  }
  private static UUID event(UUID order,String kind){return UUID.nameUUIDFromBytes(("imperial-raid:"+order+":"+kind).getBytes(StandardCharsets.UTF_8));}

@@ -1,0 +1,15 @@
+name: DuneGroups
+version: 1.0.0
+main: com.example.dunegroups.DuneGroups
+api-version: '1.21.8'
+load: STARTUP
+description: Home blocks for JARVIS clans and companies. Companies are PvP-free on their home block. Replaces Towny and Medieval Factions.
+commands:
+  dunegroups:
+    description: Show who owns the home block you stand on, or reload
+    usage: /dunegroups <here|list|reload>
+permissions:
+  dunegroups.here:
+    default: true
+  dunegroups.admin:
+    default: op

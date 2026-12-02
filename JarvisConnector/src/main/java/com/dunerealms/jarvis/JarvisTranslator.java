@@ -16,7 +16,7 @@ import org.bukkit.event.server.BroadcastMessageEvent;
 public final class JarvisTranslator extends JavaPlugin implements Listener {
     private SharedGameApi api;
     private NativeActions actions;
-    private NativeKeyWorker nativeKeys;
+    private NativeKeys nativeKeys;
     private WarCampaignWorker warCampaigns;
     private ImperialRaidWorker imperialRaids;
     private SpiceRaiderMining spiceRaiderMining;
@@ -176,9 +176,17 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
             if(nativeKeys!=null)sender.sendMessage(nativeKeys.status());
             return true;
         });
-        try {nativeKeys=new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
+        // native.backend: "legacy" keeps Towny and Medieval Factions. "dunegroups" replaces both and fails closed.
+        if("dunegroups".equalsIgnoreCase(getConfig().getString("native.backend","legacy"))){
+            try {nativeKeys=new DuneGroupsKeyWorker(this,api);}
+            catch(Exception unavailable){getLogger().severe("native.backend dunegroups failed ("+unavailable.getClass().getSimpleName()+": "+unavailable.getMessage()+"). Stopping JARVIS instead of running without Home Block and WorldGuard projection.");getServer().getPluginManager().disablePlugin(this);return;}
+        } else {
+            var groupsPlugin=Bukkit.getPluginManager().getPlugin("DuneGroups");   // rollback: its rules must not stay in force
+            if(groupsPlugin!=null)try{groupsPlugin.getClass().getMethod("deactivate").invoke(groupsPlugin);}catch(ReflectiveOperationException ignored){}
+            try {nativeKeys=new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
+        }
         if(!serverKey.equals("lobby"))try{warCampaigns=new WarCampaignWorker(this,api,serverKey);}catch(Exception unavailable){getLogger().warning("War roster projection unavailable: "+unavailable.getClass().getSimpleName());}
-        if(!serverKey.equals("lobby"))try{imperialRaids=new ImperialRaidWorker(this,api,serverKey,item->itemMetadata.stamp(item));}catch(Exception unavailable){getLogger().warning("Imperial raids unavailable: "+unavailable.getClass().getSimpleName());}
+        if(!serverKey.equals("lobby"))try{imperialRaids=new ImperialRaidWorker(this,api,serverKey,item->itemMetadata.stamp(item),nativeKeys!=null&&nativeKeys.clans()!=null?nativeKeys.clans():new FactionClanDirectory(Bukkit.getPluginManager().getPlugin("MedievalFactions")));}catch(Exception unavailable){getLogger().warning("Imperial raids unavailable: "+unavailable.getClass().getSimpleName());}
         if(serverKey.equals("arrakis"))try{spiceRaiderMining=new SpiceRaiderMining(this,item->itemMetadata.stamp(item));}catch(Exception unavailable){getLogger().warning("Spice-raider mining unavailable: "+unavailable.getClass().getSimpleName());}
         if(imperialRaids==null&&getCommand("clanraid")!=null)getCommand("clanraid").setExecutor((sender,command,label,args)->{sender.sendMessage("Imperial raids require the target planet and the current clan-bank service. No new order was submitted.");return true;});
         java.util.Objects.requireNonNull(getCommand("capturedeed")).setExecutor((sender,command,label,args)->{
