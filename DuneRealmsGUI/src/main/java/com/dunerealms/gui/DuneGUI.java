@@ -212,13 +212,19 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
  }
  private void refreshSidebar(Player p){
   UUID owner=p.getUniqueId();if(requests.containsKey(owner))return;UUID operation=UUID.randomUUID();requests.put(owner,operation);
+  boolean chatEnabled=Bukkit.getPluginManager().isPluginEnabled("DuneChat");
   Bukkit.getScheduler().runTaskAsynchronously(this,()->{JsonObject result=null;try{result=bridge.request(owner,null,0,null);}catch(Exception unavailable){}JsonObject received=result;if(!isEnabled())return;
+   JsonObject memberships=null;if(chatEnabled)try{memberships=bridge.organisations(owner);}catch(Exception unavailable){}
+   JsonObject chatMemberships=memberships;
    Bukkit.getScheduler().runTask(this,()->{if(!operation.equals(requests.get(owner)))return;requests.remove(owner);if(!p.isOnline())return;
-    if(received!=null){records.put(owner,received);updateSidebar(p,received);}else{records.remove(owner);sidebar.update(p,null,null);nameplates.update(p,null,null,null);}
+    if(chatEnabled)pushChatMemberships(owner,chatMemberships);
+    if(received!=null){records.put(owner,received);updateSidebar(p,received);}else{records.remove(owner);sidebar.update(p,null,null);nameplates.update(p,null,null,null);pushChatIdentity(p,null,null,null);}
    });
   });
  }
- private void updateSidebar(Player p,JsonObject data){String house=selection(data),label=house==null?null:houseName(data,house);sidebar.update(p,data,label);nameplates.update(p,data,house,label);}
+ private void updateSidebar(Player p,JsonObject data){String house=selection(data),label=house==null?null:houseName(data,house);sidebar.update(p,data,label);nameplates.update(p,data,house,label);pushChatIdentity(p,data,house,label);}
+ private void pushChatIdentity(Player p,JsonObject data,String house,String race){var chat=Bukkit.getPluginManager().getPlugin("DuneChat");if(chat==null||!chat.isEnabled())return;try{chat.getClass().getMethod("identity",UUID.class,String.class,String.class,String.class).invoke(chat,p.getUniqueId(),data==null?null:data.toString(),house,race);}catch(ReflectiveOperationException|RuntimeException unavailable){}}
+ private void pushChatMemberships(UUID uuid,JsonObject data){var chat=Bukkit.getPluginManager().getPlugin("DuneChat");if(chat==null||!chat.isEnabled())return;try{chat.getClass().getMethod("memberships",UUID.class,String.class).invoke(chat,uuid,data==null?null:data.toString());}catch(ReflectiveOperationException|RuntimeException unavailable){}}
  private void toggleSidebar(Player p){sidebar.toggle(p);p.sendMessage(Component.text(sidebar.enabled(p)?"Personal scoreboard enabled.":"Personal scoreboard hidden.",NamedTextColor.GOLD));if(sidebar.enabled(p)){JsonObject data=records.get(p.getUniqueId());if(data!=null)updateSidebar(p,data);refreshSidebar(p);}}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=false) public void organisationContact(org.bukkit.event.player.PlayerInteractEntityEvent event){String marker=event.getRightClicked().getPersistentDataContainer().get(new NamespacedKey("dunerealms","organisation_home_npc"),PersistentDataType.STRING);if(marker==null)return;event.setCancelled(true);if(event.getHand()!=org.bukkit.inventory.EquipmentSlot.HAND)return;String[] parts=marker.split(":",2);if(parts.length!=2||!Set.of("clan","company").contains(parts[0]))return;try{String id=UUID.fromString(parts[1]).toString();organisations.openHomeNpc(event.getPlayer(),parts[0].equals("clan")?"clans":"companies",id,event.getRightClicked().getUniqueId());}catch(IllegalArgumentException ignored){}}
  @EventHandler public void scoreboardCommand(PlayerCommandPreprocessEvent e){String command=e.getMessage().trim();if(command.equalsIgnoreCase("/scoreboard")){e.setCancelled(true);toggleSidebar(e.getPlayer());}}
