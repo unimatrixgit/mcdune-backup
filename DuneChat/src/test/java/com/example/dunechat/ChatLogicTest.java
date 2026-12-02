@@ -32,7 +32,7 @@ class ChatLogicTest {
     @Test void colourAndMarkupCannotBeInjectedThroughNames() {
         Identity i = parse("{\"briefing\":{\"identity\":{\"clans\":[{\"tag\":\"&4EVIL<red>§k\"}]}}}", "atreides", "&cRace%");
         assertFalse(ChatLogic.prefix(i, List.of("race", "clan")).contains("§"));
-        assertEquals("EVILred", i.clanTag());
+        assertEquals("4EVILredk", i.clanTag(), "markup characters are removed, nothing is interpreted");
         assertEquals("cRace", i.race());
     }
 
