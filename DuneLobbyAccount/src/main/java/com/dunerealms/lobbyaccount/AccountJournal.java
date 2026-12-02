@@ -50,6 +50,14 @@ final class AccountJournal {
         }
     }
 
+    Entry admit(UUID player, String name) throws IOException {
+        Entry entry = read(player);
+        if (entry != null) return entry;
+        entry = new Entry(player, UUID.randomUUID(), name, Phase.PENDING);
+        write(entry);
+        return entry;
+    }
+
     void write(Entry entry) throws IOException {
         if (!validName(entry.name())) throw new IOException("Invalid verified player name");
         Path tmp = Files.createTempFile(folder, ".receipt-", ".tmp", permissions("rw-------"));

@@ -32,6 +32,18 @@ class LobbyAccountContractTest {
         assertThrows(IOException.class, () -> restarted.write(new AccountJournal.Entry(request.player(), request.request(), "x\ny", PENDING)));
     }
 
+    @Test void aPendingFirstJoinCanBeRecoveredBeforeAnyWorkerRan(@TempDir Path temp) throws Exception {
+        UUID player = request.player();
+        var first = new AccountJournal(temp.resolve("receipts"));
+        var admitted = first.admit(player, request.name());
+        var restarted = new AccountJournal(temp.resolve("receipts"));
+        assertEquals(admitted, restarted.read(player));
+        assertEquals(PENDING, admitted.phase());
+        assertEquals(admitted, restarted.admit(player, "Renamed"));
+        restarted.write(admitted.advance(ACK));
+        assertEquals(admitted.advance(ACK), first.admit(player, request.name()));
+    }
+
     @Test void requestAndAcknowledgementHaveExactWireFields() {
         JsonObject provision = LobbyAccountApi.request(request, false);
         assertEquals(Set.of("action", "schema", "requestId", "uuid", "name"), provision.keySet());

@@ -104,29 +104,31 @@ public final class DuneLobbyAccount extends JavaPlugin implements Listener {
     private void attempt(Player player) {
         UUID uuid = player.getUniqueId();
         String liveName = player.getName();
-        if (!running || !AccountJournal.validName(liveName) || finished.contains(uuid) || !active.add(uuid)) return;
         String admittedName = firstAdmissions.get(uuid);
+        if (admittedName != null) {
+            try {
+                journal.admit(uuid, admittedName);
+                firstAdmissions.remove(uuid);
+            } catch (IOException unavailable) {
+                return; // Retry the local receipt before admitting any network work.
+            }
+        }
+        if (!running || !AccountJournal.validName(liveName) || finished.contains(uuid) || !active.add(uuid)) return;
         try {
-            executor.execute(() -> process(player, uuid, liveName, admittedName));
+            executor.execute(() -> process(player, uuid, liveName));
         } catch (RejectedExecutionException full) {
             active.remove(uuid);
         }
     }
 
-    private void process(Player player, UUID uuid, String liveName, String admittedName) {
+    private void process(Player player, UUID uuid, String liveName) {
         boolean terminal = false;
-        boolean recorded = false;
         try {
             AccountJournal.Entry entry = journal.read(uuid);
             if (entry == null) {
-                if (admittedName == null) {
-                    terminal = true;
-                    return;
-                }
-                entry = new AccountJournal.Entry(uuid, UUID.randomUUID(), admittedName, PENDING);
-                journal.write(entry);
+                terminal = true;
+                return;
             }
-            recorded = true;
             if (entry.phase() == DONE || entry.phase() == HELD) {
                 terminal = true;
                 return;
@@ -137,10 +139,9 @@ public final class DuneLobbyAccount extends JavaPlugin implements Listener {
         } catch (IOException | TimeoutException | ExecutionException unavailable) {
             // An uncertain response is retried using the same durable request on the next timer or join.
         } finally {
-            boolean complete = terminal, hasReceipt = recorded;
+            boolean complete = terminal;
             onMain(() -> {
                 active.remove(uuid);
-                if (hasReceipt) firstAdmissions.remove(uuid);
                 if (complete) finished.add(uuid);
             });
         }
