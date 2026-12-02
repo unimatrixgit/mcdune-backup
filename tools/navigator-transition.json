@@ -10,7 +10,7 @@
   },
   "modules": {
     "DuneMenus": {
-      "version": "2.0.9-compact1",
+      "version": "2.0.10-housecompact1",
       "changedClasses": [
         "com/dunerealms/menus/CanvasProvider.class",
         "com/dunerealms/menus/Card.class",

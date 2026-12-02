@@ -44,6 +44,13 @@ class SuppliedDocumentTest {
   assertEquals("card",SuppliedDocument.kind(new Card(45,"Your House",List.of(),"arrow")));
   for(String line:SuppliedDocument.lines("Personal level, Reputation and active quests with a verylongunbrokenwordthatmustalsofit",24))assertTrue(line.length()<=24);
  }
+ @Test void houseChoiceDensityDoesNotCarryOverToAdvisersOrOtherCouncilMenus(){
+  var cards=List.of(new Card(10,"Aerdrecht",List.of("Click to select this House"),"paper"));
+  for(String title:List.of("Choose your House","Your House"))
+   assertTrue(SuppliedDocument.html("house",title,"",cards,List.of()).contains("<main class='council house-choices'>"));
+  assertTrue(SuppliedDocument.html("house","Your House adviser · Stilgar","",cards,List.of()).contains("<main class='council'>"));
+  assertTrue(SuppliedDocument.html("company","Your Company","",cards,List.of()).contains("<main class='council'>"));
+ }
  @Test void localArtworkPathsAreEscapedAndNeverRemoteOrTraversable(){
   var card=new Card(13,"Axe",List.of(),"netherite_axe");assertTrue(SuppliedDocument.image(card,java.util.Map.of(13,"pack/assets/dunerealms/textures/item/equipment/legendary_mk14_axe.png")).contains("<img"));
   assertFalse(SuppliedDocument.image(card,java.util.Map.of(13,"https://evil/image.png")).contains("<img"));assertFalse(SuppliedDocument.image(card,java.util.Map.of(13,"pack/assets/../secret.png")).contains("<img"));

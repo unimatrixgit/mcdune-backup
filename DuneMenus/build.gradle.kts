@@ -1,7 +1,7 @@
 import java.security.MessageDigest
 plugins { java }
 group = "com.dunerealms"
-version = "2.0.9-compact1"
+version = "2.0.10-housecompact1"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")

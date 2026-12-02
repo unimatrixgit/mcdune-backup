@@ -16,6 +16,7 @@ final class SuppliedDocument {
  static String html(String id,String title,String subtitle,List<Card> cards,List<String> info,Map<Integer,String> images,int selected){
   boolean rihla=Set.of("atm","withdraw","deposit","redeem","receipt").contains(id);
   String layout=switch(id){case "travel"->"constellation";case "clan","company","house","politics"->"council";case "missions","war"->"journal";case "bank","atm","withdraw","deposit","redeem","receipt","transfer"->"bank";default->"doors";};
+  if(id.equals("house")&&(title.equals("Choose your House")||title.equals("Your House")))layout+=" house-choices";
   StringBuilder b=new StringBuilder("<!doctype html><html><head><meta charset='UTF-8'><style>").append(CSS).append("</style></head><body style='--accent:").append(accent(id)).append("'><div class='frame ").append(escape(id)).append("'><header><div class='brand'><img class='brand-logo' src='art/logo.png'></div><div class='heading'><small>THE IMPERIAL CONCOURSE</small><h1>").append(escape(title)).append("</h1></div><button class='close' data-slot='-1'>×</button></header><div class='scene'><div class='moon'></div><div class='dune rear'></div><div class='dune front'></div><p class='quote'>").append(escape(subtitle)).append("</p>");
   if(layout.equals("constellation"))b.append("<div class='orbit one'></div><div class='orbit two'></div><div class='guild'>✷<span>SPACING GUILD</span></div>");
   if(id.equals("exchange")){b.append("<nav class='market-tools'>");for(Card c:cards)if(marketTool(c))b.append("<button class='market-tool' data-slot='").append(c.slot()).append("'><span class='tool-icon'>").append(image(c,images)).append("</span><span>").append(escape(c.title())).append("</span></button>");b.append("</nav>");cards=cards.stream().filter(c->!marketTool(c)).toList();}
@@ -50,6 +51,10 @@ final class SuppliedDocument {
  .card:hover{box-shadow:inset 0 0 0 2px #0a231f,inset 0 0 16px #c98a2c,0 3px 10px #071713}
  .card .emblem{width:40px;height:40px;border-radius:8px;text-shadow:0 0 6px var(--accent)}
  .hub .card{width:18.5%}.journal .card{width:31%;height:138px}.council .card{height:138px}.bank .card{width:24%}.constellation .card{border-radius:12px}
+ .house-choices .card{width:26%;height:105px;min-height:105px}
+ .house-choices .card .emblem{width:32px;height:32px;line-height:26px}
+ .house-choices .card .item-icon{width:26px;height:26px}
+ .house-choices .card h2{font-size:12px}
  h2{font-size:13px}.item-icon{width:32px;height:32px}
  .market-tool,.back,.pager,.cash-action,.detail-link{border-radius:8px}.item-details,.facts,.receipt .facts{border-radius:10px}
  footer{height:52px;padding:6px 18px;border-radius:0 0 12px 12px;gap:18px;background:linear-gradient(90deg,#0b211c,#0a2330)}
