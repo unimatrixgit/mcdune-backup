@@ -63,15 +63,16 @@ def digest(data):
 
 
 def patch_world(data):
-    deletion = rb'(?m)^usingPlotManagementDelete=(true)(?=\r?$)'
-    if len(re.findall(rb'(?m)^usingPlotManagementDelete=', data)) != 1:
-        raise ValueError('Expected exactly one Towny world block-deletion field')
     if len(re.findall(rb'(?m)^usingPlotManagementRevert=false(?=\r?$)', data)) != 1:
         raise ValueError('Expected Towny plot regeneration already disabled')
-    after, count = re.subn(deletion, b'usingPlotManagementDelete=false', data)
-    if count != 1:
-        raise ValueError('Expected Towny world block deletion still enabled')
-    return after
+    for field in (b'usingPlotManagementDelete', b'usingPlotManagementMayorDelete'):
+        prefix = rb'(?m)^' + field + b'='
+        if len(re.findall(prefix, data)) != 1:
+            raise ValueError(f'Expected one Towny world field: {field.decode()}')
+        data, count = re.subn(prefix + rb'true(?=\r?$)', field + b'=false', data)
+        if count != 1:
+            raise ValueError(f'Expected enabled Towny world field: {field.decode()}')
+    return data
 
 
 def read_pinned(path, pin):

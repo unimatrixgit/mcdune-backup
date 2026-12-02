@@ -42,10 +42,10 @@ class UnusedVendorSettingsTest(unittest.TestCase):
         self.assertTrue(all(re.fullmatch(r'[0-9a-f]{64}', sha)
                             for server in worlds.values() for sha in server.values()))
 
-    def test_world_cleanup_changes_only_the_unclaim_block_deletion_flag(self):
+    def test_world_cleanup_changes_only_the_two_block_deletion_flags(self):
         source = (b'usingTowny=true\r\nusingPlotManagementDelete=true\r\n'
                   b'usingPlotManagementRevert=false\r\nusingPlotManagementMayorDelete=true')
-        expected = source.replace(b'usingPlotManagementDelete=true', b'usingPlotManagementDelete=false')
+        expected = source.replace(b'Delete=true', b'Delete=false')
         self.assertEqual(MODULE['patch_world'](source), expected)
         with self.assertRaises(ValueError):
             MODULE['patch_world'](source.replace(b'Revert=false', b'Revert=true'))
