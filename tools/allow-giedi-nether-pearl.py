@@ -84,7 +84,7 @@ def run(apply):
     if service('is-active', UNIT) != 'active' or service('show', UNIT, '--property=WorkingDirectory', '--value') != str(ROOT):
         raise ValueError('Expected the active Giedi Prime server')
     plugins = ROOT / 'plugins'
-    towny = plugins / 'Towny.jar'
+    towny = plugins / 'Towny-0.103.2.0.jar'
     config = plugins / 'Towny/settings/config.yml'
     worlds = plugins / 'Towny/data/worlds'
     target = worlds / f'{WORLD}.txt'

@@ -31,7 +31,7 @@ class GiediNetherPearlTests(unittest.TestCase):
     def test_plan_and_apply_use_only_the_reviewed_world_file(self):
         with TemporaryDirectory() as temp:
             root = Path(temp).resolve()
-            towny = root / 'plugins/Towny.jar'
+            towny = root / 'plugins/Towny-0.103.2.0.jar'
             config = root / 'plugins/Towny/settings/config.yml'
             world = root / 'plugins/Towny/data/worlds/giedi_prime_nether.txt'
             sibling = world.with_name('giedi_prime.txt')
