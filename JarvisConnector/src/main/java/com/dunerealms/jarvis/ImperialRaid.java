@@ -96,7 +96,7 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
   if(order.ordererId().equals(order.targetId())||order.retaliationLevel()<0||order.retaliationLevel()>3)return false;
   try{if(clans.name(order.targetId())==null)return false;Location home=clans.home(order.targetId());
    return home!=null&&home.getWorld().getUID().equals(order.world())&&home.getBlockX()==(int)Math.floor(order.x())&&home.getBlockY()==(int)Math.floor(order.y())&&home.getBlockZ()==(int)Math.floor(order.z())&&home.getWorld().isChunkLoaded(home.getBlockX()>>4,home.getBlockZ()>>4)&&spawnPoints(home,order.targetId()).size()>=ImperialRaidPlan.raiderCount(settings,onlineOf(order.targetId()).size());
-  }catch(ReflectiveOperationException|RuntimeException unavailable){return false;}
+  }catch(RuntimeException unavailable){return false;}
  }
  void accepted(Order order,com.google.gson.JsonObject authoritativePaidReceipt)throws java.io.IOException{
   var previous=journal.get(order.id());
