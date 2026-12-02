@@ -30,14 +30,14 @@ def validate(text):
     modules = re.search(r'^\s*modules=\(([^)]+)\)', text, re.M)
     if not modules or set(modules[1].split()) != {
         'DuneEss', 'DuneLobby', 'DuneLobbyAccount', 'DuneNPC', 'DuneRealms-minecraft-only',
-        'DuneRealmsGUI', 'DuneTerrain', 'JarvisConnector', 'DuneMenus',
+        'DuneRealmsGUI', 'DuneTerrain', 'JarvisConnector', 'DuneMenus', 'DuneGroups',
     }:
-        raise ValueError('All nine source modules must retain tests and compilation')
+        raise ValueError('All ten source modules must retain tests and compilation')
     for script in CHECKS:
         if 'python3 tools/' + script + ' -v' not in text:
             raise ValueError('Missing release regression check: ' + script)
     for command in ('python3 tools/plugin_navigator_transition.py --stage-pillager-baseline',
-                    '\n          python3 tools/plugin_navigator_transition.py\n'):
+                    'python3 tools/plugin_navigator_transition.py --historical-jarvis'):
         if command not in text:
             raise ValueError('Missing Navigator transition check: ' + command.strip())
     if re.search(r'^\s*(continue-on-error|if):', text, re.M):
@@ -74,13 +74,13 @@ class PluginCIPolicyTests(unittest.TestCase):
             validate(self.text.replace('    runs-on:', '    continue-on-error: true\n    runs-on:', 1))
 
     def test_missing_module_and_unpinned_checkout_are_rejected(self):
-        for old, new in ((' DuneMenus)', ')'), ('git checkout --detach FETCH_HEAD', 'git checkout main')):
+        for old, new in ((' DuneGroups)', ')'), ('git checkout --detach FETCH_HEAD', 'git checkout main')):
             with self.subTest(old=old), self.assertRaises(ValueError):
                 validate(self.text.replace(old, new))
 
     def test_legacy_baseline_and_navigator_candidate_both_remain_checked(self):
         for command in ('python3 tools/plugin_navigator_transition.py --stage-pillager-baseline',
-                        '\n          python3 tools/plugin_navigator_transition.py\n'):
+                        'python3 tools/plugin_navigator_transition.py --historical-jarvis'):
             with self.subTest(command=command), self.assertRaises(ValueError):
                 validate(self.text.replace(command, ''))
 

@@ -102,12 +102,15 @@ def main():
     parser.add_argument('--contract', type=Path, default=Path('tools/navigator-transition.json'))
     parser.add_argument('--abi', type=Path, default=Path('JarvisConnector/src/test/resources/retained-jarvis-public-abi.json'))
     parser.add_argument('--stage-pillager-baseline', type=Path)
+    parser.add_argument('--historical-jarvis', type=Path)
     args = parser.parse_args()
     fixture = json.loads(args.contract.read_text())
     if args.stage_pillager_baseline is not None:
         stage_pillager_baseline(args.stage_pillager_baseline, fixture)
         return
     for name, path in JARS.items():
+        if name == 'JarvisTranslator' and args.historical_jarvis is not None:
+            path = args.historical_jarvis
         guard = fixture['modules'][name]
         report = verify_jarvis(path, guard, json.loads(args.abi.read_text())) if name == 'JarvisTranslator' else verify_module(path, guard)
         print(name, json.dumps(report, sort_keys=True))

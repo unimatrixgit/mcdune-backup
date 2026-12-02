@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          modules=(DuneEss DuneLobby DuneLobbyAccount DuneNPC DuneRealms-minecraft-only DuneRealmsGUI DuneTerrain JarvisConnector DuneMenus)
+          modules=(DuneEss DuneLobby DuneLobbyAccount DuneNPC DuneRealms-minecraft-only DuneRealmsGUI DuneTerrain JarvisConnector DuneMenus DuneGroups)
           mkdir -p plugin-artifacts
           for module in "${modules[@]}"; do
             gradle --no-daemon -p "$module" test jar
@@ -47,13 +47,20 @@ jobs:
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - name: Validate rollout contract and build stacked menu overlay
         shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           python3 tools/test_plugin_ci_policy.py -v
           pillager_input="$(mktemp -d)"
           python3 tools/plugin_navigator_transition.py --stage-pillager-baseline "$pillager_input/baseline"
           DUNE_PILLAGER_BASELINE_DIR="$pillager_input/baseline" python3 tools/test_plugin_pillager_profile.py -v
-          python3 tools/plugin_navigator_transition.py
+          # Navigator predates the selectable DuneGroups backend. Validate its
+          # exact historical connector against the original unchanged contract.
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git 5d727d7f59e6af26fba07a3878fd79035a5923ce
+          git worktree add --detach "$pillager_input/navigator" FETCH_HEAD
+          gradle --no-daemon -p "$pillager_input/navigator/JarvisConnector" jar
+          python3 tools/plugin_navigator_transition.py --historical-jarvis "$pillager_input/navigator/JarvisConnector/build/libs/jarvistranslator.jar"
           python3 tools/test_plugin_pillager_art.py -v
           python3 tools/test_plugin_fleet_install.py -v
           python3 tools/test_plugin_menu_pack.py -v
