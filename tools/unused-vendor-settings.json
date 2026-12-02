@@ -1,0 +1,26 @@
+{
+  "arrakis": {
+    "Towny": "7189d2eb3a1e09c4bb9ab5cb10abed23733f77ede426200b217afb5cdea0a07e",
+    "MedievalFactions": "d8c325ca1b41aa17df580b72b4e8e79714691215a51f3dc7c8332a3f24e99d57"
+  },
+  "caladan": {
+    "Towny": "6bfa13a9d3e7be27731f3a27e995987cf2870c52a56253d626b55b6ea5efdbff",
+    "MedievalFactions": "95c94f07e91f8599f676bdc03ef333d0682338f2bf7d6f0f9d5f31cd6fabe652"
+  },
+  "giedi_prime": {
+    "Towny": "7440231da22718cba4c402d8b07594484aacd840b3c01ab81c4d2a6f1fcfac1f",
+    "MedievalFactions": "d8c325ca1b41aa17df580b72b4e8e79714691215a51f3dc7c8332a3f24e99d57"
+  },
+  "kaitain": {
+    "Towny": "30a82b404c01fd5e496451db8bfe552ba63fe7accea5b9a385b76a81e9a55bd2",
+    "MedievalFactions": "d8c325ca1b41aa17df580b72b4e8e79714691215a51f3dc7c8332a3f24e99d57"
+  },
+  "lobby": {
+    "Towny": "f5cd49775e87df639278450ff097b48d25c52740c1c86a682d77d11293cd06bb",
+    "MedievalFactions": "987b468f275f55dc42363a622196d2632c096754dce5d42c5b630e0c493159bc"
+  },
+  "sigma_draconis_iv": {
+    "Towny": "aa4c3f796decb6ffac0edd35bfc93629432f3fcd9cd4edece6beff99f5374858",
+    "MedievalFactions": "d8c325ca1b41aa17df580b72b4e8e79714691215a51f3dc7c8332a3f24e99d57"
+  }
+}
