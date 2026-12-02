@@ -30,6 +30,7 @@ jobs:
           set -euo pipefail
           gradle --no-daemon -p JarvisConnector test jar
           gradle --no-daemon -p DuneGroups test jar
+          python3 tools/test_plugin_dunegroups.py -v
           mkdir dunegroups-artifacts
           cp JarvisConnector/build/libs/jarvistranslator.jar DuneGroups/build/libs/DuneGroups.jar dunegroups-artifacts/
           cp tools/{plugin_dunegroups,install-plugin-fleet,write-plugin-manifest,plugin_menu_pack,plugin_backend_abi,plugin_fleet_rollback,plugin_pack_properties,plugin_pillager_abi}.py dunegroups-artifacts/

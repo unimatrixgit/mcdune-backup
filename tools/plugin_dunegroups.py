@@ -4,10 +4,16 @@ import argparse
 from copy import copy
 import hashlib
 from pathlib import Path
+import re
 from zipfile import ZipFile
 
 
 BASELINE = '883969e04ef6a3436e6ebef54112d16a1311555226b386ae75a8c1199556c7ca'
+CONFIG_BASELINE = 'c90db002680004ac5784fdb3fdb38a6ccc0e6b9018a3bdcb6abfb109fc5d4a14'
+VENDORS = {
+    'towny': ('Towny-0.103.2.0.jar', 'c8d7d59984eaf2606fce4192e860f7f969f3384e5a51b26b97225efbbe747c70'),
+    'medievalfactions': ('medieval-factions-11.1.0-all.jar', 'a3d5d448a15c3a864e90db659342782584bc3284b434ff926f21019d51e3350e'),
+}
 PREFIX = 'com/dunerealms/jarvis/'
 REPLACED = {
     PREFIX + name + '.class' for name in
@@ -24,6 +30,18 @@ ADDED = {
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def enable_backend(config):
+    headers = list(re.finditer(r'(?m)^native:[ \t]*(?:#[^\r\n]*)?(\r?\n)', config))
+    if len(headers) != 1:
+        raise ValueError('Expected exactly one native config section')
+    header = headers[0]
+    nested = re.match(r'(?m)(?:[ \t]+[^\r\n]*\r?\n|[ \t]*\r?\n)*', config[header.end():])[0]
+    key = re.search(r'(?m)^([ ]+)server-key:[ \t]*arrakis[ \t]*(?:#[^\r\n]*)?\r?$', nested)
+    if not key or re.search(r'(?m)^\s+backend\s*:', nested):
+        raise ValueError('Expected the Arrakis native config without a backend override')
+    return config[:header.end()] + key[1] + 'backend: dunegroups' + header[1] + config[header.end():]
 
 
 def names(archive):
