@@ -12,7 +12,11 @@ import tempfile
 
 SETTINGS = {
     'Towny': (
-        'settings/config.yml', {'plugin.update_notifications.alerts'},
+        'settings/config.yml', {
+            'plugin.update_notifications.alerts',
+            'new_world_settings.plot_management.block_delete.enabled',
+            'new_world_settings.plot_management.mayor_plotblock_delete.enabled',
+        },
     ),
     'MedievalFactions': (
         'config.yml', {
@@ -21,7 +25,8 @@ SETTINGS = {
         },
     ),
 }
-PINS = json.loads(Path(__file__).with_name('unused-vendor-settings.json').read_text(encoding='utf-8-sig'))
+MANIFEST = json.loads(Path(__file__).with_name('unused-vendor-settings.json').read_text(encoding='utf-8-sig'))
+PINS = MANIFEST['configs']
 YAML_KEY = re.compile(rb'^([ ]*)([a-zA-Z0-9_-]+):[ \t]*(.*?)(\r?\n)?$')
 BOOL = re.compile(rb"^(['\"]?)(true|false)\1([ \t]*(?:#.*)?)$")
 
@@ -55,6 +60,27 @@ def patch(data, targets):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def patch_world(data):
+    deletion = rb'(?m)^usingPlotManagementDelete=(true)(?=\r?$)'
+    if len(re.findall(rb'(?m)^usingPlotManagementDelete=', data)) != 1:
+        raise ValueError('Expected exactly one Towny world block-deletion field')
+    if len(re.findall(rb'(?m)^usingPlotManagementRevert=false(?=\r?$)', data)) != 1:
+        raise ValueError('Expected Towny plot regeneration already disabled')
+    after, count = re.subn(deletion, b'usingPlotManagementDelete=false', data)
+    if count != 1:
+        raise ValueError('Expected Towny world block deletion still enabled')
+    return after
+
+
+def read_pinned(path, pin):
+    if not path.is_file() or path.resolve(strict=True) != path:
+        raise ValueError(f'Expected regular config at {path}')
+    data = path.read_bytes()
+    if digest(data) != pin:
+        raise ValueError(f'Unexpected config revision: {path}')
+    return data
 
 
 def identity(metadata):
@@ -96,12 +122,18 @@ def main():
     changes = {}
     for vendor, (relative, targets) in SETTINGS.items():
         path = root / 'plugins' / vendor / relative
-        if not path.is_file() or path.resolve(strict=True) != path:
-            raise ValueError(f'Expected regular config at {path}')
-        data = path.read_bytes()
-        if digest(data) != PINS[args.server][vendor]:
-            raise ValueError(f'Unexpected config revision: {path}')
+        data = read_pinned(path, PINS[args.server][vendor])
         changes[path] = (data, patch(data, targets), path.stat())
+    worlds = root / 'plugins/Towny/data/worlds'
+    reviewed = MANIFEST['worlds'][args.server]
+    if {path.stem for path in worlds.glob('*.txt')} != reviewed.keys():
+        raise ValueError('Towny world inventory differs from the reviewed scope')
+    for world, pin in reviewed.items():
+        if not re.fullmatch(r'[a-z0-9_]+', world):
+            raise ValueError('Invalid reviewed Towny world name')
+        path = worlds / f'{world}.txt'
+        data = read_pinned(path, pin)
+        changes[path] = (data, patch_world(data), path.stat())
     written = []
     if args.apply:
         try:
