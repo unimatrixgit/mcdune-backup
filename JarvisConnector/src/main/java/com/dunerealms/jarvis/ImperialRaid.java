@@ -33,7 +33,7 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
  private java.util.function.BiConsumer<Player,Boolean> pendingRequest;
  private final File store;
  private final Map<String,Raid> raids=new HashMap<>(); // keyed by raid id
- private final Object factions;
+ private final ClanDirectory clans;
  private int task=-1;
  private final RaidWorldGuard protection;
 
@@ -50,11 +50,8 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
   Location home(){World w=Bukkit.getWorld(world);return w==null?null:new Location(w,x,y,z);}
  }
 
- ImperialRaid(JavaPlugin plugin,java.util.function.Consumer<ItemStack> stamp)throws ReflectiveOperationException,java.io.IOException{
-  this.plugin=plugin;this.stamp=Objects.requireNonNull(stamp);
-  var mf=Bukkit.getPluginManager().getPlugin("MedievalFactions");
-  if(mf==null||!mf.isEnabled())throw new IllegalStateException("MedievalFactions unavailable");
-  factions=call(call(mf,"getServices"),"getFactionService");
+ ImperialRaid(JavaPlugin plugin,java.util.function.Consumer<ItemStack> stamp,ClanDirectory clans)throws ReflectiveOperationException,java.io.IOException{
+  this.plugin=plugin;this.stamp=Objects.requireNonNull(stamp);this.clans=Objects.requireNonNull(clans);
   protection=new RaidWorldGuard();
   raidKey=new NamespacedKey(plugin,"imperial_raid");ordererKey=new NamespacedKey(plugin,"imperial_raid_orderer");captainKey=new NamespacedKey(plugin,"imperial_raid_captain");
   settings=ImperialRaidPlan.Settings.defaults();
@@ -82,33 +79,14 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
  }
 
 
- // ---- clan lookups (native MedievalFactions roster, mirrored by JARVIS) ----
- private Object factionOf(UUID player)throws ReflectiveOperationException{return call(factions,"getFactionByPlayerId",player.toString());}
- private String idOf(Object faction)throws ReflectiveOperationException{return String.valueOf(call(faction,"getId"));}
- private String nameOf(Object faction)throws ReflectiveOperationException{return String.valueOf(call(faction,"getName"));}
- private Object factionByName(String name)throws ReflectiveOperationException{
-  for(Object f:(List<?>)call(factions,"getFactions"))if(nameOf(f).equalsIgnoreCase(name))return f;
-  return null;
- }
- private List<String> factionNames(){
-  try{var out=new ArrayList<String>();for(Object f:(List<?>)call(factions,"getFactions"))out.add(nameOf(f));return out;}catch(ReflectiveOperationException|RuntimeException unavailable){return List.of();}
- }
- /** Home Block position, or null when the clan has none or its world is not loaded. */
- private Location homeOf(Object faction)throws ReflectiveOperationException{
-  Object position=call(faction,"getHome");if(position==null)return null;
-  Object world=position.getClass().getMethod("getWorldId").invoke(position);
-  World w=Bukkit.getWorld(UUID.fromString(String.valueOf(world)));if(w==null)return null;
-  double x=((Number)position.getClass().getMethod("getX").invoke(position)).doubleValue(),y=((Number)position.getClass().getMethod("getY").invoke(position)).doubleValue(),z=((Number)position.getClass().getMethod("getZ").invoke(position)).doubleValue();
-  return new Location(w,x,y,z);
- }
- private boolean inClan(Player player,String clanId){
-  try{Object f=factionOf(player.getUniqueId());return f!=null&&clanId.equals(idOf(f));}catch(ReflectiveOperationException|RuntimeException unknown){return false;}
- }
+ // ---- clan lookups (central organisation projection; MedievalFactions only in legacy mode) ----
+ private boolean inClan(Player player,String clanId){return clanId.equals(clans.clanOf(player.getUniqueId()));}
  private boolean allowedVictim(Player player,String orderer){
   if(orderer==null||orderer.isBlank()||!player.isOnline()||player.getGameMode()==GameMode.CREATIVE||player.getGameMode()==GameMode.SPECTATOR)return false;
-  try{Object faction=factionOf(player.getUniqueId());return faction==null||!orderer.equals(idOf(faction));}catch(ReflectiveOperationException|RuntimeException unavailable){return false;}
+  return !orderer.equals(clans.clanOf(player.getUniqueId()));
  }
  private List<Player> onlineOf(String clanId){var out=new ArrayList<Player>();for(var p:Bukkit.getOnlinePlayers())if(inClan(p,clanId))out.add(p);return out;}
+ private List<String> factionNames(){return clans.names();}
 
  // ---- ordering ----
  /** An authenticated paid bridge receipt is the only production entry. No native bank mutation. */
@@ -116,7 +94,7 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
  boolean preflight(Order order){
   if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Native preflight requires the server thread");
   if(order.ordererId().equals(order.targetId())||order.retaliationLevel()<0||order.retaliationLevel()>3)return false;
-  try{Object target=call(factions,"getFactionByFactionId",order.targetId());if(target==null)return false;Location home=homeOf(target);
+  try{if(clans.name(order.targetId())==null)return false;Location home=clans.home(order.targetId());
    return home!=null&&home.getWorld().getUID().equals(order.world())&&home.getBlockX()==(int)Math.floor(order.x())&&home.getBlockY()==(int)Math.floor(order.y())&&home.getBlockZ()==(int)Math.floor(order.z())&&home.getWorld().isChunkLoaded(home.getBlockX()>>4,home.getBlockZ()>>4)&&spawnPoints(home,order.targetId()).size()>=ImperialRaidPlan.raiderCount(settings,onlineOf(order.targetId()).size());
   }catch(ReflectiveOperationException|RuntimeException unavailable){return false;}
  }
@@ -185,10 +163,11 @@ final class ImperialRaid implements Listener, CommandExecutor, TabCompleter {
  }
  com.google.gson.JsonObject preflightEvidence(ImperialRaidPermit permit){
   if(!preflight(new Order(permit.id(),permit.orderingClan().toString(),permit.targetClan().toString(),permit.orderingName(),permit.targetName(),permit.world(),permit.x(),permit.y(),permit.z(),0,permit.retaliation())))throw new IllegalStateException("Travel to the target's registered world and load its safe home area first");
+  long knownRevision=clans.homeRevision(permit.targetClan().toString());if(knownRevision>=0&&knownRevision!=permit.claimRevision())throw new IllegalStateException("The target clan's claim revision has changed");
   var result=new com.google.gson.JsonObject();result.addProperty("worldUuid",permit.world().toString());var p=new com.google.gson.JsonObject();p.addProperty("x",permit.x());p.addProperty("y",permit.y());p.addProperty("z",permit.z());result.add("position",p);result.addProperty("claimRevision",permit.claimRevision());result.addProperty("defendersOnline",onlineOf(permit.targetClan().toString()).size());result.addProperty("spawnable",true);result.addProperty("protected",false);result.addProperty("observedAt",System.currentTimeMillis());return result;
  }
- UUID clanOf(Player player)throws ReflectiveOperationException{Object clan=factionOf(player.getUniqueId());return clan==null?null:UUID.fromString(idOf(clan));}
- UUID clanNamed(String name)throws ReflectiveOperationException{Object clan=factionByName(name);return clan==null?null:UUID.fromString(idOf(clan));}
+ UUID clanOf(Player player)throws ReflectiveOperationException{String clan=clans.clanOf(player.getUniqueId());return clan==null?null:UUID.fromString(clan);}
+ UUID clanNamed(String name)throws ReflectiveOperationException{String clan=clans.idByName(name);return clan==null?null:UUID.fromString(clan);}
 
  private Raider spawn(Raid raid,Location at,ImperialRaidPlan.Slot slot){
   Class<? extends Raider> type=slot.ranged()?Pillager.class:Vindicator.class;

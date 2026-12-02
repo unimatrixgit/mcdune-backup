@@ -1,4 +1,4 @@
-name: Test DuneGroups and JARVIS bridge
+name: Test DuneGroups and JARVIS replacement
 on:
   workflow_dispatch:
   push:
@@ -13,8 +13,5 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.14'}
       - run: gradle -p DuneGroups build --stacktrace
-      - run: gradle -p JarvisConnector compileJava --stacktrace
-      - run: gradle -p DuneMenus test -x :JarvisConnector:test --stacktrace
-      - run: mkdir -p out && cp DuneGroups/build/libs/DuneGroups.jar out/
-      - uses: actions/upload-artifact@v4
-        with: {name: DuneGroups, path: out/DuneGroups.jar}
+      - run: gradle -p JarvisConnector compileJava compileTestJava --stacktrace
+      - run: gradle -p JarvisConnector test --tests '*OrganisationDirectoryTest' --tests '*NativeProjectionScope*' --tests '*TerrainAuthorityTest' --tests '*NativeCommandPolicyTest' --stacktrace
