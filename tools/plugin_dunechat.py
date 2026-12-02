@@ -4,7 +4,14 @@ import hashlib
 import re
 
 
-DISCORD_CONFIG = 'ea5460f59766315e47e343e0a6d88deb71232df065f7bde0074ab742c8f65b4d'
+DISCORD_CONFIGS = {
+    'arrakis': 'ea5460f59766315e47e343e0a6d88deb71232df065f7bde0074ab742c8f65b4d',
+    'caladan': 'b5e49f560c8ff43d0d49002dc6844e30c81449bd220c51e151b9f47215e71c14',
+    'giedi_prime': 'd1bc9a45a59813f3c2b8e1478e854ea193a272c69bc78b84ac542b178fd575f1',
+    'kaitain': '4f962d0225a934906a96b095933816505801e702dab8633456d6e9daa8aa131f',
+    'sigma_draconis_iv': '5ce962eae27af1af1bcf6527bb840a80bc44b921745416e318b8ce002ddca597',
+    'lobby': 'b95c7ed186c048ee4ca88d3c7eaa6962eb6228525b1ecb09f11727e41df21924',
+}
 DISCORD_JAR = 'ef2fa1f2eb146c7c77412b7190a7dd33f1fc91282683fe45407739554c8aefef'
 
 
