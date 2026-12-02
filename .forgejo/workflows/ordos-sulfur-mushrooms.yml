@@ -1,0 +1,49 @@
+name: Ordos Sulfur Near Mushrooms Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/ordos-sulfur-near-mushrooms-*']
+
+jobs:
+  ordos-sulfur:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build and verify the sulfur range guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneTerrain test jar
+          python3 tools/test_planet_ore_release.py
+          mkdir ordos-sulfur-artifacts
+          cp DuneTerrain/build/classes/java/main/com/example/duneterrain/OrdosSulfurRange.class ordos-sulfur-artifacts/
+          cp tools/{OrdosSulfurTransition.java,planet_ore_release.py,reset-planet-ores.py,reset-ordos-sulfur.py} ordos-sulfur-artifacts/
+          printf '%s\n' "$(git rev-parse HEAD)" > ordos-sulfur-artifacts/SOURCE_COMMIT
+          (cd ordos-sulfur-artifacts && sha256sum -- *.class *.java *.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify the retained-class transition builder
+        shell: bash
+        run: javac -d "$(mktemp -d)" tools/OrdosSulfurTransition.java
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Ordos-Sulfur-Near-Mushrooms
+          path: ordos-sulfur-artifacts/
+          if-no-files-found: error
