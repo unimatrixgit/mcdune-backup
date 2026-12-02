@@ -30,7 +30,7 @@ final class DuneGroupsKeyWorker implements NativeKeys {
  private final FactionsAdapter legacyFactions;private final TownyAdapter legacyTowns;
  private final boolean legacyFactionsPresent,legacyTownyPresent;
  private final Set<String> ownedClans=new TreeSet<>(),ownedCompanies=new TreeSet<>(),ownedOffices=new TreeSet<>();
- private final List<String> pendingAcks=new ArrayList<>();
+ private final DuneGroupsAcknowledgements acknowledgements=new DuneGroupsAcknowledgements();
  private volatile OrganisationDirectory directory=OrganisationDirectory.EMPTY;
  private volatile boolean closed,homeNpcPending;private volatile String status="Waiting for central organisation keys";
  private String previousFailure="",appliedState="";
@@ -68,7 +68,7 @@ final class DuneGroupsKeyWorker implements NativeKeys {
  private void load()throws IOException {
   var yml=YamlConfiguration.loadConfiguration(stateFile.toFile());
   ownedClans.addAll(yml.getStringList("clans"));ownedCompanies.addAll(yml.getStringList("companies"));ownedOffices.addAll(yml.getStringList("offices"));
-  pendingAcks.addAll(yml.getStringList("pendingAcks"));
+  acknowledgements.restore(yml.getStringList("pendingAcks"));
   if(Files.exists(directoryFile))try{storedDirectory=OrganisationDirectory.fromJson(JsonParser.parseString(Files.readString(directoryFile)).getAsJsonObject());}
   catch(RuntimeException unreadable){plugin.getLogger().warning("Stored organisation directory is unreadable; waiting for the next central state.");}
  }
@@ -103,10 +103,9 @@ final class DuneGroupsKeyWorker implements NativeKeys {
  }
 
  private void deliverPending()throws Exception {
-  for(String text:List.copyOf(pendingAcks)){
+  for(String text:acknowledgements.pending()){
    api.homeCleanup(JsonParser.parseString(text).getAsJsonObject());
-   var remaining=new ArrayList<>(pendingAcks);remaining.remove(text);
-   save(storedDirectory,remaining);pendingAcks.remove(text);
+   acknowledgements.remove(text, remaining->save(storedDirectory,remaining));
   }
  }
 
@@ -154,11 +153,10 @@ final class DuneGroupsKeyWorker implements NativeKeys {
     done.complete(count);}catch(Exception failure){done.completeExceptionally(failure);}});
    int chunks=done.get(20,TimeUnit.SECONDS);
    ownedClans.clear();ownedClans.addAll(nextClans);ownedCompanies.clear();ownedCompanies.addAll(nextCompanies);ownedOffices.clear();ownedOffices.addAll(nextOffices);
-   var stagedAcks=new ArrayList<>(pendingAcks);
+   var stagedAcks=new ArrayList<String>();
    for(var op:cleanupReady){var ack=new JsonObject();ack.addProperty("server",server);ack.add("requestId",op.get("requestId"));ack.add("keyId",op.get("keyId"));stagedAcks.add(ack.toString());}
-   save(nextDirectory,stagedAcks);
+   acknowledgements.append(stagedAcks, pending->save(nextDirectory,pending));
    storedDirectory=nextDirectory;directory=nextDirectory;
-   pendingAcks.clear();pendingAcks.addAll(stagedAcks);
    var activated=new CompletableFuture<Void>();
    Bukkit.getScheduler().runTask(plugin,()->{
     try{if(closed)throw new IllegalStateException("Translator stopped");invoke(activate);activated.complete(null);}

@@ -51,15 +51,15 @@ class HomeRegistryTest {
         assertThrows(HomeRegistry.Rejected.class, () -> parse(null, rows(row(A, "active", false, 0, 0, "[]", "").replace(W, "bad-world"))));
         assertThrows(HomeRegistry.Rejected.class, () -> parse(null, rows(row(A, "active", false, 99_999_999, 0, "[]", ""))));
         assertThrows(HomeRegistry.Rejected.class, () -> parse(null, rows(row(A, "active", false, 0, 0, "[{\"x\":\"a\",\"z\":1}]", ""))));
-        assertThrows(HomeRegistry.Rejected.class, () -> parse(null, rows(row(A, "active", false, 0, 0, "[]", ",\"claimRevision\":-3"))));
+        assertThrows(HomeRegistry.Rejected.class, () -> parse(null, rows(row(A, "active", false, 0, 0, "[]", ",\"revision\":-3"))));
         assertThrows(HomeRegistry.Rejected.class, () -> parse(rows(row(A, "active", false, 0, 0, "[]", ""), row(A, "active", false, 50, 50, "[]", "")), null));
     }
 
     @Test void aStaleClaimRevisionIsRejectedAndKeepsTheOldProjection() {
-        var first = parse(null, rows(row(A, "active", false, 0, 0, "[]", ",\"claimRevision\":5")));
+        var first = parse(null, rows(row(A, "active", false, 0, 0, "[]", ",\"revision\":5")));
         assertEquals(5, first.values().iterator().next().revision());
-        assertThrows(HomeRegistry.Rejected.class, () -> parse(null, rows(row(A, "active", false, 200, 200, "[]", ",\"claimRevision\":4")), null, List.of(), first));
-        var newer = parse(null, rows(row(A, "active", false, 200, 200, "[]", ",\"claimRevision\":6")), null, List.of(), first);
+        assertThrows(HomeRegistry.Rejected.class, () -> parse(null, rows(row(A, "active", false, 200, 200, "[]", ",\"revision\":4")), null, List.of(), first));
+        var newer = parse(null, rows(row(A, "active", false, 200, 200, "[]", ",\"revision\":6")), null, List.of(), first);
         assertNull(newer.get(HomeRegistry.key(W, 0, 0)), "old home chunk is released");
         assertNotNull(newer.get(HomeRegistry.key(W, 12, 12)));
     }
@@ -82,7 +82,7 @@ class HomeRegistryTest {
     }
 
     @Test void officesProjectAsProtectedAndStorageRoundTrips() {
-        var m = parse(null, null, rows(row(A, "active", false, 0, 0, "[]", ",\"claimRevision\":7")), List.of(), Map.of());
+        var m = parse(null, null, rows(row(A, "active", false, 0, 0, "[]", ",\"revision\":7")), List.of(), Map.of());
         assertEquals("protected", m.values().iterator().next().kind());
         assertEquals(m, HomeRegistry.fromMap(HomeRegistry.toMap(m)));
         var r = new HomeRegistry();
