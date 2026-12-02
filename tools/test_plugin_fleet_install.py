@@ -89,6 +89,17 @@ class FleetInstallerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.deployment()
 
+    def test_account_artifact_cannot_install_on_a_planet(self):
+        candidate = self.artifacts / 'DuneLobbyAccount.jar'
+        jar(candidate, 'DuneLobbyAccount')
+        entry = dict(installer.identity(candidate), filename=candidate.name, sha256=installer.digest(candidate))
+        (self.artifacts / 'release-manifest.json').write_text(json.dumps({'sourceCommit': SOURCE, 'plugins': [entry]}))
+        server = self.inventory['servers'][0]
+        server.update(id='arrakis', serviceUnit='dune-arrakis.service', artifacts=[candidate.name])
+        self.inventory['mode'] = 'lobby-account'
+        with self.assertRaisesRegex(ValueError, 'standalone plugin on Lobby'):
+            self.deployment()
+
     def test_replaces_by_identity_and_preserves_backend_and_third_party(self):
         preserved = {n: (self.plugins / n).read_bytes() for n in ('DuneNPC.jar', 'MCGUI.jar')}
         service = Service()

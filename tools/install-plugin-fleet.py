@@ -75,10 +75,11 @@ def verify_dunechest_fleet_target(sid, root, unit, incoming, installed):
 
 def plan(artifacts, inventory, expected_source):
     mode=inventory.get('mode')
-    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa','compact-menus','lobby-food'}:
+    if mode not in {'gui-preserve-backends','pillager-preserve-economy','arrakis-crysknife','navigator','planet-dunechest','fleet-dunechest','arrakis-raw-spice','arrakis-jerboa','compact-menus','lobby-food','lobby-account'}:
         raise ValueError('An explicit supported rollout mode is required')
     compact_menus=mode=='compact-menus'
     lobby_food=mode=='lobby-food'
+    lobby_account=mode=='lobby-account'
     jerboa=mode=='arrakis-jerboa'
     raw_spice=mode=='arrakis-raw-spice'
     pillager=mode=='pillager-preserve-economy'
@@ -97,6 +98,10 @@ def plan(artifacts, inventory, expected_source):
         allowed_names={'DuneMenus'}
         if inventory.get('menuPack') is not None:
             raise ValueError('Compact menus require retaining the current resource pack')
+    if lobby_account:
+        allowed_names={'DuneLobbyAccount'}
+        if inventory.get('menuPack') is not None or inventory.get('privatePrerequisites'):
+            raise ValueError('Lobby account rollout must retain the current resource pack and runtimes')
     if jerboa:
         allowed_names={'DuneTerrain'}
     if raw_spice or lobby_food:
@@ -169,7 +174,7 @@ def plan(artifacts, inventory, expected_source):
         uses_menu=not compact_menus and ('dunemenus' in wanted or bool(menu and menu.get('unified') and not (crysknife or dunechest or jerboa)))
         if menu and menu.get('unified') and not (crysknife or dunechest or jerboa) and 'dunerealmsgui' not in wanted:
             raise ValueError('Unified pack rollout must select its matching DunerealmsGUI adapter')
-        if not (pillager or crysknife or navigator or dunechest or raw_spice or jerboa or lobby_food) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
+        if not (pillager or crysknife or navigator or dunechest or raw_spice or jerboa or lobby_food or lobby_account) and wanted - {'dunemenus','dunerealmsgui','dunenpc','dunelobby','mcgui'}:
             raise ValueError('GUI rollout must retain working Ess/JARVIS/Core/Terrain binaries')
         if compact_menus:
             expected_root = Path('/opt/dunerealms/lobby') if sid == 'lobby' else Path('/opt/dunerealms/servers') / sid
@@ -185,6 +190,9 @@ def plan(artifacts, inventory, expected_source):
         if lobby_food and (sid != 'lobby' or root != Path('/opt/dunerealms/lobby') or unit != 'dune-lobby.service'
                 or wanted != {'jarvistranslator'} or selected_prerequisites):
             raise ValueError('Lobby food rollout may only replace JARVIS on Lobby')
+        if lobby_account and (sid != 'lobby' or root != Path('/opt/dunerealms/lobby') or unit != 'dune-lobby.service'
+                or wanted != {'dunelobbyaccount'} or selected_prerequisites):
+            raise ValueError('Account provisioning may only install the standalone plugin on Lobby')
         if crysknife and (
             sid != 'arrakis' or unit != 'dune-arrakis.service'
             or root != ARRAKIS_ROOT
@@ -376,6 +384,17 @@ def plan(artifacts, inventory, expected_source):
             if installed is None:
                 raise ValueError('Lobby food rollout requires the retained Lobby JARVIS')
             verify_candidate(installed, chosen[0]['source'], artifacts, expected_source)
+            replaced = {entry['filename'] for entry in previous}
+            retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
+                        for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]
+        if lobby_account:
+            credential = Path('/etc/dunerealms/lobby-account.token')
+            if (credential.is_symlink() or not credential.is_file() or
+                    metadata(credential)['mode'] != 0o600 or credential.stat().st_uid != plugins.stat().st_uid):
+                raise ValueError('Expected the private service-owned Lobby account token')
+            installed = existing_paths.get('dunelobbyaccount')
+            if installed is not None and digest(installed) != chosen[0]['sha256']:
+                raise ValueError('Unexpected prior Lobby account plugin')
             replaced = {entry['filename'] for entry in previous}
             retained = [{'filename': path.name, 'sha256': digest(path), 'metadata': metadata(path)}
                         for path in sorted(plugins.glob('*.jar')) if path.name not in replaced]

@@ -29,10 +29,10 @@ def validate(text):
             raise ValueError('Missing exact-source build: ' + command)
     modules = re.search(r'^\s*modules=\(([^)]+)\)', text, re.M)
     if not modules or set(modules[1].split()) != {
-        'DuneEss', 'DuneLobby', 'DuneNPC', 'DuneRealms-minecraft-only',
+        'DuneEss', 'DuneLobby', 'DuneLobbyAccount', 'DuneNPC', 'DuneRealms-minecraft-only',
         'DuneRealmsGUI', 'DuneTerrain', 'JarvisConnector', 'DuneMenus',
     }:
-        raise ValueError('All eight source modules must retain tests and compilation')
+        raise ValueError('All nine source modules must retain tests and compilation')
     for script in CHECKS:
         if 'python3 tools/' + script + ' -v' not in text:
             raise ValueError('Missing release regression check: ' + script)
