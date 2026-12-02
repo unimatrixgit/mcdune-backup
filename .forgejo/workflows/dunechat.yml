@@ -29,10 +29,12 @@ jobs:
         run: |
           set -euo pipefail
           gradle --no-daemon -p DuneChat test jar
+          python3 tools/test_plugin_dunechat.py -v
           mkdir dunechat-artifacts
           cp DuneChat/build/libs/DuneChat.jar dunechat-artifacts/
+          cp tools/{plugin_dunechat,install-plugin-fleet,write-plugin-manifest,plugin_menu_pack,plugin_backend_abi,plugin_fleet_rollback,plugin_pack_properties,plugin_pillager_abi}.py dunechat-artifacts/
           printf '%s\n' "$(git rev-parse HEAD)" > dunechat-artifacts/SOURCE_COMMIT
-          (cd dunechat-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
+          (cd dunechat-artifacts && sha256sum -- *.jar *.py SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
           name: DuneRealms-DuneChat

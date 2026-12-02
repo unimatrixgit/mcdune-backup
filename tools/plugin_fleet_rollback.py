@@ -56,7 +56,9 @@ def rollback_receipt(receipt_path, expected_source, apply=False, run=control, le
         relative=entry['path']
         private_jarvis = (relative == 'JarvisTranslator/config.yml' and entry.get('transform') == 'enable-dunegroups'
                           and server['id'] == 'arrakis' and root == Path('/opt/dunerealms/servers/arrakis'))
-        if relative not in ('MCGUI/config.yml','DunerealmsGUI/menu-pack.yml') and not private_jarvis:
+        private_discord = (relative == 'DiscordSRV/config.yml' and entry.get('transform') == 'enable-modern-discord'
+                           and server['id'] == 'arrakis' and root == Path('/opt/dunerealms/servers/arrakis'))
+        if relative not in ('MCGUI/config.yml','DunerealmsGUI/menu-pack.yml') and not (private_jarvis or private_discord):
             raise ValueError('Unsafe rollback configuration path')
         current=plugins/relative
         if current.is_symlink() or current.parent.is_symlink():raise ValueError('Symlinked rollback configuration')
