@@ -18,6 +18,7 @@ import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
 import org.bukkit.event.inventory.FurnaceStartSmeltEvent;
 import org.bukkit.event.inventory.HopperInventorySearchEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.inventory.FurnaceInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -27,6 +28,36 @@ final class ItemOriginRemainders implements Listener {
     private final Set<Block> decayingLeaves = new HashSet<>();
 
     private record Burn(FurnaceBurnEvent event, FurnaceInventory inventory, String origin) {}
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void fillLava(PlayerBucketFillEvent event) {
+        ItemStack result = event.getItemStack();
+        var source = event.getBlock();
+        if (result == null || !lavaPickup(event.getBucket(), source.getType(), result.getType())) return;
+        var meta = result.getItemMeta();
+        if (meta == null || meta.getPersistentDataContainer().has(ItemOrigin.WORLD)) return;
+
+        ItemStack held = event.getPlayer().getInventory().getItem(event.getHand());
+        if (held == null || held.getType() != Material.BUCKET) return;
+        var heldMeta = held.getItemMeta();
+        String previous = heldMeta == null ? null
+                : heldMeta.getPersistentDataContainer().get(ItemOrigin.WORLD, PersistentDataType.STRING);
+        String origin = pickupOrigin(previous, source.getWorld().getName());
+        if (origin == null) return;
+        var tagged = result.clone();
+        ItemOrigin.created(tagged, origin);
+        event.setItemStack(tagged);
+    }
+
+    static boolean lavaPickup(Material held, Material source, Material result) {
+        return held == Material.BUCKET && result == Material.LAVA_BUCKET
+                && (source == Material.LAVA || source == Material.LAVA_CAULDRON);
+    }
+
+    static String pickupOrigin(String previous, String world) {
+        String origin = previous == null ? world : previous;
+        return ItemOrigin.label(origin) == null ? null : origin;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void burn(FurnaceBurnEvent event) {

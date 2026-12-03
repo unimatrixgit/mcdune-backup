@@ -23,6 +23,16 @@ final class ItemOriginRemaindersTest {
         assertFalse(ItemOriginRemainders.consumes(event));
     }
 
+    @Test void lavaPickupPreservesAnExistingOriginOrUsesTheActualWorld() {
+        assertTrue(ItemOriginRemainders.lavaPickup(Material.BUCKET, Material.LAVA, Material.LAVA_BUCKET));
+        assertTrue(ItemOriginRemainders.lavaPickup(Material.BUCKET, Material.LAVA_CAULDRON, Material.LAVA_BUCKET));
+        assertFalse(ItemOriginRemainders.lavaPickup(Material.BUCKET, Material.WATER, Material.WATER_BUCKET));
+        assertFalse(ItemOriginRemainders.lavaPickup(Material.BUCKET, Material.WATER, Material.LAVA_BUCKET));
+        assertEquals("arrakis", ItemOriginRemainders.pickupOrigin("arrakis", "giedi_prime_nether"));
+        assertEquals("giedi_prime_nether", ItemOriginRemainders.pickupOrigin(null, "giedi_prime_nether"));
+        assertNull(ItemOriginRemainders.pickupOrigin(null, "unknown-world"));
+    }
+
     @Test void provenanceOnlyAppliesToASingleCleanEmptyBucket() {
         assertTrue(ItemOriginRemainders.plainRemainder(Material.BUCKET, 1, false));
         assertFalse(ItemOriginRemainders.plainRemainder(Material.BUCKET, 2, false));
