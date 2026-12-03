@@ -26,6 +26,7 @@ final class QuestObservations implements Listener,AutoCloseable {
   this.plugin=plugin;this.api=api;this.server=server;directory=plugin.getDataFolder().toPath().resolve("quest-receipts");
   Bukkit.getPluginManager().registerEvents(this,plugin);
   new QuestLoginSettle(plugin,api);
+  Bukkit.getPluginManager().registerEvents(new ItemOriginRemainders(),plugin);
   worker.scheduleWithFixedDelay(this::drain,1,5,TimeUnit.SECONDS);
   Bukkit.getScheduler().runTaskTimer(plugin,()->{for(var p:Bukkit.getOnlinePlayers())sample(p);},20L,20L);
  }
