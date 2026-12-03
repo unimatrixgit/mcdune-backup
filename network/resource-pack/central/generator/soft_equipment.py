@@ -91,7 +91,6 @@ def socket(cv, t, tier, u, half=4.4, length=4):
 
 def draw_tool(kind, tier, pip_count):
     cv = Cv(64)
-    aura(cv, tier)
     t = Axis("nw", k=.66, origin=(34, 34), u0=14) if kind in ("bow", "crossbow") else Axis("ne")
     q = QUAL[tier]
     if kind == "sword":
