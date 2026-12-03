@@ -151,10 +151,12 @@ def sources():
 
 
 CUSTOM = ROOT / "central"
-CUSTOM_FILES = (  # hand-supplied custom items outside the generator; badge glyphs (item/quality) are UI and stay untouched
-    [("legacy", f"assets/dunerealms/textures/item/ecology/{p.name}") for p in sorted((CUSTOM / "legacy/assets/dunerealms/textures/item/ecology").glob("*.png"))]
-    + [("overlay", f"assets/dunerealms/textures/item/{n}.png") for n in ("crysknife", "maker_tooth", "wrench")]
-    + [("overlay", "assets/dunerealms/textures/item/pillager/goldmembers_shovel_mk8.png")])
+# Original artwork in central/overlay is published directly. Grade only the
+# legacy ecology sprites that have no separate supplied overlay artwork.
+CUSTOM_FILES = [
+    ("legacy", f"assets/dunerealms/textures/item/ecology/{p.name}")
+    for p in sorted((CUSTOM / "legacy/assets/dunerealms/textures/item/ecology").glob("*.png"))
+]
 
 
 def main(out_dir):

@@ -5,7 +5,7 @@
   "authored": 7,
   "skip": 10,
   "neutral": 7,
-  "custom-dune": 28,
+  "custom-dune": 24,
   "custom-mild": 2
  },
  "files": {
@@ -6880,38 +6880,6 @@
     32
    ],
    "sha256": "7381d6af7ce8121bb1367ea836034618caaa69dba2e29759fbbe1f1e40ba7adb"
-  },
-  "custom/assets/dunerealms/textures/item/crysknife.png": {
-   "mode": "custom-dune",
-   "size": [
-    32,
-    32
-   ],
-   "sha256": "fd01e15a04efde09fa6ae2fa0ceddd1201e4d888c2b553b47f725960aa5d7e1f"
-  },
-  "custom/assets/dunerealms/textures/item/maker_tooth.png": {
-   "mode": "custom-dune",
-   "size": [
-    32,
-    32
-   ],
-   "sha256": "c29d65470aa93e9eac2458a98bc6cd7dc85c63e5136ad20dd7377f5c90b59a6e"
-  },
-  "custom/assets/dunerealms/textures/item/wrench.png": {
-   "mode": "custom-dune",
-   "size": [
-    32,
-    32
-   ],
-   "sha256": "e37293caf26147d360c8207c152c5519787e80244686500f31ede2a14c9644c4"
-  },
-  "custom/assets/dunerealms/textures/item/pillager/goldmembers_shovel_mk8.png": {
-   "mode": "custom-dune",
-   "size": [
-    32,
-    32
-   ],
-   "sha256": "471cbc0448de9d6795fc84cbbe5b4bc0c3181c34c843bc4f05d2057080558585"
   }
  }
 }
