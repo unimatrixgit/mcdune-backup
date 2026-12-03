@@ -22,6 +22,9 @@ final class SpiceFurnaces implements Listener {
  static final Map<Material,String> IDS=Map.of(Material.FURNACE,"spice_furnace",Material.SMOKER,"spice_smoker",Material.BLAST_FURNACE,"spice_blast_furnace",Material.CAMPFIRE,"spice_campfire",Material.SOUL_CAMPFIRE,"spice_soul_campfire");
  static final NamespacedKey MARK=new NamespacedKey("dunerealms","spice_infused_cooker");
  private static final NamespacedKey EI=new NamespacedKey("executableitems","ei-id");
+ static final String COAL_ID="spice_coal";
+ static final int COAL_ITEMS=50;
+ static final NamespacedKey COAL_RECIPE=new NamespacedKey("dunerealms","spice_coal");
  private final Consumer<ItemStack> stamp;
  SpiceFurnaces(Plugin plugin,Consumer<ItemStack> stamp){this.stamp=stamp;Bukkit.getPluginManager().registerEvents(this,plugin);}
 
@@ -52,6 +55,10 @@ final class SpiceFurnaces implements Listener {
    recipe.setIngredient('i',Material.IRON_INGOT);recipe.setIngredient('s',Material.ORANGE_DYE);recipe.setIngredient('X',type);
    Bukkit.addRecipe(recipe);
   }
+  Bukkit.removeRecipe(COAL_RECIPE);
+  var coal=new ShapelessRecipe(COAL_RECIPE,buildCoal());
+  coal.addIngredient(Material.ORANGE_DYE);coal.addIngredient(new RecipeChoice.MaterialChoice(Material.COAL,Material.CHARCOAL));
+  Bukkit.addRecipe(coal);
  }
  private static Material target(Recipe recipe){
   if(!(recipe instanceof Keyed k)||!"dunerealms".equals(k.getKey().getNamespace()))return null;
@@ -78,6 +85,48 @@ final class SpiceFurnaces implements Listener {
   if(!spiceSlots(inventory))e.setCancelled(true);
  }
 
+ static boolean spiceCoal(ItemStack item){
+  if(item==null||item.isEmpty()||item.getType()!=Material.COAL||!item.hasItemMeta())return false;
+  var d=item.getItemMeta().getPersistentDataContainer();
+  return !d.has(new NamespacedKey("dunerealms","preview_only"))&&COAL_ID.equals(d.get(EI,PersistentDataType.STRING));
+ }
+ ItemStack buildCoal(){
+  var item=new ItemStack(Material.COAL);var m=item.getItemMeta();
+  m.displayName(Component.text("Spice Coal",NamedTextColor.GOLD).decoration(TextDecoration.ITALIC,false));
+  m.lore(List.of(Component.text("Smelts "+COAL_ITEMS+" items in any furnace, smoker or blast furnace.",NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false),
+   Component.text("Coal pressed with raw spice.",NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false)));
+  m.setItemModel(new NamespacedKey("dunerealms","crafting/"+COAL_ID));
+  m.getPersistentDataContainer().set(EI,PersistentDataType.STRING,COAL_ID);
+  item.setItemMeta(m);stamp.accept(item);return item;
+ }
+ /** One raw spice and one coal (or charcoal) press into one spice coal. */
+ static boolean coalIngredients(ItemStack[] matrix){
+  if(matrix==null)return false;int spice=0,coal=0,other=0;
+  for(var item:matrix){
+   if(item==null||item.isEmpty())continue;
+   if(ExchangeInventory.saleSpice(item,"guild"))spice+=item.getAmount()>0?1:0;
+   else if((item.getType()==Material.COAL||item.getType()==Material.CHARCOAL)&&!spiceCoal(item))coal++;
+   else other++;
+  }
+  return spice==1&&coal==1&&other==0;
+ }
+ @EventHandler(priority=EventPriority.HIGHEST) public void prepareCoal(PrepareItemCraftEvent e){
+  if(e.getRecipe() instanceof Keyed k&&COAL_RECIPE.equals(k.getKey())&&!coalIngredients(e.getInventory().getMatrix()))e.getInventory().setResult(null);
+ }
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void craftCoal(CraftItemEvent e){
+  if(e.getRecipe() instanceof Keyed k&&COAL_RECIPE.equals(k.getKey())&&!coalIngredients(e.getInventory().getMatrix()))e.setCancelled(true);
+ }
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void crafterCoal(CrafterCraftEvent e){
+  if(!(e.getRecipe() instanceof Keyed k)||!COAL_RECIPE.equals(k.getKey()))return;
+  var inventory=e.getBlock().getState() instanceof org.bukkit.block.Crafter c?c.getInventory().getContents():null;
+  if(!coalIngredients(inventory))e.setCancelled(true);
+ }
+ /** Spice coal burns for exactly {@link #COAL_ITEMS} smelts in whichever cooker it is loaded into. */
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void fuel(FurnaceBurnEvent e){
+  if(!spiceCoal(e.getFuel()))return;
+  int base=e.getBlock().getType()==Material.FURNACE?200:100;
+  e.setBurnTime(CookSpeed.burnTicks(base,marked(e.getBlock().getState()),COAL_ITEMS));
+ }
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void placed(BlockPlaceEvent e){
   if(!ours(e.getItemInHand())||!(e.getBlockPlaced().getState() instanceof TileState tile))return;
   tile.getPersistentDataContainer().set(MARK,PersistentDataType.BYTE,(byte)1);tile.update();

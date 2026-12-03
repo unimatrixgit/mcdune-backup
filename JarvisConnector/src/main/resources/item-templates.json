@@ -1489,6 +1489,13 @@
       "material": "SOUL_CAMPFIRE",
       "policy": "s1-item-metadata-v1"
     },
+    "spice_coal": {
+      "itemClass": "resource",
+      "quality": "rare",
+      "equipmentMark": 3,
+      "material": "COAL",
+      "policy": "s1-item-metadata-v1"
+    },
     "smuggled_spice_block": {
       "itemClass": "resource",
       "quality": "uncommon",
