@@ -14,7 +14,8 @@ final class GuildRoutes {
  );
  static Route home(String house){return ALL.stream().filter(r->r.house().equals(house)).findFirst().orElse(null);}
  static boolean allowed(String house,String world){Route route=home(house);return route!=null&&route.world().equals(world);}
- static boolean candidate(String house,String world){return home(house)!=null&&(allowed(house,world)||"arrakis".equals(world));}
+ /** Open travel: every House may book any trade world. Fare, sanction and bounty are decided centrally by JARVIS. */
+ static boolean candidate(String house,String world){return home(house)!=null&&ALL.stream().anyMatch(route->route.world().equals(world));}
  record Offer(String server,String name,boolean available,String reason,long fareMinor){}
 
  static Map<String,Offer> catalog(JsonObject quote){

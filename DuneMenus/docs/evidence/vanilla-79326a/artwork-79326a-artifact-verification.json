@@ -1,0 +1,11 @@
+{
+  "source": "79326a2531774dbf57383e4fed1e447dd52b4066",
+  "artifact": 6990,
+  "stage": "/var/lib/dunerealms-plugin-staging/79326a2531774dbf57383e4fed1e447dd52b4066",
+  "verifiedMembers": 19,
+  "wrapperBytes": 44270634,
+  "wrapperSHA256": "a88a8f19ed25a77504c4dd7a08a0fb995707f69e69bdfbc86ab7db8084296f9d",
+  "all4JarsAnd6HelpersIdenticalToLiveA3": true,
+  "packBytes": 21105132,
+  "packSHA256": "61931cc463933706fb391ce8aaff78138ff1377241e062aac000aa144242a10d"
+}

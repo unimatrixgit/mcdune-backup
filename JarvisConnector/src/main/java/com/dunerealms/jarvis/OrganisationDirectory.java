@@ -17,7 +17,7 @@ final class OrganisationDirectory {
  private final Map<String,Group> clans,companies,offices;private final List<War> wars;
 
  private OrganisationDirectory(Map<String,Group> clans,Map<String,Group> companies,Map<String,Group> offices,List<War> wars){
-  this.clans=Collections.unmodifiableSortedMap(new TreeMap<>(clans));this.companies=Collections.unmodifiableSortedMap(new TreeMap<>(companies));this.offices=Collections.unmodifiableSortedMap(new TreeMap<>(offices));this.wars=List.copyOf(wars);
+  this.clans=Map.copyOf(clans);this.companies=Map.copyOf(companies);this.offices=Map.copyOf(offices);this.wars=List.copyOf(wars);
  }
 
  private static String str(JsonObject o,String f){JsonElement e=o==null?null:o.get(f);return e==null||e.isJsonNull()||!e.isJsonPrimitive()?"":e.getAsString();}
@@ -28,7 +28,8 @@ final class OrganisationDirectory {
   if(!row.has("homeBlock")||!row.get("homeBlock").isJsonObject())return null;
   JsonObject h=row.getAsJsonObject("homeBlock");if(!"minecraft".equals(str(h,"source")))return null;
   UUID world=uuid(str(h,"worldUuid"),"world");JsonObject p=h.getAsJsonObject("position");
-  JsonElement rev=h.has("claimRevision")?h.get("claimRevision"):row.get("claimRevision");
+  JsonElement rev=h.has("revision")?h.get("revision"):row.get("claimRevision");
+  if(h.has("revision")&&row.has("claimRevision")&&(!row.get("claimRevision").isJsonPrimitive()||rev.getAsLong()!=row.get("claimRevision").getAsLong()))throw new IllegalArgumentException("Claim revisions disagree");
   return new Home(world,p.get("x").getAsInt(),p.get("y").getAsInt(),p.get("z").getAsInt(),rev==null||rev.isJsonNull()?-1:rev.getAsLong());
  }
 

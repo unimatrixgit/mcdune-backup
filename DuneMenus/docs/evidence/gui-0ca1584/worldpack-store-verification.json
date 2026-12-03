@@ -1,0 +1,40 @@
+{
+  "verifiedOriginalWorldPacks": {
+    "lobby": {
+      "filename": "DuneRealms-Textures-Restored-lobby-20261128-1.zip",
+      "sha256": "2ae455a7127472170554562feb928cddae86f4192bc9be674c1e1e41c7d8bc95",
+      "sha1": "34a079b96e121df19d14c964d2dad8c295ec4f45",
+      "bytes": 19044364
+    },
+    "arrakis": {
+      "filename": "DuneRealms-Textures-Restored-arrakis-20261128-1.zip",
+      "sha256": "d523977a11351285e18ff7a2ec9ce811f48b866dd73c55a653d57a21ae086516",
+      "sha1": "5d598d1768d08b3a202bf0249131ab7a3fba4467",
+      "bytes": 18998419
+    },
+    "caladan": {
+      "filename": "DuneRealms-Textures-Restored-caladan-20261128-1.zip",
+      "sha256": "93372db1434e2453624074803812ac549efc64ab58703b4aee78d4f7b129210f",
+      "sha1": "a79b82a06a39dab9c22d5082323483e046c41a6a",
+      "bytes": 18955426
+    },
+    "giedi_prime": {
+      "filename": "DuneRealms-Textures-Restored-giedi_prime-20261128-1.zip",
+      "sha256": "ac8973ba6ff2a3a9fb85302206288e5792beb9e75b5dbface74247f177a3e765",
+      "sha1": "39436f73965765814b0847d3fd00e0ee0094478c",
+      "bytes": 18955267
+    },
+    "kaitain": {
+      "filename": "DuneRealms-Textures-Restored-kaitain-20261128-1.zip",
+      "sha256": "a908cbfd032771c56d4ad8dfb06e8993af9963077587af1d2ba0d3dd1a8d0c99",
+      "sha1": "0bb028d37f53be86ac2ed952708c24f177a901a5",
+      "bytes": 18955280
+    },
+    "sigma_draconis_iv": {
+      "filename": "DuneRealms-Textures-Restored-sigma_draconis_iv-20261128-1.zip",
+      "sha256": "9d03f9613790bf26b71c85576c733964a81ce007b66a2b5e446bbbb4ecd503d3",
+      "sha1": "91f18aa6c113f72c76659ca5c0d1f7e7d7be3776",
+      "bytes": 18955703
+    }
+  }
+}

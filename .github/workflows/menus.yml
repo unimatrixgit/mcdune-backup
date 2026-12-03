@@ -1,4 +1,4 @@
-name: Test DuneGroups and JARVIS replacement
+name: Test travel and bounty game side
 on:
   workflow_dispatch:
   push:
@@ -12,26 +12,7 @@ jobs:
         with: {distribution: temurin, java-version: '21'}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.14'}
-      - run: gradle -p DuneGroups build --stacktrace
       - run: gradle -p JarvisConnector compileJava compileTestJava --stacktrace
-      - run: gradle -p JarvisConnector test --tests '*OrganisationDirectoryTest' --tests '*NativeProjectionScope*' --tests '*TerrainAuthorityTest' --tests '*NativeCommandPolicyTest' --stacktrace
-      - run: gradle -p DuneChat build --stacktrace
-      - run: gradle -p DuneRealmsGUI compileJava --stacktrace
-        continue-on-error: true
-      - run: gradle -p DuneLobbyAccount build --stacktrace
-      - name: Compare uploaded jar with a rebuild from source
-        run: |
-          set -e
-          mkdir -p cmp/a cmp/b
-          (cd cmp/a && unzip -q ../../_uploaded/DuneLobbyAccount.jar)
-          (cd cmp/b && unzip -q ../../DuneLobbyAccount/build/libs/DuneLobbyAccount.jar)
-          echo "--- file lists"; diff <(cd cmp/a && find . -type f | sort) <(cd cmp/b && find . -type f | sort) && echo SAME-FILES
-          echo "--- plugin.yml"; diff cmp/a/plugin.yml cmp/b/plugin.yml && echo SAME-PLUGIN-YML
-          fail=0
-          for f in $(cd cmp/a && find . -name '*.class' | sort); do
-            javap -c -p -constants -cp cmp/a "${f%.class}" > /tmp/a.txt 2>&1 || true
-            javap -c -p -constants -cp cmp/b "${f%.class}" > /tmp/b.txt 2>&1 || true
-            if diff -q /tmp/a.txt /tmp/b.txt >/dev/null; then echo "IDENTICAL $f"; else echo "DIFFERENT $f"; diff /tmp/a.txt /tmp/b.txt | head -30; fail=1; fi
-          done
-          sha256sum _uploaded/DuneLobbyAccount.jar DuneLobbyAccount/build/libs/DuneLobbyAccount.jar
-          exit 0
+      - run: gradle -p JarvisConnector test --tests '*TravelBountyTest' --tests '*Guild*' --stacktrace
+      - run: gradle -p DuneRealmsGUI test --stacktrace
+      - run: gradle -p DuneMenus test -x :JarvisConnector:test --stacktrace

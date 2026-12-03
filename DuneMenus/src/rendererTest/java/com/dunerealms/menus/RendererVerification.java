@@ -41,6 +41,7 @@ public class RendererVerification {
    System.out.println(id+": parser clean; "+cards.size()+" action hitboxes; maxScroll="+frame.maxScroll()+"; render-and-hitbox-ms="+((System.nanoTime()-started)/1_000_000));
   }
   verifyNavigators(dir,loader);
+  verifyHouseChoices(dir,loader);
   var actualIcon=Path.of("../network/resource-pack/central/overlay/assets/dunerealms/textures/item/equipment/legendary_mk14_axe.png");Path iconTarget=dir.resolve("pack/assets/dunerealms/textures/item/equipment/legendary_mk14_axe.png");Files.createDirectories(iconTarget.getParent());Files.copy(actualIcon,iconTarget,StandardCopyOption.REPLACE_EXISTING);
   for(String name:List.of("item/iron_sword","block/cobblestone")){Path target=dir.resolve("pack/assets/minecraft/textures/"+name+".png");Files.createDirectories(target.getParent());Files.copy(Path.of("../network/resource-pack/vanilla-art/overlay/assets/minecraft/textures/"+name+".png"),target,StandardCopyOption.REPLACE_EXISTING);}
   var listing=new Card(13,"\uE400§6Paul's chopper",List.of("LEGENDARY | MK XIV","Used by Paul himself.","Efficiency VIII","Fortune IV","Mending I","Unbreaking IV","Seller: J.A.R.V.I.S. HQ","1 available · 500.00 DM each"),"netherite_axe");
@@ -48,6 +49,38 @@ public class RendererVerification {
   var listingPage=Page.of(listingHtml,dir.resolve("exchange-item.html"),loader);var listingFrame=HtmlRenderer.render(listingPage,1536,896,1.5,0,Selector.State.NONE);if(!listingPage.problems.isEmpty())throw new AssertionError(listingPage.problems.toString());ImageIO.write(listingFrame.image(),"png",dir.resolve("exchange-item-engine.png").toFile());
   for(var element:listingPage.document.select(".market-tool,[data-slot='1013']")){var bounds=listingFrame.boundsOf(element);var at=listingFrame.elementAt(bounds.getCenterX(),bounds.getCenterY());if(at==null||!at.closest("[data-slot]").attr("data-slot").equals(element.attr("data-slot")))throw new AssertionError("Detail control hitbox");}
   System.out.println("PASS: "+checked+" direct action hitboxes across15 menu families.");
+ }
+
+ private static void verifyHouseChoices(Path dir,Page.Loader loader)throws Exception{
+  List<Card> cards=List.of(new Card(10,"Aerdrecht",List.of("Click to select this House"),"paper"),
+      new Card(13,"Harkveen",List.of("Click to select this House"),"paper"),
+      new Card(16,"Korenholt",List.of("Click to select this House"),"paper"),
+      new Card(29,"Vlierdam",List.of("Click to select this House"),"paper"),
+      new Card(33,"Imperial House with a longer name",List.of("Selected · confirm below"),"paper"));
+  String html=SuppliedDocument.html("house","Choose your House","",cards,List.of());
+  var page=Page.of(html,dir.resolve("house-choices.html"),loader);
+  var frame=HtmlRenderer.render(page,1536,896,1.5,0,Selector.State.NONE);
+  if(!page.problems.isEmpty())throw new AssertionError(page.problems.toString());
+  var rendered=page.document.select("main > button");
+  if(rendered.size()!=5)throw new AssertionError("Expected five House actions");
+  double firstRow=frame.boundsOf(rendered.first()).getMinY();
+  int onFirstRow=0;
+  for(var element:rendered){
+   var box=frame.boundsOf(element);
+   if(box==null||box.isEmpty())throw new AssertionError("Missing House card");
+   if(Math.abs(box.getMinY()-firstRow)<1)onFirstRow++;
+   var hit=frame.elementAt(box.getCenterX(),box.getCenterY());
+   if(hit==null||hit.closest("[data-slot]")!=element)throw new AssertionError("House action not reachable");
+   for(var text:element.select("h2,p")){
+    var bounds=frame.boundsOf(text);
+    if(bounds!=null&&(bounds.getMinX()<box.getMinX()-1||bounds.getMaxX()>box.getMaxX()+1
+        ||bounds.getMinY()<box.getMinY()-1||bounds.getMaxY()>box.getMaxY()+1))
+      throw new AssertionError("House text outside card: "+bounds+" vs "+box);
+   }
+  }
+  if(onFirstRow!=3)throw new AssertionError("Expected three House cards across, got "+onFirstRow);
+  ImageIO.write(frame.image(),"png",dir.resolve("house-choices-engine.png").toFile());
+  System.out.println("House selector: five original actions, three columns, contained text");
  }
 
  private static void verifyNavigators(Path dir,Page.Loader loader)throws Exception{

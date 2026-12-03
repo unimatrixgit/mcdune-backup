@@ -1,5 +1,0 @@
-name: DuneLobbyAccount
-version: 1.0.1
-main: com.dunerealms.lobbyaccount.DuneLobbyAccount
-api-version: '1.21.8'
-description: Provisions ordinary DuneRealms accounts from authenticated first Lobby joins

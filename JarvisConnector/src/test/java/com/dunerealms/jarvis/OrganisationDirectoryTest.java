@@ -15,8 +15,8 @@ class OrganisationDirectoryTest {
  }
  private static String clan(String id,String life,boolean protectedClan,String parent){
   return "{\"id\":\""+id+"\",\"name\":\"Clan "+id.substring(id.length()-1)+"\",\"tag\":\"T\",\"lifecycle\":\""+life+"\",\"hidden\":false,\"protected\":"+protectedClan+(parent.isEmpty()?"":",\"parent\":"+parent)
-   +",\"members\":[{\"uuid\":\""+P1+"\",\"role\":\"owner\"},{\"uuid\":\""+P2+"\",\"role\":\"officer\"},{\"uuid\":\""+P3+"\",\"role\":\"member\"}],"
-   +"\"homeBlock\":{\"source\":\"minecraft\",\"worldUuid\":\""+W+"\",\"position\":{\"x\":10,\"y\":70,\"z\":-5},\"claimRevision\":4}}";
+   +",\"members\":[{\"uuid\":\""+P1+"\",\"role\":\"owner\"},{\"uuid\":\""+P2+"\",\"role\":\"officer\"},{\"uuid\":\""+(id.equals(C1)?P3:"11111111-0000-0000-0000-000000000004")+"\",\"role\":\"member\"}],"
+   +"\"homeBlock\":{\"source\":\"minecraft\",\"worldUuid\":\""+W+"\",\"position\":{\"x\":10,\"y\":70,\"z\":-5},\"revision\":4}}";
  }
  private static String war(String key,String a,String d,boolean active){return "{\"keyId\":\""+key+"\",\"attackerId\":\""+a+"\",\"defenderId\":\""+d+"\",\"active\":"+active+"}";}
  private static final String WK1="dddddddd-0000-0000-0000-000000000001",WK2="dddddddd-0000-0000-0000-000000000002";

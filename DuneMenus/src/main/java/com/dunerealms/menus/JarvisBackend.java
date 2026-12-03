@@ -395,7 +395,10 @@ final class JarvisBackend implements Backend, Listener {
                 if (unavailable!=null && unavailable.isBlank()) unavailable="Passage unavailable";
                 String name=offer!=null&&!text(offer,"name").isBlank()?text(offer,"name"):route.getValue();
                 long fare=offer!=null&&offer.has("fareMinor")?offer.get("fareMinor").getAsLong():quote.get("fareMinor").getAsLong();
-                worlds.add(new World(id, name, unavailable == null ? "Imperial Guild passage" : unavailable,
+                String tagline = unavailable != null ? unavailable
+                    : offer != null && offer.has("bountyMinor") ? "Unsanctioned arrival: " + Ui.dm(offer.get("bountyMinor").getAsLong()) + " bounty" + (yes(offer,"reduced") ? " (clan/company discount)" : "")
+                    : offer != null && yes(offer,"free") ? "Free passage" : "Imperial Guild passage";
+                worlds.add(new World(id, name, tagline,
                     Material.COMPASS, -1, unavailable == null, fare, key, version));
             }
             return List.copyOf(worlds);

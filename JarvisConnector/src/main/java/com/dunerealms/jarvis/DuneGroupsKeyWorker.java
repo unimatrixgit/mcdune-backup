@@ -27,9 +27,10 @@ final class DuneGroupsKeyWorker implements NativeKeys {
  private final JavaPlugin plugin;private final SharedGameApi api;private final Plugin groups;private final Method activate,deactivate,sync,claimCount;
  private final NativeWorldGuard guards;private final OrganisationHomeNpcs homeNpcs;private final AtomicBoolean busy=new AtomicBoolean();
  private final Path stateFile,directoryFile;private final BukkitTask task;private final CentralClanDirectory clanView;
- private final FactionsAdapter legacyFactions;private final TownyAdapter legacyTowns;private final boolean legacyPresent;
+ private final FactionsAdapter legacyFactions;private final TownyAdapter legacyTowns;
+ private final boolean legacyFactionsPresent,legacyTownyPresent;
  private final Set<String> ownedClans=new TreeSet<>(),ownedCompanies=new TreeSet<>(),ownedOffices=new TreeSet<>();
- private final List<String> pendingAcks=new ArrayList<>();
+ private final DuneGroupsAcknowledgements acknowledgements=new DuneGroupsAcknowledgements();
  private volatile OrganisationDirectory directory=OrganisationDirectory.EMPTY;
  private volatile boolean closed,homeNpcPending;private volatile String status="Waiting for central organisation keys";
  private String previousFailure="",appliedState="";
@@ -50,8 +51,7 @@ final class DuneGroupsKeyWorker implements NativeKeys {
   FactionsAdapter f=null;TownyAdapter t=null;
   if(mf!=null&&mf.isEnabled())try{f=new FactionsAdapter(mf,new HashSet<>());}catch(ReflectiveOperationException|RuntimeException unverifiable){plugin.getLogger().warning("Legacy MedievalFactions cannot be verified; relocation acknowledgements will wait.");}
   if(towny!=null&&towny.isEnabled())try{t=new TownyAdapter(towny,new HashSet<>(),new HashSet<>());}catch(ReflectiveOperationException|RuntimeException unverifiable){plugin.getLogger().warning("Legacy Towny cannot be verified; relocation acknowledgements will wait.");}
-  legacyFactions=f;legacyTowns=t;legacyPresent=mf!=null&&mf.isEnabled()||towny!=null&&towny.isEnabled();
-  invoke(activate);   // rules only exist from here on
+  legacyFactions=f;legacyTowns=t;legacyFactionsPresent=mf!=null;legacyTownyPresent=towny!=null;
   task=Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,this::refresh,60L,300L);
  }
 
@@ -68,19 +68,20 @@ final class DuneGroupsKeyWorker implements NativeKeys {
  private void load()throws IOException {
   var yml=YamlConfiguration.loadConfiguration(stateFile.toFile());
   ownedClans.addAll(yml.getStringList("clans"));ownedCompanies.addAll(yml.getStringList("companies"));ownedOffices.addAll(yml.getStringList("offices"));
-  pendingAcks.addAll(yml.getStringList("pendingAcks"));
-  if(Files.exists(directoryFile))try{directory=OrganisationDirectory.fromJson(JsonParser.parseString(Files.readString(directoryFile)).getAsJsonObject());}
+  acknowledgements.restore(yml.getStringList("pendingAcks"));
+  if(Files.exists(directoryFile))try{storedDirectory=OrganisationDirectory.fromJson(JsonParser.parseString(Files.readString(directoryFile)).getAsJsonObject());}
   catch(RuntimeException unreadable){plugin.getLogger().warning("Stored organisation directory is unreadable; waiting for the next central state.");}
  }
- private void save()throws IOException {
+ private OrganisationDirectory storedDirectory=OrganisationDirectory.EMPTY;
+ private void save(OrganisationDirectory next,List<String> acknowledgements)throws IOException {
   Files.createDirectories(stateFile.getParent());var yml=new YamlConfiguration();
-  yml.set("clans",new ArrayList<>(ownedClans));yml.set("companies",new ArrayList<>(ownedCompanies));yml.set("offices",new ArrayList<>(ownedOffices));yml.set("pendingAcks",new ArrayList<>(pendingAcks));
-  atomic(stateFile,yml.saveToString());atomic(directoryFile,directory.toJson().toString());
+  yml.set("clans",new ArrayList<>(ownedClans));yml.set("companies",new ArrayList<>(ownedCompanies));yml.set("offices",new ArrayList<>(ownedOffices));yml.set("pendingAcks",acknowledgements);
+  atomic(directoryFile,next.toJson().toString());atomic(stateFile,yml.saveToString());
  }
  private static void atomic(Path target,String text)throws IOException {
   if(Files.exists(target)&&Files.readString(target).equals(text))return;
   Path temp=target.resolveSibling(target.getFileName()+".tmp");Files.writeString(temp,text);
-  try{Files.move(temp,target,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temp,target,StandardCopyOption.REPLACE_EXISTING);}
+  Files.move(temp,target,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
  }
 
  private static JsonArray array(JsonObject state,String field){
@@ -102,13 +103,16 @@ final class DuneGroupsKeyWorker implements NativeKeys {
  }
 
  private void deliverPending()throws Exception {
-  for(String text:List.copyOf(pendingAcks)){api.homeCleanup(JsonParser.parseString(text).getAsJsonObject());pendingAcks.remove(text);save();}
+  for(String text:acknowledgements.pending()){
+   api.homeCleanup(JsonParser.parseString(text).getAsJsonObject());
+   acknowledgements.remove(text, remaining->save(storedDirectory,remaining));
+  }
  }
 
  private void refresh(){
   if(closed||!busy.compareAndSet(false,true))return;
   try{
-   String folder=plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName();
+   String folder=plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName().replace('_','-');
    String server=plugin.getConfig().getString("native.server-key",folder);
    if(!Set.of("lobby","caladan","giedi-prime","kaitain","sigma-draconis-iv","arrakis").contains(server))throw new IllegalStateException("Native server key is not configured");
    deliverPending();   // an earlier cleanup that was persisted but not acknowledged goes first, with its original request and key
@@ -120,7 +124,7 @@ final class DuneGroupsKeyWorker implements NativeKeys {
    String desired=clans.toString()+companies+offices+wars+relocations+(review==null?"":review)+(state.has("imperialAppearance")?state.get("imperialAppearance"):"");
    if(server.equals("kaitain")){var appearance=state.has("imperialAppearance")&&!state.get("imperialAppearance").isJsonNull()?state.getAsJsonObject("imperialAppearance"):null;Bukkit.getScheduler().runTask(plugin,()->{try{var gui=Bukkit.getPluginManager().getPlugin("DunerealmsGUI");if(gui!=null&&gui.isEnabled())gui.getClass().getMethod("updateImperialQuestNpc",UUID.class,String.class,String.class).invoke(gui,appearance==null?null:UUID.fromString(appearance.get("uuid").getAsString()),appearance==null?null:appearance.get("name").getAsString(),appearance==null?null:appearance.get("term").getAsString());}catch(ReflectiveOperationException|IllegalArgumentException ignored){}});}
    if(desired.equals(appliedState)&&!homeNpcPending)return;
-   var nextDirectory=directory.next(state);   // validates UUIDs and duplicate war keys before anything is applied
+   var nextDirectory=storedDirectory.next(state);   // validates UUIDs and duplicate war keys before anything is applied
    var clanRecords=withRetired(clans,ownedClans,reviewIds(review,"clan"));
    var companyRecords=withRetired(companies,ownedCompanies,reviewIds(review,"company"));
    var officeRecords=withRetired(offices,ownedOffices,reviewIds(review,"protected"));
@@ -140,14 +144,25 @@ final class DuneGroupsKeyWorker implements NativeKeys {
      if(!Set.of("clan","company").contains(kind))throw new IllegalStateException("Relocation cleanup is not complete");
      if((Long)invoke(claimCount,kind,id)!=0)throw new IllegalStateException("Relocation cleanup is not complete: Home Block claim remains");
      if(!guards.absent(kind,id))throw new IllegalStateException("Relocation cleanup is not complete: WorldGuard region remains");
-     if(legacyPresent){boolean gone=kind.equals("clan")?legacyFactions!=null&&legacyFactions.absent(id):legacyTowns!=null&&legacyTowns.absent(id);if(!gone)throw new IllegalStateException("Relocation cleanup is not complete: legacy projection remains");}
+     boolean legacyGone=kind.equals("clan")
+       ?!legacyFactionsPresent||legacyFactions!=null&&legacyFactions.absent(id)
+       :!legacyTownyPresent||legacyTowns!=null&&legacyTowns.absent(id);
+     if(!legacyGone){homeNpcPending=true;continue;}
      if(npcs&&!homeNpcs.absent(kind,id)){homeNpcPending=true;continue;}
      cleanupReady.add(op);}
     done.complete(count);}catch(Exception failure){done.completeExceptionally(failure);}});
    int chunks=done.get(20,TimeUnit.SECONDS);
-   ownedClans.clear();ownedClans.addAll(nextClans);ownedCompanies.clear();ownedCompanies.addAll(nextCompanies);ownedOffices.clear();ownedOffices.addAll(nextOffices);directory=nextDirectory;
-   for(var op:cleanupReady){var ack=new JsonObject();ack.addProperty("server",server);ack.add("requestId",op.get("requestId"));ack.add("keyId",op.get("keyId"));pendingAcks.add(ack.toString());}
-   save();           // cleanup is durable before anything is acknowledged
+   ownedClans.clear();ownedClans.addAll(nextClans);ownedCompanies.clear();ownedCompanies.addAll(nextCompanies);ownedOffices.clear();ownedOffices.addAll(nextOffices);
+   var stagedAcks=new ArrayList<String>();
+   for(var op:cleanupReady){var ack=new JsonObject();ack.addProperty("server",server);ack.add("requestId",op.get("requestId"));ack.add("keyId",op.get("keyId"));stagedAcks.add(ack.toString());}
+   acknowledgements.append(stagedAcks, pending->save(nextDirectory,pending));
+   storedDirectory=nextDirectory;directory=nextDirectory;
+   var activated=new CompletableFuture<Void>();
+   Bukkit.getScheduler().runTask(plugin,()->{
+    try{if(closed)throw new IllegalStateException("Translator stopped");invoke(activate);activated.complete(null);}
+    catch(Exception failure){activated.completeExceptionally(failure);}
+   });
+   activated.get(20,TimeUnit.SECONDS);
    deliverPending(); // then the original request and key are acknowledged
    appliedState=desired;
    long active=nextDirectory.wars().stream().filter(OrganisationDirectory.War::active).count();

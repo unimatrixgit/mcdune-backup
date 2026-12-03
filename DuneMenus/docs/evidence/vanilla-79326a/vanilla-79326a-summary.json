@@ -1,0 +1,26 @@
+{
+  "source": "79326a2531774dbf57383e4fed1e447dd52b4066",
+  "PR": 9,
+  "CI": 24,
+  "artifact": 6990,
+  "all6StartupDone": true,
+  "all6RuntimeJarHashAndMetadataChanges": [],
+  "all6NonPackPropertiesPreserved": true,
+  "ownerAcceptance": "Artwork and menu work; lobby canary only",
+  "clientPackLoadedLog": "lobby10:03:28UTC c24c7cf5-a292-539d-971f-a96d8b838162",
+  "publisherBackup": "/etc/nginx/snippets/dunerealms-gui-download-v3.conf.before-menu-20261129T095935.714648Z",
+  "receipts": {
+    "lobby": "/opt/dunerealms/backups/vanilla-79326a/20261129T100042.351627Z/lobby/receipt.json",
+    "arrakis": "/opt/dunerealms/backups/vanilla-79326a/20261129T100453.757119Z/arrakis/receipt.json",
+    "remaining4": "/opt/dunerealms/backups/vanilla-79326a/20261129T100556.307189Z/{server}/receipt.json"
+  },
+  "knownBaselineErrors": [
+    "lobby2JarvisServerLoadfood/brewing",
+    "kaitain25TypewriterEntriesMatchedA3"
+  ],
+  "separatePending": [
+    "Stilgarrolelabel/carddescriptionclippingGUIbug",
+    "spice-raiderengineeringfromfinalClaudeZIP"
+  ],
+  "noRaidCodeDeployed": true
+}
