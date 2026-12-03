@@ -210,7 +210,7 @@ def write_tiles(source, output, complete=False):
             raise ValueError(f"Unmatched tile edges: {key}")
         entries[key] = {"sha256": sha(path.read_bytes()), "inputs": [p.name for p in dependencies]}
     receipt = {"size": SIZE, "inputs": inputs, "entries": entries}
-    (output / "stone-family.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    (output / "stone-family.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
     charts = "".join(
         f'<figure><div style="background-image:url({key})"></div>'
         f'<figcaption>{Path(key).stem.replace("_", " ")}</figcaption></figure>'
@@ -222,7 +222,7 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2
 figure{margin:0}figure div{height:216px;background-size:108px;image-rendering:auto}
 figcaption{padding:8px 0;text-transform:capitalize}</style>
 <h1>Stone and ore tiles</h1><main>"""
-    (output / "preview.html").write_text(header + charts + "</main>", encoding="utf-8")
+    (output / "preview.html").write_text(header + charts + "</main>", encoding="utf-8", newline="\n")
     return receipt
 
 
