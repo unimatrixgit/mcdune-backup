@@ -13,7 +13,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '8.14'}
       - run: gradle -p JarvisConnector compileJava compileTestJava --stacktrace
-      - run: gradle -p JarvisConnector test --tests '*TravelBountyTest' --tests '*Guild*' --stacktrace
+      - run: gradle -p JarvisConnector test --tests '*TravelBountyTest' --tests '*Guild*' --tests '*QuestObservationDefaultsTest' --stacktrace
       - run: gradle -p DuneRealmsGUI test --stacktrace
       - run: gradle -p DuneMenus test -x :JarvisConnector:test --stacktrace
       - run: gradle -p DuneNPC test --stacktrace
