@@ -16,16 +16,16 @@ import org.bukkit.plugin.Plugin;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.*;
 
-/** Spice-infused furnace, smoker and blast furnace: same behaviour as vanilla, but every smelt takes half the time. */
+/** Spice-infused furnace, smoker, blast furnace, campfire and soul campfire: same behaviour as vanilla, but every smelt takes half the time. */
 final class SpiceFurnaces implements Listener {
  /** Vanilla block -> custom item id. */
- static final Map<Material,String> IDS=Map.of(Material.FURNACE,"spice_furnace",Material.SMOKER,"spice_smoker",Material.BLAST_FURNACE,"spice_blast_furnace");
+ static final Map<Material,String> IDS=Map.of(Material.FURNACE,"spice_furnace",Material.SMOKER,"spice_smoker",Material.BLAST_FURNACE,"spice_blast_furnace",Material.CAMPFIRE,"spice_campfire",Material.SOUL_CAMPFIRE,"spice_soul_campfire");
  static final NamespacedKey MARK=new NamespacedKey("dunerealms","spice_infused_cooker");
  private static final NamespacedKey EI=new NamespacedKey("executableitems","ei-id");
  private final Consumer<ItemStack> stamp;
  SpiceFurnaces(Plugin plugin,Consumer<ItemStack> stamp){this.stamp=stamp;Bukkit.getPluginManager().registerEvents(this,plugin);}
 
- static String name(Material type){return switch(type){case SMOKER->"Spice-Infused Smoker";case BLAST_FURNACE->"Spice-Infused Blast Furnace";default->"Spice-Infused Furnace";};}
+ static String name(Material type){return switch(type){case SMOKER->"Spice-Infused Smoker";case BLAST_FURNACE->"Spice-Infused Blast Furnace";case CAMPFIRE->"Spice-Infused Campfire";case SOUL_CAMPFIRE->"Spice-Infused Soul Campfire";default->"Spice-Infused Furnace";};}
  static NamespacedKey key(Material type){return new NamespacedKey("dunerealms","spice_cooker_"+type.name().toLowerCase(Locale.ROOT));}
  /** True when the item is one of ours (and not an owner preview). */
  static boolean ours(ItemStack item){
@@ -91,6 +91,9 @@ final class SpiceFurnaces implements Listener {
  }
  /** Every smelt starts with half the vanilla cook time. */
  @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true) public void start(FurnaceStartSmeltEvent e){
+  if(marked(e.getBlock().getState()))e.setTotalCookTime(CookSpeed.doubled(e.getTotalCookTime()));
+ }
+ @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true) public void campfire(CampfireStartEvent e){
   if(marked(e.getBlock().getState()))e.setTotalCookTime(CookSpeed.doubled(e.getTotalCookTime()));
  }
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void burn(FurnaceBurnEvent e){
