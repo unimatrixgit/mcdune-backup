@@ -31,7 +31,9 @@ jobs:
           git -C ../mct checkout 2f19054
           mvn -B -q -f ../PuddingAPI/pom.xml package -DskipTests
           mkdir -p ../PuddingAPI/builds
-          cp ../PuddingAPI/target/PuddingAPI-*.jar ../PuddingAPI/builds/PuddingAPI-2602011954.jar
+          find ../PuddingAPI -name '*.jar' -not -path '*/.git/*'
+          jar=$(find ../PuddingAPI -name '*.jar' -not -path '*/.git/*' -not -name '*sources*' | head -1)
+          cp "$jar" ../PuddingAPI/builds/PuddingAPI-2602011954.jar
           git -C ../mct apply "$GITHUB_WORKSPACE/ci/minecarttrains-spice-coal.patch"
           mvn -B -q -f ../mct/pom.xml package -DskipTests
           ls -la ../mct/target/*.jar
