@@ -53,10 +53,10 @@ final class ItemOriginRemainders implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void hopperSearch(HopperInventorySearchEvent event) {
         if (event.getContainerType() != HopperInventorySearchEvent.ContainerType.SOURCE
-                || !(event.getInventory() instanceof FurnaceInventory inventory)) return;
+                || event.getInventory() == null) return;
         var block = event.getSearchBlock();
         var burn = burns.get(block);
-        if (burn != null && burn.inventory().equals(inventory)) finishPending(block);
+        if (burn != null && burn.inventory().equals(event.getInventory())) finishPending(block);
     }
 
     private void finishPending(Block block) {
