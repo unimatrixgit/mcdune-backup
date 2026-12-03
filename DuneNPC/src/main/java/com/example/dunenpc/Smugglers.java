@@ -138,61 +138,55 @@ final class Smugglers implements Listener {
         if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) return;
         World world = Bukkit.getWorld("arrakis");
         if (world == null || world.getPlayers().isEmpty()) return;
-        int count = 0;
-        for (LivingEntity trader : world.getEntitiesByClass(LivingEntity.class)) {
-            if (!tagged(trader)) continue;
-            roam(trader);
-            count++;
-        }
-        int maximum = Math.max(2, Math.min(20, plugin.getConfig().getInt("smugglers.max-traders", 6)));
-        // At most two new traders per minute, only in already-loaded chunks near players.
-        for (int attempt = 0, added = 0; attempt < 20 && count < maximum && added < 2; attempt++) {
-            Player player = world.getPlayers().get(random.nextInt(world.getPlayers().size()));
-            double angle = random.nextDouble() * Math.PI * 2;
-            int radius = 24 + random.nextInt(25);
-            int x = player.getLocation().getBlockX() + (int) (Math.cos(angle) * radius);
-            int z = player.getLocation().getBlockZ() + (int) (Math.sin(angle) * radius);
-            if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
-            int y = world.getHighestBlockYAt(x, z);
-            Location location = new Location(world, x + .5, y + 1, z + .5);
-            if (y + 2 >= world.getMaxHeight() || !world.getBlockAt(x, y, z).getType().isSolid()
-                || !world.getBlockAt(x, y + 1, z).isPassable() || !world.getBlockAt(x, y + 2, z).isPassable()
-                || !world.getWorldBorder().isInside(location)) continue;
-            LivingEntity trader = com.dunerealms.npc.CitizensBridge.spawnContact(plugin,location,"Arrakis Smuggler",traderKey);
-            if(trader==null)continue;
-            roam(trader);
-            if (trader.isValid()) { count++; added++; }
-        }
-        ensureNear(world, count);
-    }
-    /** Every player on Arrakis gets a smuggler within the guarantee radius; the hard cap still applies. */
-    private void ensureNear(World world, int count) {
+        var players = new ArrayList<>(world.getPlayers());
+        var nearby = traders(world);
+        nearby.forEach(this::roam);
+        int limit = Math.max(2, Math.min(20, plugin.getConfig().getInt("smugglers.max-traders", 6)));
+        int total = com.dunerealms.npc.CitizensBridge.countContacts(plugin, world, traderKey);
+        if (total < 0 || total >= limit) return;
+        int budget = Math.min(2, limit - total);
         double radius = Math.max(32, Math.min(256, plugin.getConfig().getInt("smugglers.guarantee-radius", 96)));
-        List<LivingEntity> traders = traders(world);
-        double[] xs = traders.stream().mapToDouble(t -> t.getLocation().getX()).toArray();
-        double[] zs = traders.stream().mapToDouble(t -> t.getLocation().getZ()).toArray();
-        int total = traders.size(), added = 0;
-        for (Player player : world.getPlayers()) {
-            if (added >= 2 || total >= 20) break;
+        players.sort(Comparator.comparing(Player::getUniqueId));
+        Collections.rotate(players, -Math.floorMod(coverageStart++, players.size()));
+        for (Player player : players) {
+            if (budget == 0) break;
             Location at = player.getLocation();
-            if (SmugglerLocator.within(xs, zs, at.getX(), at.getZ(), radius)) continue;
-            for (int attempt = 0; attempt < 12; attempt++) {
-                double angle = random.nextDouble() * Math.PI * 2;
-                int dist = 24 + random.nextInt(25);
-                int x = at.getBlockX() + (int) (Math.cos(angle) * dist), z = at.getBlockZ() + (int) (Math.sin(angle) * dist);
-                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
-                int y = world.getHighestBlockYAt(x, z);
-                Location spot = new Location(world, x + .5, y + 1, z + .5);
-                if (y + 2 >= world.getMaxHeight() || !world.getBlockAt(x, y, z).getType().isSolid()
-                    || !world.getBlockAt(x, y + 1, z).isPassable() || !world.getBlockAt(x, y + 2, z).isPassable()
-                    || !world.getWorldBorder().isInside(spot)) continue;
-                LivingEntity made = com.dunerealms.npc.CitizensBridge.spawnContact(plugin, spot, "Arrakis Smuggler", traderKey);
-                if (made == null) continue;
-                roam(made);
-                if (made.isValid()) { total++; added++; }
-                break;
+            if (nearby.stream().anyMatch(trader -> {
+                Location loc = trader.getLocation();
+                return Math.hypot(loc.getX() - at.getX(), loc.getZ() - at.getZ()) <= radius;
+            })) continue;
+            LivingEntity spawned = spawnNear(world, at, radius);
+            if (spawned != null) {
+                nearby.add(spawned);
+                budget--;
             }
         }
+        // Fill remaining capacity with the existing roaming population.
+        while (budget-- > 0) {
+            Player player = players.get(random.nextInt(players.size()));
+            if (spawnNear(world, player.getLocation(), radius) == null) break;
+        }
+    }
+    private int coverageStart;
+    private LivingEntity spawnNear(World world, Location anchor, double radius) {
+        for (int attempt = 0; attempt < 12; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            int distance = 24 + random.nextInt((int)Math.min(48, radius - 2) - 23);
+            int x = anchor.getBlockX() + (int)(Math.cos(angle) * distance);
+            int z = anchor.getBlockZ() + (int)(Math.sin(angle) * distance);
+            if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+            int y = world.getHighestBlockYAt(x, z);
+            Location spot = new Location(world, x + .5, y + 1, z + .5);
+            if (y + 2 >= world.getMaxHeight() || !world.getBlockAt(x, y, z).getType().isSolid()
+                    || !world.getBlockAt(x, y + 1, z).isPassable() || !world.getBlockAt(x, y + 2, z).isPassable()
+                    || !world.getWorldBorder().isInside(spot)) continue;
+            LivingEntity trader = com.dunerealms.npc.CitizensBridge.spawnContact(plugin, spot, "Arrakis Smuggler", traderKey);
+            if (trader != null) {
+                roam(trader);
+                return trader;
+            }
+        }
+        return null;
     }
     private List<LivingEntity> traders(World world) {
         List<LivingEntity> list = new ArrayList<>();
@@ -201,11 +195,16 @@ final class Smugglers implements Listener {
     }
     /** Points the player's compass at the nearest smuggler; with a contract, only valid delivery contacts count. */
     private void find(Player player) {
+        if (!plugin.getConfig().getBoolean("smugglers.enabled", true)) {
+            player.sendMessage("Roaming smugglers are unavailable.");
+            return;
+        }
         World world = Bukkit.getWorld("arrakis");
         if (world == null || !player.getWorld().equals(world)) {
             player.sendMessage(ChatColor.GOLD + "Smugglers roam Arrakis. Take the Guild passage to Arrakis first, then use /dune smuggle find.");
             return;
         }
+        expireContracts();
         Contract contract = contracts.get(player.getUniqueId());
         List<LivingEntity> options = new ArrayList<>();
         for (LivingEntity trader : traders(world)) {
@@ -219,15 +218,15 @@ final class Smugglers implements Listener {
         int index = SmugglerLocator.nearest(xs, zs, here.getX(), here.getZ());
         if (index < 0) {
             player.sendMessage(ChatColor.GOLD + (contract == null
-                ? "No smuggler is nearby right now. Walk into the open desert; one will find you within a minute."
-                : "No valid delivery contact is nearby yet (it must be 64+ blocks from your starting point). Keep moving; a new smuggler will arrive."));
+                ? "No smuggler is nearby right now. Check again after moving into the open desert."
+                : "No valid delivery contact is nearby yet (it must be 64+ blocks from your starting point). Keep looking farther from your starting point."));
             return;
         }
         Location target = options.get(index).getLocation();
         player.setCompassTarget(target);
         String how = SmugglerLocator.describe(target.getX() - here.getX(), target.getZ() - here.getZ());
         player.sendMessage(ChatColor.GOLD + (contract == null ? "Nearest smuggler: " : "Nearest delivery contact: ") + how
-            + " (X " + target.getBlockX() + " / Z " + target.getBlockZ() + "). Your compass now points there; look for the tall glowing column.");
+            + " (X " + target.getBlockX() + " / Z " + target.getBlockZ() + "). Your compass now points there." + (plugin.getConfig().getBoolean("smugglers.beacon", true) ? " Look for the tall glowing column." : ""));
         player.sendActionBar(ChatColor.GOLD + "Smuggler: " + how);
     }
     private void roam(LivingEntity trader) {

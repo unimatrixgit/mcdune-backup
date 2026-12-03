@@ -119,6 +119,22 @@ public final class CitizensBridge implements Listener {
         } catch (ReflectiveOperationException | IllegalStateException unavailable) { /* Existing appearance remains. */ }
     }
 
+    /** Count owned contacts in the persistent registry, including unloaded chunks. */
+    public static int countContacts(JavaPlugin plugin, org.bukkit.World world, NamespacedKey marker) {
+        String prefix = plugin.getName() + ":" + world.getUID() + ":" + marker + ":";
+        try {
+            if (!(registry() instanceof Iterable<?> registered)) return -1;
+            int count = 0;
+            for (Object npc : registered) {
+                if (read(npc, "dr-id") instanceof String id && id.startsWith(prefix)
+                        && plugin.getName().equals(read(npc, "dr-owner"))) count++;
+            }
+            return count;
+        } catch (ReflectiveOperationException | IllegalStateException unavailable) {
+            return -1;
+        }
+    }
+
     public static LivingEntity spawnContact(JavaPlugin plugin, Location location, String name, NamespacedKey marker) {
         Object npc = null;
         try {

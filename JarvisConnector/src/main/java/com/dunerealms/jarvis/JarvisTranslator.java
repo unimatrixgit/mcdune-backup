@@ -159,6 +159,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         try{refits=new EquipmentRefits(exchangeInventory,itemMetadata,starterKit,new ItemMetadataPolicy(getResource("item-templates.json")),serverKey);}catch(java.io.IOException failure){throw new IllegalStateException("Refit template catalogue unavailable",failure);}
         transport=new OrganisationTransport(this,api,serverKey);
         guildTransport=new GuildTransport(this,api,serverKey);
+        new QuestLoginSettle(this,api);
         homeSmuggler=new HomeSmugglerTransport(this,api,guildTransport,serverKey);
         actions = new NativeActions(work -> Bukkit.getScheduler().runTaskAsynchronously(this, work),
             work -> Bukkit.getScheduler().runTask(this, work),
