@@ -142,6 +142,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         try { itemMetadata=new ItemMetadataOverlay(this);exchangeInventory=new ExchangeInventory(item->itemMetadata.stamp(item),serverKey);itemPreview=new ItemDesignPreview(new ItemMetadataPolicy(getResource("item-templates.json")),new ItemCardArt(getResource("item-card-glyphs.json"))); }
         catch (java.io.IOException invalid) { throw new IllegalStateException("Shared item metadata catalogue is unavailable",invalid); }
         spiceBlocks=new SpiceBlocks(this,item->itemMetadata.stamp(item));
+        new SpiceFurnaces(this,item->itemMetadata.stamp(item));
         if ("arrakis".equals(serverKey)) crysknife = new Crysknife(this);
         var survivalRecipes=new SurvivalFoodRecipes(this,itemMetadata);
         new ArrakisBrewing(this,itemMetadata,survivalRecipes);
