@@ -13,7 +13,7 @@ MODULES = {
     "DuneNPC": ("DuneRealms-NPC.jar", "com/example/dunenpc/", ("DuneNPC", "Smugglers")),
     "DuneRealmsGUI": ("DunerealmsGUI.jar", "com/dunerealms/gui/",
                       ("DuneGUI", "GuildRoutes", "PolQuestNpc", "QuartermasterNpc",
-                       "QuestMenus", "Bearing", "JournalModel", "MissionTracker")),
+                       "QuestMenus", "Bearing", "JournalModel", "MissionTracker", "MenuPackPolicy")),
     "DuneMenus": ("DuneMenus.jar", "com/dunerealms/menus/", ("JarvisBackend", "TravelMenu")),
     "DuneTerrain": ("DuneRealms-Terrain.jar", "com/example/duneterrain/", ("DenseSpice",)),
     "JarvisConnector": ("jarvistranslator.jar", "com/dunerealms/jarvis/",
