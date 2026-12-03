@@ -60,7 +60,13 @@ jobs:
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git 5d727d7f59e6af26fba07a3878fd79035a5923ce
           git worktree add --detach "$pillager_input/navigator" FETCH_HEAD
           gradle --no-daemon -p "$pillager_input/navigator/JarvisConnector" jar
-          python3 tools/plugin_navigator_transition.py --historical-jarvis "$pillager_input/navigator/JarvisConnector/build/libs/jarvistranslator.jar"
+          # Check the final accepted Navigator frontends at their source pin; the current
+          # tree has independent required tests and can legitimately contain newer artwork.
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git 313db14fb4fdda1f7193e86499f1041b15e9d04b
+          git worktree add --detach "$pillager_input/navigator-frontends" FETCH_HEAD
+          gradle --no-daemon -p "$pillager_input/navigator-frontends/DuneMenus" jar
+          gradle --no-daemon -p "$pillager_input/navigator-frontends/DuneRealmsGUI" jar
+          python3 tools/plugin_navigator_transition.py --historical-jarvis "$pillager_input/navigator/JarvisConnector/build/libs/jarvistranslator.jar" --historical-frontends "$pillager_input/navigator-frontends"
           python3 tools/test_plugin_pillager_art.py -v
           python3 tools/test_plugin_fleet_install.py -v
           python3 tools/test_plugin_menu_pack.py -v
