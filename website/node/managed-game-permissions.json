@@ -348,6 +348,24 @@
       "label": "Use voice chat groups",
       "source": "Simple Voice Chat 2.6.25 plugin.yml",
       "highRisk": false
+    },
+    {
+      "node": "dunestaff.fly",
+      "label": "Staff self flight",
+      "source": "DuneStaff explicit command or visibility check",
+      "highRisk": true
+    },
+    {
+      "node": "dunestaff.vanish",
+      "label": "Staff self vanish",
+      "source": "DuneStaff explicit command or visibility check",
+      "highRisk": true
+    },
+    {
+      "node": "dunestaff.vanish.see",
+      "label": "See vanished staff",
+      "source": "DuneStaff explicit command or visibility check",
+      "highRisk": true
     }
   ],
   "networkAdministratorRoles": [
