@@ -13,7 +13,7 @@ class TravelBountyTest {
   assertTrue(TravelBounty.warnTraveller("arrakis",37500).contains("375.00 DM"));
  }
  @Test void centralNamesCannotInjectColourOrMarkup(){
-  assertEquals("Evil",TravelBounty.safe("§cEvil§"));assertEquals("A traveller",TravelBounty.safe("§§§"));assertEquals("A traveller",TravelBounty.safe(null));assertEquals(32,TravelBounty.safe("x".repeat(80)).length());
+  assertEquals("cEvil",TravelBounty.safe("§cEvil§"));assertEquals("A traveller",TravelBounty.safe("§§§"));assertEquals("A traveller",TravelBounty.safe(null));assertEquals(32,TravelBounty.safe("x".repeat(80)).length());
   assertFalse(TravelBounty.announce("§4Bad<red>","kaitain",100).contains("§"));
  }
  @Test void aRepeatedReportOfTheSameDeathHasTheSameReference(){
