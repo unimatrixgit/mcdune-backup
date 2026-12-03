@@ -1454,6 +1454,48 @@
       "material": "DRIED_KELP_BLOCK",
       "policy": "s1-item-metadata-v1"
     },
+    "spice_furnace": {
+      "itemClass": "resource",
+      "quality": "rare",
+      "equipmentMark": 3,
+      "material": "FURNACE",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_smoker": {
+      "itemClass": "resource",
+      "quality": "rare",
+      "equipmentMark": 3,
+      "material": "SMOKER",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_blast_furnace": {
+      "itemClass": "resource",
+      "quality": "rare",
+      "equipmentMark": 3,
+      "material": "BLAST_FURNACE",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_campfire": {
+      "itemClass": "resource",
+      "quality": "rare",
+      "equipmentMark": 3,
+      "material": "CAMPFIRE",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_soul_campfire": {
+      "itemClass": "resource",
+      "quality": "rare",
+      "equipmentMark": 3,
+      "material": "SOUL_CAMPFIRE",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_coal": {
+      "itemClass": "resource",
+      "quality": "rare",
+      "equipmentMark": 3,
+      "material": "COAL",
+      "policy": "s1-item-metadata-v1"
+    },
     "smuggled_spice_block": {
       "itemClass": "resource",
       "quality": "uncommon",

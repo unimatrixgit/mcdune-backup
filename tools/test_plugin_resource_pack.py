@@ -91,7 +91,10 @@ class CompletePackTests(unittest.TestCase):
       for item in ('crysknife','maker_tooth')
       for kind,extension in (('items','json'),('models/item','json'),('textures/item','png'))}
      from plugin_dunechest_pack import ASSETS
-     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'}|native_items|ASSETS)
+     from plugin_spice_cookers import ASSETS as COOKER_ASSETS
+     for asset in COOKER_ASSETS:
+      self.assertEqual(files[asset],(pack.SOURCE/'overlay'/asset).read_bytes())
+     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'}|native_items|ASSETS|COOKER_ASSETS)
     else:self.assertEqual(set(files),set(baseline))
     # Only the approved redesigned jerboa models and texture replace the owner baseline.
     changes.update({

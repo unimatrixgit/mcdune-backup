@@ -1,0 +1,53 @@
+name: Spice Cookers and Rails Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/spice-cookers-rails-*']
+
+jobs:
+  spice-cookers-rails:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build tested cookers and patched rails from pinned source
+        shell: bash
+        run: |
+          set -euo pipefail
+          build="$(mktemp -d)"
+          mkdir spice-rail-artifacts
+          git clone --quiet --no-checkout https://github.com/Fridtjof-DE/MinecartTrains.git "$build/rails"
+          git -C "$build/rails" checkout --detach 2f19054927c96fdf1d025b3e9f6a32c5534aef2a
+          cmp vendor/minecart-trains/LICENSE.upstream "$build/rails/LICENSE"
+          git -C "$build/rails" apply "$PWD/vendor/minecart-trains/spice-coal.patch"
+          curl --fail --location --retry 2 https://cdn.modrinth.com/data/PSN4XhQK/versions/G2YwbBLw/PuddingAPI-2611162255.jar -o "$build/PuddingAPI-2611162255.jar"
+          (cd "$build" && printf '%s  PuddingAPI-2611162255.jar\n' 8c6504f09e6d7b384a4a2651ed33a1b28c7b41a4e42aff89f0e459524697e304 | sha256sum --check)
+          gradle --no-daemon -p JarvisConnector test jar
+          gradle --no-daemon -p vendor/minecart-trains jar "-PrailsSource=$build/rails" "-PpuddingJar=$build/PuddingAPI-2611162255.jar"
+          python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "$build/resource-validation.zip"
+          python3 tools/plugin_spice_cookers.py extract network/resource-pack/central/overlay JarvisConnector/build/libs/jarvistranslator.jar spice-rail-artifacts
+          cp vendor/minecart-trains/build/libs/MinecartTrains-1.4.3-dune1.jar "$build/PuddingAPI-2611162255.jar" spice-rail-artifacts/
+          cp vendor/minecart-trains/{build.gradle.kts,settings.gradle.kts,spice-coal.patch} "$build/rails/"
+          tar -czf spice-rail-artifacts/MinecartTrains-1.4.3-dune1-source.tar.gz -C "$build/rails" LICENSE README.md pom.xml build.gradle.kts settings.gradle.kts spice-coal.patch src
+          cp tools/{plugin_spice_cookers,plugin_wild_update}.py spice-rail-artifacts/
+          printf '%s\n' "$(git rev-parse HEAD)" > spice-rail-artifacts/SOURCE_COMMIT
+          (cd spice-rail-artifacts && sha256sum -- *.zip *.tar.gz *.jar *.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Spice-Cookers-Rails
+          path: spice-rail-artifacts/
+          if-no-files-found: error
