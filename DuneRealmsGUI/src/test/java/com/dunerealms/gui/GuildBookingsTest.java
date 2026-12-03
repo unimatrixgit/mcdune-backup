@@ -3,10 +3,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.UUID;
 class GuildBookingsTest {
- @Test void centralQuoteCanAddOnlyArrakisAndDoesNotChangeOrdinaryHouseRoutes(){
+ @Test void openTravelBooksAnyQuotedWorldButNeverAnUnquotedOne(){
   var permit=new GuildBookings.Permit("atreides",UUID.randomUUID(),1);var bookings=new GuildBookings();
   var booking=bookings.book(UUID.randomUUID(),permit,"arrakis",100,0,java.util.Set.of("caladan","arrakis"));assertTrue(booking.matches(permit,100,1));assertFalse(GuildRoutes.allowed("atreides","arrakis"));
-  assertThrows(IllegalArgumentException.class,()->bookings.book(UUID.randomUUID(),permit,"kaitain",100,0,java.util.Set.of("kaitain")));
+  assertTrue(bookings.book(UUID.randomUUID(),permit,"kaitain",100,0,java.util.Set.of("kaitain")).matches(permit,100,1));
+  assertThrows(IllegalArgumentException.class,()->bookings.book(UUID.randomUUID(),permit,"kaitain",100,0,java.util.Set.of("caladan")));
+  assertThrows(IllegalArgumentException.class,()->bookings.book(UUID.randomUUID(),permit,"nowhere",100,0,java.util.Set.of("nowhere")));
  }
  private final GuildBookings.Permit atreides=new GuildBookings.Permit("atreides",UUID.randomUUID(),1);
  @Test void fiveCanonicalHouseRoutesNeverGrantAnotherHouseDestination(){
