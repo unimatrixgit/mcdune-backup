@@ -224,7 +224,7 @@ def build(output, source_commit, vanilla, source_root=SOURCE):
         if actual!=expected or any(not n.startswith(('assets/minecraft/textures/block/','assets/minecraft/models/block/','assets/minecraft/blockstates/','assets/minecraft/textures/entity/chest/','assets/minecraft/textures/entity/bed/','assets/minecraft/textures/entity/signs/','assets/minecraft/textures/entity/bell/','assets/minecraft/textures/entity/conduit/','assets/minecraft/textures/entity/decorated_pot/','assets/minecraft/textures/entity/enchantment/')) or '..' in Path(n).parts for n in actual):raise ValueError('Excalibur block layer differs from reviewed bytes/scope')
         if set(actual)&plugin_vanilla_art.PROTECTED:raise ValueError('Excalibur replaces protected spice artwork')
     replacements=[]
-    for directory in (ROOT/'network/resource-pack/excalibur/overlay',ROOT/'network/resource-pack/owner-items/overlay',source_root/'legacy',ROOT/'network/resource-pack/shared',source_root/'overlay'):
+    for directory in (ROOT/'network/resource-pack/excalibur/overlay',ROOT/'network/resource-pack/owner-items/overlay',ROOT/'network/resource-pack/dune-items/overlay',source_root/'legacy',ROOT/'network/resource-pack/shared',source_root/'overlay',ROOT/'network/resource-pack/dune-items/custom'):
         for path in sorted(directory.rglob('*')):
             if path.is_file():
                 key=path.relative_to(directory).as_posix();payload=path.read_bytes()

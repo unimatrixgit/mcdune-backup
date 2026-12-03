@@ -4,8 +4,8 @@ import json, os, shutil, sys, hashlib, zipfile
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(__file__))
 from PIL import Image
-import items_misc as M
-import equipment as E
+import soft_items as M
+import soft_equipment as E
 import blocks as B
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "out/DuneRealms-Central-Pack"
@@ -40,7 +40,7 @@ def item_def(rel_id, model_path, tex, handheld=False, parent=None):
 wjson(f"{OUT}/pack.mcmeta", {"pack": {
     "pack_format": 64,
     "supported_formats": {"min_inclusive": 46, "max_inclusive": 99},
-    "description": "§6DuneRealms §7— central Dune pack · holo-gold on desert night"}})
+    "description": "§6DuneRealms §7— central Dune pack · soft brass on desert sand"}})
 
 # ---- currency (names match the live pack 1:1) ---------------------------
 for n in M.COINS:
@@ -69,10 +69,10 @@ item_def("drgui_transparent", "item/drgui_transparent", "item/drgui_transparent"
 
 # ---- extra icons (hooks the plugins can adopt via item_model) --------------
 extras = {
-    "spice_common": M.spice_crystal("#ffd08a", "#e8913a", "#ffb347"),
-    "spice_smuggled": M.spice_crystal("#ffc27a", "#a8561c", "#e8913a", smuggled=True),
-    "spice_dense": M.spice_crystal("#ffe0a0", "#d9741f", "#ffd35e", dense=True),
-    "spice_refined": M.spice_crystal("#fff0c4", "#ffab3d", "#ffe08a", dense=True),
+    "spice_common": M.spice_crystal("#f4b85f", "#c9692b", "#e8913a"),
+    "spice_smuggled": M.spice_crystal("#eaa656", "#8f4a1f", "#d9822f", smuggled=True),
+    "spice_dense": M.spice_crystal("#f8c872", "#c05a1d", "#f0a640", dense=True),
+    "spice_refined": M.spice_crystal("#fbe2a2", "#e0912f", "#f3c45e", dense=True),
     "water_vial": M.water_vial(),
     "smugglers_water_vial": M.water_vial("#6ee7d8", smuggled=True),
     "imperial_codex": M.imperial_codex(),

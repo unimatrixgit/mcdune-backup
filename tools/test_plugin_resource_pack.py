@@ -101,6 +101,12 @@ class CompletePackTests(unittest.TestCase):
      'assets/dunerealms/models/entity/jerboa_walk_right.json': '52cb0005d6a90b5e3e8f73375c3795b00c7fe8d639794b84024343be010915ff',
      'assets/dunerealms/textures/entity/jerboa.png': '7cb10841fd92827f536c8138fdbebde7b0871de143cf8d5b715e7dc0d474f967',
     })
+    supplied_items=pack.ROOT/'network/resource-pack/dune-items/publication-pins.json'
+    if supplied_items.is_file():
+     reviewed=json.loads(supplied_items.read_text(encoding='utf-8'))
+     self.assertTrue(set(reviewed)<=set(files))
+     for key,sha in reviewed.items():self.assertEqual(hashlib.sha256(files[key]).hexdigest(),sha,key)
+     changes.update(reviewed)
     for key,expected in baseline.items():
      if key!='pack.mcmeta':self.assertEqual(hashlib.sha256(files[key]).hexdigest(),changes.get(key,expected),key)
 
