@@ -291,18 +291,31 @@ index 8665c66..a94823d 100644
  
  }
 diff --git a/src/main/java/me/fridtjof/minecarttrains/managers/RecipeManager.java b/src/main/java/me/fridtjof/minecarttrains/managers/RecipeManager.java
-index eafe74b..0b4cf54 100644
+index eafe74b..9249aa2 100644
 --- a/src/main/java/me/fridtjof/minecarttrains/managers/RecipeManager.java
 +++ b/src/main/java/me/fridtjof/minecarttrains/managers/RecipeManager.java
-@@ -24,6 +24,7 @@ public class RecipeManager
+@@ -24,7 +24,20 @@ public class RecipeManager
          ItemStack tenderItemStack = new ItemStack(Material.CHEST_MINECART);
          ItemMeta tenderItemMeta = tenderItemStack.getItemMeta();
          tenderItemMeta.setDisplayName(FUEL_CART_NAME);
 +        tenderItemMeta.setItemModel(new NamespacedKey("dunerealms", "crafting/spice_tender"));
++        tenderItemMeta.getPersistentDataContainer().set(
++                new NamespacedKey("executableitems", "ei-id"),
++                org.bukkit.persistence.PersistentDataType.STRING, "spice_tender");
          tenderItemStack.setItemMeta(tenderItemMeta);
++        var jarvis = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
++        if (jarvis == null || !jarvis.isEnabled()) {
++            throw new IllegalStateException("JARVIS item provisioning is required for Spice Fuel Cart");
++        }
++        try {
++            jarvis.getClass().getMethod("markCreatedItem", ItemStack.class).invoke(jarvis, tenderItemStack);
++        } catch (ReflectiveOperationException failed) {
++            throw new IllegalStateException("JARVIS could not grade the Spice Fuel Cart recipe", failed);
++        }
  
          NamespacedKey tenderKey = new NamespacedKey(plugin, "fuel_cart");
-@@ -35,7 +36,7 @@ public class RecipeManager
+ 
+@@ -35,7 +48,7 @@ public class RecipeManager
          //tenderRecipe.shape("#B#", "#M#");
  
          tenderRecipe.addIngredient(Material.MINECART);
@@ -311,3 +324,13 @@ index eafe74b..0b4cf54 100644
  
          Bukkit.addRecipe(tenderRecipe);
      }
+diff --git a/src/main/resources/plugin.yml b/src/main/resources/plugin.yml
+index aa470e8..2bb5627 100644
+--- a/src/main/resources/plugin.yml
++++ b/src/main/resources/plugin.yml
+@@ -4,4 +4,4 @@ main: me.fridtjof.minecarttrains.MinecartTrains
+ api-version: '1.21'
+ authors: [ Fridtjof_DE ]
+ website: https://www.fridtjof.me
+-depend: [PuddingAPI]
++depend: [PuddingAPI, JarvisTranslator]

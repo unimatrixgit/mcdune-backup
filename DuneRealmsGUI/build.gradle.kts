@@ -15,3 +15,6 @@ tasks.test { useJUnitPlatform() }
 tasks.jar { archiveFileName.set("DunerealmsGUI.jar") }
 
 sourceSets.main { java.srcDir("../citizens-common/src/main/java") }
+tasks.processResources {
+    from(rootProject.file("../network/content-assets/cookbook/spice-crafting.json"))
+}

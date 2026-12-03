@@ -1456,44 +1456,51 @@
     },
     "spice_furnace": {
       "itemClass": "resource",
-      "quality": "rare",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 2,
       "material": "FURNACE",
       "policy": "s1-item-metadata-v1"
     },
     "spice_smoker": {
       "itemClass": "resource",
-      "quality": "rare",
+      "quality": "uncommon",
       "equipmentMark": 3,
       "material": "SMOKER",
       "policy": "s1-item-metadata-v1"
     },
     "spice_blast_furnace": {
       "itemClass": "resource",
-      "quality": "rare",
+      "quality": "uncommon",
       "equipmentMark": 3,
       "material": "BLAST_FURNACE",
       "policy": "s1-item-metadata-v1"
     },
     "spice_campfire": {
       "itemClass": "resource",
-      "quality": "rare",
-      "equipmentMark": 3,
+      "quality": "uncommon",
+      "equipmentMark": 5,
       "material": "CAMPFIRE",
       "policy": "s1-item-metadata-v1"
     },
     "spice_soul_campfire": {
       "itemClass": "resource",
-      "quality": "rare",
-      "equipmentMark": 3,
+      "quality": "uncommon",
+      "equipmentMark": 5,
       "material": "SOUL_CAMPFIRE",
       "policy": "s1-item-metadata-v1"
     },
     "spice_coal": {
       "itemClass": "resource",
-      "quality": "rare",
-      "equipmentMark": 3,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "material": "COAL",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_tender": {
+      "itemClass": "resource",
+      "quality": "uncommon",
+      "equipmentMark": 5,
+      "material": "CHEST_MINECART",
       "policy": "s1-item-metadata-v1"
     },
     "smuggled_spice_block": {
