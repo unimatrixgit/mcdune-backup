@@ -1,7 +1,7 @@
 import {MISSION_BRANCHES} from './cp-v2-progression-catalogue.mjs';
 import {element as el} from './cp-v2-page-template.mjs';
 import {mentatFromDeeds,mentatFromCharacterChoice,systemPortrait,MENTAT_NAMES} from './cp-v2-mentat-portraits.mjs';
-export function xpReport(data){
+export function xpReport(data,{tracked=null}={}){
  if(data?.state!=='active'||!data.profile||!data.season)return null;
  const p=data.profile,s=data.season,level=p.level,xp=p.effectiveXP,base=s.curveBase;
  if(!Number.isSafeInteger(level)||level<1||!Number.isSafeInteger(xp)||xp<0)return null;
@@ -10,7 +10,7 @@ export function xpReport(data){
  const next=capped?null:start===null?null:base*level*(level+1)/2;
  const percent=capped?100:Number.isSafeInteger(start)&&Number.isSafeInteger(next)&&next>start?Math.max(0,Math.min(100,(xp-start)/(next-start)*100)):null;
  const quests=(data.quests||[]).filter(q=>q.keyId&&['active','completed'].includes(q.state));
- return {level,cap:s.levelCap,xp,totalXP:p.totalXP,reserveXP:p.reserveXP,nextXP:Number.isSafeInteger(next)?next:null,percent,capped,quest:quests[0]||null,activeCount:quests.length,season:s.id};
+ return {level,cap:s.levelCap,xp,totalXP:p.totalXP,reserveXP:p.reserveXP,nextXP:Number.isSafeInteger(next)?next:null,percent,capped,quest:quests.find(q=>q.id===tracked)||quests[0]||null,activeCount:quests.length,season:s.id};
 }
 export function createProgressionSidebar(host,{fetcher=fetch,onBranch=()=>{},onNavigate=()=>{}}={}){
  const right=host.closest('#content')?.parentElement?.querySelector('#sidebar-right');
@@ -25,7 +25,7 @@ export function createProgressionSidebar(host,{fetcher=fetch,onBranch=()=>{},onN
   const adviser=el('div',undefined,'mentat-adviser'),name=mentat?MENTAT_NAMES[mentat.username]:'House adviser';adviser.append(portrait(mentat?.portrait||systemPortrait(''),'Portrait of '+name));
   const caption=el('div');if(mentat){const link=el('a',name);link.href='https://www.dunerealms.com/people/'+mentat.username;link.target='_top';caption.append(link,el('small',mentat.house));}else caption.append(el('strong',name),el('small',houseState==='loading'?'Opening House deed…':'House deed pending'));adviser.append(caption);summary.append(adviser);
   const citizen=el('div',undefined,'mentat-citizen');if(player?.username){const avatar=el('img');avatar.src='https://cp.dunerealms.com/api/avatars/face/member/'+encodeURIComponent(player.username);avatar.alt=player.username+' avatar';avatar.width=avatar.height=36;avatar.loading='lazy';avatar.onerror=()=>{avatar.replaceWith(portrait(systemPortrait(''),'Player portrait placeholder'));};citizen.append(avatar,el('span',player.name||player.username));}else citizen.append(portrait(systemPortrait(''),'Player portrait placeholder'),el('span','Your account'));summary.append(citizen);
-  for(const [kind,label]of [['personal','Personal level'],['pol','Reputation level']]){const block=el('section',undefined,'mentat-xp mentat-xp-'+kind),data=journals.get(kind),report=xpReport(data);const title=el('h4'),link=el('a',label);link.href=href(kind,'missions');link.setAttribute('aria-current',currentKind===kind?'page':'false');link.onclick=event=>open(event,kind,'missions');title.append(link);block.append(title);
+  for(const [kind,label]of [['personal','Personal level'],['pol','Reputation level']]){const block=el('section',undefined,'mentat-xp mentat-xp-'+kind),data=journals.get(kind),report=xpReport(data,{tracked:(()=>{try{return localStorage.getItem('dunerealms.tracked-mission:'+kind);}catch{return null;}})()});const title=el('h4'),link=el('a',label);link.href=href(kind,'missions');link.setAttribute('aria-current',currentKind===kind?'page':'false');link.onclick=event=>open(event,kind,'missions');title.append(link);block.append(title);
    const level=el('strong',report?String(report.level)+(report.cap===null?' · uncapped':' / '+report.cap):'—','mentat-level');block.append(level);
    const progress=el('progress');progress.max=100;progress.value=report?.percent??0;progress.setAttribute('aria-label',label+' progress towards next level');if(report?.percent===null||!report)progress.className='mentat-placeholder';block.append(progress);
    block.append(el('p',report?format(report.xp)+(report.nextXP!==null?' / '+format(report.nextXP):'')+(kind==='pol'?' reputation':' XP')+(report.capped?' · season cap reached':''):(kind==='pol'?'Reputation —':'XP —'),'mentat-xp-value'));
@@ -47,5 +47,6 @@ export function createProgressionSidebar(host,{fetcher=fetch,onBranch=()=>{},onN
  render();renderViews();directory.hidden=true;
  ensureJournal('pol');
  void (async()=>{try{let choice=null;try{choice=await read('/api/account/character');}catch{}if(!alive)return;mentat=mentatFromCharacterChoice(choice);if(!mentat){const deeds=await read('/api/politics/workspace');if(!alive)return;mentat=mentatFromDeeds(deeds.organisations);}houseState='loaded';render();}catch{if(alive){houseState='unavailable';render();}}})();
- return {available:true,setJournal,setBranches(rows,id){branchRows=rows;branchId=id;renderBranches();},showBranches(show){directory.hidden=!show||!branchRows.length;if(directoryBanner)directoryBanner.hidden=!show;},setNavigation(kind,view){currentKind=kind;currentView=view;updateBranches();if(view!=='missions')ensureJournal(kind);render();renderViews();},dispose(){alive=false;controller.abort();summary.remove();journalMenu.remove();directory.remove();if(directoryBanner&&left&&right.isConnected){directoryBanner.hidden=false;right.insertBefore(directoryBanner,bannerNext?.parentNode===right?bannerNext:null);}}};
+ const onTracked=()=>render();if(typeof window!=='undefined')window.addEventListener('dunerealms:tracked-mission',onTracked);
+ return {available:true,setJournal,setBranches(rows,id){branchRows=rows;branchId=id;renderBranches();},showBranches(show){directory.hidden=!show||!branchRows.length;if(directoryBanner)directoryBanner.hidden=!show;},setNavigation(kind,view){currentKind=kind;currentView=view;updateBranches();if(view!=='missions')ensureJournal(kind);render();renderViews();},dispose(){alive=false;if(typeof window!=='undefined')window.removeEventListener('dunerealms:tracked-mission',onTracked);controller.abort();summary.remove();journalMenu.remove();directory.remove();if(directoryBanner&&left&&right.isConnected){directoryBanner.hidden=false;right.insertBefore(directoryBanner,bannerNext?.parentNode===right?bannerNext:null);}}};
 }

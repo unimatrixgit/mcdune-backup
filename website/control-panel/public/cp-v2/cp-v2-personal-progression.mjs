@@ -5,6 +5,8 @@ import {questArtwork,questChannel} from './cp-v2-quest-channels.mjs';
 import {renderProgressionHistory} from './cp-v2-progression-history.mjs';
 import {element as el} from './cp-v2-page-template.mjs';
 import {MISSION_BRANCHES} from './cp-v2-progression-catalogue.mjs';
+import {advanceTracked,buildJournal,completions,nextInArc,pickSelection} from './cp-v2-mission-journal-model.mjs';
+import {renderMissionJournal} from './cp-v2-mission-journal.mjs';
 
 const art='https://www.dunerealms.com/assets/';
 const labels={claimed:'Reward claimed',completed:'Ready to claim',active:'In progress','not-started':'Not started'};
@@ -15,11 +17,16 @@ const date=n=>new Date(n).toLocaleString(undefined,{dateStyle:'medium',timeStyle
 
 // The server supplies all state, eligibility and rewards. The browser sends only
 // the selected definition and its displayed revision, never XP or counters.
-export function mountPersonalProgression(host,{view='missions',fetcher=fetch,apiBase='/api/progression',onData=()=>{},onBranches=()=>{},externalBranches=false,onCareerNavigate=null,initialBranch='a',allowedBranches=null,artwork=null}={}){
+export function mountPersonalProgression(host,{view='missions',fetcher=fetch,apiBase='/api/progression',onData=()=>{},onBranches=()=>{},externalBranches=false,onCareerNavigate=null,initialBranch='a',allowedBranches=null,artwork=null,journal=true}={}){
  const controller=new AbortController(),status=el('p','Opening your mission journal…','progression-notice'),body=el('div');
  status.setAttribute('role','status');host.replaceChildren(status,body);
  let active=true,data=null,branch=initialBranch,selected=null,busy=false,uncertain=false,page=1,loadSequence=0,connectorObserver=null;
- let detailOpen=false;const dossier=createProgressionDialog(host,{onClose:()=>{detailOpen=false;}});
+ const journalMode=journal!==false&&view==='missions';
+ if(journalMode&&!document.querySelector('link[data-mission-journal]')){const link=el('link');link.rel='stylesheet';link.href=new URL('./cp-v2-mission-journal.css',import.meta.url).href;link.dataset.missionJournal='true';document.head.append(link);}
+ const trackKey=()=>'dunerealms.tracked-mission:'+(data?.xpType==='pol'?'pol':'personal');let tracked=null,trackedLoaded=false,lastJournal=null,lastData=null,banners=[];
+ const rememberTrack=id=>{tracked=id;try{if(id)localStorage.setItem(trackKey(),id);else localStorage.removeItem(trackKey());}catch{}try{window.dispatchEvent(new CustomEvent('dunerealms:tracked-mission'));}catch{}};
+ const track=id=>{rememberTrack(id);render();};
+ let detailOpen=false;const dossier=createProgressionDialog(host,{onClose:()=>{detailOpen=false;if(journalMode&&active)render();}});
  const requestIds=new Map();
  async function api(path,options={}){
   const response=await fetcher(apiBase+path,{credentials:'same-origin',cache:'no-store',signal:controller.signal,...options});
@@ -46,9 +53,19 @@ export function mountPersonalProgression(host,{view='missions',fetcher=fetch,api
  function render(){
   connectorObserver?.disconnect();
   body.replaceChildren();if(!data)return;
-  const reload=button('Reload journal',load);reload.className='progression-reload';reload.disabled=busy;body.append(reload);
+  if(!journalMode){const reload=button('Reload journal',load);reload.className='progression-reload';reload.disabled=busy;body.append(reload);}
   if(view==='history'){renderProgressionHistory(body,data,{page,busy,onPrevious:()=>{page--;load();},onNext:()=>{page++;load();}});return;}
   if(data.state!=='active')return;
+  if(journalMode&&!detailOpen){
+   if(!trackedLoaded){trackedLoaded=true;try{tracked=localStorage.getItem(trackKey());}catch{tracked=null;}}
+   const model=buildJournal(data);
+   if(data!==lastData){banners=completions(lastJournal,model);lastData=data;lastJournal=model;const next=advanceTracked(model,tracked);if(next!==tracked)rememberTrack(next);}
+   selected=pickSelection(model,{preferred:selected,tracked});
+   const stats=el('div',undefined,'progression-stats');stats.append(el('strong',(data.xpType==='pol'?'Reputation level ':'Personal level ')+data.profile.level+(data.season.levelCap===null?' · uncapped':' / '+data.season.levelCap)));body.append(stats);
+   onBranches(model.arcs.map(a=>({id:a.id,title:a.title})),branch);
+   renderMissionJournal(body,{journal:model,selected,tracked,banners,busy,xpType:data.xpType,notice:uncertain?status.textContent:''},{onSelect:id=>{selected=id;banners=[];render();},onTrack:track,onSteps:row=>{branch=row.branch;selected=row.id;detailOpen=true;render();},onAct:row=>{const arcNext=()=>nextInArc(buildJournal(data),row.id);act(row).then(()=>{if(!selected||selected===row.id)selected=arcNext()||selected;if(active)render();});}});
+   return;
+  }
   const stats=el('div',undefined,'progression-stats');stats.append(el('strong',(data.xpType==='pol'?'Reputation level ':'Personal level ')+data.profile.level+(data.season.levelCap===null?' · uncapped':' / '+data.season.levelCap)),el('span',data.profile.effectiveXP.toLocaleString()+(data.xpType==='pol'?' reputation':' seasonal XP')),el('span','Season ends '+date(data.season.endsAt)));
   const progress=el('progress');progress.max=data.season.levelCap;progress.value=data.profile.level;progress.setAttribute('aria-label','Season level');if(data.season.levelCap!==null)stats.append(progress);body.append(stats);
   if(data.affiliations?.length){const affiliation=el('aside',undefined,'progression-intro');affiliation.append(el('strong','The Unmarked Caravan'),el('p','Your smuggler clan and company affiliations are secondary. Your ordinary affiliations stay in place.'));body.append(affiliation);}
@@ -75,5 +92,5 @@ export function mountPersonalProgression(host,{view='missions',fetcher=fetch,api
   const connect=()=>{if(!active||!tree.isConnected)return;const box=tree.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+box.width+' '+box.height);svg.replaceChildren();const cards=new Map([...tree.querySelectorAll('[data-mission-id]')].map(n=>[n.dataset.missionId,n]));for(const row of rows)for(const dependency of row.requires||[]){if(!cards.has(dependency))continue;const a=cards.get(dependency).getBoundingClientRect(),b=cards.get(row.id).getBoundingClientRect(),line=document.createElementNS(svg.namespaceURI,'path'),sameRow=Math.abs(a.top-b.top)<5,x1=(sameRow?a.right:a.left+a.width/2)-box.left,y1=(sameRow?a.top+a.height/2:a.bottom)-box.top,x2=(sameRow?b.left:b.left+b.width/2)-box.left,y2=(sameRow?b.top+b.height/2:b.top)-box.top;line.setAttribute('d',sameRow?`M ${x1} ${y1} H ${x2}`:`M ${x1} ${y1} V ${y1+14} H ${x2} V ${y2}`);svg.append(line);}};
   connectorObserver=new ResizeObserver(connect);connectorObserver.observe(tree);requestAnimationFrame(connect);
  }
- load();const dispose=()=>{active=false;dossier.dispose();connectorObserver?.disconnect();controller.abort();};dispose.selectBranch=id=>{if(active&&data?.quests?.some(q=>q.branch===id)){branch=id;selected=null;render();}};return dispose;
+ load();const poll=journalMode?setInterval(()=>{if(active&&!busy&&!document.hidden)load();},30000):null;const dispose=()=>{active=false;if(poll)clearInterval(poll);dossier.dispose();connectorObserver?.disconnect();controller.abort();};dispose.selectBranch=id=>{if(active&&data?.quests?.some(q=>q.branch===id)){branch=id;const arc=buildJournal(data).arcs.find(a=>a.id===id);selected=arc?.quests.find(q=>q.status!=='done')?.id||arc?.quests[0]?.id||null;render();}};return dispose;
 }

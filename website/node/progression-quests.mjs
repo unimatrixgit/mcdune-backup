@@ -155,6 +155,23 @@ export function createQuestProgression(db,keys,{definitions=QUEST_DEFINITIONS,au
     await service.claim(actor,{definitionId:q.id,revision:q.revision,requestId:deterministicId('branch:'+actor.id+':'+view.season.id+':'+q.id)});completed++;
    }return {completed};
   },
+  /** Pays every quest whose verified objective is already met, including ones finished while offline.
+   * Only real progress counts: the XP-cap bypass that marks unfinished mandatory quests as claimable never triggers this.
+   * Request ids are derived from the player and quest, so a repeated sweep replays instead of paying twice. Repeatable quests stay manual. */
+  async settleCompleted(actor,{maxPasses=6}={}){
+   await player(actor);const settled=[];let failed=0;
+   for(let pass=0;pass<maxPasses;pass++){
+    const view=await service.list(actor);if(view.state!=='active')break;
+    const due=view.quests.filter(q=>q.state==='completed'&&q.canClaim&&q.rewardConfigured&&Number.isSafeInteger(q.revision)&&q.target>0&&q.progress>=q.target&&!types.get(q.id)?.repeatable&&!settled.some(s=>s.id===q.id));
+    if(!due.length)break;let paid=0;
+    for(const q of due)try{
+     await service.claim(actor,{definitionId:q.id,revision:q.revision,requestId:deterministicId('login:'+actor.id+':'+view.season.id+':'+q.id)});
+     settled.push({id:q.id,title:q.title,xp:q.xp,branch:q.branch});paid++;
+    }catch{failed++;}
+    if(!paid)break;
+   }
+   return {settled,failed};
+  },
   async processCompletions({accountId=null}={}){
    if(accountId!==null&&!uuid(accountId))throw TypeError('Invalid completion account');
    const jobs=await db.query("SELECT * FROM jarvis_progression_outbox WHERE purpose='mandatory-completion' AND state='queued'"+(accountId?' AND account_id=?':'')+' ORDER BY created_at,id LIMIT 20',accountId?[accountId]:[]);let completed=0,failed=0;

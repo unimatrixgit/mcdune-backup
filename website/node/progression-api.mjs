@@ -9,7 +9,7 @@ export function createProgressionAPI(db,{quests,xp,collect=async()=>{},authentic
   if(!quests)return reply({message:'The quest service is not available.'},503);
   try{
    if(request.method==='GET'){
-    if(path==='/api/progression'&&!url.search){const sources=await collect(actor);return reply({...await quests.list(actor),player:{username:user.username,name:user.display_name||user.username},sources});}
+    if(path==='/api/progression'&&!url.search){const sources=await collect(actor);let settled={settled:[],failed:0};try{settled=await quests.settleCompleted?.(actor)||settled;}catch{settled={settled:[],failed:1};}return reply({...await quests.list(actor),player:{username:user.username,name:user.display_name||user.username},sources,settled:settled.settled});}
     if(path==='/api/progression/history'){
      if([...url.searchParams.keys()].some(k=>k!=='page')||url.searchParams.getAll('page').length>1||!/^\d{1,4}$/.test(url.searchParams.get('page')||'1'))return reply({message:'Choose a valid history page.'},400);
      const page=Number(url.searchParams.get('page')||1);if(page<1)return reply({message:'Choose a valid history page.'},400);

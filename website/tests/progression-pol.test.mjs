@@ -43,7 +43,7 @@ test('POL policy is independently keyed, uncapped and preserves personal policy/
  const {ensureProgressionPolicy}=await import('../node/progression-policy.mjs');
  await initializeProgression(f.db);await initializePOLProgression(f.db);
  await ensureProgressionPolicy(f.db,f.keys,{clock:()=>2000});await ensurePOLProgressionPolicy(f.db,f.keys,{clock:()=>2000});
- assert.equal((await f.db.first('SELECT level_cap FROM jarvis_progression_seasons')).level_cap,70);
+ assert.equal((await f.db.first('SELECT level_cap FROM jarvis_progression_seasons')).level_cap,100);
  assert.equal((await f.db.first('SELECT level_cap FROM jarvis_pol_progression_seasons')).level_cap,0);
  assert.equal((await f.db.query('SELECT * FROM jarvis_pol_quest_config')).length,POL_QUEST_DEFINITIONS.filter(d=>!d.faction&&!['bounty-jobs','spice-upgrading'].includes(d.branch)).length);
  assert.equal((await ensurePOLProgressionPolicy(f.db,f.keys)).replayed,true);

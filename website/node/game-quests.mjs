@@ -27,6 +27,18 @@ export function createGameQuestsAPI(db,settings,{personal=null,pol=null,starter=
   let input;
   try{const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return json({message:'Quest request too large.'},413);}chunks.push(value);}input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
   catch{return json({message:'Invalid quest action.'},400);}finally{reader.releaseLock();}
+  if(input?.action==='login_settle'){
+   if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['action','uuid'].includes(k))||!validUuid(input.uuid))return json({message:'A player UUID is required.'},400);
+   try{
+    const user=await resolve(input.uuid);if(!user)return json({message:'Link an active personal Minecraft account first.'},403);
+    const actor={...user,revalidate:()=>resolve(input.uuid)},settled=[];let failed=0;
+    for(const [kind,runtime] of [['personal',personal],['pol',pol]]){
+     if(!runtime?.quests?.settleCompleted)continue;
+     try{await runtime.collect?.(actor);const result=await runtime.quests.settleCompleted(actor);for(const row of result.settled)settled.push({...row,kind});failed+=result.failed;if(result.settled.length)await runtime.quests.processCompletions?.({accountId:actor.id});}catch{failed++;}
+    }
+    return json({ok:true,settled,failed});
+   }catch{return json({message:'The quest payout was not confirmed. It will be retried on your next login.'},503);}
+  }
   const refine=input?.action==='prepare_refine';
   const equipment=input?.action==='prepare_starter';
   const meatTurnin=input?.action==='prepare_husbandry_turnin',supply=input?.action==='prepare_pol_supply',dossier=input?.action==='dossier_step',cargoAction=input?.action==='prepare_pol_cargo',cargoPartner=input?.action==='cargo_partner';
