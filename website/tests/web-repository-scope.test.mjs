@@ -10,7 +10,12 @@ import {SHARED_FOOTER} from '../scripts/site-chrome.mjs';
 test('website-only inputs preserve all 32 published recipes and icons apart from verified grade enrichment',()=>{
  const baseline=JSON.parse(readFileSync(new URL('./fixtures/cookbook-before-repository-split.json',import.meta.url)));
  const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),recipes=recipeCatalogue();
- const original=recipes.filter(recipe=>!recipe.id.startsWith('dunechest_'));
+ const additionalIds=['spice_furnace','spice_smoker','spice_blast_furnace','spice_campfire','spice_soul_campfire','spice_coal','spice_tender'];
+ const additional=recipes.filter(recipe=>additionalIds.includes(recipe.id));
+ assert.deepEqual(additional.map(recipe=>recipe.id).sort(),[...additionalIds].sort());
+ assert.deepEqual(additional.map(recipe=>recipe.output.id).sort(),[...additionalIds].sort());
+ assert.deepEqual(recipeIcons(additional).map(([name])=>name).sort(),additionalIds.map(id=>`/recipe-icons/${id}.png`).sort());
+ const original=recipes.filter(recipe=>!recipe.id.startsWith('dunechest_')&&!additionalIds.includes(recipe.id));
  const enriched=new Set(['jerboa_leather','spice_bread','spice_block','smuggled_spice_block','crafted_elytra','jerboa_water_vial','water_of_life','spice_boosted_potion']);
  const previous=original.map(recipe=>{
   if(!enriched.has(recipe.output.id))return recipe;
