@@ -30,7 +30,7 @@ class StoneFamilyTest(unittest.TestCase):
             inputs.mkdir()
             for name in compiler.CORE + compiler.OPTIONAL:
                 Image.new("RGB", (256, 256), (122, 118, 110)).save(inputs / f"{name}-source.png")
-            ore = Image.new("RGBA", (256, 256))
+            ore = Image.new("RGBA", (260, 256))
             ImageDraw.Draw(ore).rectangle((104, 104, 151, 151), fill=(200, 30, 55, 255))
             for name in compiler.MINERALS + ("quartz", "ancient_debris"):
                 ore.save(inputs / f"{name}-deposit.png")
