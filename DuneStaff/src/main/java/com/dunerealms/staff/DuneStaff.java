@@ -1,6 +1,16 @@
 package com.dunerealms.staff;
 
+import com.dunerealms.ban.DuneBan;
+import com.example.dunelobby.BuilderTransfer;
+import com.example.duneprotect.DuneProtect;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import org.bukkit.configuration.file.YamlConfiguration;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -25,11 +35,77 @@ public final class DuneStaff extends JavaPlugin implements Listener {
     private final Set<UUID> flight = new HashSet<>();
     private final Set<UUID> vanished = new HashSet<>();
 
+    private static final Map<String, String> LEGACY_COMMANDS = Map.of(
+            "duneban:duneban", "duneban",
+            "duneban:duneunban", "duneunban",
+            "duneprotect:duneprotect", "duneprotect");
+    private DuneBan moderation;
+    private BuilderTransfer builder;
+
     @Override public void onEnable() {
+        var config = legacyModerationConfig();
+        String serverId = config.getString("server-id");
+        if (!DuneBan.validServer(serverId)) throw new IllegalStateException("Invalid legacy DuneBan server-id");
+        boolean lobby = "lobby".equals(serverId);
+        if (lobby && !getServer().getPluginManager().isPluginEnabled("WorldEdit")) {
+            throw new IllegalStateException("The Lobby builder requires WorldEdit");
+        }
+        requireExclusiveOwnership();
+
+        new DuneProtect().register(this);
+        moderation = new DuneBan(this);
+        moderation.start(config);
+        if (lobby) {
+            builder = new BuilderTransfer(this, legacyDirectory("DuneBuilder"));
+            builder.start();
+        }
         Objects.requireNonNull(getCommand("fly")).setExecutor(this);
         Objects.requireNonNull(getCommand("vanish")).setExecutor(this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, this::refreshPermissions, 20L, 20L);
+    }
+
+    private Path legacyDirectory(String plugin) {
+        return getDataFolder().toPath().getParent().resolve(plugin);
+    }
+
+    private YamlConfiguration legacyModerationConfig() {
+        Path path = legacyDirectory("DuneBan").resolve("config.yml");
+        if (!Files.isRegularFile(path)) throw new IllegalStateException("DuneBan config is required");
+        YamlConfiguration config = new YamlConfiguration();
+        try {
+            config.load(path.toFile());
+            return config;
+        } catch (Exception failure) {
+            throw new IllegalStateException("The legacy DuneBan config could not be loaded");
+        }
+    }
+
+    private void requireExclusiveOwnership() {
+        var manager = getServer().getPluginManager();
+        for (String name : List.of("DuneBan", "DuneProtect", "DuneBuilder")) {
+            var installed = manager.getPlugin(name);
+            if (installed != null && installed != this) {
+                throw new IllegalStateException("Remove the competing plugin before enabling unified staff: " + name);
+            }
+        }
+        var commands = getServer().getCommandMap().getKnownCommands();
+        for (String name : LEGACY_COMMANDS.keySet()) {
+            if (commands.containsKey(name)) throw new IllegalStateException("Legacy command already registered: " + name);
+        }
+        LEGACY_COMMANDS.forEach((name, command) -> commands.put(name, Objects.requireNonNull(getCommand(command))));
+    }
+
+    public CompletableFuture<DuneBan.Result> banScoped(Player actor, UUID target, String reason, Duration duration, String scope) {
+        return moderation.banScoped(actor, target, reason, duration, scope);
+    }
+
+    public CompletableFuture<List<DuneBan.BanView>> listBans(Player actor, String scope) {
+        return moderation.listBans(actor, scope);
+    }
+
+    public CompletableFuture<DuneBan.Result> unbanScoped(Player actor, UUID target, String expectedCreated, String reason, String scope) {
+        return moderation.unbanScoped(actor, target, expectedCreated, reason, scope);
     }
 
     @Override public boolean onCommand(CommandSender sender, Command command, String alias, String[] arguments) {
@@ -139,6 +215,10 @@ public final class DuneStaff extends JavaPlugin implements Listener {
     }
 
     @Override public void onDisable() {
+        if (moderation != null) moderation.stop();
+        if (builder != null) builder.stop();
+        var commands = getServer().getCommandMap().getKnownCommands();
+        LEGACY_COMMANDS.forEach((name, command) -> commands.remove(name, getCommand(command)));
         for (Player player : getServer().getOnlinePlayers()) releaseFlight(player);
         for (UUID id : Set.copyOf(vanished)) {
             Player target = getServer().getPlayer(id);
