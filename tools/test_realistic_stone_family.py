@@ -52,7 +52,7 @@ class StoneFamilyTest(unittest.TestCase):
                 final = root / "tested.zip"
                 with self.assertRaisesRegex(ValueError, "receipt"):
                     assembler.assemble("arrakis", baseline, output, "0" * 64, final)
-                self.assertEqual(assembler.assemble("arrakis", baseline, output, receipt, final)["changed"], 80)
+                self.assertEqual(assembler.assemble("arrakis", baseline, output, receipt, final)["changed"], 81)
                 packed = read_pack(final)
                 self.assertEqual({name: packed[name] for name in retained}, retained)
                 self.assertEqual(set(packed) - set(retained), set(result["entries"]))

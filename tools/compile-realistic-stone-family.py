@@ -13,7 +13,7 @@ EDGE = 12
 TEXTURES = Path("assets/minecraft/textures/block")
 CORE = ("stone", "cobblestone", "andesite", "granite", "diorite", "tuff", "deepslate")
 OPTIONAL = ("calcite", "dripstone_block", "blackstone", "basalt", "sandstone", "red_sandstone",
-            "netherrack", "end_stone", "obsidian", "bedrock")
+            "netherrack", "end_stone", "obsidian", "bedrock", "gravel")
 MINERALS = ("coal", "copper", "diamond", "emerald", "gold", "iron", "lapis", "redstone")
 VARIANTS = {
     "stone": {
