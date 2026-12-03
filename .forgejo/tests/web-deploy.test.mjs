@@ -44,3 +44,11 @@ test('publication comparison, artifact upload and deployment require canonical m
     if (name !== 'Trigger deployment after successful CI') assert.doesNotMatch(body, /DUNEREALMS_DEPLOY_KEY|ssh .*dunedeploy@/);
   }
 });
+
+
+test('deployment uses the verified dedicated host and its pinned SSH key', () => {
+  const deploy = step('Trigger deployment after successful CI');
+  assert.ok(deploy.includes('95.216.100.187 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICdHgR/5lVFKbOpAYR2+/Bi5LSg+8nDCSm77mJOmJKRg'));
+  assert.ok(deploy.includes('dunedeploy@95.216.100.187'));
+  assert.ok(!deploy.includes('91.107.196.242'));
+});
