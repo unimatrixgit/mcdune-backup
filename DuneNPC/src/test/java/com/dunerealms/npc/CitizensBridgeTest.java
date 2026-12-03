@@ -15,6 +15,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class CitizensBridgeTest {
+    @Test void fixedQuestRoleMatchesMetadataEvenWithLegacySmugglerMarker() throws Exception {
+        var marker = new NamespacedKey("dunerealms", "quest_character");
+        String stored = "dunecore\\:smuggler=b:1\n" + "dunerealms\\:quest_character=s:esmar_tuek\n";
+        assertEquals(true, CitizensBridge.matchesMarker(stored, marker, "esmar_tuek"));
+        assertEquals(false, CitizensBridge.matchesMarker(stored, marker, "staban_tuek"));
+    }
+
     @Test void conversionPersistsExistingBackendMarkersBeforeRetiringOldBody() throws Exception {
         conversion(true);
     }

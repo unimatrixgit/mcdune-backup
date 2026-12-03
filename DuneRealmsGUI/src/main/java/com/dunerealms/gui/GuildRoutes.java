@@ -14,8 +14,9 @@ final class GuildRoutes {
  );
  static Route home(String house){return ALL.stream().filter(r->r.house().equals(house)).findFirst().orElse(null);}
  static boolean allowed(String house,String world){Route route=home(house);return route!=null&&route.world().equals(world);}
- static boolean candidate(String house,String world){return home(house)!=null&&(allowed(house,world)||"arrakis".equals(world));}
- record Offer(String server,String name,boolean available,String reason,long fareMinor){}
+ /** Open travel: every House may book any trade world. Fare, sanction and bounty are decided centrally by JARVIS. */
+ static boolean candidate(String house,String world){return home(house)!=null&&ALL.stream().anyMatch(route->route.world().equals(world));}
+ record Offer(String server,String name,boolean available,String reason,long fareMinor,long bountyMinor,boolean reduced){}
 
  static Map<String,Offer> catalog(JsonObject quote){
   Map<String,Offer> result=new LinkedHashMap<>();
@@ -27,7 +28,9 @@ final class GuildRoutes {
    String server=row.get("server").getAsString();
    if(ALL.stream().noneMatch(route->route.world().equals(server)))continue;
    String reason=row.has("reason")&&!row.get("reason").isJsonNull()?row.get("reason").getAsString():"Passage unavailable";
-   result.putIfAbsent(server,new Offer(server,row.get("name").getAsString(),row.get("available").getAsBoolean(),reason,row.get("fareMinor").getAsLong()));
+   result.putIfAbsent(server,new Offer(server,row.get("name").getAsString(),row.get("available").getAsBoolean(),reason,row.get("fareMinor").getAsLong(),
+     row.has("bountyMinor")?row.get("bountyMinor").getAsLong():0,
+     row.has("reduced")&&row.get("reduced").getAsBoolean()));
   }
   return result;
  }

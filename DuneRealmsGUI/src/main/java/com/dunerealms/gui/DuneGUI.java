@@ -140,8 +140,8 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   var passage = data.getAsJsonObject("guildQuote");
   var eligible = quotedDestinations(passage);
   var catalog = GuildRoutes.catalog(passage);
-  String quote="Guild fare: "+String.format(java.util.Locale.ROOT,"%.2f",data.getAsJsonObject("guildQuote").get("fareMinor").getAsInt()/100.0)+" DM from your central personal bank account. Collected after arrival."+(data.getAsJsonObject("guildQuote").has("subsidyMinor")?" Guild subsidy: "+String.format(java.util.Locale.ROOT,"%.2f",data.getAsJsonObject("guildQuote").get("subsidyMinor").getAsInt()/100.0)+" DM.":"");
-  var booked=bookings.get(p.getUniqueId());String detail=quote+"\nTravel opens at :00, :20 and :40 for five minutes."+(booked==null?"":"\nYour passage is already booked.");
+  var booked=bookings.get(p.getUniqueId());
+  String detail="Travel opens at :00, :20 and :40 for five minutes."+(booked==null?"":"\nYour passage is already booked.");
   if(BedrockForms.isBedrock(p)){
    List<BedrockForms.Choice> choices=new ArrayList<>();
    for(var route:GuildRoutes.ALL){
@@ -149,7 +149,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
     String reason=offer==null?guildUnavailable(passage,eligible,route.world()):offer.available()?null:offer.reason();
     String name=offer==null?route.name():offer.name();
     choices.add(new BedrockForms.Choice((reason==null?"§6":"§8")+name+(reason==null?"":" · "+reason),
-        reason==null?detail:reason,reason==null?()->bookPassage(p,data,route.world()):()->{p.sendMessage(reason);renderTravelMenu(p,data);},
+        reason==null?guildQuoteText(passage,offer)+"\n"+detail:reason,reason==null?()->bookPassage(p,data,route.world()):()->{p.sendMessage(reason);renderTravelMenu(p,data);},
         "https://www.dunerealms.com/assets/gui/guild-world-"+route.world().replace('_','-')+(reason==null?"":"-locked")+"-v1.png"));
    }
    choices.add(new BedrockForms.Choice("Cancel booking","No fare has been charged",()->{cancelBooking(p);travelMenu(p,data);}));
@@ -163,7 +163,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
    String reason=offer==null?guildUnavailable(passage,eligible,route.world()):offer.available()?null:offer.reason();
    String name=offer==null?route.name():offer.name();
    int centre=CENTRES[i];
-   var item=icon(p,name,reason==null?detail:reason,"drgui_transparent",reason==null?Material.ENDER_PEARL:Material.GRAY_DYE);
+   var item=icon(p,name,reason==null?guildQuoteText(passage,offer)+"\n"+detail:reason,"drgui_transparent",reason==null?Material.ENDER_PEARL:Material.GRAY_DYE);
    if(reason!=null){
     item.setType(Material.GRAY_DYE);
     var meta=item.getItemMeta();meta.setItemModel(null);meta.displayName(Component.text(name,NamedTextColor.GRAY));item.setItemMeta(meta);
@@ -176,6 +176,13 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   if(guild!=null&&booked!=null){button(screen,p,53,"Review booked passage",detail,Material.EMERALD,()->bookPassage(p,data));screen.actions.put(52,screen.actions.get(53));}
   if(MCGUIMenus.show(p,"Spacing Guild · Imperial passage","",screen.inventory,screen.actions,screen.gate))return;
   p.openInventory(screen.inventory);expire(screen);
+ }
+ private static String guildQuoteText(JsonObject quote,GuildRoutes.Offer offer){
+  long fare=offer==null?quote.get("fareMinor").getAsLong():offer.fareMinor();
+  if(fare==0)return "Free passage";
+  String terms=String.format(Locale.ROOT,"Fare %.2f DM, collected after arrival.",fare/100.0);
+  if(offer!=null&&offer.bountyMinor()>0)terms+=String.format(Locale.ROOT,"\nArrival bounty %.2f DM",offer.bountyMinor()/100.0)+(offer.reduced()?" · Home Block discount":"");
+  return terms;
  }
  private void cancelBooking(Player p){boolean removed=bookings.cancel(p.getUniqueId());removed=boarding.remove(p.getUniqueId())||removed;p.sendMessage(removed?"Guild passage cancelled. No fare was charged.":"You have no pending Guild booking.");}
  private static String guildUnavailable(JsonObject quote,Set<String> eligible,String world){
@@ -190,7 +197,17 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   if(boarding.contains(p.getUniqueId())){p.sendMessage("Guild boarding is already being confirmed.");return;}
   var expected=permit(shown);if(expected==null){p.sendMessage("Confirm your current House key before booking passage.");select(p,shown,selection(shown));return;}
   fetch(p,null,0,null,fresh->{var current=permit(fresh);if(current==null||!current.equals(expected)){p.sendMessage("Your House key changed. Review the current passage.");travelMenu(p,fresh);return;}
-   var q=new JsonObject();q.addProperty("action","quote");guildRequest(p,q,quote->{if(!quote.get("affordable").getAsBoolean()){p.sendMessage("Not enough available Dunemarks in your central personal bank account.");return;}var home=GuildRoutes.ALL.stream().filter(r->r.world().equals(destination)).findFirst().orElseThrow();int fare=quote.get("fareMinor").getAsInt();if(!quotedDestinations(quote).contains(destination)){p.sendMessage("Your House destination changed. Reopen the menu.");return;}var booked=bookings.book(p.getUniqueId(),current,home.world(),fare,Instant.now().getEpochSecond(),quotedDestinations(quote));p.closeInventory();p.sendMessage(Component.text("Passage booked to "+home.name()+". Fare "+String.format(java.util.Locale.ROOT,"%.2f",booked.fare()/100.0)+" DM is reserved at boarding and collected after arrival.",NamedTextColor.GOLD));});
+   var q=new JsonObject();q.addProperty("action","quote");guildRequest(p,q,quote->{var available=quotedDestinations(quote);var offer=GuildRoutes.catalog(quote).get(destination);
+    String reason=offer==null?guildUnavailable(quote,available,destination):offer.available()?null:offer.reason();
+    if(reason!=null||!available.contains(destination)){p.sendMessage(reason==null||reason.isBlank()?"That route is no longer available.":reason);return;}
+    var home=GuildRoutes.ALL.stream().filter(r->r.world().equals(destination)).findFirst().orElseThrow();
+    int fare=offer==null?quote.get("fareMinor").getAsInt():Math.toIntExact(offer.fareMinor());
+    var shownQuote=shown.getAsJsonObject("guildQuote");
+    var shownOffer=GuildRoutes.catalog(shownQuote).get(destination);
+    if(!guildQuoteText(shownQuote,shownOffer).equals(guildQuoteText(quote,offer))){
+     p.sendMessage("The Guild changed this fare or arrival bounty. Review the current passage.");
+     fresh.add("guildQuote",quote);renderTravelMenu(p,fresh);return;
+    }var booked=bookings.book(p.getUniqueId(),current,home.world(),fare,Instant.now().getEpochSecond(),quotedDestinations(quote));p.closeInventory();p.sendMessage(Component.text("Passage booked to "+home.name()+". Fare "+String.format(java.util.Locale.ROOT,"%.2f",booked.fare()/100.0)+" DM is reserved at boarding and collected after arrival.",NamedTextColor.GOLD));});
   });
  }
  private void board(GuildBookings.Booking booking){
@@ -233,7 +250,6 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   // Offer once in the play phase too: configuration-phase pack loading may finish
   // before the ordinary Bukkit player status event is available. The hash reuses cache.
   offerGuiPack(p,false);
-  giveCodex(p,false);
   if(sidebar.enabled(p))refreshSidebar(p);
  },40L);}
  @EventHandler public void packStatus(PlayerResourcePackStatusEvent e){
@@ -329,7 +345,8 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
  @EventHandler public void quit(PlayerQuitEvent e){MCGUIMenus.forget(e.getPlayer().getUniqueId());guiPackLoaded.remove(e.getPlayer().getUniqueId());offeredGuiPacks.remove(e.getPlayer().getUniqueId());bookings.cancel(e.getPlayer().getUniqueId());boarding.remove(e.getPlayer().getUniqueId());requests.remove(e.getPlayer().getUniqueId());records.remove(e.getPlayer().getUniqueId());sidebar.hide(e.getPlayer());departure.removePlayer(e.getPlayer());}
  private void ensureRegistrar(){World world=Bukkit.getWorld("guild_lobby");if(world==null)return;Location at=world.getSpawnLocation().clone().add(2,0,0);at.getChunk().load();
   for(Entity entity:world.getEntities())if(entity.getPersistentDataContainer().has(registrar,PersistentDataType.BYTE))return;
-  Villager npc=world.spawn(at,Villager.class);npc.setAI(false);npc.setInvulnerable(true);npc.setPersistent(true);npc.setSilent(true);npc.setCollidable(false);npc.setProfession(Villager.Profession.LIBRARIAN);npc.customName(Component.text("House Registrar · Choose your House",NamedTextColor.GOLD));npc.setCustomNameVisible(true);npc.getPersistentDataContainer().set(registrar,PersistentDataType.BYTE,(byte)1);
+  if(!com.dunerealms.npc.CitizensBridge.ready()||com.dunerealms.npc.CitizensBridge.exists(this,world,registrar,"1"))return;
+  com.dunerealms.npc.CitizensBridge.spawnContact(this,at,"§6House Registrar · Choose your House",registrar,"1",true);
  }
  @EventHandler public void npc(PlayerInteractEntityEvent e){if(!e.getRightClicked().getPersistentDataContainer().has(registrar,PersistentDataType.BYTE))return;e.setCancelled(true);if(e.getHand()!=EquipmentSlot.HAND||!lobby(e.getPlayer()))return;fetch(e.getPlayer(),null,0,null,data->{if(selection(data)!=null)mentat(e.getPlayer(),data);else select(e.getPlayer(),data,null);});}
  private void tick(){

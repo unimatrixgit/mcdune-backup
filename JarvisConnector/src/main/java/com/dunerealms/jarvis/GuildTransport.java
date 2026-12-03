@@ -5,6 +5,7 @@ import java.util.*;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -55,9 +56,29 @@ final class GuildTransport implements Listener {
  private void connect(Player p,String target)throws IOException{
   var bytes=new ByteArrayOutputStream();var out=new DataOutputStream(bytes);out.writeUTF("Connect");out.writeUTF(target);p.sendPluginMessage(plugin,"BungeeCord",bytes.toByteArray());
  }
+ /** A paid arrival places a central bounty: tell the traveller and announce it to everyone on this world, once per arrival receipt. */
+ private void announceBounty(Player traveller,JsonObject response){
+  if(!response.has("bounty")||response.get("bounty").isJsonNull())return;
+  var bounty=response.getAsJsonObject("bounty");long amount=bounty.get("amountMinor").getAsLong();if(amount<1)return;
+  traveller.sendMessage(TravelBounty.warnTraveller(server,amount));
+  Bukkit.broadcastMessage("§c§l"+TravelBounty.announce(traveller.getName(),server,amount));
+ }
+
+ /** A player killed by another player may carry a central travel bounty. JARVIS decides and pays; this only reports the kill once. */
+ @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+ public void death(PlayerDeathEvent e){
+  Player victim=e.getEntity(),killer=victim.getKiller();
+  if(killer==null||killer.getUniqueId().equals(victim.getUniqueId())||!Set.of("caladan","giedi_prime","kaitain","sigma_draconis_iv","arrakis").contains(server))return;
+  var q=new JsonObject();q.addProperty("action","bounty_claim");q.addProperty("uuid",killer.getUniqueId().toString());q.addProperty("victim",victim.getUniqueId().toString());q.addProperty("server",server);
+  q.addProperty("requestId",TravelBounty.claimReference(victim.getUniqueId(),killer.getUniqueId(),System.currentTimeMillis()/1000).toString());
+  String victimName=victim.getName(),killerName=killer.getName();
+  Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{JsonObject result=null;try{result=api.guild(q);}catch(Exception ignored){}var response=result;if(!plugin.isEnabled())return;
+   Bukkit.getScheduler().runTask(plugin,()->{if(response==null||!response.has("claimed")||!response.get("claimed").getAsBoolean())return;
+    Bukkit.broadcastMessage("§6"+TravelBounty.claimed(killerName,victimName,response.get("amountMinor").getAsLong()));});});
+ }
  private void arrival(Player p){
   if(!Set.of("caladan","giedi_prime","kaitain","sigma_draconis_iv","arrakis").contains(server)||!p.isOnline()||!busy.add(p.getUniqueId()))return;
   UUID id=p.getUniqueId();var q=new JsonObject();q.addProperty("action","arrive");q.addProperty("uuid",id.toString());q.addProperty("server",server);
-  Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{JsonObject result=null;try{result=api.guild(q);}catch(Exception ignored){}var response=result;if(!plugin.isEnabled())return;Bukkit.getScheduler().runTask(plugin,()->{busy.remove(id);if(response==null||!p.isOnline()||!response.has("passage")||response.get("passage").isJsonNull())return;var receipt=response.getAsJsonObject("passage");UUID key=UUID.fromString(receipt.get("requestId").getAsString());if(notified.add(key))p.sendMessage("J.A.R.V.I.S. · "+(receipt.has("smuggler")&&receipt.get("smuggler").getAsBoolean()?"Smuggler":"Guild")+" arrival confirmed. Fare paid from your central bank account.");});});
+  Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{JsonObject result=null;try{result=api.guild(q);}catch(Exception ignored){}var response=result;if(!plugin.isEnabled())return;Bukkit.getScheduler().runTask(plugin,()->{busy.remove(id);if(response==null||!p.isOnline()||!response.has("passage")||response.get("passage").isJsonNull())return;var receipt=response.getAsJsonObject("passage");UUID key=UUID.fromString(receipt.get("requestId").getAsString());if(notified.add(key)){p.sendMessage("J.A.R.V.I.S. · "+(receipt.has("smuggler")&&receipt.get("smuggler").getAsBoolean()?"Smuggler":"Guild")+" arrival confirmed."+(Long.parseLong(receipt.get("fareMinor").getAsString())>0?" Fare paid from your central bank account.":" Free passage."));announceBounty(p,response);}});});
  }
 }

@@ -34,7 +34,7 @@ final class TravelMenu extends Menu {
                 var w = worlds.get(i);
                 String fare = w.fareMinor() > 0 ? "<gray>Fare: <gold>" + Ui.dm(w.fareMinor()) : w.fareMinor() == 0 ? "<green>Free passage" : "";
                 var icon = Ui.item(w.up() ? w.icon() : Material.GRAY_DYE, (w.up() ? "<gold><b>" : "<gray>") + w.name(),
-                        "<gray>" + w.tagline(), w.online() < 0 ? "" : "<gray>Players: <white>" + w.online(), w.up() ? fare : "", "",
+                        (w.tagline().startsWith("Unsanctioned") ? "<red>" : "<gray>") + w.tagline(), w.online() < 0 ? "" : "<gray>Players: <white>" + w.online(), w.up() ? fare : "", "",
                         w.up() ? "<yellow>Click to travel" : "");
                 if (w.up()) put(STARS[i], icon, t -> { end(); book(w); });
                 else put(STARS[i], icon);

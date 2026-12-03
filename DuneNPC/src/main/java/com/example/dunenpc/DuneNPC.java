@@ -93,12 +93,8 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         }
     }
     private void spawnNavigator(Location location) {
-        location.getWorld().spawn(location, Villager.class, villager -> {
-            villager.setCustomName(ChatColor.LIGHT_PURPLE + "Vaerkring Navigator");
-            villager.setCustomNameVisible(true); villager.setProfession(Villager.Profession.CLERIC);
-            villager.setAI(false); villager.setInvulnerable(true); villager.setSilent(true); villager.setPersistent(true);
-            villager.getPersistentDataContainer().set(guildKey, PersistentDataType.BYTE, (byte) 1);
-        });
+        if (!com.dunerealms.npc.CitizensBridge.ready() || com.dunerealms.npc.CitizensBridge.exists(this, location.getWorld(), guildKey, "1")) return;
+        com.dunerealms.npc.CitizensBridge.spawnContact(this, location, ChatColor.LIGHT_PURPLE + "Vaerkring Navigator", guildKey, "1", true);
     }
     @EventHandler public void navigator(PlayerInteractEntityEvent event) {
         if (!event.getRightClicked().getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) return;
@@ -115,7 +111,7 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         if (!player.isOp()) { player.sendMessage(ChatColor.RED + "Operators only. Right-click an Arrakis Smuggler for missions."); return true; }
         if (args.length == 0 || args[0].equalsIgnoreCase("admin")) { openAdmin(player); return true; }
         if (args[0].equalsIgnoreCase("smuggler")) {
-            if (!getConfig().getBoolean("smugglers.enabled", true)) { player.sendMessage("Smugglers are disabled in DuneNPC/config.yml."); return true; }
+            if (getConfig().getBoolean("smugglers.fixed-contracts.enabled", false) || !getConfig().getBoolean("smugglers.enabled", true)) { player.sendMessage("Smugglers are disabled in DuneNPC/config.yml."); return true; }
             if (!player.getWorld().getName().equalsIgnoreCase("arrakis")) { player.sendMessage("Spawn smugglers on Arrakis."); return true; }
             smugglers.spawnAt(player.getLocation()); player.sendMessage("Arrakis Smuggler placed."); return true;
         }
@@ -168,7 +164,7 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 1) return (sender.isOp() ? List.of("admin", "guildnpc", "smuggler", "status", "smuggle") : List.of("smuggle"))
             .stream().filter(item -> item.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
-        if (args.length == 2 && args[0].equalsIgnoreCase("smuggle")) return List.of("status", "cancel").stream()
+        if (args.length == 2 && args[0].equalsIgnoreCase("smuggle")) return List.of("status", "contract", "cancel").stream()
             .filter(item -> item.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         return List.of();
     }

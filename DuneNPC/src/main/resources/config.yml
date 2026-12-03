@@ -1,6 +1,8 @@
 guild-npc:
   enabled: true
 smugglers:
+  fixed-contracts:
+    enabled: false
   enabled: true
   max-traders: 6
   spice-amount: 64
