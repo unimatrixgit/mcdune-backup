@@ -1,0 +1,20 @@
+name: DuneStaff
+main: com.dunerealms.staff.DuneStaff
+version: 1.0.0
+api-version: '1.21.8'
+commands:
+  fly:
+    description: Toggle your staff flight
+    usage: /fly
+    permission: dunestaff.fly
+  vanish:
+    description: Toggle your staff visibility
+    usage: /vanish
+    permission: dunestaff.vanish
+permissions:
+  dunestaff.fly:
+    default: op
+  dunestaff.vanish:
+    default: op
+  dunestaff.vanish.see:
+    default: op
