@@ -8,11 +8,13 @@ import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Citizens owns appearance/lifecycle; existing DuneNPC/JARVIS markers still own every action. */
 public final class CitizensBridge implements Listener {
     private static final NamespacedKey ORIGINAL = new NamespacedKey("dunerealms", "original_npc_uuid");
+    private static Plugin loadedCitizens;
     private final JavaPlugin plugin;
     private final Set<NamespacedKey> keys;
     private boolean warned;
@@ -23,13 +25,31 @@ public final class CitizensBridge implements Listener {
     }
 
     public static void start(JavaPlugin plugin, NamespacedKey... keys) {
+        start(plugin, () -> {}, keys);
+    }
+
+    public static void start(JavaPlugin plugin, Runnable onReady, NamespacedKey... keys) {
         var bridge = new CitizensBridge(plugin, Set.of(keys));
         Bukkit.getPluginManager().registerEvents(bridge, plugin);
-        Bukkit.getScheduler().runTask(plugin, bridge::scan);
         Bukkit.getScheduler().runTaskTimer(plugin, bridge::scan, 140L, 200L);
         var citizens = Bukkit.getPluginManager().getPlugin("Citizens");
-        if (citizens != null) try {
-            var event = Class.forName("net.citizensnpcs.api.event.NPCSpawnEvent", true, citizens.getClass().getClassLoader()).asSubclass(Event.class);
+        if (citizens == null) return;
+        Runnable activate = () -> {
+            bridge.scan();
+            onReady.run();
+        };
+        try {
+            var loader = citizens.getClass().getClassLoader();
+            if (loadedCitizens == citizens) {
+                Bukkit.getScheduler().runTask(plugin, activate);
+            } else {
+                var ready = Class.forName("net.citizensnpcs.api.event.CitizensEnableEvent", true, loader).asSubclass(Event.class);
+                Bukkit.getPluginManager().registerEvent(ready, bridge, EventPriority.MONITOR, (listener, value) -> {
+                    loadedCitizens = citizens;
+                    Bukkit.getScheduler().runTask(plugin, activate);
+                }, plugin);
+            }
+            var event = Class.forName("net.citizensnpcs.api.event.NPCSpawnEvent", true, loader).asSubclass(Event.class);
             Bukkit.getPluginManager().registerEvent(event, bridge, EventPriority.MONITOR, (listener, value) -> {
                 try { bridge.restore(value.getClass().getMethod("getNPC").invoke(value)); }
                 catch (ReflectiveOperationException failure) { plugin.getLogger().warning("Citizens marker restore pending: " + failure.getClass().getSimpleName()); }
@@ -50,6 +70,8 @@ public final class CitizensBridge implements Listener {
     }
 
     private static Object registry() throws ReflectiveOperationException {
+        if (loadedCitizens == null || loadedCitizens != Bukkit.getPluginManager().getPlugin("Citizens"))
+            throw new IllegalStateException("Citizens has not loaded its stored NPCs");
         Object registry = api("net.citizensnpcs.api.CitizensAPI").getMethod("getNPCRegistry").invoke(null);
         if (registry == null) throw new IllegalStateException("Citizens registry is not ready");
         return registry;

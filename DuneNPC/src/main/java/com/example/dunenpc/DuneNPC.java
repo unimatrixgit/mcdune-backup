@@ -51,14 +51,14 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         var registration = Bukkit.getServicesManager().getRegistration(Economy.class);
         if (registration == null) { getLogger().severe("Vault economy unavailable."); Bukkit.getPluginManager().disablePlugin(this); return; }
         guildKey = new NamespacedKey("dunerealms", "guild");
-        com.dunerealms.npc.CitizensBridge.start(this,guildKey,new NamespacedKey("dunecore","smuggler"));
+        com.dunerealms.npc.CitizensBridge.start(this, () -> Bukkit.getWorlds().forEach(this::ensureGuildNpc),
+            guildKey, new NamespacedKey("dunecore","smuggler"));
         smugglers = new Smugglers(this, registration.getProvider(), core.politics());
         cover = new SmugglerCover(this);
         cover.register();
         Objects.requireNonNull(getCommand("dunenpc")).setExecutor(this);
         Objects.requireNonNull(getCommand("dunenpc")).setTabCompleter(this);
         Bukkit.getPluginManager().registerEvents(this, this);
-        Bukkit.getScheduler().runTask(this, () -> Bukkit.getWorlds().forEach(this::ensureGuildNpc));
     }
     @Override public void onDisable() { if (smugglers != null) smugglers.shutdown(); if (cover != null) cover.shutdown(); }
     private void migrateData() throws IOException {

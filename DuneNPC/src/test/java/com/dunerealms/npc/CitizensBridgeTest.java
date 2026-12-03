@@ -15,6 +15,30 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class CitizensBridgeTest {
+    @Test void aPublishedButUnloadedRegistryCannotAcceptMutations() throws Exception {
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            var manager = mock(PluginManager.class);
+            var citizens = mock(JavaPlugin.class);
+            var replacement = mock(JavaPlugin.class);
+            bukkit.when(Bukkit::getPluginManager).thenReturn(manager);
+            when(manager.getPlugin("Citizens")).thenReturn(citizens);
+            when(citizens.isEnabled()).thenReturn(true);
+            CitizensAPI.registry = mock(NPCRegistry.class);
+            var loaded = CitizensBridge.class.getDeclaredField("loadedCitizens");
+            loaded.setAccessible(true);
+            try {
+                assertFalse(CitizensBridge.ready());
+                loaded.set(null, citizens);
+                assertTrue(CitizensBridge.ready());
+                when(manager.getPlugin("Citizens")).thenReturn(replacement);
+                assertFalse(CitizensBridge.ready());
+            } finally {
+                loaded.set(null, null);
+                CitizensAPI.registry = null;
+            }
+        }
+    }
+
     @Test void fixedQuestRoleMatchesMetadataEvenWithLegacySmugglerMarker() throws Exception {
         var marker = new NamespacedKey("dunerealms", "quest_character");
         String stored = "dunecore\\:smuggler=b:1\n" + "dunerealms\\:quest_character=s:esmar_tuek\n";
