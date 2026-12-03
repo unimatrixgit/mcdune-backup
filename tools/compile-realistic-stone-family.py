@@ -165,6 +165,9 @@ def compile_tiles(source, complete):
         if family in OPTIONAL and not complete and not path.is_file():
             continue
         base = seamless(source_tile(path, "RGB"))
+        if family == "cobblestone":
+            # Keep the approved cobble structure; the requested colour change is exactly 10%.
+            base = ImageEnhance.Brightness(base).enhance(0.90)
         bases[family] = (base, path)
         if family != "basalt":
             tiles[family] = (base, (path,))
