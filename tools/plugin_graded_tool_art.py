@@ -50,6 +50,6 @@ def assemble(variant, baseline, source, pins_file, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("variant", choices=BASE)
-    for argument in ("baseline", "source", "pins", "output"):
+    for argument in ("baseline", "source", "pins_file", "output"):
         parser.add_argument(argument, type=Path)
     print(json.dumps(assemble(**vars(parser.parse_args())), indent=2))
