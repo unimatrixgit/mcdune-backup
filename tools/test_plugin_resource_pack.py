@@ -124,7 +124,8 @@ class CompletePackTests(unittest.TestCase):
    import plugin_vanilla_art as art
    for key in art.PROTECTED:self.assertEqual(files[key],(pack.SOURCE/'overlay'/key).read_bytes())
    expected_custom={}
-   for directory in (pack.SOURCE/'legacy',pack.ROOT/'network/resource-pack/shared',pack.SOURCE/'overlay'):
+   item_overrides=pack.ROOT/'network/resource-pack/dune-items/custom'
+   for directory in (pack.SOURCE/'legacy',pack.ROOT/'network/resource-pack/shared',pack.SOURCE/'overlay',item_overrides):
     for path in directory.rglob('*'):
      if path.is_file() and path.relative_to(directory).as_posix().startswith('assets/dunerealms/'):
       expected_custom[path.relative_to(directory).as_posix()]=path.read_bytes()
