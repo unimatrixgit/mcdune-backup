@@ -1485,7 +1485,7 @@
     "spice_soul_campfire": {
       "itemClass": "resource",
       "quality": "uncommon",
-      "equipmentMark": 5,
+      "equipmentMark": 4,
       "material": "SOUL_CAMPFIRE",
       "policy": "s1-item-metadata-v1"
     },

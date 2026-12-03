@@ -43,8 +43,8 @@
     "id": "spice_soul_campfire",
     "name": "Spice-Infused Soul Campfire",
     "material": "SOUL_CAMPFIRE",
-    "baseMark": 4,
-    "mark": 5,
+    "baseMark": 3,
+    "mark": 4,
     "quality": "uncommon",
     "ingredients": "4 Iron Ingots · 4 raw Melange Spice · 1 Soul Campfire",
     "details": "Put the vanilla cooker in the centre, spice on the four sides, and iron in the corners. Cooks twice as fast."
