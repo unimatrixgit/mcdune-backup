@@ -1,0 +1,72 @@
+[
+  {
+    "id": "spice_furnace",
+    "name": "Spice-Infused Furnace",
+    "material": "FURNACE",
+    "baseMark": 1,
+    "mark": 2,
+    "quality": "common",
+    "ingredients": "4 Iron Ingots · 4 raw Melange Spice · 1 Furnace",
+    "details": "Put the vanilla cooker in the centre, spice on the four sides, and iron in the corners. Cooks twice as fast."
+  },
+  {
+    "id": "spice_smoker",
+    "name": "Spice-Infused Smoker",
+    "material": "SMOKER",
+    "baseMark": 2,
+    "mark": 3,
+    "quality": "uncommon",
+    "ingredients": "4 Iron Ingots · 4 raw Melange Spice · 1 Smoker",
+    "details": "Put the vanilla cooker in the centre, spice on the four sides, and iron in the corners. Cooks twice as fast."
+  },
+  {
+    "id": "spice_blast_furnace",
+    "name": "Spice-Infused Blast Furnace",
+    "material": "BLAST_FURNACE",
+    "baseMark": 2,
+    "mark": 3,
+    "quality": "uncommon",
+    "ingredients": "4 Iron Ingots · 4 raw Melange Spice · 1 Blast Furnace",
+    "details": "Put the vanilla cooker in the centre, spice on the four sides, and iron in the corners. Cooks twice as fast."
+  },
+  {
+    "id": "spice_campfire",
+    "name": "Spice-Infused Campfire",
+    "material": "CAMPFIRE",
+    "baseMark": 4,
+    "mark": 5,
+    "quality": "uncommon",
+    "ingredients": "4 Iron Ingots · 4 raw Melange Spice · 1 Campfire",
+    "details": "Put the vanilla cooker in the centre, spice on the four sides, and iron in the corners. Cooks twice as fast."
+  },
+  {
+    "id": "spice_soul_campfire",
+    "name": "Spice-Infused Soul Campfire",
+    "material": "SOUL_CAMPFIRE",
+    "baseMark": 3,
+    "mark": 4,
+    "quality": "uncommon",
+    "ingredients": "4 Iron Ingots · 4 raw Melange Spice · 1 Soul Campfire",
+    "details": "Put the vanilla cooker in the centre, spice on the four sides, and iron in the corners. Cooks twice as fast."
+  },
+  {
+    "id": "spice_coal",
+    "name": "Spice Coal",
+    "material": "COAL",
+    "baseMark": 3,
+    "mark": 4,
+    "quality": "uncommon",
+    "ingredients": "1 raw Melange Spice · 1 Coal or Charcoal",
+    "details": "Shapeless recipe. Fuels cookers and furnace minecarts."
+  },
+  {
+    "id": "spice_tender",
+    "name": "Spice Fuel Cart",
+    "material": "CHEST_MINECART",
+    "baseMark": 4,
+    "mark": 5,
+    "quality": "uncommon",
+    "ingredients": "1 Minecart · 1 Spice Coal",
+    "details": "Shapeless recipe. A fuel cart for Spice Coal."
+  }
+]

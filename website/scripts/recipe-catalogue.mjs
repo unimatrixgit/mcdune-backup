@@ -5,6 +5,7 @@ const smoker = new URL('../data/cookbook/survival-food-recipes.json', import.met
 
 const repairParts = new URL('../data/cookbook/starter-repair-parts.json', import.meta.url);
 const duneChest = new URL('../data/cookbook/dunechest-recipes.json', import.meta.url);
+const spiceCrafting = new URL('../data/cookbook/spice-crafting.json', import.meta.url);
 const itemGrades = new URL('../data/cookbook/item-grades.json', import.meta.url);
 const arrakisItems = new URL('../data/cookbook/items/', import.meta.url);
 const vanillaFoodSaturation = { beef: 1.8, enchanted_golden_apple: 9.6 };
@@ -135,6 +136,26 @@ export function recipeCatalogue() {
     recipes.push({id: 'dunechest_' + recipe.id, station: crafting, inputs: grid.filter(Boolean), grid,
       output: storage.items[recipe.id], amount: 1, shaped: true,
       notes: 'Available on all six servers, including Lobby.'});
+  }
+  for (const spec of JSON.parse(readFileSync(spiceCrafting, 'utf8'))) {
+    const output = {...entry(spec.id, spec.name, spec.material.toLowerCase(), true), summary: spec.details};
+    let inputs, grid, shaped;
+    if (spec.id === 'spice_coal') {
+      inputs = [spice, entry('coal', 'Coal or Charcoal', 'coal')];
+      shaped = false;
+    } else if (spec.id === 'spice_tender') {
+      inputs = [entry('minecart', 'Minecart', 'minecart'), entry('spice_coal', 'Spice Coal', 'coal', true)];
+      shaped = false;
+    } else {
+      const iron = entry('iron_ingot', 'Iron Ingot', 'iron_ingot');
+      const cooker = entry(output.material, output.material.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase()), output.material);
+      grid = [iron, spice, iron, spice, cooker, spice, iron, spice, iron];
+      inputs = grid.filter(Boolean);
+      shaped = true;
+    }
+    grid ??= Array.from({length: 9}, (_, index) => inputs[index] ?? null);
+    recipes.push({id: spec.id, station: crafting, inputs, grid, output, amount: 1, shaped,
+      notes: spec.details + (spec.id === 'spice_coal' ? ' Requires genuine raw Melange; ordinary orange dye will not work. One Spice Coal smelts 50 items.' : spec.id === 'spice_tender' ? ' Requires genuine Spice Coal; ordinary coal will not work.' : ' Requires genuine raw Melange and the matching vanilla cooker.')});
   }
   for (const recipe of recipes) {
     if (foodIds.has(recipe.output.id)) {

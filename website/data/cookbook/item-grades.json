@@ -217,6 +217,104 @@
       "quality": "rare",
       "equipmentMark": 8,
       "source": "material grade:SEA_LANTERN"
+    },
+    "spice_furnace": {
+      "material": "furnace",
+      "quality": "common",
+      "equipmentMark": 2,
+      "baseEquipmentMark": 1,
+      "source": "spiceCookersAndRails"
+    },
+    "spice_smoker": {
+      "material": "smoker",
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "baseEquipmentMark": 2,
+      "source": "spiceCookersAndRails"
+    },
+    "spice_blast_furnace": {
+      "material": "blast_furnace",
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "baseEquipmentMark": 2,
+      "source": "spiceCookersAndRails"
+    },
+    "spice_campfire": {
+      "material": "campfire",
+      "quality": "uncommon",
+      "equipmentMark": 5,
+      "baseEquipmentMark": 4,
+      "source": "spiceCookersAndRails"
+    },
+    "spice_soul_campfire": {
+      "material": "soul_campfire",
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "baseEquipmentMark": 3,
+      "source": "spiceCookersAndRails"
+    },
+    "spice_coal": {
+      "material": "coal",
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "baseEquipmentMark": 3,
+      "source": "spiceCookersAndRails"
+    },
+    "spice_tender": {
+      "material": "chest_minecart",
+      "quality": "uncommon",
+      "equipmentMark": 5,
+      "baseEquipmentMark": 4,
+      "source": "spiceCookersAndRails"
+    }
+  },
+  "additionalSources": {
+    "spiceCookersAndRails": {
+      "sourceRepository": "unimatrix/plugins",
+      "sourceCommit": "13a8f23247497ac5cd9d59b6869e19097ee307be",
+      "files": {
+        "network/content-assets/cookbook/spice-crafting.json": "9e5f7bf35f3886dd4e8a78d313075ce4ab8193d2e05546c4bc2028929c2e6c91",
+        "JarvisConnector/src/main/java/com/dunerealms/jarvis/SpiceFurnaces.java": "d30ea6b51e5f3b17db8f847d9325042ae2b495356ed4214ef4799891063c9fea",
+        "JarvisConnector/src/main/resources/item-templates.json": "0eeda8b713de1912cd1dbd2d1c5d93cda2ecdf69a45f5c54974269971a464b5d",
+        "vendor/minecart-trains/spice-coal.patch": "a71e6a7c0c1f565006e0a23d4e71365785aa3d52fd2ded00d83b827a1763775b"
+      },
+      "icons": {
+        "spice_furnace": {
+          "path": "icons/spice_furnace.png",
+          "sourcePath": "network/resource-pack/central/overlay/assets/dunerealms/textures/item/crafting/spice_furnace.png",
+          "sha256": "695e2828feecd30e5bfdd7b5910d548069f3686d4814a7ef619e83fbf21d43b0"
+        },
+        "spice_smoker": {
+          "path": "icons/spice_smoker.png",
+          "sourcePath": "network/resource-pack/central/overlay/assets/dunerealms/textures/item/crafting/spice_smoker.png",
+          "sha256": "cda6b0f98a364a7d601037858107fbd37d67cce35f9e41b6c0f16d88eed8e4c0"
+        },
+        "spice_blast_furnace": {
+          "path": "icons/spice_blast_furnace.png",
+          "sourcePath": "network/resource-pack/central/overlay/assets/dunerealms/textures/item/crafting/spice_blast_furnace.png",
+          "sha256": "007b5adba64020e4381b39e1c5251b7b0a8c6d4dabd18fb94a6947b15615634d"
+        },
+        "spice_campfire": {
+          "path": "icons/spice_campfire.png",
+          "sourcePath": "network/resource-pack/central/overlay/assets/dunerealms/textures/item/crafting/spice_campfire.png",
+          "sha256": "3c1cbe1b7714ff8d310c146fcf24deb6400e93fe4757d0d044eb6f034118641f"
+        },
+        "spice_soul_campfire": {
+          "path": "icons/spice_soul_campfire.png",
+          "sourcePath": "network/resource-pack/central/overlay/assets/dunerealms/textures/item/crafting/spice_soul_campfire.png",
+          "sha256": "9fdb25e9035314bd95326aec07dc044acba1de416e211ed837077930487035a5"
+        },
+        "spice_coal": {
+          "path": "icons/spice_coal.png",
+          "sourcePath": "network/resource-pack/central/overlay/assets/dunerealms/textures/item/crafting/spice_coal.png",
+          "sha256": "228ead2784f3b7b0179b2daf0329e69683805d96c7e50182e3d61fe36b323d70"
+        },
+        "spice_tender": {
+          "path": "icons/spice_tender.png",
+          "sourcePath": "network/resource-pack/central/overlay/assets/dunerealms/textures/item/crafting/spice_tender.png",
+          "sha256": "3c573a0831320ca23172f31dc4ee43656af4abab25dc50bf1e6915cf90423310"
+        }
+      }
     }
   }
 }
