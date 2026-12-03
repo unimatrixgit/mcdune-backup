@@ -79,6 +79,7 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         world.getChunkAt(spawn).load();
         for (Entity entity : world.getEntitiesByClass(LivingEntity.class))
             if (entity.getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) return;
+        if (com.dunerealms.npc.CitizensBridge.countContacts(this, world, guildKey) > 0) return;
         int x = spawn.getBlockX() + 2, z = spawn.getBlockZ();
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
             int bx = x + dx, bz = z + dz;
@@ -93,12 +94,8 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         }
     }
     private void spawnNavigator(Location location) {
-        location.getWorld().spawn(location, Villager.class, villager -> {
-            villager.setCustomName(ChatColor.LIGHT_PURPLE + "Vaerkring Navigator");
-            villager.setCustomNameVisible(true); villager.setProfession(Villager.Profession.CLERIC);
-            villager.setAI(false); villager.setInvulnerable(true); villager.setSilent(true); villager.setPersistent(true);
-            villager.getPersistentDataContainer().set(guildKey, PersistentDataType.BYTE, (byte) 1);
-        });
+        if (!com.dunerealms.npc.CitizensBridge.ready()) { getLogger().warning("Citizens is not ready; Vaerkring Navigator not placed."); return; }
+        com.dunerealms.npc.CitizensBridge.spawnContact(this, location, ChatColor.LIGHT_PURPLE + "Vaerkring Navigator", guildKey, null, true);
     }
     @EventHandler public void navigator(PlayerInteractEntityEvent event) {
         if (!event.getRightClicked().getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) return;
@@ -125,7 +122,7 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
     private void status(Player player) {
         int guild = 0, traders = 0;
         for (World world : Bukkit.getWorlds()) {
-            for (Villager villager : world.getEntitiesByClass(Villager.class))
+            for (LivingEntity villager : world.getEntitiesByClass(LivingEntity.class))
                 if (villager.getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) guild++;
             for (WanderingTrader trader : world.getEntitiesByClass(WanderingTrader.class))
                 if (trader.getPersistentDataContainer().has(new NamespacedKey("dunecore", "smuggler"), PersistentDataType.BYTE)) traders++;

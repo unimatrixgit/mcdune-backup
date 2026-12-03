@@ -136,16 +136,26 @@ public final class CitizensBridge implements Listener {
     }
 
     public static LivingEntity spawnContact(JavaPlugin plugin, Location location, String name, NamespacedKey marker) {
+        return spawnContact(plugin, location, name, marker, null, false);
+    }
+
+    /**
+     * Create a Citizens player NPC. A non-null {@code value} stores the marker as a string and makes the NPC id stable per
+     * (plugin, world, marker, value). {@code genericSkin} stops Citizens looking up a real player whose name matches the NPC.
+     */
+    public static LivingEntity spawnContact(JavaPlugin plugin, Location location, String name, NamespacedKey marker, String value, boolean genericSkin) {
         Object npc = null;
         try {
             Object registry = registry();
             npc = api("net.citizensnpcs.api.npc.NPCRegistry").getMethod("createNPC", EntityType.class, String.class).invoke(registry, EntityType.PLAYER, name);
             UUID original = UUID.randomUUID();
-            write(npc, "dr-id", plugin.getName() + ":" + location.getWorld().getUID() + ":" + marker + ":" + original);
+            boolean flag = "1".equals(value); // "1" = one byte-marked contact per world, matching the id used when legacy entities are converted
+            write(npc, "dr-id", plugin.getName() + ":" + location.getWorld().getUID() + ":" + marker + ":" + (value == null ? original : value));
             write(npc, "dr-owner", plugin.getName()); write(npc, "dr-original", original.toString());
-            Properties markers = new Properties(); markers.setProperty(marker.toString(), "b:1");
+            Properties markers = new Properties(); markers.setProperty(marker.toString(), value == null || flag ? "b:1" : "s:" + value);
             StringWriter text = new StringWriter(); markers.store(text, null); write(npc, "dr-markers", text.toString());
             npcCall(npc, "setProtected", new Class<?>[]{boolean.class}, true);
+            if (genericSkin) noDefaultSkin(npc);
             if (!(boolean) npcCall(npc, "spawn", new Class<?>[]{Location.class}, location)) throw new IllegalStateException("Citizens spawn blocked");
             new CitizensBridge(plugin, Set.of(marker)).restore(npc);
             LivingEntity result = (LivingEntity) npcCall(npc, "getEntity", new Class<?>[0]);
@@ -156,6 +166,28 @@ public final class CitizensBridge implements Listener {
             plugin.getLogger().warning("Citizens contact could not spawn; no vanilla trader created: " + failure.getMessage());
             return null;
         }
+    }
+
+    private static void noDefaultSkin(Object npc) {
+        try {
+            Class<?> type = api("net.citizensnpcs.trait.SkinTrait");
+            Object trait = npcCall(npc, "getOrAddTrait", new Class<?>[]{Class.class}, type);
+            type.getMethod("setFetchDefaultSkin", boolean.class).invoke(trait, false);
+        } catch (ReflectiveOperationException | IllegalStateException unavailable) { /* Citizens default appearance. */ }
+    }
+
+    /** True when Citizens holds a (possibly unloaded) contact with this stable id; false when unknown or Citizens is not ready. */
+    public static boolean exists(JavaPlugin plugin, org.bukkit.World world, NamespacedKey marker, String value) {
+        String id = plugin.getName() + ":" + world.getUID() + ":" + marker + ":" + value;
+        try {
+            for (Object npc : (Iterable<?>) registry()) if (id.equals(read(npc, "dr-id"))) return true;
+        } catch (ReflectiveOperationException | IllegalStateException unavailable) { /* treated as absent */ }
+        return false;
+    }
+
+    /** True when Citizens is enabled and its registry is ready. */
+    public static boolean ready() {
+        try { registry(); return true; } catch (ReflectiveOperationException | IllegalStateException unavailable) { return false; }
     }
 
     public static void walk(Entity entity, Location target) {
@@ -215,6 +247,7 @@ public final class CitizensBridge implements Listener {
             String name = legacy.getCustomName() == null ? "DuneRealms contact" : ChatColor.stripColor(legacy.getCustomName());
             npc = api("net.citizensnpcs.api.npc.NPCRegistry").getMethod("createNPC", EntityType.class, String.class).invoke(registry, EntityType.PLAYER, name);
             write(npc, "dr-id", stable); write(npc, "dr-owner", plugin.getName()); write(npc, "dr-original", identity(legacy).toString());
+            if (!marker.toString().equals("dunecore:smuggler")) noDefaultSkin(npc);
             Properties markers = new Properties();
             for (NamespacedKey key : legacy.getPersistentDataContainer().getKeys()) {
                 String text = legacy.getPersistentDataContainer().has(key, PersistentDataType.STRING) ? legacy.getPersistentDataContainer().get(key, PersistentDataType.STRING) : null;
