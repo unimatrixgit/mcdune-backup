@@ -1,0 +1,14 @@
+guild-npc:
+  enabled: true
+smugglers:
+  enabled: true
+  max-traders: 6
+  spice-amount: 64
+  water-amount: 4
+  beacon: true            # tall particle column over every smuggler
+  guarantee-radius: 96    # a smuggler is kept within this many blocks of each player on Arrakis
+
+# Spy Module (thrown egg that copies another player's kit, cosmetic only)
+spy:
+  duration-seconds: 180   # base cover time; +10 s per completed smuggling run, up to +120 s
+  view-distance: 80       # players within this many blocks see the copied kit
