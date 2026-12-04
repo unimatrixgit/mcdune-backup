@@ -195,13 +195,17 @@ final class ItemMetadataOverlay implements Listener {
  }
  @EventHandler(priority=EventPriority.MONITOR)
  public void serverLoaded(org.bukkit.event.server.ServerLoadEvent event){
+  registerCrafter();
+  craftingRecipes();cookingRecipes();for(Player p:Bukkit.getOnlinePlayers())later(p);
+ }
+
+ private void registerCrafter(){
   if(!crafterRegistered){
    // Recipe-specific listeners may replace the result. Register after plugin enable.
    Bukkit.getPluginManager().registerEvent(CrafterCraftEvent.class,this,EventPriority.HIGHEST,
        (listener,craft)->automatedCraft((CrafterCraftEvent)craft),plugin,true);
    crafterRegistered=true;
   }
-  craftingRecipes();cookingRecipes();for(Player p:Bukkit.getOnlinePlayers())later(p);
  }
  @EventHandler(priority=EventPriority.MONITOR) public void join(PlayerJoinEvent e){later(e.getPlayer());}
  @EventHandler(priority=EventPriority.MONITOR) public void open(InventoryOpenEvent e){if(e.getPlayer() instanceof Player p)later(p);}

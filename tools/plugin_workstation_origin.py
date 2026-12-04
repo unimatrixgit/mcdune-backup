@@ -1,6 +1,9 @@
 """Build and apply the scoped workstation provenance class overlay."""
 
 import argparse
+import os
+import subprocess
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 from plugin_wild_update import digest, read_archive, write_archive
@@ -22,7 +25,23 @@ def assemble(baseline, baseline_sha, patch, patch_sha, output):
     overlay = read_archive(patch_bytes)
     if set(overlay) != {ENTRY} or ENTRY not in retained or retained[ENTRY] == overlay[ENTRY]:
         raise ValueError("Expected one replacement class in an existing JarvisConnector JAR")
-    output.write_bytes(write_archive(retained | overlay))
+    java_home = os.environ.get("JAVA_HOME")
+    executable = "java.exe" if os.name == "nt" else "java"
+    java = str(Path(java_home) / "bin" / executable) if java_home else executable
+    with TemporaryDirectory() as temporary:
+        current, donor, merged = (Path(temporary) / name for name in ("current.class", "donor.class", "merged.class"))
+        current.write_bytes(retained[ENTRY])
+        donor.write_bytes(overlay[ENTRY])
+        subprocess.run([
+            java,
+            "--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+            "--add-exports=java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED",
+            str(Path(__file__).with_name("WorkstationOriginMerge.java")),
+            str(current), str(donor), str(merged),
+        ], check=True)
+        retained[ENTRY] = merged.read_bytes()
+    with output.open("xb") as candidate:
+        candidate.write(write_archive(retained))
 
 
 if __name__ == "__main__":
