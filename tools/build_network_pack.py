@@ -5,9 +5,9 @@ from pathlib import Path
 
 from plugin_wild_update import digest, read_archive, write_archive
 
-ARRAKIS_SHA = "901c91854aacae5953cf7fec7d25b00b1aac7aef009d5f2ad998d986405acf44"
-FLEET_SHA = "f60cfc1e09b5d411af43383e5efac49c0f1a161a3d02d9e127696aefb198ce62"
-SUPPLEMENT_SHA = "5c31bc23a2d6e67207011dbbe44921c8c7c42848af099fbb93cabe09ee0ca3bb"
+ARRAKIS_SHA = "7a6013ddf7954377529e16292e3ec3857ffb58ee24167c455695da5129b1859b"
+FLEET_SHA = "2479515fed5ff0255416f99601cbbaf38298bedda16499fc16628514b43baf71"
+SUPPLEMENT_SHA = "808b31785a7a94f24dbbbad581d9a2215bc6c1607cf97f1cd3438138a2f2a36c"
 JERBOA = {"jerboa.json", "jerboa_curled.json", "jerboa_walk_left.json", "jerboa_walk_right.json", "jerboa.png"}
 
 
