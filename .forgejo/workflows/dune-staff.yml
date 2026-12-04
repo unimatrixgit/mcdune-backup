@@ -2,7 +2,7 @@ name: DuneStaff Build
 on:
   workflow_dispatch:
   push:
-    branches: ['feat/staff-tools-*']
+    branches: ['feat/staff-tools-*', 'feat/tweaks-ladders-staff-*']
 
 jobs:
   dune-staff:
@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Build standalone staff plugin
+      - name: Build staff plugin and run its tests
         shell: bash
         run: |
           set -euo pipefail
