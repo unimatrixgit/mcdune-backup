@@ -104,7 +104,7 @@ final class MCGUIMenus implements AutoCloseable, Listener {
    Object vendorPack=verifiedPackAccess.invoke(framework);
    if(vendorPack==null)return;
    if(!loaded){verifiedPackForget.invoke(vendorPack,id);return;}
-   if(!Boolean.TRUE.equals(hasPack.invoke(framework,player)))verifiedPackLoad.invoke(vendorPack,id);
+   if(!readiness.loaded(id)||!Boolean.TRUE.equals(hasPack.invoke(framework,player)))verifiedPackLoad.invoke(vendorPack,id);
    if(Boolean.TRUE.equals(hasPack.invoke(framework,player)))readiness.proxyVerified(id);
   }catch(ReflectiveOperationException failure){readiness.forget(id);}
  }
