@@ -23,6 +23,7 @@ final class MenuPackReadiness {
   if(status==Status.SUCCESSFULLY_LOADED)return ready.add(player);
   ready.remove(player);return false;
  }
+ void proxyVerified(UUID player){ready.add(player);}
  boolean loaded(UUID player){return ready.contains(player);}
  void forget(UUID player){ready.remove(player);observed.remove(player);}
 }

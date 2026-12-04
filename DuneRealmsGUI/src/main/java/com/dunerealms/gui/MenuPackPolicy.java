@@ -8,12 +8,13 @@ final class MenuPackPolicy {
   return url.equals("https://www.dunerealms.com/downloads/DuneRealms-Menu-"+source+".zip")?new Pin(url,sha1,sha256,source,false):null;
  }
  static Pin select(String url,String sha1,String sha256,String source,String delivery,String packId){
-  if(!"server".equals(delivery))return select(url,sha1,sha256,source);
+  if(!"server".equals(delivery)&&!"proxy".equals(delivery))return select(url,sha1,sha256,source);
   if(url==null||sha1==null||sha256==null||source==null||!source.matches("[a-f0-9]{40}")||!sha1.matches("[a-f0-9]{40}")||!sha256.matches("[a-f0-9]{64}")||!UNIFIED_ID.equals(packId))return null;
   String downloads="https://www.dunerealms.com/downloads/";
   String wild=downloads+"DuneRealms-Wild-"+source;
   boolean published=url.equals(downloads+"DuneRealms-Resources-"+source+".zip")
           ||url.equals(wild+"-arrakis.zip")||url.equals(wild+"-fleet.zip");
+  if("proxy".equals(delivery))published=url.equals(downloads+"DuneRealms-Network-"+source+".zip");
   return published?new Pin(url,sha1,sha256,source,true):null;
  }
  static boolean serverMatches(java.util.Properties properties,Pin pin){

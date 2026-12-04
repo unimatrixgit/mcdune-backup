@@ -14,7 +14,7 @@ tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
 tasks.test { useJUnitPlatform() }
 tasks.jar { archiveFileName.set("DunerealmsGUI.jar") }
 
-sourceSets.main { java.srcDir("../citizens-common/src/main/java") }
+sourceSets.main { java.srcDirs("../citizens-common/src/main/java", "../pack-session-common/src/main/java") }
 tasks.processResources {
     from(rootProject.file("../network/content-assets/cookbook/spice-crafting.json"))
 }
