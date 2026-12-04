@@ -1,0 +1,41 @@
+name: Workstation Origin Overlay
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/workstation-origin-*']
+
+jobs:
+  workstation-origin:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test and build the single-class overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          mkdir workstation-origin
+          python3 tools/plugin_workstation_origin.py extract JarvisConnector/build/libs/jarvistranslator.jar workstation-origin/workstation-origin.overlay.zip
+          cp tools/{plugin_workstation_origin,plugin_wild_update}.py workstation-origin/
+          printf '%s\n' "$GITHUB_SHA" > workstation-origin/SOURCE_COMMIT
+          (cd workstation-origin && sha256sum -- *.zip *.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Workstation-Origin
+          path: workstation-origin
+          if-no-files-found: error

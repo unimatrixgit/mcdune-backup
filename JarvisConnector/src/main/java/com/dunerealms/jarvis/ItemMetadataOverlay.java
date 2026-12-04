@@ -9,6 +9,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
+import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
@@ -27,6 +28,7 @@ final class ItemMetadataOverlay implements Listener {
  private final Map<Material,ItemMetadataPolicy.Grade> nativeGrades=new EnumMap<>(Material.class);
  private final Map<Material,ItemMetadataPolicy.Grade> craftingGrades=new EnumMap<>(Material.class);
  private final Set<UUID> pending=new HashSet<>();
+ private boolean crafterRegistered;
  ItemMetadataOverlay(Plugin plugin)throws IOException {
   this.plugin=plugin;planetItemArtwork=plugin.getConfig().getBoolean("central-pack.item-artwork",false);policy=new ItemMetadataPolicy(plugin.getResource("item-templates.json"));
   Bukkit.getPluginManager().registerEvents(this,plugin);
@@ -191,7 +193,16 @@ final class ItemMetadataOverlay implements Listener {
   var resolved=CraftingGrades.resolve(baseline,fixed,recipes);craftingGrades.clear();
   resolved.forEach((name,mark)->{if(!fixed.containsKey(name))craftingGrades.put(Material.valueOf(name),new ItemMetadataPolicy.Grade(CraftingGrades.quality(mark),String.valueOf(mark),"resource"));});
  }
- @EventHandler(priority=EventPriority.MONITOR) public void serverLoaded(org.bukkit.event.server.ServerLoadEvent e){craftingRecipes();cookingRecipes();for(Player p:Bukkit.getOnlinePlayers())later(p);}
+ @EventHandler(priority=EventPriority.MONITOR)
+ public void serverLoaded(org.bukkit.event.server.ServerLoadEvent event){
+  if(!crafterRegistered){
+   // Recipe-specific listeners may replace the result. Register after plugin enable.
+   Bukkit.getPluginManager().registerEvent(CrafterCraftEvent.class,this,EventPriority.HIGHEST,
+       (listener,craft)->automatedCraft((CrafterCraftEvent)craft),plugin,true);
+   crafterRegistered=true;
+  }
+  craftingRecipes();cookingRecipes();for(Player p:Bukkit.getOnlinePlayers())later(p);
+ }
  @EventHandler(priority=EventPriority.MONITOR) public void join(PlayerJoinEvent e){later(e.getPlayer());}
  @EventHandler(priority=EventPriority.MONITOR) public void open(InventoryOpenEvent e){if(e.getPlayer() instanceof Player p)later(p);}
  @EventHandler(priority=EventPriority.MONITOR) public void close(InventoryCloseEvent e){if(e.getPlayer() instanceof Player p)later(p);}
@@ -206,9 +217,28 @@ final class ItemMetadataOverlay implements Listener {
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void moved(InventoryMoveItemEvent e){Bukkit.getScheduler().runTask(plugin,()->{inventory(e.getSource());inventory(e.getDestination());});}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void smelt(FurnaceSmeltEvent e){var result=e.getResult().clone();ItemOrigin.created(result);stamp(result);e.setResult(result);}
  @EventHandler(priority=EventPriority.HIGHEST) public void craft(PrepareItemCraftEvent e){var result=e.getInventory().getResult();if(result!=null){result=result.clone();ItemOrigin.created(result);stamp(result);e.getInventory().setResult(result);}}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void stonecut(io.papermc.paper.event.player.PlayerStonecutterRecipeSelectEvent e){
-  var source=e.getStonecuttingRecipe();var result=source.getResult().clone();ItemOrigin.created(result);stamp(result);
-  var recipe=new StonecuttingRecipe(source.getKey(),result,source.getInputChoice());recipe.setGroup(source.getGroup());e.setStonecuttingRecipe(recipe);
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+ public void stonecut(InventoryClickEvent event){
+  if(!(event.getView().getTopInventory() instanceof StonecutterInventory stonecutter)
+     ||event.getClickedInventory()!=stonecutter||event.getSlotType()!=InventoryType.SlotType.RESULT
+     ||event.getAction()==InventoryAction.NOTHING)return;
+  var location=stonecutter.getLocation();
+  var world=location==null?event.getWhoClicked().getWorld():location.getWorld();
+  var result=createdOutput(event.getCurrentItem(),world);
+  if(result!=null)event.setCurrentItem(result);
+ }
+
+ private void automatedCraft(CrafterCraftEvent event){
+  var result=createdOutput(event.getResult(),event.getBlock().getWorld());
+  if(result!=null)event.setResult(result);
+ }
+
+ private ItemStack createdOutput(ItemStack original,World world){
+  if(original==null||original.isEmpty()||world==null)return null;
+  var result=original.clone();
+  ItemOrigin.created(result,world.getName());
+  stamp(result);
+  return result;
  }
  @EventHandler(priority=EventPriority.HIGHEST) public void died(EntityDeathEvent e){
   var equipment=e.getEntity().getEquipment();var carried=new ArrayList<ItemStack>();
