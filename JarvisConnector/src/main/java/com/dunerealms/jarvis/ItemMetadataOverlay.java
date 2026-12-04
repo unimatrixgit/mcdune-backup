@@ -205,6 +205,7 @@ final class ItemMetadataOverlay implements Listener {
    Bukkit.getPluginManager().registerEvent(CrafterCraftEvent.class,this,EventPriority.HIGHEST,
        (listener,craft)->automatedCraft((CrafterCraftEvent)craft),plugin,true);
    crafterRegistered=true;
+   startWorkstationOrigins();
   }
  }
  @EventHandler(priority=EventPriority.MONITOR) public void join(PlayerJoinEvent e){later(e.getPlayer());}
@@ -219,17 +220,10 @@ final class ItemMetadataOverlay implements Listener {
  }
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void pickup(EntityPickupItemEvent e){if(e.getEntity() instanceof Player p)later(p);}
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void moved(InventoryMoveItemEvent e){Bukkit.getScheduler().runTask(plugin,()->{inventory(e.getSource());inventory(e.getDestination());});}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void smelt(FurnaceSmeltEvent e){var result=e.getResult().clone();ItemOrigin.created(result);stamp(result);e.setResult(result);}
- @EventHandler(priority=EventPriority.HIGHEST) public void craft(PrepareItemCraftEvent e){var result=e.getInventory().getResult();if(result!=null){result=result.clone();ItemOrigin.created(result);stamp(result);e.getInventory().setResult(result);}}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
- public void stonecut(InventoryClickEvent event){
-  if(!(event.getView().getTopInventory() instanceof StonecutterInventory stonecutter)
-     ||event.getClickedInventory()!=stonecutter||event.getSlotType()!=InventoryType.SlotType.RESULT
-     ||event.getAction()==InventoryAction.NOTHING)return;
-  var location=stonecutter.getLocation();
-  var world=location==null?event.getWhoClicked().getWorld():location.getWorld();
-  var result=createdOutput(event.getCurrentItem(),world);
-  if(result!=null)event.setCurrentItem(result);
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void smelt(FurnaceSmeltEvent e){var result=e.getResult().clone();WorkstationOrigins.originAt(result,e);stamp(result);e.setResult(result);}
+ @EventHandler(priority=EventPriority.HIGHEST) public void craft(PrepareItemCraftEvent e){var result=e.getInventory().getResult();if(result!=null){result=result.clone();WorkstationOrigins.originAt(result,e);stamp(result);e.getInventory().setResult(result);}}
+ private void startWorkstationOrigins(){
+  new WorkstationOrigins(plugin,this::createdOutput);
  }
 
  private void automatedCraft(CrafterCraftEvent event){
@@ -256,7 +250,7 @@ final class ItemMetadataOverlay implements Listener {
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void fish(org.bukkit.event.player.PlayerFishEvent e){if(e.getState()==org.bukkit.event.player.PlayerFishEvent.State.CAUGHT_FISH&&e.getCaught() instanceof Item caught){var item=caught.getItemStack();ItemOrigin.created(item);stamp(item);caught.setItemStack(item);}}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void mined(org.bukkit.event.block.BlockDropItemEvent e){if(e.getBlockState() instanceof org.bukkit.block.Container)return;for(var entity:e.getItems()){var item=entity.getItemStack();ItemOrigin.created(item);stamp(item);entity.setItemStack(item);}}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void loot(org.bukkit.event.world.LootGenerateEvent e){for(var item:e.getLoot()){ItemOrigin.created(item);stamp(item);}}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void campfire(org.bukkit.event.block.BlockCookEvent e){var item=e.getResult().clone();ItemOrigin.created(item);stamp(item);e.setResult(item);}
- @EventHandler(priority=EventPriority.HIGHEST) public void smith(org.bukkit.event.inventory.PrepareSmithingEvent e){var item=e.getResult();if(item!=null){item=item.clone();ItemOrigin.created(item);stamp(item);e.setResult(item);}}
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void campfire(org.bukkit.event.block.BlockCookEvent e){var item=e.getResult().clone();WorkstationOrigins.originAt(item,e);stamp(item);e.setResult(item);}
+ @EventHandler(priority=EventPriority.HIGHEST) public void smith(org.bukkit.event.inventory.PrepareSmithingEvent e){var item=e.getResult();if(item!=null){item=item.clone();WorkstationOrigins.originAt(item,e);stamp(item);e.setResult(item);}}
  @EventHandler(priority=EventPriority.MONITOR) public void creative(InventoryCreativeEvent e){if(e.getWhoClicked() instanceof Player p)later(p);}
 }
