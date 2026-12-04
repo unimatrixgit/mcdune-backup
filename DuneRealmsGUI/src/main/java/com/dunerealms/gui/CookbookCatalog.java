@@ -7,13 +7,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.java.JavaPlugin;
 
 final class CookbookCatalog {
     private static final List<String> ROMAN = List.of("0", "I", "II", "III", "IV", "V");
 
     record Recipe(String id, String name, Material material, int mark, String quality, String ingredients, String details) {
-        String grade() { return quality + " · MK " + ROMAN.get(mark); }
+        NamespacedKey key() {
+            if (id.equals("spice_tender")) return new NamespacedKey("minecarttrains", "fuel_cart");
+            if (id.equals("spice_coal")) return new NamespacedKey("dunerealms", id);
+            return new NamespacedKey("dunerealms", "spice_cooker_" + material.name().toLowerCase(Locale.ROOT));
+        }
+        String grade() { return quality + " Â· MK " + ROMAN.get(mark); }
     }
 
     private CookbookCatalog() {}

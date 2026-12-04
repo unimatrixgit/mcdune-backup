@@ -99,7 +99,10 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
     @EventHandler public void navigator(PlayerInteractEntityEvent event) {
         if (!event.getRightClicked().getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
-        if (event.getHand() == EquipmentSlot.HAND) Bukkit.dispatchCommand(event.getPlayer(), "duneess travel");
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        if (!event.getPlayer().performCommand("dunerealmsgui:guildtravel")) {
+            event.getPlayer().sendMessage("The Spacing Guild menu is unavailable.");
+        }
     }
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) { sender.sendMessage("Run this command in-game."); return true; }

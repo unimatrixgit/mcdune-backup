@@ -175,7 +175,11 @@ public final class DuneLobby extends JavaPlugin implements Listener, CommandExec
         String role=e.getRightClicked().getPersistentDataContainer().get(roleKey,PersistentDataType.STRING);
         if(role==null) return; e.setCancelled(true); if(e.getHand()!=EquipmentSlot.HAND) return;
         switch(role) {
-            case "liaison" -> { if(Bukkit.getPluginCommand("duneess")!=null) e.getPlayer().performCommand("duneess travel"); else departure(e.getPlayer(),"arrakis"); }
+            case "liaison" -> {
+                if (!e.getPlayer().performCommand("dunerealmsgui:guildtravel")) {
+                    e.getPlayer().sendMessage("The Spacing Guild menu is unavailable.");
+                }
+            }
             case "exchange" -> { if(Bukkit.getPluginCommand("dune")!=null) e.getPlayer().performCommand("dune exchange"); else e.getPlayer().sendMessage(ChatColor.GOLD+"Koopkring market integration requires DuneCore on this backend."); }
             case "water","spice" -> trade(e.getPlayer(),role);
         }
