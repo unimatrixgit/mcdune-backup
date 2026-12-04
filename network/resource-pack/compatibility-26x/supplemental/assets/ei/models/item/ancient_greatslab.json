@@ -1,6 +1,6 @@
 {
   "textures": {
-    "1": "ei:item/full_image/T_ancient_greatslab",
+    "1": "ei:item/ancient_greatslab",
     "particle": "#1"
   },
   "elements": [
