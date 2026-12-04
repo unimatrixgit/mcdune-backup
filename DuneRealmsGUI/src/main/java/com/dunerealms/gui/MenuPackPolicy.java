@@ -18,6 +18,10 @@ final class MenuPackPolicy {
   return published?new Pin(url,sha1,sha256,source,true):null;
  }
  static boolean serverMatches(java.util.Properties properties,Pin pin){
+  if(pin.url().startsWith("https://www.dunerealms.com/downloads/DuneRealms-Network-")){
+   return pin.serverOwned()&&properties.getProperty("resource-pack","").isBlank()
+       &&!Boolean.parseBoolean(properties.getProperty("require-resource-pack","false"));
+  }
   return pin.serverOwned()&&pin.url().equals(properties.getProperty("resource-pack"))&&pin.sha1().equals(properties.getProperty("resource-pack-sha1"))&&UNIFIED_ID.equals(properties.getProperty("resource-pack-id"))&&"true".equals(properties.getProperty("require-resource-pack"));
  }
 }

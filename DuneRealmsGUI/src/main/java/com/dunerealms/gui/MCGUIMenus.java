@@ -46,20 +46,8 @@ final class MCGUIMenus implements AutoCloseable, Listener {
    pageOf=page.getMethod("of",String.class,Path.class,load);none=state.getField("NONE").get(null);render=renderer.getMethod("render",page,int.class,int.class,double.class,double.class,state);
    for(Method m:renderer.getMethods())if(m.getName().equals("state")&&m.getParameterCount()==2)hoverState=m;
    Class<?> canvas=Class.forName("ai.resourcepack.ui.framework.api.Canvas",true,cl);draw=canvas.getMethod("draw",java.awt.image.BufferedImage.class,int.class,int.class);
-   boolean proxyDelivery="proxy".equals(settings.getString("delivery"));
-   serverOwnedPack=pin.serverOwned()&&!proxyDelivery;
-   if(proxyDelivery){
-    if(!engine.getPluginMeta().getVersion().equals("0.8.6"))throw new IllegalStateException("Unsupported MCGUI pack integration");
-    verifiedPackAccess=framework.getClass().getDeclaredMethod("pack");
-    if(!verifiedPackAccess.trySetAccessible())throw new IllegalStateException("Cannot access external pack state");
-    var vendorPack=verifiedPackAccess.getReturnType();
-    verifiedPackLoad=vendorPack.getMethod("markLoaded",UUID.class);
-    verifiedPackForget=vendorPack.getMethod("forget",UUID.class);
-    var properties=new java.util.Properties();
-    try(var input=Files.newInputStream(Path.of("server.properties"))){properties.load(input);}
-    if(!properties.getProperty("resource-pack","").isBlank()||Boolean.parseBoolean(properties.getProperty("require-resource-pack","false")))throw new IllegalStateException("Proxy delivery requires backend pack delivery to be disabled");
-    packId=UUID.fromString(MenuPackPolicy.UNIFIED_ID);
-   }else if(serverOwnedPack){
+   serverOwnedPack=pin.serverOwned();
+   if(serverOwnedPack){
     var properties=new java.util.Properties();try(var input=Files.newInputStream(Path.of("server.properties"))){properties.load(input);}
     if(!MenuPackPolicy.serverMatches(properties,pin))throw new IllegalStateException("Server resource-pack pin differs from unified menu configuration");
     packId=UUID.fromString(MenuPackPolicy.UNIFIED_ID);
@@ -67,7 +55,7 @@ final class MCGUIMenus implements AutoCloseable, Listener {
    if(!engine.getConfig().getString("resource-pack.mode","").equals("external")||!engine.getConfig().getString("resource-pack.public-url","").isBlank()||engine.getConfig().getBoolean("telemetry",true))throw new IllegalStateException("MCGUI must use external merged mode with telemetry disabled");
    readiness=new MenuPackReadiness(packId,serverOwnedPack);
    packUrl=pin.url();packHash=HexFormat.of().parseHex(pin.sha1());
-   if(proxyDelivery)proxyPack=new ProxyMenuPack(plugin,packId,packHash,this::proxyPackProof);
+   connectProxyPack();
    active=this;Bukkit.getPluginManager().registerEvents(this,plugin);Bukkit.getScheduler().runTaskLater(plugin,()->Bukkit.getOnlinePlayers().forEach(p->{configurationJoined(p);offerGameplay(p);}),60L);plugin.getLogger().info("MC GUI presentation connected for all DuneRealms menus; Jarvis callbacks retained.");
   }catch(Exception failure){framework=null;plugin.getLogger().warning("MC GUI adapter unavailable: "+failure.getClass().getSimpleName());}
  }
@@ -88,12 +76,22 @@ final class MCGUIMenus implements AutoCloseable, Listener {
  static boolean assetsLoaded(Player player){if(active==null||active.framework==null)return false;try{return active.readiness.loaded(player.getUniqueId())&&Boolean.TRUE.equals(active.hasPack.invoke(active.framework,player));}catch(Exception failure){return false;}}
  static void forget(UUID player){if(active!=null){active.closeHints.remove(player);if(active.readiness!=null)active.readiness.forget(player);active.gameplayOffered.remove(player);}}
  static void offerPack(Player p){if(active!=null&&!BedrockForms.isBedrock(p))active.sendPack(p);}
- private void sendPack(Player p){if(proxyPack==null&&!serverOwnedPack&&p.isOnline()&&!readiness.loaded(p.getUniqueId())&&gameplayOffered.add(p.getUniqueId()))p.addResourcePack(packId,packUrl,packHash,"DuneRealms interactive menus",true);}
+ private void sendPack(Player p){if(!serverOwnedPack&&p.isOnline()&&!readiness.loaded(p.getUniqueId())&&gameplayOffered.add(p.getUniqueId()))p.addResourcePack(packId,packUrl,packHash,"DuneRealms interactive menus",true);}
  private void offerGameplay(Player p){if(p.isOnline()&&!BedrockForms.isBedrock(p))sendPack(p);}
  @EventHandler public void playerJoined(PlayerJoinEvent e){configurationJoined(e.getPlayer());Bukkit.getScheduler().runTaskLater(plugin,()->offerGameplay(e.getPlayer()),60L);}
- private void configurationJoined(Player p){if(serverOwnedPack&&readiness.configurationJoined(p.getUniqueId(),p.getResourcePackStatus()))loadedLog(p);}
+ private void configurationJoined(Player p){if(proxyPack!=null)return;if(serverOwnedPack&&readiness.configurationJoined(p.getUniqueId(),p.getResourcePackStatus()))loadedLog(p);}
  private void loadedLog(Player p){if(serverOwnedPack)plugin.getLogger().info("Central resource pack loaded for "+p.getName()+" UUID "+packId);}
  @EventHandler public void menuPackStatus(PlayerResourcePackStatusEvent e){if(proxyPack!=null||readiness==null||packId==null||!packId.equals(e.getID()))return;if(readiness.status(e.getPlayer().getUniqueId(),e.getID(),e.getStatus()))loadedLog(e.getPlayer());if(e.getStatus()!=PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED&&e.getStatus()!=PlayerResourcePackStatusEvent.Status.ACCEPTED&&e.getStatus()!=PlayerResourcePackStatusEvent.Status.DOWNLOADED)gameplayOffered.remove(e.getPlayer().getUniqueId());}
+ private void connectProxyPack() throws Exception{
+  if(!packUrl.startsWith("https://www.dunerealms.com/downloads/DuneRealms-Network-"))return;
+  if(!engine.getPluginMeta().getVersion().equals("0.8.6"))throw new IllegalStateException("Unsupported MCGUI pack integration");
+  verifiedPackAccess=framework.getClass().getDeclaredMethod("pack");
+  if(!verifiedPackAccess.trySetAccessible())throw new IllegalStateException("Cannot access external pack state");
+  var vendorPack=verifiedPackAccess.getReturnType();
+  verifiedPackLoad=vendorPack.getMethod("markLoaded",UUID.class);
+  verifiedPackForget=vendorPack.getMethod("forget",UUID.class);
+  proxyPack=new ProxyMenuPack(plugin,packId,packHash,this::proxyPackProof);
+ }
  private void proxyPackProof(Player player,boolean loaded){
   UUID id=player.getUniqueId();
   if(!loaded){
@@ -108,9 +106,11 @@ final class MCGUIMenus implements AutoCloseable, Listener {
    if(Boolean.TRUE.equals(hasPack.invoke(framework,player)))readiness.proxyVerified(id);
   }catch(ReflectiveOperationException failure){readiness.forget(id);}
  }
+ private boolean proxyPresentationAllowed(Player player){return proxyPack==null||readiness.loaded(player.getUniqueId());}
  private boolean present(Player p,String title,String description,Inventory inventory,Map<Integer,Runnable> actions,GuiSession suppliedGate){
   if(framework==null||!engine.isEnabled()||!p.isOnline()||BedrockForms.isBedrock(p))return false;
-  if((proxyPack!=null||!p.getWorld().getName().equals("guild_lobby"))&&!readiness.loaded(p.getUniqueId()))return false;
+  if(!proxyPresentationAllowed(p))return false;
+  if(!p.getWorld().getName().equals("guild_lobby")&&!readiness.loaded(p.getUniqueId()))return false;
   try{if(!Boolean.TRUE.equals(hasPack.invoke(framework,p))){if(p.getWorld().getName().equals("guild_lobby")){sendPack(p);p.sendMessage("Loading the lobby menu artwork. Reopen your menu after loading.");}else return false;return true;}}catch(Exception e){p.sendMessage("The new menu is temporarily unavailable. Please retry /menu.");return true;}
   List<MenuDocument.Card> cards=new ArrayList<>();Set<Runnable> aliases=Collections.newSetFromMap(new IdentityHashMap<>());Set<String> decorations=new HashSet<>(),transparent=new HashSet<>();
   var plain=PlainTextComponentSerializer.plainText();
