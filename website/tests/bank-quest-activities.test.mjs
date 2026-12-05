@@ -32,3 +32,36 @@ test('earned DM is cumulative settled income across personal accounts, including
   assert.deepEqual(await bankQuestIncome(bank,'unknown',1000,2000),{wages:0,earned:0});
  }finally{db.close();}
 });
+test('the first completed bank voucher redemption counts once for the current linked player',async()=>{
+ const {createBankDepositQuestActivity}=await import('../node/bank-quest-activities.mjs');
+ const f=await systemCharacterFixture(),sql=new DatabaseSync(':memory:');
+ try{
+  await initializeProgression(f.db);
+  await ensureProgressionPolicy(f.db,f.keys,{clock:()=>1000});
+  await initializePersonalActivityEvents(f.db);
+  const player=f.people.Member,uuid=randomUUID(),clock=()=>2000,season={season_id:'S01',starts_at:1000};
+  await f.db.query('UPDATE site_game_links SET minecraft_uuid=? WHERE user_id=?',[uuid,player.id]);
+  sql.exec('CREATE TABLE ria_cash_redemptions(id TEXT PRIMARY KEY,owner_id TEXT,player_uuid TEXT,mode TEXT,state TEXT,amount_minor TEXT,created_at INT)');
+  const insert=(mode,state,amount,at=1500,owner=player.id,link=uuid)=>{
+   const id=randomUUID();
+   sql.prepare('INSERT INTO ria_cash_redemptions VALUES(?,?,?,?,?,?,?)').run(id,owner,link,mode,state,amount,at);
+   return id;
+  };
+  insert('cash','redeemed','100');
+  insert('bank','prepared','100');
+  insert('bank','redeemed','0');
+  insert('bank','redeemed','100',999);
+  insert('bank','redeemed','100',2001);
+  insert('bank','redeemed','100',1500,f.people.Other.id);
+  insert('bank','redeemed','100',1500,player.id,randomUUID());
+  const bank={query:async(text,args)=>sql.prepare(text).all(...args)};
+  const collect=createBankDepositQuestActivity(f.db,bank,f.keys,{clock});
+  assert.deepEqual(await collect(player,season),{pendingMetrics:['bank-deposit']});
+  const id=insert('bank','redeemed','100');
+  assert.deepEqual(await collect(player,season),{pendingMetrics:[]});
+  await collect(player,season);
+  const proof=await verifiedPersonalActivities(f.db,f.keys,{accountId:player.id,minecraftUuid:uuid,seasonId:'S01',startsAt:1000,endsAt:100000,now:2000});
+  assert.equal(proof.totals.get('bank-deposit'),1);
+  assert.deepEqual((await f.db.query('SELECT event_id FROM jarvis_personal_activity_events')).map(row=>row.event_id),[id]);
+ }finally{sql.close();f.db.close();}
+});

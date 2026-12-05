@@ -11,12 +11,13 @@ import {createQuestProgression} from './progression-quests.mjs';
 import {createXPInstruments} from './progression-xp-instruments.mjs';
 import {firstLoginState} from './first-login.mjs';
 import {can} from './permissions.mjs';
-import {createBankQuestActivities,bankQuestIncome} from './bank-quest-activities.mjs';
+import {createBankQuestActivities,createBankDepositQuestActivity,bankQuestIncome} from './bank-quest-activities.mjs';
 import {faithMultipliers,faithAward} from './faith-blessings.mjs';
 const first=async(db,sql,args=[])=>{const rows=await db.query(sql,args);return rows[0]||null;};
 export function createProgressionRuntime(central,bank,keys,{clock=Date.now,resolveCase=async()=>null,verifyAcquisition=(input,store=central)=>verifyDeedAcquisition(store,bank,input)}={}){
  const observer=Object.freeze({internal:'progression-source-reader'});
  const collectBankActivities=bank&&keys?createBankQuestActivities(central,bank,keys,{clock}):null;
+ const collectBankDeposit=bank&&keys?createBankDepositQuestActivity(central,bank,keys,{clock}):null;
  const resolvePlayer=id=>first(central,"SELECT id,username,display_name,role FROM site_accounts WHERE id=? AND password_hash NOT LIKE '!%'",[id]);
  async function authorizePlayer(actor,store){
   if(typeof actor.revalidate==='function'&&(await actor.revalidate())?.id!==actor.id)return false;
@@ -106,6 +107,7 @@ export function createProgressionRuntime(central,bank,keys,{clock=Date.now,resol
    if(rows.length>500)throw Error('The conquest registry requires a larger reviewed window');
    for(const row of rows){const receipt=JSON.parse(row.manifest_json).receipt;await quests.recordAcquisition(observer,{accountId:actor.id,kind:'clan',entityId:receipt.clanId,origin:'conquest',sourceKeyId:row.key_id});}
   });
+  if(central.personalActivityEventsEnabled&&collectBankDeposit)await source('atm-deposits',['bank-deposit'],()=>collectBankDeposit(actor,season));
   if(central.personalActivityEventsEnabled&&collectBankActivities)await source('exchange-purchases',['shop-purchase'],()=>collectBankActivities(actor,season));
   if(central.personalActivityEventsEnabled)await source('personal-activity-keys',PERSONAL_ACTIVITY_METRICS,async()=>{
    const proof=await activityEvidence(actor);if(!proof)return {pendingMetrics:PERSONAL_ACTIVITY_METRICS};
