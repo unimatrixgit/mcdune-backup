@@ -4,14 +4,14 @@ import {renderMissionJournal} from '../control-panel/public/cp-v2/cp-v2-mission-
 import {buildJournal} from '../control-panel/public/cp-v2/cp-v2-mission-journal-model.mjs';
 
 class Element {
- constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.attributes={};}
+ constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.attributes={};this.style={};}
  append(...children){this.children.push(...children);}
  setAttribute(key,value){this.attributes[key]=value;}
 }
 const descendants=node=>[node,...node.children.flatMap(descendants)];
 
 test('journal renders a separate mission-steps route and keeps claim bound to the displayed mission',()=>{
- const before=globalThis.document;globalThis.document={createElement:tag=>new Element(tag)};
+ const before=globalThis.document;globalThis.document={createElement:tag=>new Element(tag),querySelector:()=>null,head:new Element('head')};
  try{
   const mission={id:'fremen-turnin',title:'Deliver supplies',branch:'fremen',state:'completed',progress:1,target:1,canClaim:true,rewardConfigured:true,xp:50,requires:[]};
   const journal=buildJournal({branches:[{id:'fremen',title:'Fremen'}],quests:[mission]});
@@ -26,11 +26,25 @@ test('journal renders a separate mission-steps route and keeps claim bound to th
 });
 
 test('busy journal prevents both mission steps and reward actions',()=>{
- const before=globalThis.document;globalThis.document={createElement:tag=>new Element(tag)};
+ const before=globalThis.document;globalThis.document={createElement:tag=>new Element(tag),querySelector:()=>null,head:new Element('head')};
  try{
   const mission={id:'ready',title:'Ready',branch:'a',state:'completed',progress:1,target:1,canClaim:true,rewardConfigured:true,requires:[]};
   const journal=buildJournal({quests:[mission]}),root=new Element('main');
   renderMissionJournal(root,{journal,selected:mission.id,busy:true},{onSelect:()=>{},onTrack:()=>{},onAct:()=>{},onSteps:()=>{}});
   for(const name of ['Mission steps','Claim reward'])assert.equal(descendants(root).find(e=>e.textContent===name).disabled,true);
+ }finally{globalThis.document=before;}
+});
+
+
+test('current journal groups categories without hiding unknown branches or changing mission actions',()=>{
+ const before=globalThis.document;globalThis.document={createElement:tag=>new Element(tag),querySelector:()=>null,head:new Element('head')};
+ try{
+  const missions=[{id:'wing',title:'Wings and Armour',branch:'elytra',state:'completed',progress:1,target:1,canClaim:true,rewardConfigured:true,xp:0,requires:[]},{id:'unknown',title:'New story',branch:'new-branch',state:'active',progress:0,target:1,requires:[]}];
+  const journal=buildJournal({branches:[{id:'elytra',title:'Flight'},{id:'new-branch',title:'New work'}],quests:missions}),root=new Element('main'),calls=[];
+  renderMissionJournal(root,{journal,selected:'wing'},{onSelect:id=>calls.push(id),onTrack:()=>{},onAct:()=>{},onSteps:()=>{}});
+  const all=descendants(root),headings=all.filter(e=>e.className==='quest-category-heading');
+  assert.deepEqual(headings.map(h=>h.children.find(e=>e.tagName==='span').textContent),['Wings across the Realms','Other Work']);
+  const unknown=all.find(e=>e.tagName==='button'&&e.children.some(c=>c.textContent==='New story'));assert.ok(unknown);unknown.onclick();assert.deepEqual(calls,['unknown']);
+  assert.equal(all.filter(e=>e.textContent==='Claim reward').length,1);assert.equal(all.filter(e=>e.className==='quest-category-hero').length,1);
  }finally{globalThis.document=before;}
 });

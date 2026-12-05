@@ -5,6 +5,7 @@ import {questArtwork,questChannel} from './cp-v2-quest-channels.mjs';
 import {renderProgressionHistory} from './cp-v2-progression-history.mjs';
 import {element as el} from './cp-v2-page-template.mjs';
 import {MISSION_BRANCHES} from './cp-v2-progression-catalogue.mjs';
+import {categoryFor,categoryHero,groupBranches,orderChapters} from './cp-v2-quest-categories.mjs';
 import {advanceTracked,buildJournal,completions,nextInArc,pickSelection} from './cp-v2-mission-journal-model.mjs';
 import {renderMissionJournal} from './cp-v2-mission-journal.mjs';
 
@@ -52,6 +53,7 @@ export function mountPersonalProgression(host,{view='missions',fetcher=fetch,api
  }
  function render(){
   connectorObserver?.disconnect();
+  const arcScroll=body.querySelector?.('.mj-arcs')?.scrollTop??0;
   body.replaceChildren();if(!data)return;
   if(!journalMode){const reload=button('Reload journal',load);reload.className='progression-reload';reload.disabled=busy;body.append(reload);}
   if(view==='history'){renderProgressionHistory(body,data,{page,busy,onPrevious:()=>{page--;load();},onNext:()=>{page++;load();}});return;}
@@ -61,20 +63,22 @@ export function mountPersonalProgression(host,{view='missions',fetcher=fetch,api
    const model=buildJournal(data);
    if(data!==lastData){banners=completions(lastJournal,model);lastData=data;lastJournal=model;const next=advanceTracked(model,tracked);if(next!==tracked)rememberTrack(next);}
    selected=pickSelection(model,{preferred:selected,tracked});
+   branch=model.all.find(q=>q.id===selected)?.branch||branch;
    const stats=el('div',undefined,'progression-stats');stats.append(el('strong',(data.xpType==='pol'?'Reputation level ':'Personal level ')+data.profile.level+(data.season.levelCap===null?' · uncapped':' / '+data.season.levelCap)));body.append(stats);
    onBranches(model.arcs.map(a=>({id:a.id,title:a.title})),branch);
    renderMissionJournal(body,{journal:model,selected,tracked,banners,busy,xpType:data.xpType,notice:uncertain?status.textContent:''},{onSelect:id=>{selected=id;banners=[];render();},onTrack:track,onSteps:row=>{branch=row.branch;selected=row.id;detailOpen=true;render();},onAct:row=>{const arcNext=()=>nextInArc(buildJournal(data),row.id);act(row).then(()=>{if(!selected||selected===row.id)selected=arcNext()||selected;if(active)render();});}});
+   const arcNav=body.querySelector?.('.mj-arcs');if(arcNav)arcNav.scrollTop=arcScroll;
    return;
   }
   const stats=el('div',undefined,'progression-stats');stats.append(el('strong',(data.xpType==='pol'?'Reputation level ':'Personal level ')+data.profile.level+(data.season.levelCap===null?' · uncapped':' / '+data.season.levelCap)),el('span',data.profile.effectiveXP.toLocaleString()+(data.xpType==='pol'?' reputation':' seasonal XP')),el('span','Season ends '+date(data.season.endsAt)));
   const progress=el('progress');progress.max=data.season.levelCap;progress.value=data.profile.level;progress.setAttribute('aria-label','Season level');if(data.season.levelCap!==null)stats.append(progress);body.append(stats);
   if(data.affiliations?.length){const affiliation=el('aside',undefined,'progression-intro');affiliation.append(el('strong','The Unmarked Caravan'),el('p','Your smuggler clan and company affiliations are secondary. Your ordinary affiliations stay in place.'));body.append(affiliation);}
   const select=el('select');select.setAttribute('aria-label','Mission branch');
-  const availableBranches=data.branches||branches;for(const b of availableBranches){if(!data.quests.some(q=>q.branch===b.id))continue;const option=el('option',b.title);option.value=b.id;select.append(option);}
+  const availableBranches=data.branches||branches;for(const group of groupBranches(availableBranches.filter(b=>data.quests.some(q=>q.branch===b.id)))){const optgroup=el('optgroup');optgroup.label=group.category.title;for(const b of group.rows){const option=el('option',b.title);option.value=b.id;optgroup.append(option);}select.append(optgroup);}
   if(!data.quests.some(q=>q.branch===branch))branch=data.quests[0]?.branch;
-  select.value=branch;select.onchange=()=>{branch=select.value;selected=null;render();};onBranches(availableBranches.filter(b=>data.quests.some(q=>q.branch===b.id)),branch);if(!externalBranches)body.append(select);
+  select.value=branch;select.onchange=()=>{branch=select.value;selected=null;render();};onBranches(availableBranches.filter(b=>data.quests.some(q=>q.branch===b.id)),branch);body.append(categoryHero(categoryFor(branch),el));if(!externalBranches)body.append(select);
   if(branch==='e'&&typeof onCareerNavigate==='function'){const careers=el('section',undefined,'progression-toolbar');careers.append(el('h3','Reputation careers'),button('Official Spice Harvesting',()=>onCareerNavigate('spice-harvesting')),button('Smuggling Jobs',()=>onCareerNavigate('smugglers')),button('Bounty Jobs',()=>onCareerNavigate('bounty-jobs')));body.append(careers);}
-  const rows=data.quests.filter(q=>q.branch===branch).map(q=>({...q,channel:questChannel(q.executionRequirements)}));selected=rows.find(q=>q.id===selected)?.id||null;
+  const rows=orderChapters(data.quests.filter(q=>q.branch===branch)).map(q=>({...q,channel:questChannel(q.executionRequirements)}));selected=rows.find(q=>q.id===selected)?.id||null;
   const layout=el('div',undefined,'progression-layout'),tree=el('div',undefined,'progression-tree');tree.setAttribute('aria-label','Mission tree');
   for(const row of rows){const card=button('',()=>{selected=row.id;detailOpen=true;render();});card.className='progression-mission';card.dataset.missionId=row.id;card.dataset.channel=row.channel==='website'?'website':'shared';card.setAttribute('aria-pressed',String(row.id===selected));card.setAttribute('aria-haspopup','dialog');card.append(image(artwork||questArtwork(row.channel)),el('strong',row.title),el('span',labels[row.state]||'Awaiting verification','progression-badge'));tree.append(card);}
   layout.append(tree);const row=rows.find(q=>q.id===selected);

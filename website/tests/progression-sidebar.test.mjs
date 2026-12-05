@@ -22,6 +22,7 @@ test('ordinary player Mentats use the existing bound House choice without invent
 });
 
 
+const branchButtons=directory=>directory.children.flatMap(child=>child.children||[]).filter(node=>typeof node.onclick==='function');
 test('mission branches and directory persist through decisions/history and stay scoped to the selected journal',async()=>{
  const {createProgressionSidebar}=await import('../control-panel/public/cp-v2/cp-v2-progression-sidebar.mjs');
  class Node{constructor(){this.children=[];this.style={};this.attributes={};this.classList={remove(){}};this.isConnected=true;}append(...nodes){this.children.push(...nodes);}prepend(...nodes){this.children.unshift(...nodes);}insertBefore(node){this.children.push(node);}replaceChildren(...nodes){this.children=nodes;}setAttribute(k,v){this.attributes[k]=v;}remove(){}querySelector(){return null;}}
@@ -37,8 +38,8 @@ test('mission branches and directory persist through decisions/history and stay 
   const directory=left.children.find(n=>n.attributes['aria-label']==='Mission branches');
   assert.equal(directory.hidden,false);assert.equal(banner.hidden,false);
   sidebar.setNavigation('personal','history');sidebar.showBranches(true);assert.equal(directory.hidden,false);
-  directory.children[1].children[0].onclick();assert.deepEqual(selected,['personal']);
-  sidebar.setNavigation('pol','decisions');assert.equal(directory.children[1].children[0].children[1].textContent,'pol');
+  branchButtons(directory)[0].onclick();assert.deepEqual(selected,['personal']);
+  sidebar.setNavigation('pol','decisions');assert.equal(branchButtons(directory)[0].children[1].textContent,'pol');
   assert.equal(requests.filter(p=>p==='/api/progression').length,1);
  }finally{sidebar?.dispose();for(const [key,value]of Object.entries(before)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 });

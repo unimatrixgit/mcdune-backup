@@ -1,6 +1,8 @@
 import {element as el} from './cp-v2-page-template.mjs';
 import {actions,briefing,currentObjective,nextInArc,objectives,rewards} from './cp-v2-mission-journal-model.mjs';
 
+import {categoryFor,categoryHero,groupBranches,orderChapters,bannerUrl,iconUrl,ensureStyles} from './cp-v2-quest-categories.mjs';
+
 const bar=(percent,label)=>{const p=el('progress');p.max=100;p.value=percent;p.setAttribute('aria-label',label);return p;};
 const button=(text,fn,disabled=false)=>{const b=el('button',text);b.type='button';b.disabled=disabled;b.onclick=fn;return b;};
 
@@ -21,22 +23,28 @@ export function renderMissionJournal(body,{journal,selected,tracked,banners=[],b
  root.append(strip);
 
  const layout=el('div',undefined,'mj-layout'),nav=el('nav',undefined,'mj-arcs');nav.setAttribute('aria-label','Story arcs');
- for(const arc of journal.arcs){
+ ensureStyles();
+ for(const categoryGroup of groupBranches(journal.arcs)){
+  const heading=el('div',undefined,'quest-category-heading');heading.style.backgroundImage='url("'+bannerUrl(categoryGroup.category)+'")';
+  const icon=el('img');icon.src=iconUrl(categoryGroup.category);icon.alt='';icon.width=icon.height=24;heading.append(icon,el('span',categoryGroup.category.title));nav.append(heading);
+  for(const arc of categoryGroup.rows){
   const group=el('details',undefined,'mj-arc');group.open=arc.quests.some(q=>q.id===selected)||(!arc.complete&&arc.quests.some(q=>q.status==='active'||q.status==='ready'))||journal.arcs.length===1;
   const head=el('summary');head.append(el('span',arc.title),el('small',arc.done+' / '+arc.total));group.append(head);
   const list=el('ol');
-  for(const q of arc.quests){
+  for(const q of orderChapters(arc.quests)){
    const item=el('li'),pick=button('',()=>onSelect(q.id));pick.className='mj-mission';pick.dataset.status=q.status;pick.setAttribute('aria-pressed',String(q.id===selected));
    pick.append(el('span',q.title),el('small',q.statusLabel));if(q.id===tracked&&q.status!=='done')pick.append(el('small','Tracked','mj-tracked'));
    item.append(pick);list.append(item);
   }
   group.append(list);nav.append(group);
+  }
  }
  layout.append(nav);
 
  const q=journal.all.find(x=>x.id===selected),pane=el('section',undefined,'mj-detail');pane.setAttribute('aria-label','Selected mission');
  if(!q)pane.append(el('p','No missions are available yet.'));
  else{
+  pane.append(categoryHero(categoryFor(q.branch),el));
   pane.append(el('h3',q.title),el('span',q.statusLabel,'mj-status'),el('p',briefing(q),'mj-briefing'));
   if(q.lockedBy)pane.append(el('p',q.lockedBy,'progression-notice'));
   if(q.cooldownUntil>Date.now())pane.append(el('p','Next available: '+new Date(q.cooldownUntil).toLocaleString(),'progression-notice'));
