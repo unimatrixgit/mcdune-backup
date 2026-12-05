@@ -21,22 +21,27 @@ final class QuestMenus implements Listener {
  private final MissionTracker tracker;
  private final Map<UUID,JournalView> journals=new HashMap<>();
  private static final int PAGE=20;
- private static final class JournalView{final String kind;final List<JournalModel.Arc> arcs;final JsonObject data;int arc,page;String selected;JournalView(String kind,List<JournalModel.Arc> arcs,JsonObject data){this.kind=kind;this.arcs=arcs;this.data=data;}}
+ private static final class JournalView{final String kind;final List<JournalModel.Arc> all;List<JournalModel.Arc> arcs;QuestCategories.Group group;final JsonObject data;int arc,page;String selected;JournalView(String kind,List<JournalModel.Arc> arcs,JsonObject data){this.kind=kind;this.all=arcs;this.arcs=arcs;this.data=data;}}
  private final Map<UUID,PolQuestNpc.Role> roleScope=new HashMap<>();
  private static final class Panel implements InventoryHolder {
   final UUID owner;final GuiSession gate;final Map<Integer,Runnable> actions=new HashMap<>();final List<BedrockForms.Choice> choices=new ArrayList<>();final Inventory inventory;final String title;String description="Your current J.A.R.V.I.S. mission journal";
   Panel(Player p,String title){owner=p.getUniqueId();gate=new GuiSession(owner);this.title=title;inventory=Bukkit.createInventory(this,54,Component.text(title,NamedTextColor.GOLD));}
   public Inventory getInventory(){return inventory;}
  }
- QuestMenus(JavaPlugin plugin,HouseBridge bridge,Consumer<Player> back){this.plugin=plugin;this.bridge=bridge;this.back=back;tracker=new MissionTracker(plugin,bridge);Bukkit.getPluginManager().registerEvents(this,plugin);}
+ private final java.util.function.Predicate<Player> artwork;private final QuestCategories categories;
+ QuestMenus(JavaPlugin plugin,HouseBridge bridge,Consumer<Player> back,java.util.function.Predicate<Player> artwork){this.plugin=plugin;this.bridge=bridge;this.back=back;this.artwork=artwork;categories=loadCategories(plugin);tracker=new MissionTracker(plugin,bridge);Bukkit.getPluginManager().registerEvents(this,plugin);}
+ private static QuestCategories loadCategories(JavaPlugin plugin){try(var in=plugin.getResource("quest-categories.json")){if(in==null)return QuestCategories.NONE;return QuestCategories.parse(new java.io.InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8));}catch(Exception invalid){plugin.getLogger().warning("Quest categories unavailable; using the plain branch journal.");return QuestCategories.NONE;}}
  void quartermaster(Player p,Runnable exchange,Runnable kits){var s=panel(p,"Gurney · Quartermaster");put(s,20,"Exchange","Buy and sell individual items",Material.EMERALD,exchange);put(s,22,"Missions & turn-ins","Collect your House T0 kit or repair its original armour.\nPrepare four parts: one iron ingot, leather, copper ingot and quartz.\nOther missions and rewards use your current central journal.",Material.WRITABLE_BOOK,()->open(p));put(s,24,"Stillsuit kits","Published clan, company and office kits",Material.NETHERITE_CHESTPLATE,kits);put(s,31,"Organisation workshop","Upgrade your held original with researched MK and rarity templates",Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE,()->workshop(p,0));put(s,34,"Gurney\u0027s missions","Current bounty, campaign and ongoing duty missions",Material.BOOK,()->openRole(p,new PolQuestNpc.Role("gurney_halleck","Gurney Halleck",p.getWorld().getName(),"*",Set.of("bounty-jobs","war-service","repeatables","rd"),0)));put(s,49,"Close","Return to the world",Material.ARROW,p::closeInventory);show(p,s);}
  private static String text(JsonObject row,String key,String fallback){return row.has(key)&&!row.get(key).isJsonNull()?row.get(key).getAsString():fallback;}
  private static String dialogue(JsonObject row,String field,String fallback){return row.has("dialogue")&&row.get("dialogue").isJsonObject()?text(row.getAsJsonObject("dialogue"),field,fallback):fallback;}
  private static boolean yes(JsonObject row,String key){return row.has(key)&&!row.get(key).isJsonNull()&&row.get(key).getAsBoolean();}
  private static boolean website(JsonObject row){return row.has("executionRequirements")&&!row.get("executionRequirements").isJsonNull()&&yes(row.getAsJsonObject("executionRequirements"),"website")&&!yes(row.getAsJsonObject("executionRequirements"),"minecraft");}
  private Panel panel(Player p,String title){var screen=new Panel(p,title);var filler=new ItemStack(Material.GRAY_STAINED_GLASS_PANE);var meta=filler.getItemMeta();meta.displayName(Component.empty());filler.setItemMeta(meta);for(int i=0;i<54;i++)screen.inventory.setItem(i,filler);return screen;}
- private void put(Panel panel,int slot,String title,String description,Material material,Runnable action){
-  var item=new ItemStack(material);var meta=item.getItemMeta();meta.displayName(Component.text(title,NamedTextColor.GOLD));meta.lore(Arrays.stream(description.split("\n")).map(line->Component.text(line,NamedTextColor.GRAY)).toList());item.setItemMeta(meta);panel.inventory.setItem(slot,item);
+ private void put(Panel panel,int slot,String title,String description,Material material,Runnable action){put(panel,slot,title,description,material,null,action);}
+ /** Same as {@link #put} but uses a pack item model when the player has the artwork loaded. */
+ private void put(Panel panel,int slot,String title,String description,Material material,String model,Runnable action){
+  var viewer=model==null?null:Bukkit.getPlayer(panel.owner);boolean art=viewer!=null&&artwork.test(viewer);
+  var item=new ItemStack(art?Material.PAPER:material);var meta=item.getItemMeta();if(art)meta.setItemModel(new NamespacedKey("dunerealms",model));meta.displayName(Component.text(title,NamedTextColor.GOLD));meta.lore(Arrays.stream(description.split("\n")).map(line->Component.text(line,NamedTextColor.GRAY)).toList());item.setItemMeta(meta);panel.inventory.setItem(slot,item);
   if(action==null)panel.description+="\n\n"+title+"\n"+description;
   if(action!=null){panel.actions.put(slot,action);panel.choices.add(new BedrockForms.Choice(title,description,action));}
  }
@@ -74,15 +79,36 @@ final class QuestMenus implements Listener {
  private void divider(Panel screen,int slot){var item=new ItemStack(Material.BLACK_STAINED_GLASS_PANE);var meta=item.getItemMeta();meta.displayName(Component.empty());item.setItemMeta(meta);screen.inventory.setItem(slot,item);}
  private void openJournal(Player p,String kind,JsonObject data,String preferred){
   var arcs=JournalModel.arcs(data);var view=new JournalView(kind,arcs,data);
-  view.selected=JournalModel.pick(arcs,preferred,tracker.tracked(p.getUniqueId(),kind));focus(view);
+  if(preferred==null&&!categories.isEmpty()){journals.put(p.getUniqueId(),view);tracker.observe(p,kind,arcs);renderCategories(p,view);return;}
+  view.selected=JournalModel.pick(arcs,preferred,tracker.tracked(p.getUniqueId(),kind));scope(view);focus(view);
   journals.put(p.getUniqueId(),view);tracker.observe(p,kind,arcs);renderJournal(p,view);
+ }
+ /** Narrow the journal to the story arc that holds the selected mission. */
+ private void scope(JournalView view){
+  if(categories.isEmpty()||view.selected==null)return;
+  for(var g:categories.group(view.all))if(JournalModel.find(g.arcs(),view.selected)!=null){view.arcs=g.arcs();view.group=g;return;}
+ }
+ private void renderCategories(Player p,JournalView view){
+  var screen=panel(p,(view.kind.equals("pol")?"Reputation":"Personal")+" · story arcs");
+  var groups=categories.group(view.all);
+  if(groups.isEmpty()){put(screen,22,"No missions yet","Your journal fills as the season opens.",Material.BARRIER,null);put(screen,49,"Back","Mission journal",Material.ARROW,()->open(p));show(p,screen);return;}
+  String tracked=tracker.tracked(p.getUniqueId(),view.kind);
+  for(int i=0;i<Math.min(groups.size(),28);i++){
+   var g=groups.get(i);int slot=10+(i/7)*9+i%7;
+   String lore=g.category().tagline()+"\n\n"+JournalModel.bar(g.done(),Math.max(1,g.total()),10)+" "+g.done()+" of "+g.total()+" done"+(g.ready()>0?"\n"+g.ready()+" reward"+(g.ready()==1?"":"s")+" ready":"")+(g.complete()?"\nStory arc complete":"");
+   put(screen,slot,g.category().title(),lore,g.ready()>0?Material.ENCHANTED_BOOK:Material.WRITABLE_BOOK,g.category().icon(),()->{
+    view.arcs=g.arcs();view.group=g;view.arc=0;view.page=0;view.selected=JournalModel.pick(g.arcs(),null,tracked);focus(view);renderJournal(p,view);});
+  }
+  if(tracked!=null&&JournalModel.find(view.all,tracked)!=null)put(screen,48,"Continue tracked mission","Jump back to the mission on your boss bar.",Material.COMPASS,()->{view.selected=tracked;scope(view);focus(view);renderJournal(p,view);});
+  put(screen,49,"Back","Mission journal",Material.ARROW,()->open(p));put(screen,53,"Website journal","Open your full online journal",Material.MAP,()->website(p));
+  show(p,screen);
  }
  private void focus(JournalView view){
   for(int a=0;a<view.arcs.size();a++){var list=view.arcs.get(a).missions();for(int i=0;i<list.size();i++)if(list.get(i).id().equals(view.selected)){view.arc=a;view.page=i/PAGE;return;}}
   view.arc=0;view.page=0;
  }
  private void renderJournal(Player p,JournalView view){
-  var screen=panel(p,(view.kind.equals("pol")?"Reputation":"Personal")+" missions");
+  var screen=panel(p,(view.group!=null?view.group.category().title():view.kind.equals("pol")?"Reputation":"Personal")+" missions");
   if(view.arcs.isEmpty()){put(screen,22,"No missions yet","Your journal fills as the season opens.",Material.BARRIER,null);put(screen,49,"Back","Mission journal",Material.ARROW,()->open(p));show(p,screen);return;}
   var arc=view.arcs.get(view.arc);var missions=arc.missions();int pages=Math.max(1,(missions.size()+PAGE-1)/PAGE);view.page=Math.max(0,Math.min(view.page,pages-1));
   String tracked=tracker.tracked(p.getUniqueId(),view.kind);
@@ -122,6 +148,7 @@ final class QuestMenus implements Listener {
    if(view.page>0)put(screen,50,"Previous page","Page "+view.page+" of "+pages,Material.PAPER,()->{view.page--;renderJournal(p,view);});
    if(view.page<pages-1)put(screen,51,"Next page","Page "+(view.page+2)+" of "+pages,Material.PAPER,()->{view.page++;renderJournal(p,view);});
   }
+  if(!categories.isEmpty())put(screen,48,"Story arcs","Choose another story arc",Material.BOOKSHELF,()->{view.arcs=view.all;view.group=null;renderCategories(p,view);});
   put(screen,49,"Back","Mission journal",Material.ARROW,()->open(p));put(screen,53,"Website journal","Open your full online journal",Material.MAP,()->website(p));
   show(p,screen);
  }

@@ -71,7 +71,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   bridge=new HouseBridge();
   spice=new SpiceMenus(this,bridge,p->organisations.console(p));
   exchange=new ExchangeMenus(this,bridge,p->organisations.console(p),p->guiPackLoaded.contains(p.getUniqueId()));
-  quests=new QuestMenus(this,bridge,p->organisations.console(p));warMenus=new WarMenus(this,bridge);
+  quests=new QuestMenus(this,bridge,p->organisations.console(p),p->guiPackLoaded.contains(p.getUniqueId()));warMenus=new WarMenus(this,bridge);
   itemPreviews=new ItemPreviewMenu(this,bridge,p->guiPackLoaded.contains(p.getUniqueId()));
   organisations=new OrganisationMenus(this,bridge,p->fetch(p,null,0,null,data->mentat(p,data)),p->openGuild(p,null),p->fetch(p,null,0,null,data->select(p,data,null)),p->quests.open(p),p->exchange.open(p),p->spice.open(p),p->guiPackLoaded.contains(p.getUniqueId()));
   registrar=new NamespacedKey(this,"house_registrar"); com.dunerealms.npc.CitizensBridge.start(this,registrar,new NamespacedKey("dunerealms","quartermaster"),new NamespacedKey("dunerealms","quest_character"));
