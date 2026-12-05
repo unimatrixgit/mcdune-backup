@@ -73,7 +73,11 @@
         "quartermasterCopy": 1
       }
     },
-    "clarity": "Water and spice sellers in Guild Lobby barter explicitly non-redeemable samples; they are not the Arrakis Melange buyers. Dynamic Home Block NPC retains its organisation service. Fixed Esmar starts contracts, Staban receives deliveries. No NPC records removed."
+    "clarity": "Water and spice sellers in Guild Lobby barter explicitly non-redeemable samples; they are not the Arrakis Melange buyers. Dynamic Home Block NPC retains its organisation service. Fixed Esmar starts contracts, Staban receives deliveries. No NPC records removed.",
+    "conditionalRoleReview": {
+      "glossu_rabban": "No built-in branch or fixed decision entry; central dossier/cargo assignments may still give this role work. Verify catalogue before removal.",
+      "irulan_corrino": "No built-in branch or fixed decision entry; central dossier/cargo assignments may still give this role work. Verify catalogue before removal."
+    }
   },
   "notClaimed": "Full live client coverage across every faction, permission, quest state, Java and Bedrock remains a separate player validation; fixtures do not spend money, advance quests, or transfer live players.",
   "localValidation": {

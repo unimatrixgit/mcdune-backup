@@ -37,6 +37,16 @@ public class RendererVerification {
     throw new AssertionError(id+" card size must be 75%: "+oldBox+" -> "+newBox);
 
    ImageIO.write(frame.image(),"png",dir.resolve(id+"-matrix-engine.png").toFile());
+   int styleClose=html.indexOf("</style>");
+   String withoutTextClipping=html.substring(0,styleClose)+".card p,.card p+p,.house-choices .card p{max-height:none;overflow:visible}"+html.substring(styleClose);
+   var fullPage=Page.of(withoutTextClipping,dir.resolve(id+"-full-money.html"),loader);
+   var fullFrame=HtmlRenderer.render(fullPage,1536,896,1.5,0,Selector.State.NONE);
+   var displayed=page.document.select("main .card p");var complete=fullPage.document.select("main .card p");
+   for(int n=0;n<displayed.size();n++)if(displayed.get(n).text().contains("DM")){
+    var visibleBox=frame.boundsOf(displayed.get(n));var naturalBox=fullFrame.boundsOf(complete.get(n));
+    if(visibleBox.getHeight()+.1<naturalBox.getHeight())throw new AssertionError(id+" clipped monetary text: "+displayed.get(n).text());
+   }
+
    for(Card card:cards){
     var element=page.document.selectFirst("[data-slot='"+card.slot()+"']");var bounds=frame.boundsOf(element);
     if(bounds==null||bounds.getWidth()<=0||bounds.getHeight()<=0)throw new AssertionError(id+" invisible slot "+card.slot());
