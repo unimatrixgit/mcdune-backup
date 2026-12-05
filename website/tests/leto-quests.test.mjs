@@ -122,3 +122,48 @@ test('all 13 chapters advance and claim in sequence from authenticated evidence'
   assert.equal((await f.db.first('SELECT COUNT(*) n FROM jarvis_pol_activity_events')).n,13);
  }finally{f.db.close();}
 });
+
+test('Golden Path claims pay from P&O once, including after a lost acknowledgement',async()=>{
+ const {randomUUID}=await import('node:crypto');
+ const {systemCharacterFixture}=await import('./system-character-fixture.mjs');
+ const {initializePOLProgression,ensureLetoQuestPolicy}=await import('../node/progression-pol.mjs');
+ const {initializePOLActivityEvents,createPOLActivityEvents}=await import('../node/pol-activity-events.mjs');
+ const {ensurePOLMentorPolicy}=await import('../node/pol-mentor-rewards.mjs');
+ const {createPOLProgressionRuntime}=await import('../node/progression-pol-runtime.mjs');
+ const {createPOLFundedRewards}=await import('../node/pol-funded-rewards.mjs');
+ const {PostbankService}=await import('../node/postbank-service.mjs');
+ const {BANK_VERSION}=await import('../node/postbank-catalogue.mjs');
+ const {OFFICIAL_ACCOUNT}=await import('../node/official-account.mjs');
+ const {BankFixture}=await import('./postbank-fixture.mjs');
+ const fixture=await systemCharacterFixture(),bank=new BankFixture();
+ try{
+  const {db,keys,people}=fixture,player=people.Member,uuid=randomUUID(),clock=()=>2000;
+  await fixture.characters.provision(people.Owner,'stilgar');
+  await initializePOLProgression(db);await ensureLetoQuestPolicy(db,keys,{clock});await ensurePOLMentorPolicy(db,keys,{clock});
+  await initializePOLActivityEvents(db);Object.assign(db,{polActivityEventsEnabled:true,polMentorBonusEnabled:true,letoQuestEnabled:true});
+  await db.query('UPDATE site_game_links SET minecraft_uuid=? WHERE user_id=?',[uuid,player.id]);
+  const producer={},evidence=createPOLActivityEvents(db,keys,{clock,authorizeProducer:async actor=>actor===producer});
+  const chapter=LETO_QUESTS[0];
+  await evidence.record(producer,{accountId:player.id,minecraftUuid:uuid,eventId:randomUUID(),seasonId:'S01',metric:chapter.metric,quantity:1,occurredAt:2000,reference:randomUUID()});
+  const runtime=createPOLProgressionRuntime(db,keys,{clock});await runtime.collect(player);
+  const grant=await runtime.quests.start(player,{definitionId:chapter.id});
+  await runtime.quests.claim(player,{definitionId:chapter.id,requestId:randomUUID(),revision:1});
+
+  const entity={id:randomUUID(),kind:'person',key:player.id,name:'Recipient',canView:true,canActivate:true,canPay:false};
+  await new PostbankService(bank,async()=>({entities:[entity]})).activate(player,{entityId:entity.id,packageKey:'pb_start',termsVersion:BANK_VERSION,accepted:true,requestId:randomUUID()});
+  await bank.query("INSERT INTO pb_accounts(system_key,type_code,display_name,balance_minor,reserved_minor,state,created_at) VALUES('sys_web_treasury','979','Web Treasury',999999,0,'active',1),('sys_payroll_po','979','P&O',0,0,'active',1)");
+  await db.query('INSERT INTO site_accounts(id,username,role) VALUES(?,?,?)',[OFFICIAL_ACCOUNT.id,OFFICIAL_ACCOUNT.username,'official_account']);
+  const worker=createPOLFundedRewards(db,bank,keys,{clock});
+  db.letoQuestEnabled=false;
+  assert.equal((await worker.drain()).results[0].state,'awaiting-funding-or-review');
+  assert.equal((await bank.first('SELECT COUNT(*) n FROM pb_entries')).n,0);
+  db.letoQuestEnabled=true;
+  assert.equal((await worker.drain()).results[0].state,'paid');
+  const order=await bank.first('SELECT o.amount_minor,a.system_key FROM pb_orders o JOIN pb_accounts a ON a.id=o.source_id WHERE o.id=?',[grant.id]);
+  assert.deepEqual({...order},{amount_minor:16500,system_key:'sys_payroll_po'});
+  assert.equal((await bank.first("SELECT balance_minor FROM pb_accounts WHERE system_key='sys_web_treasury'")).balance_minor,999999);
+  await db.query("UPDATE jarvis_pol_quest_reward_jobs SET state='queued' WHERE key_id=?",[grant.id]);
+  assert.equal((await worker.drain()).results[0].state,'paid');
+  assert.deepEqual({...await bank.first('SELECT COUNT(*) n,SUM(amount_minor) net FROM pb_entries')},{n:2,net:0});
+ }finally{fixture.db.close();bank.close();}
+});
