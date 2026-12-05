@@ -90,6 +90,7 @@ public final class DuneEss extends JavaPlugin implements CommandExecutor, TabCom
         command.setExecutor(this);
         command.setTabCompleter(this);
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(new IronDoorInteraction(), this);
         basics=new EssentialsBasics(this);
         basics.register();
         StaffItemTools.start(this);
