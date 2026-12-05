@@ -8,8 +8,11 @@ final class SuppliedMenus {
  private SuppliedMenus(){}
  static boolean open(Player p,String id){return call("openMenu",new Class<?>[]{Player.class,String.class},p,id);}
  static boolean command(Player p,String command,String[] args){
-  String id=switch(command){case "exchange","spice","clan","company","house","mentat"->command;case "polgui"->"politics";case "warmuster"->"war";case "guildtravel"->args.length==0?"travel":null;case "drgui"->args.length==0?"hub":args.length==1?switch(args[0].toLowerCase(Locale.ROOT)){case "quests"->"missions";case "hub","travel","exchange","clan","company","missions","spice","war","politics","house","equipment","bank","atm","withdraw","lore","mentat"->args[0].toLowerCase(Locale.ROOT);default->null;}:null;default->null;};
+  String id=route(command,args);
   return id!=null&&open(p,id);
+ }
+ static String route(String command,String[] args){
+  return switch(command){case "exchange","spice","clan","company","house","mentat"->command;case "polgui"->"politics";case "warmuster"->"war";case "guildtravel"->args.length==0?"travel":null;case "drgui"->args.length==0?"hub":args.length==1?switch(args[0].toLowerCase(Locale.ROOT)){case "quests"->"missions";case "hub","travel","exchange","clan","company","missions","spice","war","politics","house","equipment","bank","atm","withdraw","lore","cookbook","mentat"->args[0].toLowerCase(Locale.ROOT);default->null;}:null;default->null;};
  }
  static boolean service(Player p,String title,String description,Inventory inventory,Map<Integer,Runnable> actions,GuiSession supplied){
   GuiSession gate=supplied==null?new GuiSession(p.getUniqueId()):supplied;

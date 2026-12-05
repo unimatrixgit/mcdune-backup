@@ -180,7 +180,7 @@ public final class DuneLobby extends JavaPlugin implements Listener, CommandExec
                     e.getPlayer().sendMessage("The Spacing Guild menu is unavailable.");
                 }
             }
-            case "exchange" -> { if(Bukkit.getPluginCommand("dune")!=null) e.getPlayer().performCommand("dune exchange"); else e.getPlayer().sendMessage(ChatColor.GOLD+"Koopkring market integration requires DuneCore on this backend."); }
+            case "exchange" -> { if(!e.getPlayer().performCommand("dunerealmsgui:exchange")) e.getPlayer().sendMessage("The Exchange service is temporarily unavailable."); }
             case "water","spice" -> trade(e.getPlayer(),role);
         }
     }
@@ -207,29 +207,11 @@ public final class DuneLobby extends JavaPlugin implements Listener, CommandExec
 
         }
     }
-    private void departure(Player player,String planet) {
-        TravelMenu menu=new TravelMenu(planet); ItemStack confirm=new ItemStack(Material.LIME_CONCRETE); ItemMeta meta=confirm.getItemMeta();
-        meta.setDisplayName("Confirm departure: "+planet); meta.setLore(List.of("DuneEss fares and access rules apply when installed.")); confirm.setItemMeta(meta);
-        menu.inventory.setItem(4,confirm);
-        com.example.dunegui.NativeMenus.show(this,player,"Guild departure",List.of(
-            new com.example.dunegui.NativeMenus.Choice("Confirm departure: "+planet,"DuneEss fares and access rules apply.",()->depart(player,planet)),
-            new com.example.dunegui.NativeMenus.Choice("Cancel","",player::closeInventory)));
-    }
+    private void departure(Player player,String planet) { depart(player,planet); }
     private void depart(Player player,String planet) {
-        long now=System.currentTimeMillis(); if(now-travelCooldown.getOrDefault(player.getUniqueId(),0L)<5000) return;
-        travelCooldown.put(player.getUniqueId(),now);
-        Bukkit.getScheduler().runTask(this,()-> {
-            player.closeInventory();
-            if(Bukkit.getPluginCommand("duneess")!=null) { player.performCommand("duneess travel "+planet); return; }
-            World target=Bukkit.getWorld(planet);
-            if(target!=null) { player.teleport(target.getSpawnLocation()); return; }
-            String server=getConfig().getString("servers."+planet,"");
-            if(server.isBlank()) { player.sendMessage("No destination configured."); return; }
-            try {
-                ByteArrayOutputStream bytes=new ByteArrayOutputStream(); DataOutputStream out=new DataOutputStream(bytes); out.writeUTF("Connect"); out.writeUTF(server);
-                player.sendPluginMessage(this,"BungeeCord",bytes.toByteArray()); player.sendMessage("Guild departure requested. If you remain here, the destination or proxy is unavailable.");
-            } catch(IOException ex) { player.sendMessage("Guild departure could not be requested."); }
-        });
+        // Boarding remains with the authenticated current Guild quote and confirmation flow.
+        if (!player.performCommand("dunerealmsgui:guildtravel"))
+            player.sendMessage("The Spacing Guild menu is temporarily unavailable.");
     }
     @EventHandler public void drag(InventoryDragEvent e) { if(e.getView().getTopInventory().getHolder() instanceof TravelMenu) e.setCancelled(true); }
     @EventHandler public void quit(PlayerQuitEvent e) { travelCooldown.remove(e.getPlayer().getUniqueId()); }

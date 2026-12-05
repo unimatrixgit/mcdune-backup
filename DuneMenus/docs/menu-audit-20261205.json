@@ -1,0 +1,87 @@
+{
+  "scope": "Current six Paper backends; source routes and saved Citizens records; no production payments or quest claims executed",
+  "menuFamilies": [
+    "hub",
+    "travel",
+    "exchange",
+    "clan",
+    "company",
+    "missions",
+    "spice",
+    "war",
+    "politics",
+    "house",
+    "equipment",
+    "bank",
+    "atm",
+    "withdraw",
+    "transfer"
+  ],
+  "nativeServiceRoutes": [
+    "hub",
+    "travel",
+    "exchange",
+    "clan",
+    "company",
+    "missions",
+    "spice",
+    "war",
+    "politics",
+    "lore",
+    "cookbook",
+    "mentat",
+    "house",
+    "equipment"
+  ],
+  "repairs": [
+    "Explicit current Exchange Broker command",
+    "Departure pads open current authenticated Guild menu without legacy direct teleport fallback",
+    "Guild return menu gains Back to Imperial Codex",
+    "Empty NPC mission views link to the current mission journal",
+    "Cookbook command offered in completion and explicit Codex route",
+    "Permission refusal produces feedback instead of a silent menu"
+  ],
+  "guild": {
+    "primaryWorldsWithSavedNavigator": [
+      "arrakis",
+      "caladan",
+      "giedi_prime",
+      "kaitain",
+      "sigma_draconis_iv"
+    ],
+    "lobby": "Guild Navigator Liaison",
+    "enabledOnAllSix": true,
+    "otherDimensions": "Guild command and marked-NPC handler are world independent; outside guild_lobby the menu presents the existing central return operation. No new NPC spawned or travel authority bypassed."
+  },
+  "npcPurposeReview": {
+    "savedRecords": 45,
+    "snapshotCaution": "Disk registry snapshot is not a fresh connected-client or spawned-entity census.",
+    "legacyCopies": {
+      "lobby_arrakis": {
+        "unmappedQuestRoles": [
+          "esmar_tuek",
+          "stilgar",
+          "shadout_mapes",
+          "chani",
+          "liet_kynes",
+          "alia_atreides",
+          "war_marshal"
+        ],
+        "ambientSmugglerCopies": 3
+      },
+      "lobby_base": {
+        "quartermasterCopy": 1
+      }
+    },
+    "clarity": "Water and spice sellers in Guild Lobby barter explicitly non-redeemable samples; they are not the Arrakis Melange buyers. Dynamic Home Block NPC retains its organisation service. Fixed Esmar starts contracts, Staban receives deliveries. No NPC records removed."
+  },
+  "notClaimed": "Full live client coverage across every faction, permission, quest state, Java and Bedrock remains a separate player validation; fixtures do not spend money, advance quests, or transfer live players.",
+  "localValidation": {
+    "unitTests": 252,
+    "failed": 0,
+    "renderedControls": 334,
+    "renderer": "Exact installed MCGUI 0.8.6",
+    "standardCardWidthAndHeightRatio": 0.75,
+    "retainedVariants": "Lobby and planet GUI/Menu classes assembled without unrelated archive changes; method-level audit excludes only explicit target methods."
+  }
+}

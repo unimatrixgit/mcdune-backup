@@ -112,12 +112,14 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
 
     public void openMenu(Player player, String menu) {
         if (player.hasPermission("dunemenus.use")) create(menu, player, null).open();
+        else player.sendMessage("You do not have permission to open this menu.");
     }
 
     public void presentService(Player player, String section, String title, String description,
                                   org.bukkit.inventory.Inventory inventory, Map<Integer, Runnable> actions) {
         if (player.hasPermission("dunemenus.use"))
             new ServiceMenu(this, player, section, title, description, inventory, actions).open();
+        else player.sendMessage("You do not have permission to open this menu.");
     }
 
     void organisationServices(Player player,String kind,String id) {
@@ -229,7 +231,7 @@ public final class DuneMenusPlugin extends JavaPlugin implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         if (a.length != 1) return List.of();
-        return java.util.stream.Stream.concat(IDS.stream(), java.util.stream.Stream.of("reload"))
+        return java.util.stream.Stream.concat(IDS.stream(), java.util.stream.Stream.of("reload", "cookbook"))
                 .filter(x -> x.startsWith(a[0].toLowerCase())).toList();
     }
 }

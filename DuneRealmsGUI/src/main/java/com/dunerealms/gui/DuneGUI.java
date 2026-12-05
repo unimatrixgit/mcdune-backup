@@ -148,6 +148,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   panel.inventory=Bukkit.createInventory(panel,54,Component.text(title,NamedTextColor.GOLD));
   panel.inventory.setItem(22,icon(player,"Return to Guild Lobby",detail,"drgui_transparent",Material.COMPASS));
   panel.actions.put(22,returnToLobby);
+  button(panel,player,45,"Back","Imperial Codex",Material.ARROW,()->organisations.console(player));
   if(MCGUIMenus.show(player,title,detail,panel.inventory,panel.actions,panel.gate))return;
   player.openInventory(panel.inventory);
   expire(panel);

@@ -27,6 +27,15 @@ public class RendererVerification {
    String html=SuppliedDocument.html(id,"DuneRealms · "+id,"Service information",cards,List.of("Read-only account and permission details"));
    Path file=dir.resolve(id+"-matrix.html");Files.writeString(file,html);var page=Page.of(html,file,loader);var frame=HtmlRenderer.render(page,1536,896,1.5,0,Selector.State.NONE);
    if(!page.problems.isEmpty())throw new AssertionError(id+" parser problems "+page.problems);
+   int marker=html.indexOf("/* compact-dune-cards */"),styleEnd=html.indexOf("</style>",marker);
+   String baseline=html.substring(0,marker)+html.substring(styleEnd);
+   var oldPage=Page.of(baseline,dir.resolve(id+"-before.html"),loader);
+   var oldFrame=HtmlRenderer.render(oldPage,1536,896,1.5,0,Selector.State.NONE);
+   var oldBox=oldFrame.boundsOf(oldPage.document.selectFirst("main .card"));
+   var newBox=frame.boundsOf(page.document.selectFirst("main .card"));
+   if(Math.abs(newBox.getWidth()/oldBox.getWidth()-.75)>.002 || Math.abs(newBox.getHeight()/oldBox.getHeight()-.75)>.002)
+    throw new AssertionError(id+" card size must be 75%: "+oldBox+" -> "+newBox);
+
    ImageIO.write(frame.image(),"png",dir.resolve(id+"-matrix-engine.png").toFile());
    for(Card card:cards){
     var element=page.document.selectFirst("[data-slot='"+card.slot()+"']");var bounds=frame.boundsOf(element);
@@ -78,9 +87,10 @@ public class RendererVerification {
       throw new AssertionError("House text outside card: "+bounds+" vs "+box);
    }
   }
-  if(onFirstRow!=3)throw new AssertionError("Expected three House cards across, got "+onFirstRow);
+  int expectedColumns=page.document.selectFirst("main").hasClass("house-choices")?4:3;
+  if(onFirstRow!=expectedColumns)throw new AssertionError("Expected "+expectedColumns+" compact House cards across, got "+onFirstRow);
   ImageIO.write(frame.image(),"png",dir.resolve("house-choices-engine.png").toFile());
-  System.out.println("House selector: five original actions, three columns, contained text");
+  System.out.println("House selector: five original actions, variant-preserving compact columns, contained text");
  }
 
  private static void verifyNavigators(Path dir,Page.Loader loader)throws Exception{
