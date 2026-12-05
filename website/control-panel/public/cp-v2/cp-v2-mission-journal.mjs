@@ -32,15 +32,26 @@ export function renderMissionJournal(body,{journal,selected,tracked,banners=[],b
   head.onclick=event=>{if(!arc.quests.some(q=>q.id===selected)){event.preventDefault();onSelect(pickSelection({all:arc.quests},{tracked}));}};
   group.append(head,el('p',arc.category.tagline,'mj-arc-tagline'),bar(arc.total?arc.done/arc.total*100:0,arc.category.title+' progress'));
   if(arc.ready)group.append(el('small',arc.ready+' reward'+(arc.ready===1?'':'s')+' ready','mj-arc-ready'));
-  const list=el('ol');
-  for(const q of arc.quests){
-   const item=el('li'),pick=button('',()=>onSelect(q.id));pick.className='mj-mission';pick.dataset.status=q.status;pick.setAttribute('aria-pressed',String(q.id===selected));
-   pick.append(el('span',q.title),el('small',q.statusLabel));if(q.id===tracked&&q.status!=='done')pick.append(el('small','Tracked','mj-tracked'));
-   item.append(pick);list.append(item);
+  const table=el('table',undefined,'mj-mission-table');
+  table.setAttribute('aria-label',arc.category.title+' missions');
+  const thead=el('thead'),titles=el('tr');
+  for(const label of ['Mission','Status']){
+   const column=el('th',label);column.scope='col';titles.append(column);
   }
-  group.append(list);nav.append(group);
+  thead.append(titles);table.append(thead);
+  const rows=el('tbody');
+  for(const q of arc.quests){
+   const row=el('tr'),mission=el('td'),status=el('td',q.statusLabel,'mj-mission-status');
+   status.id='mission-status-'+q.id;
+   const pick=button('',()=>onSelect(q.id));pick.className='mj-mission';row.dataset.status=q.status;
+   pick.setAttribute('aria-pressed',String(q.id===selected));pick.setAttribute('aria-describedby',status.id);
+   pick.append(el('span',q.title));if(q.id===tracked&&q.status!=='done')pick.append(el('small','Tracked','mj-tracked'));
+   mission.append(pick);row.append(mission,status);rows.append(row);
+  }
+  const tableFrame=el('div',undefined,'table-wrap mj-mission-table-frame');
+  table.append(rows);tableFrame.append(table);group.append(tableFrame);nav.append(group);
  }
- layout.append(nav);
+
 
  const q=journal.all.find(x=>x.id===selected),pane=el('section',undefined,'mj-detail');pane.setAttribute('aria-label','Selected mission');
  if(!q)pane.append(el('p','No missions are available yet.'));
@@ -61,5 +72,5 @@ export function renderMissionJournal(body,{journal,selected,tracked,banners=[],b
   if(onSteps)row.append(button("Mission steps",()=>onSteps(q),busy));
   pane.append(row);
  }
- layout.append(pane);root.append(layout);body.append(root);
+ layout.append(pane,nav);root.append(layout);body.append(root);
 }
