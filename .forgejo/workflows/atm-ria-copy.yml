@@ -2,7 +2,7 @@ name: ATM RIA Copy and Sigma Goats
 on:
   workflow_dispatch:
   push:
-    branches: ['fix/atm-ria-copy-*']
+    branches: ['fix/atm-ria-copy-*', 'fix/ria-recover-deposit-*']
 jobs:
   atm-ria-copy:
     runs-on: dune-ci

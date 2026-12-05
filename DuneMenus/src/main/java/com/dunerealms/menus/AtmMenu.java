@@ -61,6 +61,7 @@ final class AtmMenu extends Menu {
             tabButton(0, Material.EMERALD, "Deposit cash", Tab.DEPOSIT);
             tabButton(1, Material.NAME_TAG, "Redeem RIA ID", Tab.REDEEM);
             tabButton(2, Material.GOLD_INGOT, "Withdraw cash", Tab.WITHDRAW);
+            recoverDepositButton(22);
             put(36,Ui.item(Material.ARROW,"<gray>Back"),c->{end();plugin.openNativeService(player,"hub");});
             return;
         }
@@ -127,7 +128,25 @@ final class AtmMenu extends Menu {
         });
     }
 
+    private void recoverDepositButton(int slot) {
+        put(slot, Ui.item(Material.CHEST, "<aqua><b>Recover my RIA ID",
+                "<gray>Find my latest unredeemed deposit",
+                "<gray>No reference needed; choose payout after"), c ->
+            load(backend().atmRecentDeposit(player), reference -> {
+                String recovered = RiaReference.normalize(reference);
+                if (recovered == null) {
+                    player.sendMessage(Ui.text("<yellow>No unredeemed RIA deposit was found for your linked account."));
+                    return;
+                }
+                entered = recovered;
+                tab = Tab.REDEEM;
+                selected.clear();
+                redraw();
+            }));
+    }
+
     private void drawRedeem() {
+        recoverDepositButton(11);
         put(13, Ui.item(Material.WRITABLE_BOOK, entered == null ? "<yellow><b>Enter RIA ID" : "<yellow><b>Change RIA ID",
                 "<gray>Type the reference in chat", "<gray>Type cancel to return"), c -> {
             end();
