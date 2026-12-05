@@ -61,7 +61,8 @@ export const ensureBountyQuestPolicy=(db,keys,options={})=>ensureProgressionPoli
 export const ensureSpiceUpgradeQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:9},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='spice-upgrading')});
 
 export const ensureLetoQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{
- ...options,policy:{...POL_XP_POLICY,version:11},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='leto-search')
+ ...options,policy:{...POL_XP_POLICY,version:11},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='leto-search'),
+ rewardForDefinition:d=>({schema:'pol-dm-reward-v1',amountMinor:d.amountMinor})
 });
 
 // Add the physical merge without replaying v4 or overwriting existing flight rewards.

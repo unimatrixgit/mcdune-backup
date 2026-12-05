@@ -53,6 +53,8 @@ test('all 13 chapters advance and claim in sequence from authenticated evidence'
  const {initializePOLProgression,ensurePOLProgressionPolicy,ensureLetoQuestPolicy}=await import('../node/progression-pol.mjs');
  const {initializePOLActivityEvents}=await import('../node/pol-activity-events.mjs');
  const {createGameQuestEventsAPI}=await import('../node/game-quest-events.mjs');
+ const {createGameQuestsAPI}=await import('../node/game-quests.mjs');
+ const {supplyEvent,supplyRequest}=await import('../node/pol-supply-evidence.mjs');
  const {createPOLProgressionRuntime}=await import('../node/progression-pol-runtime.mjs');
  const f=await systemCharacterFixture();try{
   const actor=f.people.Member,uuid=randomUUID(),clock=()=>2000,secret='golden-path-fixture-secret-at-least-32-characters';
@@ -62,7 +64,7 @@ test('all 13 chapters advance and claim in sequence from authenticated evidence'
   assert.equal((await f.db.first("SELECT COUNT(*) n FROM jarvis_pol_quest_config WHERE definition_id LIKE 'POL-LETO-%'")).n,0);
   await ensureLetoQuestPolicy(f.db,f.keys,{clock});await ensureLetoQuestPolicy(f.db,f.keys,{clock});
   assert.equal((await f.db.first("SELECT COUNT(*) n FROM jarvis_pol_quest_config WHERE definition_id LIKE 'POL-LETO-%'")).n,13);
-  await initializePOLActivityEvents(f.db);f.db.polActivityEventsEnabled=true;
+  await initializePOLActivityEvents(f.db);f.db.polActivityEventsEnabled=true;f.db.polSupplyEnabled=true;
   await f.db.query('UPDATE site_game_links SET minecraft_uuid=? WHERE user_id=?',[uuid,actor.id]);
   const api=createGameQuestEventsAPI(f.db,f.keys,{GAME_LINK_SECRET:secret},{clock});
   const send=(input,authenticated=true)=>api(new Request('https://cp.dunerealms.com/internal/game/quest-events',{
@@ -77,12 +79,28 @@ test('all 13 chapters advance and claim in sequence from authenticated evidence'
   assert.equal((await send(first)).status,503);
   assert(!(await createPOLProgressionRuntime(f.db,f.keys,{clock}).quests.list(actor)).quests.some(q=>q.branch===LETO_BRANCH.id));
   f.db.letoQuestEnabled=true;
-  const quests=createPOLProgressionRuntime(f.db,f.keys,{clock}).quests;
+  const runtime=createPOLProgressionRuntime(f.db,f.keys,{clock});
+  const quests=runtime.quests;
+  const questApi=createGameQuestsAPI(f.db,{GAME_LINK_SECRET:secret},{pol:runtime});
+  const callQuest=(body,authenticated=true)=>questApi(new Request('https://cp.dunerealms.com/internal/game/quests',{
+   method:'POST',headers:{...(authenticated?{authorization:'Bearer '+secret}:{}),'content-type':'application/json'},body:JSON.stringify(body)
+  }));
+  const items={action:'read_leto_rewards',uuid};
+  assert.equal((await callQuest(items,false)).status,401);
+  assert.deepEqual((await (await callQuest(items)).json()).items,[]);
+  const runner=await (await callQuest({action:'read',uuid,kind:'pol',npcRole:'leto_runner'})).json();
+  assert.equal(runner.npcContact.name,'Ishaq the Runner');
   for(const [index,definition] of LETO_QUESTS.entries()){
    const page=await quests.list(actor);
    assert.equal(page.quests.find(q=>q.id===definition.id).canStart,true,definition.id);
    if(index+1<LETO_QUESTS.length)assert.equal(page.quests.find(q=>q.id===LETO_QUESTS[index+1].id).canStart,false);
    const evidence=event(definition);
+   if(['POL-LETO-WATER','POL-LETO-JACURUTU'].includes(definition.id)){
+    assert.equal((await send(evidence)).status,409);
+    await quests.start(actor,{definitionId:definition.id});
+    evidence.eventId=supplyEvent(evidence.kind,supplyRequest(actor.id,'S01',definition.id));
+    assert.equal((await send({...evidence,quantity:evidence.quantity-1})).status,400);
+   }
    assert.equal((await send({...evidence,dimension:'CUSTOM'})).status,400);
    const accepted=await send(evidence);assert.equal(accepted.status,200,await accepted.text());
    assert.equal((await (await send(evidence)).json()).replayed,true);
@@ -92,6 +110,12 @@ test('all 13 chapters advance and claim in sequence from authenticated evidence'
    assert.equal(current.canClaim,true,definition.id);
    await quests.claim(actor,{definitionId:current.id,revision:current.revision,requestId:randomUUID()});
   }
+  const entitled=(await (await callQuest(items)).json()).items;
+  assert.equal(entitled.length,8);
+  assert.equal(new Set(entitled.map(item=>item.receiptId)).size,8);
+  assert.deepEqual(new Set(entitled.map(item=>item.itemId)),new Set(LETO_QUESTS.flatMap(q=>q.itemReward?[q.itemReward]:[])));
+  assert.deepEqual((await (await callQuest(items)).json()).items,entitled);
+  assert.equal((await callQuest({...items,uuid:randomUUID()})).status,403);
   const done=await quests.list(actor);
   assert.equal(done.quests.filter(q=>q.branch===LETO_BRANCH.id&&q.state==='claimed').length,13);
   assert.equal(done.profile.totalXP,LETO_QUESTS.reduce((total,q)=>total+q.xp,0));

@@ -56,7 +56,7 @@ export function createGameQuestEventsAPI(db,keys,settings,{clock=Date.now,events
   if(isHusbandry&&(!Number.isSafeInteger(input.quantity)||input.quantity<1||(turnin?input.quantity!==turnin.units:input.quantity>(['husbandry_leather','husbandry_collect_egg','husbandry_collect_hide','husbandry_hide_paste','husbandry_spice_paste','husbandry_spice_bread','husbandry_spice_cake'].includes(input.kind)?64:1))))return json({message:'Invalid husbandry observation quantity'},400);
   if(!events)return json({message:'Quest evidence is unavailable'},503);
   let deliveryReference=null;if(isDelivery){if(!db.smugglerContractsEnabled)return json({message:'Smuggling contract evidence is unavailable'},503);try{deliveryReference=smugglerDeliveryReference(input);}catch{return json({message:'Invalid native smuggling contract receipt'},400);}}
-  if(supply&&input.server!==supply.server)return json({message:'Wrong supply mission world'},400);
+  if(supply&&(input.server!==supply.server||isLeto&&input.quantity!==supply.quantity))return json({message:'Wrong supply mission world'},400);
   if(isBounty&&!db.bountyQuestsEnabled)return json({message:'Bounty job evidence is unavailable'},503);
   if(isBounty&&(!validUuid(input.source)||bountyEvent(input.kind,input.source.toLowerCase())!==input.eventId.toLowerCase()))return json({message:'Invalid native bounty receipt'},400);
   try{

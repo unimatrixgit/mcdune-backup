@@ -12,8 +12,8 @@ test('every known quest branch belongs to exactly one themed category',()=>{
  const seen=new Map();
  for(const c of QUEST_CATEGORIES)for(const b of c.branches){assert.ok(!seen.has(b),'branch twice: '+b);seen.set(b,c.id);}
  for(const b of known)assert.notEqual(categoryFor(b),OTHER_CATEGORY,'unmapped branch '+b);
- assert.equal(QUEST_CATEGORIES.length,13);
- assert.equal(new Set(QUEST_CATEGORIES.map(c=>c.id)).size,13);
+ assert.equal(QUEST_CATEGORIES.length,14);
+ assert.equal(new Set(QUEST_CATEGORIES.map(c=>c.id)).size,14);
 });
 test('the website catalogue matches the in-game catalogue file',()=>{
  const game=JSON.parse(fs.readFileSync(new URL('./fixtures/quest-categories.plugin.json',import.meta.url),'utf8')).categories;

@@ -447,7 +447,7 @@ const rows=[
  {
   "id": "POL-LETO-RETURN",
   "title": "The Sea That Walks",
-  "objective": "Return to Sietch Tabr and bring the water ring and the sandtrout token to the Steward.",
+  "objective": "Return to Sietch Tabr and tell the Steward what you learned along the Golden Path.",
   "metric": "leto-contact-finale",
   "target": 1,
   "requires": [
@@ -476,7 +476,7 @@ const rows=[
   "dialogue": {
    "version": 1,
    "introduction": "Everything has led back to the sand. The trail of Leto II leads to the old sietch, and the boy already knows you are coming.",
-   "context": "Return to Sietch Tabr and bring the water ring and the sandtrout token to the Steward.",
+   "context": "Return to Sietch Tabr and tell the Steward what you learned along the Golden Path.",
    "turnIn": "You have found the trace of a boy who will become more than a man. The Search is over, but the Golden Path is long."
   },
   "itemReward": "leto/golden-path-seal"

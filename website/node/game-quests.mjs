@@ -1,4 +1,4 @@
-import {letoContact} from './leto-quest-evidence.mjs';
+import {letoContact,letoRewards} from './leto-quest-evidence.mjs';
 import {housePrologueState,HOUSE_MENTOR_CONTACTS} from './house-prologue.mjs';
 import {gameAuthorized,validUuid,json} from './game-link.mjs';
 import {questChannel} from '../control-panel/public/cp-v2/cp-v2-quest-channels.mjs';
@@ -28,6 +28,14 @@ export function createGameQuestsAPI(db,settings,{personal=null,pol=null,starter=
   let input;
   try{const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return json({message:'Quest request too large.'},413);}chunks.push(value);}input=JSON.parse(Buffer.concat(chunks).toString('utf8'));}
   catch{return json({message:'Invalid quest action.'},400);}finally{reader.releaseLock();}
+  if(input?.action==='read_leto_rewards'){
+   if(!db.letoQuestEnabled)return json({message:'The Golden Path is unavailable.'},503);
+   if(Array.isArray(input)||Object.keys(input).length!==2||!validUuid(input.uuid))return json({message:'A player UUID is required.'},400);
+   try{
+    const player=await resolve(input.uuid);if(!player)return json({message:'Link an active personal Minecraft account first.'},403);
+    return json({ok:true,uuid:input.uuid.toLowerCase(),items:await letoRewards(db,player.id)});
+   }catch{return json({message:'The Golden Path rewards remain available for retry.'},503);}
+  }
   if(input?.action==='login_settle'){
    if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['action','uuid'].includes(k))||!validUuid(input.uuid))return json({message:'A player UUID is required.'},400);
    try{

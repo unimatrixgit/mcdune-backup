@@ -1,3 +1,4 @@
+import {starterIdentity} from './starter-kit-native-design.mjs';
 import { LETO_QUESTS } from '../control-panel/public/cp-v2/cp-v2-leto-quests.mjs';
 
 const common = ['eventId', 'uuid', 'kind', 'server', 'occurredAt', 'dimension'];
@@ -32,4 +33,13 @@ const contacts=Object.freeze({
 
 export function letoContact(key){
  return Object.hasOwn(contacts,key)?{key,name:contacts[key],role:'The Golden Path'}:null;
+}
+
+const rewardByQuest=new Map(LETO_QUESTS.filter(quest=>quest.itemReward).map(quest=>[quest.id,quest.itemReward]));
+
+/** Only a consumed, linked Reputation quest claim entitles the player to a reward item. */
+export async function letoRewards(db,accountId){
+ const quests=[...rewardByQuest.keys()];
+ const rows=await db.query("SELECT s.definition_id,s.key_id,k.scope_id FROM jarvis_pol_quest_states s JOIN jarvis_pol_quest_claims c ON c.key_id=s.key_id AND c.account_id=s.account_id JOIN organisation_keys k ON k.id=s.key_id AND k.account_id=s.account_id WHERE s.account_id=? AND s.season_id='S01' AND s.state='claimed' AND k.key_type='quest' AND k.used_at IS NOT NULL AND k.revoked_at IS NULL AND s.definition_id IN ("+quests.map(()=>'?').join(',')+") ORDER BY c.claimed_at,s.definition_id",[accountId,...quests]);
+ return rows.filter(row=>row.scope_id==='S01:POL_'+row.definition_id).map(row=>({receiptId:starterIdentity('golden-path-item:'+row.key_id),itemId:rewardByQuest.get(row.definition_id)}));
 }
