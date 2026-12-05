@@ -25,7 +25,7 @@ final class QuestObservations implements Listener,AutoCloseable {
  QuestObservations(JavaPlugin plugin,SharedGameApi api,String server){
   this.plugin=plugin;this.api=api;this.server=server;directory=plugin.getDataFolder().toPath().resolve("quest-receipts");
   Bukkit.getPluginManager().registerEvents(this,plugin);
-  if(plugin.getConfig().getBoolean("golden-path.enabled",false))Bukkit.getPluginManager().registerEvents(new LetoQuestObservations(this,server),plugin);
+  LetoQuestObservations.register(plugin,this,server);
   new QuestLoginSettle(plugin,api);
   Bukkit.getPluginManager().registerEvents(new ItemOriginRemainders(),plugin);
   if(plugin instanceof JarvisTranslator translator)new SpiceFurnaces(plugin,translator::markCreatedItem);
@@ -104,14 +104,14 @@ final class QuestObservations implements Listener,AutoCloseable {
   var event=observation(player,kind,id);
   event.addProperty("dimension",player.getWorld().getEnvironment().name());
   event.addProperty("npcRole",role);
-  durable(event);
+  if(!durable(event)&&!captured.offer(event))warning();
  }
  void letoGather(Player player,String kind,UUID id,int quantity,World.Environment dimension){
   if(closing)return;
   var event=observation(player,kind,id);
   event.addProperty("dimension",dimension.name());
   event.addProperty("quantity",quantity);
-  durable(event);
+  if(!durable(event)&&!captured.offer(event))warning();
  }
  private JsonObject observation(Player p,String kind,UUID id){var event=new JsonObject();event.addProperty("eventId",id.toString());event.addProperty("uuid",p.getUniqueId().toString());event.addProperty("kind",kind);event.addProperty("server",server);event.addProperty("occurredAt",System.currentTimeMillis());return event;}
  @EventHandler(priority=EventPriority.LOWEST) public void beginHarvest(BlockBreakEvent e){

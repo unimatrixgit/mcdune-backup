@@ -32,6 +32,19 @@ final class LetoQuestObservations implements Listener {
             "leto_stilgar", new Contact("leto_contact_finale", "arrakis", World.Environment.NORMAL)
     );
 
+    static java.util.List<ExchangeInventory.SupplyTask> extendSupplies(java.util.List<ExchangeInventory.SupplyTask> existing) {
+        var tasks = new java.util.ArrayList<>(existing);
+        tasks.add(new ExchangeInventory.SupplyTask("POL-LETO-WATER", "leto_gather_water", "bottled_water", 12, "arrakis", "leto_waterkeeper"));
+        tasks.add(new ExchangeInventory.SupplyTask("POL-LETO-JACURUTU", "leto_gather_spice", "spice", 16, "arrakis", "leto_ecologist"));
+        return java.util.List.copyOf(tasks);
+    }
+
+    static void register(org.bukkit.plugin.java.JavaPlugin plugin, QuestObservations receipts, String server) {
+        if (plugin.getConfig().getBoolean("golden-path.enabled", false)) {
+            org.bukkit.Bukkit.getPluginManager().registerEvents(new LetoQuestObservations(receipts, server), plugin);
+        }
+    }
+
     private final QuestObservations receipts;
     private final String server;
 

@@ -273,9 +273,7 @@ final class ExchangeInventory {
  }
  List<MeatReceipt> meatReceipts(Player p)throws Exception{return atomic(p,c->{var rows=new ArrayList<MeatReceipt>();try(var q=prepare(c,"SELECT id,listing_id,created_at FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind IN ('meat-25','meat-50') ORDER BY created_at DESC LIMIT 128")){q.setString(1,p.getUniqueId().toString());try(var r=q.executeQuery()){while(r.next()){int n=r.getInt(2);if(n==25||n==50)rows.add(new MeatReceipt(UUID.fromString(r.getString(1)),n,r.getLong(3)));}}}return rows;});}
  record SupplyTask(String definition,String kind,String item,int amount,String server,String role){}
- static final List<SupplyTask> SUPPLIES=List.of(new SupplyTask("POL-FREMEN-01","supply_water","jerboa_water_vial",6,"arrakis","stilgar"),new SupplyTask("POL-FREMEN-03","supply_sietch","farmers_bucket",1,"arrakis","stilgar"),new SupplyTask("POL-COMPANY-01","supply_company","spice",8,"sigma-draconis-iv","roma_atani"),new SupplyTask("POL-ORDOS-02","supply_ordos","refined_spice",4,"sigma-draconis-iv","roma_atani"),
-  new SupplyTask("POL-LETO-WATER","leto_gather_water","bottled_water",12,"arrakis","leto_waterkeeper"),
-  new SupplyTask("POL-LETO-JACURUTU","leto_gather_spice","spice",16,"arrakis","leto_ecologist"));
+ static final List<SupplyTask> SUPPLIES=LetoQuestObservations.extendSupplies(List.of(new SupplyTask("POL-FREMEN-01","supply_water","jerboa_water_vial",6,"arrakis","stilgar"),new SupplyTask("POL-FREMEN-03","supply_sietch","farmers_bucket",1,"arrakis","stilgar"),new SupplyTask("POL-COMPANY-01","supply_company","spice",8,"sigma-draconis-iv","roma_atani"),new SupplyTask("POL-ORDOS-02","supply_ordos","refined_spice",4,"sigma-draconis-iv","roma_atani")));
  record SupplyReceipt(UUID id,String kind,long occurredAt){}
  private static boolean supplyItem(ItemStack stack,SupplyTask task){
   if(stack==null||stack.isEmpty()||!stack.hasItemMeta())return false;var data=stack.getItemMeta().getPersistentDataContainer();

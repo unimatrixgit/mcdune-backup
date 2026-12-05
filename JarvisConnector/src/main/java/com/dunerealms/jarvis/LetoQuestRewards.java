@@ -36,7 +36,13 @@ final class LetoQuestRewards implements Listener {
     private final Set<UUID> pending = new HashSet<>();
     private final Map<UUID, Set<UUID>> delivered = new HashMap<>();
 
-    LetoQuestRewards(JavaPlugin plugin, SharedGameApi api, ExchangeInventory inventory) {
+    static void register(JavaPlugin plugin, SharedGameApi api, ExchangeInventory inventory) {
+        if (plugin.getConfig().getBoolean("golden-path.enabled", false)) {
+            new LetoQuestRewards(plugin, api, inventory);
+        }
+    }
+
+    private LetoQuestRewards(JavaPlugin plugin, SharedGameApi api, ExchangeInventory inventory) {
         this.plugin = plugin;
         this.api = api;
         this.inventory = inventory;
