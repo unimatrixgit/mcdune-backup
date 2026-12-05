@@ -36,8 +36,9 @@ final class LetoQuestRewards implements Listener {
     private final Set<UUID> pending = new HashSet<>();
     private final Map<UUID, Set<UUID>> delivered = new HashMap<>();
 
-    static void register(JavaPlugin plugin, SharedGameApi api, ExchangeInventory inventory) {
-        if (plugin.getConfig().getBoolean("golden-path.enabled", false)) {
+    static void register(JavaPlugin plugin, SharedGameApi api, ExchangeInventory inventory, String server) {
+        // Native item grants require a shared planetary inventory transaction.
+        if (!server.equals("lobby") && plugin.getConfig().getBoolean("golden-path.enabled", false)) {
             new LetoQuestRewards(plugin, api, inventory);
         }
     }
