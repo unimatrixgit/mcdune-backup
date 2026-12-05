@@ -2,6 +2,27 @@
 // The server decides state, eligibility and rewards; nothing here grants anything.
 export const STATUS_LABEL=Object.freeze({done:'Done',ready:'Ready to claim',active:'Active',available:'Available',locked:'Locked'});
 
+export const JOURNAL_LANES=Object.freeze({
+ personal:{endpoint:'/api/progression',label:'Personal'},
+ pol:{endpoint:'/api/progression/pol',label:'Reputation'}
+});
+export const journalId=(lane,id)=>lane+':'+id;
+
+/** Preserve each definition and source lane while making selection IDs unambiguous. */
+export function combineJournalData(results){
+ const active=results.filter(([,data])=>data.state==='active');
+ return {
+  state:active.length?'active':'season-not-configured',
+  profiles:active.map(([lane,data])=>({lane,profile:data.profile,season:data.season})),
+  branches:active.flatMap(([lane,data])=>(data.branches||[]).map(b=>({...b,id:journalId(lane,b.id),lane}))),
+  quests:active.flatMap(([lane,data])=>(data.quests||[]).map(q=>({
+   ...q,id:journalId(lane,q.id),definitionId:q.id,branch:journalId(lane,q.branch),lane,
+   requires:(q.requires||[]).map(id=>journalId(lane,id)),
+   requiresAny:(q.requiresAny||[]).map(id=>journalId(lane,id)),
+   verificationSource:data.sources?.sources?.find(source=>source.metrics?.includes(q.metric))
+  })))
+ };
+}
 export function questStatus(q){
  if(q.state==='claimed')return 'done';
  if(q.canClaim&&q.progress>=q.target)return 'ready';
@@ -29,7 +50,7 @@ export function buildJournal(data,{arcTitles={}}={}){
    return {...q,status,statusLabel:STATUS_LABEL[status],lockedBy:status==='locked'&&missing.length?'Complete '+names.get(missing[0])+' first.':null};
   });
   const done=list.filter(q=>q.status==='done').length;
-  return {id,title:titles.get(id)||String(id).toUpperCase(),quests:list,done,total:list.length,complete:done===list.length};
+  return {id,lane:list[0]?.lane,title:titles.get(id)||String(id).toUpperCase(),quests:list,done,total:list.length,complete:done===list.length};
  });
  return {arcs,all:arcs.flatMap(a=>a.quests)};
 }

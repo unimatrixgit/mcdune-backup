@@ -1,7 +1,7 @@
 import {element as el} from './cp-v2-page-template.mjs';
-import {actions,briefing,currentObjective,nextInArc,objectives,rewards,pickSelection} from './cp-v2-mission-journal-model.mjs';
+import {actions,briefing,currentObjective,JOURNAL_LANES,nextInArc,objectives,rewards,pickSelection} from './cp-v2-mission-journal-model.mjs';
 
-import {categoryFor,categoryHero,groupJournalArcs,bannerUrl,iconUrl,ensureStyles} from './cp-v2-quest-categories.mjs';
+import {categoryFor,categoryHero,groupJournalArcs,bannerUrl,iconUrl,ensureStyles,storyLanes} from './cp-v2-quest-categories.mjs';
 
 const bar=(percent,label)=>{const p=el('progress');p.max=100;p.value=percent;p.setAttribute('aria-label',label);return p;};
 const button=(text,fn,disabled=false)=>{const b=el('button',text);b.type='button';b.disabled=disabled;b.onclick=fn;return b;};
@@ -22,9 +22,15 @@ export function renderMissionJournal(body,{journal,selected,tracked,banners=[],b
  else strip.append(el('small','Current objective'),el('span','No active mission. Pick one from the list.'));
  root.append(strip);
 
- const layout=el('div',undefined,'mj-layout'),nav=el('nav',undefined,'mj-arcs');nav.setAttribute('aria-label','Story arcs');
+ const layout=el('div',undefined,'mj-layout');
  ensureStyles();
- for(const arc of groupJournalArcs(journal.arcs)){
+ const sections=[];
+ for(const lane of storyLanes(journal.arcs)){
+  const section=el('section',undefined,'mj-story-lane');
+  const nav=el('nav',undefined,'mj-arcs');nav.setAttribute('aria-label',lane.title);
+  if(lane.lane){section.dataset.lane=lane.lane;section.append(el('h3',lane.title));}
+  section.append(nav);sections.push(section);
+  for(const arc of groupJournalArcs(lane.rows)){
   const group=el('details',undefined,'mj-arc');group.dataset.categoryId=arc.category.id;group.open=arc.quests.some(q=>q.id===selected)||(!arc.complete&&arc.quests.some(q=>q.status==='active'||q.status==='ready'));
   const head=el('summary',undefined,'quest-category-heading');head.style.backgroundImage='linear-gradient(90deg,rgba(24,34,25,.75),rgba(24,34,25,.15)),url("'+bannerUrl(arc.category)+'")';
   const icon=el('img');icon.src=iconUrl(arc.category);icon.alt='';icon.width=icon.height=24;
@@ -50,6 +56,7 @@ export function renderMissionJournal(body,{journal,selected,tracked,banners=[],b
   }
   const tableFrame=el('div',undefined,'table-wrap mj-mission-table-frame');
   table.append(rows);tableFrame.append(table);group.append(tableFrame);nav.append(group);
+  }
  }
 
 
@@ -57,13 +64,13 @@ export function renderMissionJournal(body,{journal,selected,tracked,banners=[],b
  if(!q)pane.append(el('p','No missions are available yet.'));
  else{
   pane.append(categoryHero(categoryFor(q.branch),el));
-  pane.append(el('h3',q.title),el('span',q.statusLabel,'mj-status'),el('p',briefing(q),'mj-briefing'));
+  pane.append(el('h3',q.title),el('span',q.statusLabel,'mj-status'));if(q.lane)pane.append(el('small',JOURNAL_LANES[q.lane].label+' mission'));pane.append(el('p',briefing(q),'mj-briefing'));
   if(q.lockedBy)pane.append(el('p',q.lockedBy,'progression-notice'));
   if(q.cooldownUntil>Date.now())pane.append(el('p','Next available: '+new Date(q.cooldownUntil).toLocaleString(),'progression-notice'));
   pane.append(el('h4','Objectives'));const goals=el('ul',undefined,'mj-objectives');
   for(const o of objectives(q)){const row=el('li');row.dataset.done=String(o.done);row.append(el('span',o.label),el('small',o.text),bar(o.percent,o.label));goals.append(row);}
   pane.append(goals,el('h4','Rewards'));const prizes=el('dl',undefined,'mj-rewards');
-  for(const r of rewards(q,{xpType})){prizes.append(el('dt',r.label),el('dd',r.value));}
+  for(const r of rewards(q,{xpType:q.lane??xpType})){prizes.append(el('dt',r.label),el('dd',r.value));}
   pane.append(prizes);
   const row=el('div',undefined,'mj-actions');
   for(const a of actions(q,{tracked})){
@@ -72,5 +79,5 @@ export function renderMissionJournal(body,{journal,selected,tracked,banners=[],b
   if(onSteps)row.append(button("Mission steps",()=>onSteps(q),busy));
   pane.append(row);
  }
- layout.append(pane,nav);root.append(layout);body.append(root);
+ layout.append(pane,...sections);root.append(layout);body.append(root);
 }

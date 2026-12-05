@@ -152,14 +152,25 @@ export const QUEST_CATEGORIES=Object.freeze([
 ].map(c=>Object.freeze({...c,branches:Object.freeze([...c.branches])})));
 export const OTHER_CATEGORY=Object.freeze({id:'other',title:'Other Work',tagline:'Quests outside the main story arcs.',accent:'#8f7a5a',icon:'quests/other',branches:Object.freeze([])});
 const byBranch=new Map(QUEST_CATEGORIES.flatMap(c=>c.branches.map(b=>[b,c])));
-export const categoryFor=branchId=>byBranch.get(branchId)||OTHER_CATEGORY;
+const baseBranch=id=>typeof id==='string'?id.replace(/^(?:personal|pol):/,''):id;
+export const categoryFor=branchId=>byBranch.get(baseBranch(branchId))||OTHER_CATEGORY;
+export const STORY_LANES=Object.freeze({
+ personal:'Personal Story Arcs',
+ pol:'Reputation Story Arcs'
+});
+export function storyLanes(rows){
+ if(!rows.some(row=>row.lane))return [{lane:null,title:'Story arcs',rows}];
+ return Object.entries(STORY_LANES)
+  .map(([lane,title])=>({lane,title,rows:rows.filter(row=>row.lane===lane)}))
+  .filter(group=>group.rows.length);
+}
 export const bannerUrl=category=>new URL('./art/quests/'+category.id+'-banner.png',import.meta.url).href;
 export const iconUrl=category=>new URL('./art/quests/'+category.id+'-icon.png',import.meta.url).href;
 /** Branch rows [{id,title}] regrouped by category in catalogue order; unmapped branches land in "Other Work" last. */
 export function groupBranches(rows){
  const groups=[];
  for(const category of [...QUEST_CATEGORIES,OTHER_CATEGORY]){
-  const members=category===OTHER_CATEGORY?rows.filter(r=>categoryFor(r.id)===OTHER_CATEGORY):category.branches.map(id=>rows.find(r=>r.id===id)).filter(Boolean);
+  const members=category===OTHER_CATEGORY?rows.filter(r=>categoryFor(r.id)===OTHER_CATEGORY):category.branches.map(id=>rows.find(r=>baseBranch(r.id)===id)).filter(Boolean);
   if(members.length)groups.push({category,rows:members});
  }
  return groups;

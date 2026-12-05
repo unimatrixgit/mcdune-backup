@@ -22,7 +22,7 @@ test('ordinary player Mentats use the existing bound House choice without invent
 });
 
 
-const branchButtons=directory=>directory.children.flatMap(child=>child.children||[]).filter(node=>typeof node.onclick==='function');
+const branchButtons=node=>typeof node.onclick==='function'?[node]:node.children.flatMap(branchButtons);
 test('mission branches and directory persist through decisions/history and stay scoped to the selected journal',async()=>{
  const {createProgressionSidebar}=await import('../control-panel/public/cp-v2/cp-v2-progression-sidebar.mjs');
  class Node{constructor(){this.children=[];this.style={};this.attributes={};this.classList={remove(){}};this.isConnected=true;}append(...nodes){this.children.push(...nodes);}prepend(...nodes){this.children.unshift(...nodes);}insertBefore(node){this.children.push(node);}replaceChildren(...nodes){this.children=nodes;}setAttribute(k,v){this.attributes[k]=v;}remove(){}querySelector(){return null;}}
