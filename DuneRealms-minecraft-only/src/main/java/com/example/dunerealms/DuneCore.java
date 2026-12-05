@@ -74,6 +74,12 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         sharedDatabase.transaction(player, selected, operation);
     }
 
+    public UUID freezeBuilderProfile(Player player) throws Exception {
+        if (sharedDatabase == null) throw new java.sql.SQLException("Shared profile unavailable");
+        restoreOrdosArmor(player.getUniqueId());
+        return sharedDatabase.freezeBuilderProfile(player, selected);
+    }
+
     public Politics politics(){return politics;}
     public String factionOf(Player player){return selected.getOrDefault(player.getUniqueId(),"");}
     public void persistPlayers(){savePlayers();}

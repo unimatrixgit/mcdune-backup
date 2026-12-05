@@ -52,6 +52,36 @@ final class BuilderSharedProfiles {
         return true;
     }
 
+    static boolean shared() {
+        return sharingCore() != null;
+    }
+
+    static boolean isolationAvailable(Player player) {
+        JavaPlugin core = sharingCore();
+        if (core == null || !loaded(core, player.getUniqueId())) return false;
+        try {
+            core.getClass().getMethod("freezeBuilderProfile", Player.class);
+            var database = core.getClass().getMethod("sharedDatabase").invoke(core);
+            database.getClass().getMethod("thawBuilderProfile", Player.class, UUID.class);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError unavailable) {
+            return false;
+        }
+    }
+
+    static UUID freeze(Player player) throws ReflectiveOperationException {
+        JavaPlugin core = sharingCore();
+        if (core == null || !loaded(core, player.getUniqueId())) throw new IllegalStateException("No shared profile");
+        return (UUID) core.getClass().getMethod("freezeBuilderProfile", Player.class).invoke(core, player);
+    }
+
+    static void thaw(Player player, UUID token) throws ReflectiveOperationException {
+        JavaPlugin core = sharingCore();
+        if (core == null || !loaded(core, player.getUniqueId())) throw new IllegalStateException("No shared profile");
+        var database = core.getClass().getMethod("sharedDatabase").invoke(core);
+        database.getClass().getMethod("thawBuilderProfile", Player.class, UUID.class).invoke(database, player, token);
+    }
+
     private static JavaPlugin sharingCore() {
         var registered = Bukkit.getPluginManager().getPlugin("DuneCore");
         if (!(registered instanceof JavaPlugin core) || !core.getConfig().getBoolean(SHARED_INVENTORY, false)) return null;

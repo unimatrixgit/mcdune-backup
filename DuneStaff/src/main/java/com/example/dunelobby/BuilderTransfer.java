@@ -44,6 +44,10 @@ public final class BuilderTransfer implements Listener {
 
     private static final String WORLD = "lobby_arrakis";
     private static final String ACCESS = "dune.buildtransfer";
+    private record SharedBuild(Location origin, GameMode mode, UUID token) {}
+    private final Map<UUID, SharedBuild> sharedBuilds = new HashMap<>();
+    private record PendingTransfer(UUID destination) {}
+    private final Map<UUID, PendingTransfer> multiversePending = new HashMap<>();
     private final Map<UUID, PermissionAttachment> permissions = new HashMap<>();
     private World builderWorld;
     private final java.util.Set<UUID> returning = new java.util.HashSet<>();
@@ -58,6 +62,12 @@ public final class BuilderTransfer implements Listener {
     }
 
     public void start() {
+        var declared = owner.getCommand("buildtransfer");
+        if (declared != null) {
+            declared.setExecutor((sender, ignored, label, arguments) -> execute(sender));
+            Bukkit.getPluginManager().registerEvents(this, owner);
+            return;
+        }
         var commandMap = Bukkit.getCommandMap();
         if (commandMap.getCommand("buildtransfer") != null) {
             throw new IllegalStateException("A build transfer command is already registered");
@@ -66,17 +76,21 @@ public final class BuilderTransfer implements Listener {
                 "/buildtransfer", java.util.List.of()) {
             @Override public boolean execute(CommandSender sender, String label, String[] arguments) {
                 if (!testPermission(sender)) return true;
-                if (sender instanceof Player player) transfer(player);
-                else {
-                    World world = loadWorld();
-                    sender.sendMessage(world == null ? "Build world unavailable" : "BUILD_WORLD_READY " + world.getKey());
-                }
-                return true;
+                return BuilderTransfer.this.execute(sender);
             }
         };
         command.setPermission(ACCESS);
         commandMap.register("dunebuilder", command);
         Bukkit.getPluginManager().registerEvents(this, owner);
+    }
+
+    private boolean execute(CommandSender sender) {
+        if (sender instanceof Player player) transfer(player);
+        else {
+            World world = loadWorld();
+            sender.sendMessage(world == null ? "Build world unavailable" : "BUILD_WORLD_READY " + world.getKey());
+        }
+        return true;
     }
 
     public void stop() {
@@ -87,7 +101,8 @@ public final class BuilderTransfer implements Listener {
             command.unregister(commandMap);
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (Files.exists(snapshot(player))) recover(player, true);
+            if (!sharedBuilds.containsKey(player.getUniqueId()) && !multiversePending.containsKey(player.getUniqueId())
+                    && Files.exists(snapshot(player))) recover(player, true);
         }
     }
 
@@ -111,15 +126,17 @@ public final class BuilderTransfer implements Listener {
         return snapshotDirectory.resolve(player.getUniqueId() + ".yml");
     }
 
-    private void save(Player player) throws IOException {
+    private void save(Player player, boolean shared) throws IOException {
         Path target = snapshot(player);
         Files.createDirectories(target.getParent());
         Path pending = target.resolveSibling(target.getFileName() + ".tmp");
         var state = new YamlConfiguration();
         state.set("return", player.getLocation());
         state.set("mode", player.getGameMode().name());
-        state.set("inventory", java.util.Arrays.asList(player.getInventory().getContents()));
-        state.set("ender", java.util.Arrays.asList(player.getEnderChest().getContents()));
+        if (!shared) {
+            state.set("inventory", java.util.Arrays.asList(player.getInventory().getContents()));
+            state.set("ender", java.util.Arrays.asList(player.getEnderChest().getContents()));
+        }
         state.save(pending.toFile());
         Files.move(pending, target, StandardCopyOption.ATOMIC_MOVE);
     }
@@ -157,18 +174,31 @@ public final class BuilderTransfer implements Listener {
     }
 
     private void transfer(Player player) {
+        if (multiversePending.containsKey(player.getUniqueId())) {
+            player.sendMessage("A build-world transfer is already in progress.");
+            return;
+        }
+        var active = sharedBuilds.get(player.getUniqueId());
+        if (active != null) {
+            leaveSharedBuilder(player, active);
+            return;
+        }
         try {
             if (Files.exists(snapshot(player))) {
                 restore(player, true);
                 return;
             }
-            if (!BuilderSharedProfiles.allowTransfer(player, snapshot(player))) return;
+            if (BuilderSharedProfiles.shared()) {
+                if (BuilderSharedProfiles.isolationAvailable(player)) enterSharedBuilder(player);
+                else BuilderSharedProfiles.allowTransfer(player, snapshot(player));
+                return;
+            }
             World world = loadWorld();
             if (world == null) {
                 player.sendMessage("The Arrakis build world is unavailable.");
                 return;
             }
-            save(player);
+            save(player, false);
             if (!player.teleport(world.getSpawnLocation())) {
                 restore(player, false);
                 return;
@@ -176,15 +206,105 @@ public final class BuilderTransfer implements Listener {
             player.getInventory().clear();
             player.getEnderChest().clear();
             player.setGameMode(GameMode.CREATIVE);
-            var attachment = player.addAttachment(owner);
-            permissions.put(player.getUniqueId(), attachment);
-            attachment.setPermission("worldedit.*", true);
-            for (var permission : Bukkit.getPluginManager().getPermissions()) {
-                if (permission.getName().startsWith("worldedit.")) attachment.setPermission(permission, true);
-            }
+            grantWorldEdit(player);
         } catch (IOException | RuntimeException error) {
             owner.getLogger().warning("Build transfer failed for " + player.getUniqueId() + ": " + error.getMessage());
             player.sendMessage("Build transfer could not be completed.");
+        }
+    }
+
+    private void enterSharedBuilder(Player player) throws IOException {
+        World world = loadWorld();
+        if (world == null || inBuilder(player.getWorld())) {
+            player.sendMessage("The Arrakis build world is unavailable.");
+            return;
+        }
+        UUID id = player.getUniqueId();
+        Location origin = player.getLocation();
+        GameMode mode = player.getGameMode();
+        save(player, true);
+        startMultiverse(player, world.getSpawnLocation(), success -> {
+            try {
+                if (!success || !inBuilder(player.getWorld())) {
+                    if (!inBuilder(player.getWorld())) Files.deleteIfExists(snapshot(player));
+                    player.sendMessage("The build-world transfer did not complete.");
+                    return;
+                }
+                UUID token = BuilderSharedProfiles.freeze(player);
+                sharedBuilds.put(id, new SharedBuild(origin, mode, token));
+                player.getInventory().clear();
+                player.setGameMode(GameMode.CREATIVE);
+                grantWorldEdit(player);
+            } catch (Exception failure) {
+                owner.getLogger().warning("A shared Builder transfer could not be completed safely.");
+                if (inBuilder(player.getWorld())) player.kickPlayer("Your shared inventory is safe. Reconnect to return from Builder.");
+            }
+        });
+    }
+
+    private void leaveSharedBuilder(Player player, SharedBuild active) {
+        player.setItemOnCursor(null);
+        player.closeInventory();
+        var creativeItems = player.getInventory().getContents();
+        player.getInventory().clear();
+        removeWorldEdit(player);
+        player.setGameMode(active.mode());
+        startMultiverse(player, active.origin(), success -> {
+            if (inBuilder(player.getWorld())) {
+                player.getInventory().setContents(creativeItems);
+                player.setGameMode(GameMode.CREATIVE);
+                grantWorldEdit(player);
+                player.sendMessage("The return transfer did not complete. Try /buildtransfer again.");
+                return;
+            }
+            try {
+                BuilderSharedProfiles.thaw(player, active.token());
+                removeWorldEdit(player);
+                player.setGameMode(active.mode());
+                sharedBuilds.remove(player.getUniqueId(), active);
+                Files.deleteIfExists(snapshot(player));
+            } catch (Exception failure) {
+                owner.getLogger().warning("The committed survival inventory could not be restored.");
+                player.setGameMode(active.mode());
+                player.kickPlayer("Your shared inventory is safe. Reconnect to reload it.");
+            }
+        });
+    }
+
+    private void startMultiverse(Player player, Location destination, java.util.function.Consumer<Boolean> action) {
+        UUID id = player.getUniqueId();
+        var pending = new PendingTransfer(destination.getWorld().getUID());
+        multiversePending.put(id, pending);
+        BuilderMultiverse.teleport(player, destination).whenComplete((success, failure) -> {
+            Runnable finish = () -> {
+                if (multiversePending.get(id) != pending || Bukkit.getPlayer(id) != player) return;
+                multiversePending.remove(id);
+                action.accept(failure == null && Boolean.TRUE.equals(success));
+            };
+            // Defer even when immediate: the WorldChanged/teleport handlers need the permit until the event unwinds.
+            if (owner.isEnabled()) Bukkit.getScheduler().runTask(owner, finish);
+        });
+    }
+
+    private void grantWorldEdit(Player player) {
+        var attachment = player.addAttachment(owner);
+        permissions.put(player.getUniqueId(), attachment);
+        attachment.setPermission("worldedit.*", true);
+        for (var permission : Bukkit.getPluginManager().getPermissions()) {
+            if (permission.getName().startsWith("worldedit.")) attachment.setPermission(permission, true);
+        }
+    }
+
+    private void removeWorldEdit(Player player) {
+        var attachment = permissions.remove(player.getUniqueId());
+        if (attachment != null) player.removeAttachment(attachment);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void blockSharedEnderUse(org.bukkit.event.inventory.InventoryOpenEvent event) {
+        if (sharedBuilds.containsKey(event.getPlayer().getUniqueId())
+                && event.getInventory().getType() == org.bukkit.event.inventory.InventoryType.ENDER_CHEST) {
+            event.setCancelled(true);
         }
     }
 
@@ -192,6 +312,15 @@ public final class BuilderTransfer implements Listener {
     public void boundary(PlayerTeleportEvent event) {
         if (event.getTo() == null || inBuilder(event.getFrom().getWorld()) == inBuilder(event.getTo().getWorld())) return;
         Player player = event.getPlayer();
+        PendingTransfer expected = multiversePending.get(player.getUniqueId());
+        if (expected != null) {
+            if (!expected.destination().equals(event.getTo().getWorld().getUID())) event.setCancelled(true);
+            return;
+        }
+        if (sharedBuilds.containsKey(player.getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
         if (inBuilder(event.getTo().getWorld()) && player.hasPermission(ACCESS) && Files.exists(snapshot(player))) return;
         if (inBuilder(event.getFrom().getWorld()) && returning.contains(player.getUniqueId())) return;
         event.setCancelled(true);
@@ -199,6 +328,7 @@ public final class BuilderTransfer implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void worldChanged(PlayerChangedWorldEvent event) {
+        if (multiversePending.containsKey(event.getPlayer().getUniqueId()) || sharedBuilds.containsKey(event.getPlayer().getUniqueId())) return;
         if (inBuilder(event.getFrom()) && !inBuilder(event.getPlayer().getWorld()) && !returning.contains(event.getPlayer().getUniqueId())) recover(event.getPlayer(), false);
     }
 
@@ -209,6 +339,18 @@ public final class BuilderTransfer implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void quit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        multiversePending.remove(id);
+        SharedBuild active = sharedBuilds.remove(id);
+        if (active != null) {
+            // Core releases the frozen DB checkpoint independently of quit listener order.
+            // Keep vanilla's local save free of creative inventory and mode, too.
+            var player = event.getPlayer();
+            player.getInventory().clear();
+            player.setGameMode(active.mode());
+            removeWorldEdit(player);
+            return;
+        }
         recover(event.getPlayer(), false);
     }
 
