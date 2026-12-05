@@ -180,3 +180,23 @@ test('concurrent native reports cannot post the same bounty twice',async()=>{
   assert.equal((await f.db.first("SELECT COUNT(*) n FROM pb_orders WHERE memo LIKE 'Travel bounty%'")).n,1);
  }finally{f.db.close();}
 });
+
+test('all five worlds can be picked before departure, but boarding stays timed and paid fares still rise',async()=>{
+ const f=await fixture();try{
+  const open=(await f.service.quote(f.traveller.uuid,'lobby')).destinations;
+  assert.equal(open.length,5);
+  for(let minute=0;minute<60;minute++){
+   f.setTime(minute*60000);
+   const quote=await f.service.quote(f.traveller.uuid,'lobby');
+   assert.deepEqual(quote.destinations,open);
+   assert(quote.routes.every(route=>route.available));
+  }
+  f.setTime(19*60000);
+  await assert.rejects(f.service.board(f.input('giedi_prime',15000)),/Boarding opens/);
+  f.setTime(20*60000);
+  await f.service.board(f.input('giedi_prime',15000));
+  await f.service.arrive(f.traveller.uuid,'giedi_prime');
+  f.setTime(25*60000);
+  assert.equal((await f.route('giedi_prime')).fareMinor,16500);
+ }finally{f.db.close();}
+});
