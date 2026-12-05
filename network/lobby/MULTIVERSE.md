@@ -21,6 +21,19 @@ the conservative settings remain effective, the Multiverse world registry stays
 empty, and Paper retains its existing three test dimensions. This is startup and
 configuration evidence, not a connected-player transfer or production claim.
 
+The paired Builder source checkpoints the survival profile under its existing
+database lock, prevents sandbox inventory from being saved or traded, and restores
+the committed profile after a confirmed return. A disconnect closes the durable
+checkpoint without writing creative items. Old local Builder snapshots cannot
+overwrite a loaded shared profile. The ender chest is never cleared for a shared
+build session and cannot be opened there.
+
+The assembled legacy Builder passed actual Paper 26.2.135, WorldEdit and official
+Multiverse tests for entry, refused entry, pending return, refused return, successful
+return, repeated entry and disconnect cleanup in unmanaged test worlds. The
+retained Core graft also passed a separate isolated MySQL test using its real
+constructor and GET_LOCK behavior, with no production profile or privilege changes.
+
 The dedicated build packages the official JAR, reviewed configuration, license,
 source pin and checksums. Activation needs an ordinary controlled Lobby restart
 after profile-safe transfer validation. Do not hot-load it or replace any other
