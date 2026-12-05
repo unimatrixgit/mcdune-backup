@@ -1,9 +1,11 @@
 import {validFaithReward} from './faith-blessings.mjs';
-import {createPOLQuestTreasuryPayments} from './quest-treasury-payments.mjs';
+import {createGoldenPathPayments,createPOLQuestTreasuryPayments} from './quest-treasury-payments.mjs';
+import {LETO_QUESTS} from '../control-panel/public/cp-v2/cp-v2-leto-quests.mjs';
 import {currentMentorPolicy} from './pol-mentor-rewards.mjs';
 import {createSystemCharacters} from './system-characters.mjs';
 import {OFFICIAL_ACCOUNT} from './official-account.mjs';
 const jobs='jarvis_pol_quest_reward_jobs';
+const goldenPathRewards=new Map(LETO_QUESTS.map(q=>[q.id,q.amountMinor]));
 export function createPOLFundedRewards(central,bank,keys,{clock=Date.now}={}){
  async function process(keyId){return central.transaction(async tx=>{
   const job=await tx.first('SELECT * FROM '+jobs+' WHERE key_id=? FOR UPDATE',[keyId]);if(!job||job.state!=='queued')return 'unchanged';
@@ -15,7 +17,10 @@ export function createPOLFundedRewards(central,bank,keys,{clock=Date.now}={}){
   const blessed=!!r.faith;if(blessed&&(!Number.isSafeInteger(r.faithBaseAmountMinor)||r.faithBaseAmountMinor*2!==r.amountMinor||!await validFaithReward(tx,r.faith,{accountId:row.account_id,claimedAt:Number(row.claimed_at)}))||!blessed&&Object.hasOwn(r,'faithBaseAmountMinor'))throw Error('Verified faith reward required');
   if(!await tx.first('SELECT id FROM organisation_keys WHERE id=? AND revoked_at IS NULL FOR UPDATE',[issuer.keyId]))throw Error('Current issuer key required');
   const actor=await tx.first("SELECT username,role FROM site_accounts WHERE id=? AND password_hash NOT LIKE '!%'",[OFFICIAL_ACCOUNT.id]),player=await tx.first("SELECT id FROM site_accounts WHERE id=? AND password_hash NOT LIKE '!%' AND role NOT IN ('official_account','system_account','memorial') FOR UPDATE",[row.account_id]);if(!player||actor?.username!==OFFICIAL_ACCOUNT.username||actor.role!=='official_account')throw Error('Current payment identities required');
-  const payments=createPOLQuestTreasuryPayments(bank,{clock,blessed,authorize:async()=>{const current=await tx.first('SELECT used_at,revoked_at FROM organisation_keys WHERE id=? FOR UPDATE',[keyId]);return current?.used_at!=null&&current.revoked_at===null;}});
+  const goldenPath=goldenPathRewards.get(row.definition_id);
+  if(goldenPath!==undefined&&(central.letoQuestEnabled!==true||goldenPath!==r.baseAmountMinor))throw Error('The approved Golden Path payout is unavailable');
+  const usePayments=goldenPath===undefined?createPOLQuestTreasuryPayments:createGoldenPathPayments;
+  const payments=usePayments(bank,{clock,blessed,authorize:async()=>{const current=await tx.first('SELECT used_at,revoked_at FROM organisation_keys WHERE id=? FOR UPDATE',[keyId]);return current?.used_at!=null&&current.revoked_at===null;}});
   await payments.pay({keyId,accountId:row.account_id,amountMinor:r.amountMinor,memo:'Reputation reward '+keyId});await tx.query("UPDATE "+jobs+" SET state='paid' WHERE key_id=?",[keyId]);return 'paid';
  });}
  return Object.freeze({async drain(){const rows=await central.query("SELECT key_id FROM "+jobs+" WHERE state='queued' AND JSON_EXTRACT(payload_json,'$.schema')='pol-funded-reward-v1' ORDER BY created_at,key_id LIMIT 25"),results=[];for(const r of rows){try{results.push({keyId:r.key_id,state:await process(r.key_id)});}catch{results.push({keyId:r.key_id,state:'awaiting-funding-or-review'});}}return {attempted:rows.length,results};}});

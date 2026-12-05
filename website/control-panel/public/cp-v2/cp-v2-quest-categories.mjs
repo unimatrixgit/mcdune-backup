@@ -1,5 +1,6 @@
 // Themed story-arc categories over the quest branches. Presentation only: quest ids, rewards,
 // prerequisites and progress are never changed. Mirrors DuneRealmsGUI/src/main/resources/quest-categories.json.
+import {LETO_CATEGORY} from './cp-v2-leto-quests.mjs';
 export const QUEST_CATEGORIES=Object.freeze([
  {
   "id": "arrival",
@@ -146,7 +147,8 @@ export const QUEST_CATEGORIES=Object.freeze([
   "branches": [
    "war-service"
   ]
- }
+ },
+ LETO_CATEGORY
 ].map(c=>Object.freeze({...c,branches:Object.freeze([...c.branches])})));
 export const OTHER_CATEGORY=Object.freeze({id:'other',title:'Other Work',tagline:'Quests outside the main story arcs.',accent:'#8f7a5a',icon:'quests/other',branches:Object.freeze([])});
 const byBranch=new Map(QUEST_CATEGORIES.flatMap(c=>c.branches.map(b=>[b,c])));

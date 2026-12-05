@@ -68,11 +68,12 @@ export function createPOLProgressionRuntime(central,keys,{clock=Date.now,verifyO
    if(central.secondaryAffiliationsEnabled&&definition.id==='POL-SMUGGLERS-01')await grantSmugglerAffiliations(polStore,keys,actor,{clock});return true;
   }
  };
- const unrestrictedDefinitions=POL_QUEST_DEFINITIONS.filter(d=>!d.faction&&(d.branch!=='bounty-jobs'||central.bountyQuestsEnabled)&&(d.branch!=='spice-upgrading'||central.spiceUpgradeEnabled)),engine=createPOLProgression(central,keys,{...adapters,definitions:unrestrictedDefinitions});
+ const arcAvailable=d=>d.branch!=='leto-search'||central.letoQuestEnabled===true;
+ const unrestrictedDefinitions=POL_QUEST_DEFINITIONS.filter(d=>arcAvailable(d)&&!d.faction&&(d.branch!=='bounty-jobs'||central.bountyQuestsEnabled)&&(d.branch!=='spice-upgrading'||central.spiceUpgradeEnabled)),engine=createPOLProgression(central,keys,{...adapters,definitions:unrestrictedDefinitions});
  async function engineFor(actor,requestedDefinitionId=null){
   const faction=central.faunaQuestsEnabled&&await currentFremen(central,actor.id)?'fremen':null;
   if(!central.polRepeatablesEnabled&&!central.organisationResearchEnabled&&!faction)return {engine,definitions:unrestrictedDefinitions};
-  const definitions=[...POL_QUEST_DEFINITIONS.filter(d=>(!d.faction||d.faction===faction)&&(d.branch!=='bounty-jobs'||central.bountyQuestsEnabled)&&(d.branch!=='spice-upgrading'||central.spiceUpgradeEnabled)),...(central.polRepeatablesEnabled?await repeatableDefinitions(central,actor,{requestedDefinitionId,faction}):[]),...await currentResearchDefinitions(central,actor,{clock,requestedDefinitionId})];
+  const definitions=[...POL_QUEST_DEFINITIONS.filter(d=>arcAvailable(d)&&(!d.faction||d.faction===faction)&&(d.branch!=='bounty-jobs'||central.bountyQuestsEnabled)&&(d.branch!=='spice-upgrading'||central.spiceUpgradeEnabled)),...(central.polRepeatablesEnabled?await repeatableDefinitions(central,actor,{requestedDefinitionId,faction}):[]),...await currentResearchDefinitions(central,actor,{clock,requestedDefinitionId})];
   const scoped={...adapters,authorizeIssuer:async(tx,d)=>{if(d.faction==='fremen'&&!await currentFremen(tx,actor.id,{lock:true}))throw Error('Current Fremen character required');return authorizeIssuer(tx,d);},definitions};
   return {engine:createPOLProgression(central,keys,scoped),definitions};
  }
