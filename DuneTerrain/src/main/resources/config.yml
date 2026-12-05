@@ -1,0 +1,142 @@
+# Set this separately on each Paper backend. When this is the primary world,
+# register both its generator and biome-provider in bukkit.yml as documented.
+# Accepted values: arrakis, giedi_prime, kaitain, caladan, sigma_draconis_iv
+server:
+  planet: arrakis
+
+# Guild Navigator settings are now managed by DuneNPC/config.yml.
+
+sietches:
+  enabled: true
+  # Three tiers on separate grids. Larger tiers win when footprints would collide.
+  small:   # hidden cell, no water
+    enabled: true
+    spacing: 600
+  medium:  # three rooms and a pool
+    enabled: true
+    spacing: 900
+  large:   # cistern hall, big pool, six rooms and a farm
+    enabled: true
+    spacing: 2000
+
+spice-blow:
+  enabled: true
+  # New-generation attempt rate, matching the target runtime's desert-well rarity.
+  rarity: 1000
+  # Retained for validating historical bloom anchors; do not remove/change during migration.
+  spacing: 2000
+  radius: 24
+  target-value: 15000
+  unit-price: 15
+
+spice-deposits:
+  per-chunk: 2
+  patches:
+    enabled: true
+    region-spacing: 600
+    chance-per-region: 0.35
+    radius: 12
+    target-value: 5000
+    unit-price: 15
+
+planets:
+  arrakis:
+    enabled: true
+    spawn: {x: 0, z: 0}
+    terrain: {base-height: 70, height-variation: 11, noise-scale: 0.02}
+    biome: DESERT
+    surface: SAND
+    filler: SANDSTONE
+    water: {level: 63, swamp-pools: false, coverage: 0.18}
+    vegetation: {trees: false, tree-chance: 0.0, flowers-per-chunk: 0}
+    oasis-trees: {enabled: true, spacing: 300, trunk-height: 7}
+    # Server datapack registers this biome; absent pack safely uses DESERT climate.
+    # Highlands share the irregular rock footprint and have three upper terraces.
+    highlands: {enabled: true, biome: 'dunerealms:dune-highlands', mountain-rise: 32, spire-height: 40, min-spacing: 300, max-spacing: 500}
+    # Legacy spacing/enabled below are superseded by highlands settings.
+    # Upper terraces are hard capped at 3 levels and 5 blocks between levels.
+    # Radius 45-55 gives approximately 90-110 blocks across, including a rough edge.
+    darkstone-islands: {enabled: true, spacing: 750, min-radius: 45, max-radius: 55, max-height: 14, max-plateaus: 3, plateau-interval: 5}
+    # Arrakis: coal and emerald seams; other mineral routes remain on their planets.
+    ores: {min-y: -48, max-y: 48, vein-size: 5, COAL_ORE: 12, EMERALD_ORE: 3}
+  giedi_prime:
+    enabled: true
+    spawn: {x: 0, z: 0}
+    terrain: {base-height: 61, height-variation: 5, noise-scale: 0.02}
+    biome: SWAMP
+    surface: BLACKSTONE
+    filler: DEEPSLATE
+    water: {level: 63, swamp-pools: true, coverage: 0.18}
+    vegetation: {trees: false, tree-chance: 0.0, flowers-per-chunk: 0}
+    # Giedi Prime: Harkonnen heavy industry.
+    ores: {min-y: -48, max-y: 48, vein-size: 6, COAL_ORE: 22, IRON_ORE: 20, COPPER_ORE: 14, REDSTONE_ORE: 10}
+    # Diamond-like deep Overworld distribution; debris only on Giedi Prime.
+    ancient-debris: {min-y: -59, max-y: 16, vein-size: 5}
+  kaitain:
+    enabled: true
+    spawn: {x: 0, z: 0}
+    terrain: {base-height: 70, height-variation: 3, noise-scale: 0.02}
+    biome: PLAINS
+    surface: GRASS_BLOCK
+    filler: DIRT
+    water: {level: 0, swamp-pools: false, coverage: 0.18}
+    vegetation: {trees: false, tree-chance: 0.0, flowers-per-chunk: 64}
+    # Kaitain: imperial precious minerals.
+    ores: {min-y: -48, max-y: 48, vein-size: 4, GOLD_ORE: 16, EMERALD_ORE: 12, DIAMOND_ORE: 7, LAPIS_ORE: 7}
+  caladan:
+    enabled: true
+    spawn: {x: 0, z: 0}
+    terrain: {base-height: 67, height-variation: 10, noise-scale: 0.02}
+    biome: JUNGLE
+    surface: GRASS_BLOCK
+    filler: DIRT
+    water: {level: 72, swamp-pools: true, coverage: 0.55}
+    vegetation: {trees: true, tree-chance: 0.035, flowers-per-chunk: 0}
+    # Caladan: modest industrial minerals.
+    ores: {min-y: -48, max-y: 48, vein-size: 5, COAL_ORE: 7, IRON_ORE: 8, COPPER_ORE: 12, LAPIS_ORE: 5}
+  sigma_draconis_iv:
+    enabled: true
+    spawn: {x: 0, z: 0}
+    terrain: {base-height: 72, height-variation: 14, noise-scale: 0.02}
+    biome: SNOWY_PLAINS
+    surface: SNOW_BLOCK
+    filler: DEEPSLATE
+    water: {level: 0, swamp-pools: false, coverage: 0.18}
+    vegetation: {trees: false, tree-chance: 0.0, flowers-per-chunk: 0}
+    # Sigma Draconis IV: harsh frontier mining.
+    ores: {min-y: -48, max-y: 48, vein-size: 5, IRON_ORE: 11, COPPER_ORE: 6, REDSTONE_ORE: 12, DIAMOND_ORE: 5}
+
+# One finite 30 x 30 rich patch per 512-block region; new Arrakis chunks only.
+dense-spice:
+  enabled: true
+  spacing: 512
+  yield: 4
+
+# Custom sandstone houses; no farms or hay. Shared finite chest loot.
+desert-villages:
+  enabled: true
+  spacing: 768
+
+# Harkonnen garrison fortress with the vanilla pillager-outpost placement: one attempt per
+# spacing x spacing chunk region (32), 8 chunks of separation, 20% success.
+harkonnen-fortress:
+  enabled: true
+  spacing-chunks: 32
+  separation-chunks: 8
+  frequency: 0.2
+  loot-rolls: 3          # valuables rolled from `loot` when the vault is first opened
+  garrison:
+    enabled: true
+    guards: 8            # pillagers kept near the fortress, plus one commander
+    respawn-seconds: 600
+    activation-radius: 72
+    check-seconds: 20
+  # Optional override of the vault valuables. source: vanilla | ei | tooth | kit-shovel.
+  # The vault always also holds one Harkonnen stillsuit piece. Leave empty to use the built-in list.
+  loot: []
+
+# Abandoned Fremen village: always generated beside a Harkonnen outpost (same rarity).
+abandoned-villages:
+  enabled: true
+  loot-rolls: 3
+  loot: []

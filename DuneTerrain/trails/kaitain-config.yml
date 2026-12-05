@@ -1,0 +1,51 @@
+# Native Trails 1.9, pinned compatibility build; data remains local chunk PDC.
+# DuneRealms nature adaptation overrides claim protection only inside Trails.
+General:
+  Language: en-US
+  enabled-by-default: true
+  boost-enabled-by-default: false
+  run-modifier: 1.5
+  sneak-bypass: true
+  speed-boost-interval: 1
+  speed-boost-step: 0.006
+  speed-boost-only-trails: true
+  use-permission-for-trails: false
+  use-permission-for-boost: true
+  immediately-remove-boost: true
+  trail-tool: STRUCTURE_VOID
+  info-tool: STRUCTURE_VOID
+  trail-decay: false
+  decay-fraction: 0.03
+  chunk-chance: 0.2
+  decay-timer: 1200
+  decay-distance: 5
+  step-decay-fraction: 0.1
+  strict-links: false
+  trails-particle: NAUTILUS
+  enabled-worlds: [kaitain]
+Messages:
+  SendDenyMessage: false
+  Interval: 10
+Plugin-Integration:
+  Towny: {PathsInWilderness: true, TownyPathsPerm: false}
+  WorldGuard: {IntegrationEnabled: false, CheckBypass: false, decay-flag: false}
+  PlayerPlot: {integration-enabled: false}
+  RedProtect: {integration-enabled: false}
+  Residence: {integration-enabled: false}
+  CoreProtect: {LogPathBlocks: true}
+  LogBlock: {LogPathBlocks: false}
+  Dynmap: {trails-trigger-render: false}
+Trails:
+  Surface1: 'GRASS_BLOCK:32:100:1.0 > DIRT_PATH:0:100:1.0'
+  Surface2: 'DIRT:32:100:1.0 > DIRT_PATH:0:100:1.0'
+  Surface3: 'COARSE_DIRT:32:100:1.0 > DIRT_PATH:0:100:1.0'
+  Surface4: 'SAND:32:100:1.0 > SANDSTONE:0:100:1.0'
+  Surface5: 'STONE:32:100:1.0 > COBBLESTONE:0:100:1.0'
+  Surface6: 'GRANITE:32:100:1.0 > POLISHED_GRANITE:0:100:1.0'
+  Surface7: 'DIORITE:32:100:1.0 > POLISHED_DIORITE:0:100:1.0'
+  Surface8: 'ANDESITE:32:100:1.0 > POLISHED_ANDESITE:0:100:1.0'
+  Surface9: 'TUFF:32:100:1.0 > POLISHED_TUFF:0:100:1.0'
+  Surface10: 'STONE_BRICKS:32:100:1.0 > CRACKED_STONE_BRICKS:0:100:1.0'
+  Surface11: 'GLASS:32:100:1.0 > TINTED_GLASS:0:100:1.0'
+Data-Saving:
+  Interval: 1
