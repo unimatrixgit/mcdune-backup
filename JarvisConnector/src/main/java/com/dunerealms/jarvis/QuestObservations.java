@@ -74,6 +74,15 @@ final class QuestObservations implements Listener,AutoCloseable {
   var event=observation(player,kind,eventId);event.addProperty("occurredAt",occurredAt);event.addProperty("quantity",quantity);event.addProperty("dimension",player.getWorld().getEnvironment().name());if(source!=null)event.addProperty("source",source);
   if(!captured.offer(event))throw new IllegalStateException("Quest receipt queue is full");
  }
+ void mergedElytra(Player player,ExchangeInventory.MergedFlight receipt){
+  if(!Bukkit.isPrimaryThread()||closing)throw new IllegalStateException("Player unavailable");
+  var event=observation(player,"flight_merged",receipt.id());
+  event.addProperty("server",receipt.server());
+  event.addProperty("dimension","NORMAL");
+  event.addProperty("quantity",1);
+  event.addProperty("occurredAt",receipt.occurredAt());
+  if(!captured.offer(event))throw new IllegalStateException("Quest receipt queue is full");
+ }
  void paidElytra(Player player,ExchangeInventory.PaidFlight receipt){
   if(!Bukkit.isPrimaryThread()||closing)throw new IllegalStateException("Player unavailable");var event=observation(player,"flight_elytra_acquired",receipt.id());event.addProperty("server",receipt.server());event.addProperty("dimension","NORMAL");event.addProperty("source","exchange");event.addProperty("quantity",1);event.addProperty("occurredAt",receipt.occurredAt());if(!captured.offer(event))throw new IllegalStateException("Quest receipt queue is full");
  }

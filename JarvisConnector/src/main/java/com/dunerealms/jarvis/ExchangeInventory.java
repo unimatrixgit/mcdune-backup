@@ -202,6 +202,39 @@ final class ExchangeInventory {
  private static Long previous(Connection c,UUID id,UUID actor,String kind,String fingerprint)throws SQLException{
   try(var q=prepare(c,"SELECT actor_uuid,kind,fingerprint,listing_id FROM dune_exchange_inventory_ops WHERE id=? FOR UPDATE")){q.setString(1,id.toString());try(var r=q.executeQuery()){if(!r.next())return null;if(!actor.toString().equals(r.getString("actor_uuid"))||!kind.equals(r.getString("kind"))||!fingerprint.equals(r.getString("fingerprint")))throw new IllegalArgumentException("This Exchange operation reference was already used.");return r.getLong("listing_id");}}
  }
+ record MergedFlight(UUID id,String server,long occurredAt){}
+ MergedFlight recordElytraMerge(Player player,UUID request,String origin)throws Exception{
+  int originIndex=SERVERS.indexOf(origin);
+  if(originIndex<=0)throw new IllegalArgumentException("Invalid merge receipt world");
+  String fingerprint=hash(player.getUniqueId()+"\nelytra-merge-v1\n"+origin);
+  return atomic(player,connection->{
+   if(previous(connection,request,player.getUniqueId(),"flight-merged",fingerprint)!=null)return null;
+   record(connection,request,player.getUniqueId(),"flight-merged",fingerprint,originIndex);
+   try(var query=prepare(connection,"SELECT created_at FROM dune_exchange_inventory_ops WHERE id=?")){
+    query.setString(1,request.toString());
+    try(var row=query.executeQuery()){
+     if(!row.next())throw new SQLException("Merge receipt unavailable");
+     return new MergedFlight(request,origin,row.getLong(1));
+    }
+   }
+  });
+ }
+ List<MergedFlight> mergedFlightReceipts(Player player)throws Exception{
+  return atomic(player,connection->{
+   var receipts=new ArrayList<MergedFlight>();
+   try(var query=prepare(connection,"SELECT id,listing_id,created_at FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind='flight-merged' ORDER BY created_at DESC LIMIT 100")){
+    query.setString(1,player.getUniqueId().toString());
+    try(var row=query.executeQuery()){
+     while(row.next()){
+      int origin=row.getInt(2);
+      if(origin<=0||origin>=SERVERS.size())throw new SQLException("Invalid merge receipt world");
+      receipts.add(new MergedFlight(UUID.fromString(row.getString(1)),SERVERS.get(origin),row.getLong(3)));
+     }
+    }
+   }
+   return receipts;
+  });
+ }
  record Refined(UUID id,boolean contaminated,long occurredAt){}
  record PaidFlight(UUID id,String server,long occurredAt){}
  private void paidFlight(Connection c,Player p,UUID delivery)throws SQLException{UUID id=UUID.nameUUIDFromBytes(("flight-paid:"+delivery).getBytes(StandardCharsets.UTF_8));String fingerprint=hash(p.getUniqueId()+"\n"+delivery);if(previous(c,id,p.getUniqueId(),"flight-paid",fingerprint)==null)record(c,id,p.getUniqueId(),"flight-paid",fingerprint,SERVERS.indexOf(server));}
