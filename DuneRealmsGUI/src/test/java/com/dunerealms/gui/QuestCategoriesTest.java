@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 class QuestCategoriesTest {
  private static final List<String> PERSONAL=List.of("a","b","c","d","e","f","g","h","i","discoveries","acquisitions");
- private static final List<String> POL=List.of("atreides","harkonnen","corrino","ordos","fremen","bene","guild","smugglers","clan","company","faith-sisterhood","faith-church","fremen-husbandry","bounty-jobs","spice-upgrading","elytra","war-service","spice-harvesting");
+ private static final List<String> POL=List.of("atreides","harkonnen","corrino","ordos","fremen","bene","guild","smugglers","clan","company","faith-sisterhood","faith-church","fremen-husbandry","bounty-jobs","spice-upgrading","elytra","war-service","spice-harvesting","leto-search");
 
  private static QuestCategories shipped(){
   var in=QuestCategoriesTest.class.getResourceAsStream("/quest-categories.json");assertNotNull(in,"quest-categories.json must ship with the plugin");
@@ -26,7 +26,7 @@ class QuestCategoriesTest {
  }
 
  @Test void shippedCatalogueIsWellFormedAndCoversEveryKnownBranch(){
-  var c=shipped();assertEquals(13,c.categories().size());
+  var c=shipped();assertEquals(14,c.categories().size());
   var ids=new java.util.HashSet<String>();var branches=new java.util.HashSet<String>();
   for(var cat:c.categories()){
    assertTrue(ids.add(cat.id()));assertFalse(cat.title().isBlank());assertFalse(cat.tagline().isBlank());
