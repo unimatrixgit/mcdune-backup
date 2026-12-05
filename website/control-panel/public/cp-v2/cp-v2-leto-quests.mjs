@@ -1,6 +1,4 @@
-// The Search for Leto II. DATA ONLY: not registered in any branch list until the owner approves
-// (see docs/SEARCH-FOR-LETO-II.md, section "Activation"). amountMinor is DM in minor units (100 = 1 DM) and needs an
-// owner-approved funded reward config; itemReward ids are cosmetic template keys, delivered by a claim path that does not exist yet.
+// The Search for Leto II. DM amounts use bank minor units. Item rewards use the native claim receipt.
 const rows=[
  {
   "id": "POL-LETO-WHISPER",
@@ -33,14 +31,14 @@ const rows=[
    "version": 1,
    "introduction": "Word moves faster than water in the Guild lobby. A runner of the Fedaykin is looking for someone who can walk the worlds without drawing a Navigator's eye.",
    "context": "Find Ishaq the Fedaykin runner in the Guild lobby and hear why the twins' guardians are asking questions.",
-   "turnIn": "Stilgar's people have lost the trail of Leto, son of Muad'Dib. Start where the trail began: Sietch Tabr."
+   "turnIn": "Stilgar's people have lost the trail of Leto, son of Muad'Dib. Your map is delivered when you next play on a planet. Start at Sietch Tabr on Arrakis."
   },
   "itemReward": "leto/sietch-map-roll"
  },
  {
   "id": "POL-LETO-TABR",
   "title": "Home of the Twins",
-  "objective": "Reach Sietch Tabr in Arrakduin and speak with the Sietch Steward.",
+  "objective": "Enter Sietch Tabr through its south gate at X 792, Z 1480 in Arrakduin, then speak with the Sietch Steward.",
   "metric": "leto-contact-steward",
   "target": 1,
   "requires": [
@@ -69,7 +67,7 @@ const rows=[
   "dialogue": {
    "version": 1,
    "introduction": "Sietch Tabr is where Leto and Ghanima were born and raised among the Fremen. The Steward says the boy walked out of the sietch and has not been seen.",
-   "context": "Reach Sietch Tabr in Arrakduin and speak with the Sietch Steward.",
+   "context": "Enter Sietch Tabr through its south gate at X 792, Z 1480 in Arrakduin, then speak with the Sietch Steward.",
    "turnIn": "The Steward gives you a water ring: proof that Tabr vouches for you."
   },
   "itemReward": "leto/tabr-water-ring"
