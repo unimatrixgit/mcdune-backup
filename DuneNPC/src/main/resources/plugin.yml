@@ -3,7 +3,7 @@ version: 1.0.0
 main: com.example.dunenpc.DuneNPC
 api-version: '1.21'
 depend: [DuneCore, DuneEss, Vault]
-softdepend: [DuneTerrain]
+softdepend: [Citizens, DuneTerrain]
 description: Guild Navigators, roaming smugglers, timed missions and quest camps
 commands:
   dunenpc:

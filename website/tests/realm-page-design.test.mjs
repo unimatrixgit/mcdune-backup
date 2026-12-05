@@ -2,7 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {applyRealmPageDesign,REALM_PAGE_DESIGNS} from '../scripts/realm-page-design.mjs';
 const web=new URL('../web/',import.meta.url);
 test('every public document opts into the common design and every legacy page owns a labelled illustrated banner',()=>{
- const files=readdirSync(web).filter(f=>f.endsWith('.html'));assert.equal(files.length,38);
+ const files=readdirSync(web).filter(f=>f.endsWith('.html'));assert.equal(files.length,40);
+ for(const restored of ['lets-play.html','imperial-recipe-book.html'])assert(files.includes(restored),restored);
  for(const file of files){const html=readFileSync(new URL(file,web),'utf8');assert.match(html,/data-realm-design/,file);assert.match(html,/realm-design\.css/,file);assert.match(html,/realm-design\.js/,file);if(REALM_PAGE_DESIGNS[file]){assert.match(html,/data-realm-layout="2"/,file);assert.equal((html.match(/class="dr-page-banner"/g)||[]).length,1,file);assert(html.indexOf('class="dr-page-banner"')<html.indexOf('<main'),file+' banner must precede nested content grids');}}
  for(const d of Object.values(REALM_PAGE_DESIGNS))assert(existsSync(new URL('assets/'+d.icon,web)),d.icon);
 });

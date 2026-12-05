@@ -30,4 +30,26 @@ class MenuDocumentTest {
   assertTrue(picked.contains("data-slot=\"10\">SELECT DECISION"));
   assertTrue(MenuDocument.html("NPC next quest decision · Emperor","", "Player",List.of(journal),-1,Path.of(".")).contains("DECISION RECORDED"));
  }
+
+ @Test void themedActionTilesUseOriginalCallbacksWithoutConfirmation(){
+  var action=new MenuDocument.Card(13,"Book passage",List.of("250 DM"),"compass",1,true,"");
+  var info=new MenuDocument.Card(20,"Your balance",List.of("500 DM"),"gold_ingot",1,false,"");
+  for(String title:List.of("Imperial Codex","Spacing Guild","Clan","Politics","Spice","Equipment","Bank","Mission journal","Exchange")){
+   String html=MenuDocument.html(title,"Live JARVIS data","Player",List.of(action,info),13,Path.of("."));
+   assertTrue(html.contains("data-slot=\"13\" class=\"slot"),title);
+   assertFalse(html.contains("data-pick=\"13\""),title);
+   assertTrue(html.contains("data-pick=\"20\""),title);
+   assertFalse(html.contains("data-slot=\"20\""),title);
+   assertFalse(html.contains("class=\"primary\""),title);
+   assertFalse(html.contains("Confirm on the left"),title);
+  }
+ }
+ @Test void previewThemesFollowMenuFunctions(){
+  assertEquals("hub",MenuDocument.theme("Imperial Codex"));
+  assertEquals("travel",MenuDocument.theme("Spacing Guild"));
+  assertEquals("community",MenuDocument.theme("Clan"));
+  assertEquals("quest",MenuDocument.theme("Mission journal"));
+  assertEquals("spice",MenuDocument.theme("Spice trade"));
+  assertEquals("bank",MenuDocument.theme("Rihla ATM"));
+ }
 }

@@ -9,13 +9,16 @@ const homeChunk=home=>({x:Math.floor(home.position.x/16),z:Math.floor(home.posit
 
 // Internal server model. Callers supply an authenticated, current deed/claim
 // snapshot, never browser-provided province ownership or player rosters.
-export function createWarCampaign({id,mode,startsAt,endsAt,teams,provinces,coalitions=[],launchedAt=null,worldIntervention=false,forcedEmperor=false}){
+export function createWarCampaign({id,mode,startsAt,endsAt,teams,provinces,coalitions=[],launchedAt=null,worldIntervention=false,forcedEmperor=false,raidEscalation=null}){
  const policy=WAR_MODES[mode];
+ // Only the internal paid-raid adapter supplies this verified receipt binding.
+ // Browser/native requests cannot select this mode or supply their own rosters.
+ if(raidEscalation&&(mode!=='clan'||!['orderId','chainId','receiptKeyId'].every(k=>uuid(raidEscalation[k]))||Object.keys(raidEscalation).some(k=>!['orderId','chainId','receiptKeyId'].includes(k))||launchedAt!==startsAt))reject('A verified immediate raid escalation is required.');
  if(launchedAt!==null&&(!Number.isSafeInteger(launchedAt)||launchedAt<startsAt||launchedAt>=endsAt))reject('Campaign launch must be inside its agreed block.');
- if(!uuid(id)||!policy||!Number.isSafeInteger(startsAt)||startsAt<0||startsAt%3600000!==0||endsAt!==startsAt+3600000||!Array.isArray(teams)||teams.length!==(worldIntervention&&mode==='world'?3:policy.parties)||!Array.isArray(provinces)||!provinces.length||provinces.length>500)reject('Invalid campaign snapshot.');
+ if(!uuid(id)||!policy||!Number.isSafeInteger(startsAt)||startsAt<0||!raidEscalation&&startsAt%3600000!==0||endsAt!==startsAt+3600000||!Array.isArray(teams)||teams.length!==(worldIntervention&&mode==='world'?3:policy.parties)||!Array.isArray(provinces)||!provinces.length||provinces.length>500)reject('Invalid campaign snapshot.');
  const sideIds=new Set(),players=new Set();
  for(const team of teams){
-  if(typeof team.id!=='string'||!/^[a-z0-9_-]{1,36}$/i.test(team.id)||sideIds.has(team.id)||typeof team.name!=='string'||!team.name.trim()||!Array.isArray(team.roster)||(!team.roster.length&&!(forcedEmperor&&mode==='universal'&&team.party?.id==='emperor'))||team.roster.length>policy.playersPerSide)reject('Review campaign sides and roster limits.');
+  if(typeof team.id!=='string'||!/^[a-z0-9_-]{1,36}$/i.test(team.id)||sideIds.has(team.id)||typeof team.name!=='string'||!team.name.trim()||!Array.isArray(team.roster)||(!team.roster.length&&!(forcedEmperor&&mode==='universal'&&team.party?.id==='emperor'))||team.roster.length>(raidEscalation?5000:policy.playersPerSide))reject('Review campaign sides and roster limits.');
   sideIds.add(team.id);
   for(const member of team.roster){const player=member.uuid?.toLowerCase();if(!uuid(player)||players.has(player))reject('A player can belong to only one campaign side.');players.add(player);}
  }
@@ -29,7 +32,7 @@ export function createWarCampaign({id,mode,startsAt,endsAt,teams,provinces,coali
  }
  if(imperial>1||new Set(provinces.map(p=>p.id)).size!==provinces.length||teams.some(t=>!provinces.some(p=>p.sideId===t.id)))reject('Every side needs distinct registered provinces.');
  if(['universal','religious'].includes(mode)&&imperial!==1)reject('This campaign requires the protected Imperial final province.');
- const result={id,mode,startsAt,endsAt,...(launchedAt!==null?{launchedAt}:{}),revision:1,...(forcedEmperor?{forcedEmperor:true}:{}),teams:clone(teams),provinces:provinces.map(p=>({...clone(p),ownerSideId:p.sideId})),captures:[],participation:{},winnerSideId:null,imperialUnlockedAt:null};
+ const result={id,mode,startsAt,endsAt,...(launchedAt!==null?{launchedAt}:{}),revision:1,...(forcedEmperor?{forcedEmperor:true}:{}),...(raidEscalation?{raidEscalation:clone(raidEscalation)}:{}),teams:clone(teams),provinces:provinces.map(p=>({...clone(p),ownerSideId:p.sideId})),captures:[],participation:{},winnerSideId:null,imperialUnlockedAt:null};
  if(mode!=='clan')result.coalitions=clone(coalitions);
  for(const team of result.teams)for(const member of team.roster)member.uuid=member.uuid.toLowerCase();
  return result;
@@ -86,8 +89,8 @@ export function captureWarProvince(campaign,{eventId,playerUuid,provinceId,serve
 }
 
 export function warCampaignReport(campaign,now=Date.now()){
- return {id:campaign.id,mode:campaign.mode,phase:campaignPhase(campaign,now),revision:campaign.revision,startsAt:campaign.startsAt,endsAt:campaign.endsAt,winnerSideId:campaign.winnerSideId,
-  teams:campaign.teams.map((t,i)=>({id:t.id,name:t.name,color:WAR_SIDE_COLORS[i],players:t.roster.length,capacity:WAR_MODES[campaign.mode].playersPerSide,homeBlocks:campaign.provinces.filter(p=>p.ownerSideId===t.id).length,totalHomeBlocks:campaign.provinces.length,progressPercent:Math.round(100*campaign.provinces.filter(p=>p.ownerSideId===t.id).length/campaign.provinces.length)})),
+ return {id:campaign.id,mode:campaign.mode,phase:campaignPhase(campaign,now),revision:campaign.revision,startsAt:campaign.startsAt,endsAt:campaign.endsAt,winnerSideId:campaign.winnerSideId,...(campaign.raidEscalation?{raidEscalation:clone(campaign.raidEscalation)}:{}),
+  teams:campaign.teams.map((t,i)=>({id:t.id,name:t.name,color:WAR_SIDE_COLORS[i],players:t.roster.length,capacity:campaign.raidEscalation?t.roster.length:WAR_MODES[campaign.mode].playersPerSide,homeBlocks:campaign.provinces.filter(p=>p.ownerSideId===t.id).length,totalHomeBlocks:campaign.provinces.length,progressPercent:Math.round(100*campaign.provinces.filter(p=>p.ownerSideId===t.id).length/campaign.provinces.length)})),
   provinceCount:campaign.provinces.length,
   provinces:campaign.provinces.map((p,slot)=>({...p,slot})).filter(p=>!imperialProvinceLocked(campaign,p)).map(p=>({id:p.id,name:p.name,slot:p.slot,ownerSideId:p.ownerSideId,imperial:!!p.imperial,color:p.imperial&&p.ownerSideId===p.sideId?IMPERIAL_PROVINCE_COLOR:WAR_SIDE_COLORS[campaign.teams.findIndex(t=>t.id===p.ownerSideId)]}))};
 }

@@ -1,0 +1,10 @@
+*.pdf binary
+*.png binary
+*.zip binary
+network/resource-pack/vanilla-art/*.json text eol=lf
+network/resource-pack/vanilla-art/**/*.json text eol=lf
+network/resource-pack/vanilla-art/**/*.png.mcmeta text eol=lf
+
+# Preserve reviewed third-party asset bytes, including original JSON line endings.
+network/resource-pack/excalibur/overlay/** -text
+network/resource-pack/excalibur/CREATOR-LICENSE.txt -text

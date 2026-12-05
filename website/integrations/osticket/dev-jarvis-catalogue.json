@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceHash": "e5c15002efdf1a533fc3ac3c0f9d13019d751c3149792d1e848b4282bf05efde",
+  "sourceHash": "e3bd4f927cac88e1ba94681857c6e26ba0f36cef960099f01f21c4b2263316f2",
   "actions": [
     {
       "id": "war.coalition-consent",
@@ -2912,6 +2912,25 @@
       "recordOnly": true
     },
     {
+      "id": "progression.flight-merge-policy",
+      "label": "Progression & XP · Armoured flight quest policy",
+      "version": 10,
+      "keyType": "progression-policy",
+      "fields": [
+        {
+          "name": "ticketId",
+          "label": "Ban / support ticket ID",
+          "type": "text",
+          "required": true,
+          "maxLength": 80
+        }
+      ],
+      "effect": "Add POL-ELYTRA-MERGE through policy:POL:S01:v10 without changing existing rewards or season dates. A physical native chestplate-and-elytra merge consumes one elytra, preserves armour properties and records one receipt-bound flight_merged observation on a shared-profile planet. No currency charge or XP award. Acquiring an ordinary elytra cannot complete this separate step; web/menu clicks never assert physical completion.",
+      "fixedTargets": [],
+      "webIssue": false,
+      "recordOnly": true
+    },
+    {
       "id": "progression.game-observation",
       "label": "Progression & XP · Native quest observation",
       "version": 4,
@@ -2976,7 +2995,7 @@
           "required": false
         }
       ],
-      "effect": "Record confirmed Citizen briefing acknowledgements, real Arrakis visits, active survival minutes, durability-consuming equipment use and native spice drops from successful mining. Spice feeds the existing Personal and repeatable Reputation QSM adapters. Fixed world/dimension flight observations feed the Reputation Elytra branch. A committed paid delivery or natural End-ship acquisition completes only this branch, awarding its remaining rewards once. Preserve source UUID on retries. Creative/spectator gameplay and AFK/lobby movement supply no progress. A deliberate Citizen briefing acknowledgement is allowed in the lobby; other menu clicks never assert gameplay completion.",
+      "effect": "Record confirmed Citizen briefing acknowledgements, real Arrakis visits, active survival minutes, durability-consuming equipment use and native spice drops from successful mining. Spice feeds the existing Personal and repeatable Reputation QSM adapters. Fixed world/dimension flight observations feed the Reputation Elytra branch. A committed paid delivery or natural End-ship acquisition completes only the flight preparation/acquisition quests, awarding their remaining rewards once. Armour merging needs its separate physical receipt. Preserve source UUID on retries. Creative/spectator gameplay and AFK/lobby movement supply no progress. A deliberate Citizen briefing acknowledgement is allowed in the lobby; other menu clicks never assert gameplay completion.",
       "fixedTargets": [],
       "webIssue": false,
       "recordOnly": true

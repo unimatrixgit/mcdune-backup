@@ -23,7 +23,7 @@ const validParty=p=>p&&Object.keys(p).every(k=>['kind','id'].includes(k))&&(p.ki
 const rows=r=>r.map(s=>({partyKey:s.party_key,startsAt:Number(s.starts_at),endsAt:Number(s.ends_at)}));
 const project=(r,slots=[])=>({id:r.id,reference:'WAR-'+r.id.toUpperCase(),mode:r.mode,title:r.title,message:r.message,parties:JSON.parse(r.parties_json),state:r.state,revision:Number(r.revision),selections:rows(slots),calendarEventId:r.calendar_event_id,createdAt:Number(r.created_at),block:agreedWarBlock(JSON.parse(r.parties_json),rows(slots)),combatReady:false});
 const stableId=(id,party)=>{const h=createHash('sha256').update(id+':'+party).digest('hex');return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32);};
-export function createWarExchange(central,store,{authenticate=r=>identity(r,central),authorize=createEventAuthority(central),origin='https://cp.dunerealms.com',clock=Date.now,resolveCampaign=null,resolveRoster=null,allowBlock=async()=>true,muster=null}={}){
+export function createWarExchange(central,store,{authenticate=r=>identity(r,central),authorize=createEventAuthority(central),origin='https://cp.dunerealms.com',clock=Date.now,resolveCampaign=null,resolveRoster=null,allowBlock=async()=>true,reserveBlock=async()=>true,muster=null}={}){
  async function parties(){
   const clans=(await central.prepare('SELECT id,name FROM site_clans WHERE active=1 ORDER BY name LIMIT 501').all()).results;
   if(clans.length>500)fail('The clan register needs a larger view.',409);
@@ -49,6 +49,7 @@ export function createWarExchange(central,store,{authenticate=r=>identity(r,cent
    const visible=proposals.filter(r=>!!imperialDefender(r,imperialTargets)||context.kind==='politics'&&r.mode!=='clan'&&(r.state==='open'||r.mode==='world'&&r.state==='scheduled')||JSON.parse(r.parties_json).some(p=>warPartyKey(p)===warPartyKey(context))||invited.some(a=>a.proposal_id===r.id)),result=[];
    for(const p of visible){
     const proposal=project(p,await store.query('SELECT * FROM jarvis_war_slots WHERE proposal_id=?',[p.id]));proposal.campaignReport=await readWarCampaignReport(store,p.id,clock());
+    if(proposal.campaignReport?.raidEscalation){proposal.raidEscalation=proposal.campaignReport.raidEscalation;proposal.block={startsAt:proposal.campaignReport.startsAt,endsAt:proposal.campaignReport.endsAt};}
     proposal.coalitions=await readWarCoalitions(store,p.id,{authorize});proposal.forcedEmperor=proposal.mode==='universal'&&!!await store.first("SELECT id FROM jarvis_war_history WHERE proposal_id=? AND action='rebellion-scheduled'",[p.id]);if(proposal.mode==='universal'){const qualification=await store.first("SELECT created_at FROM jarvis_war_history WHERE proposal_id=? AND action='rebellion-qualified'",[p.id]);if(qualification){proposal.rebellionDeadline=Number(qualification.created_at)+REBELLION_SCHEDULING_DEADLINE;proposal.rebellionLatest=Number(qualification.created_at)+2*REBELLION_SCHEDULING_DEADLINE;}}proposal.imperialProtection=imperialDefender(p,imperialTargets);
     if(muster){proposal.canIntervene=await muster.canIntervene(store,p,actor,context);proposal.muster=await muster.viewTeam(store,p,actor,context);if(proposal.muster?.editable)proposal.roster={capacity:proposal.muster.capacity,selected:proposal.muster.selected,candidates:proposal.muster.candidates};}else if(resolveRoster&&p.state==='open'){
      const saved=await store.first('SELECT selection_json FROM jarvis_war_rosters WHERE proposal_id=? AND party_key=?',[p.id,warPartyKey(context)]);
@@ -140,6 +141,7 @@ export function createWarExchange(central,store,{authenticate=r=>identity(r,cent
      if(qualification&&block.startsAt>Math.min(clock()+REBELLION_SCHEDULING_DEADLINE,qualification+2*REBELLION_SCHEDULING_DEADLINE))fail('A qualified rebellion must start within 48 hours of the finalized date.',409);
      coalitionProposal.allies=await readWarCoalitions(tx,current.id,{authorize,requireAgreement:true});
      if(!await allowBlock(members,block,clock(),coalitionProposal.allies))fail('The consenting parties have an active Pax Imperialis for this Arrakis calendar block.',409);
+     if(!await reserveBlock(members,block,clock()))fail('A participating clan has a paid Imperial raid pending or active. Finish that raid before booking a war.',409);
      if(muster)await muster.validateAgreement(tx,current);
      else if(resolveRoster)for(const saved of await tx.query('SELECT party_key,selection_json FROM jarvis_war_rosters WHERE proposal_id=?',[current.id])){const party=members.find(p=>warPartyKey(p)===saved.party_key);if(!party||!await resolveRoster(party,current.mode,JSON.parse(saved.selection_json),coalitionProposal))fail('A saved roster requires review.',409);}
      for(const party of members){

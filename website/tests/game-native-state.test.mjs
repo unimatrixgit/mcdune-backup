@@ -1,6 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createGameNativeStateAPI,nativeClanControllerIds} from '../node/game-native-state.mjs';
+import {createGameNativeStateAPI,nativeClanControllerIds,nativeHomeBlock} from '../node/game-native-state.mjs';
 import {fixture} from './rebellion-fixture.mjs';
+test('a released marker projects as null so native menus expose registration instead of a malformed Home Block',()=>{
+ assert.equal(nativeHomeBlock({source:'minecraft',homeBlock:null},5),null);
+ const home={id:'home',worldName:'arrakis',position:{x:1,y:70,z:2}};
+ assert.deepEqual(nativeHomeBlock({source:'minecraft',homeBlock:home},6),{...home,revision:6,source:'minecraft'});
+ assert.equal(nativeHomeBlock({source:'web-development',homeBlock:home},6),null);
+});
 test('native build controllers follow the current mother deed without changing the child roster',()=>{
  const child={clan:{id:'child'},root:'mother',owner:{id:'child-owner'},heir:{id:'child-heir'}};
  assert.deepEqual(nativeClanControllerIds(child,{parentControllerIds:['mother-owner','mother-heir','mother-owner']}),['child-owner','mother-heir','mother-owner']);

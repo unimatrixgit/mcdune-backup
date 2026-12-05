@@ -27,7 +27,7 @@ final class EssentialsBasics implements CommandExecutor, TabCompleter, Listener 
     }
     void register() {
         homeTravel=new PersonalHomeTravel(plugin);
-        for(String name:List.of("home","sethome","delhome","homes","tpa","tpaccept","tpdeny","spawn","server","essentials")) {
+        for(String name:List.of("home","rescue","sethome","delhome","homes","tpa","tpaccept","tpdeny","spawn","server","essentials")) {
             PluginCommand command=Objects.requireNonNull(plugin.getCommand(name));
             command.setExecutor(this); command.setTabCompleter(this);
         }
@@ -38,10 +38,29 @@ final class EssentialsBasics implements CommandExecutor, TabCompleter, Listener 
         if(args.length>1 || !name.matches("[a-z0-9_-]{1,24}")) throw new IllegalArgumentException("Use a home name with 1–24 letters, numbers, underscores or hyphens.");
         return name;
     }
+    private record HomeAddress(String name,boolean explicitWorld) {}
+    private static HomeAddress address(Player player,String[] args){
+        if(args.length!=2)return new HomeAddress(homeName(args),false);
+        if(!player.getWorld().getName().equalsIgnoreCase(args[0])){
+            throw new IllegalArgumentException("Use the Spacing Guild Navigator to reach "+args[0]+" first.");
+        }
+        return new HomeAddress(homeName(new String[]{args[1]}),true);
+    }
+    private String worldKey(Player player,String name){
+        return "worldHomes."+player.getUniqueId()+"."+player.getWorld().getUID()+"."+name;
+    }
+    private Location location(Player player,String name){
+        Location current=homes.getLocation(worldKey(player,name));
+        return current!=null?current:homes.getLocation(key(player,name));
+    }
     private String key(Player p,String name) { return p.getUniqueId()+"."+name; }
     private Set<String> names(Player p) {
         var section=homes.getConfigurationSection(p.getUniqueId().toString());
-        return section==null?Set.of():section.getKeys(false);
+        var world=homes.getConfigurationSection("worldHomes."+p.getUniqueId()+"."+p.getWorld().getUID());
+        Set<String> result=new TreeSet<>();
+        if(section!=null)result.addAll(section.getKeys(false));
+        if(world!=null)result.addAll(world.getKeys(false));
+        return result;
     }
     private void save() throws IOException {
         Path target=file.toPath(), temp=target.resolveSibling("homes.yml.tmp");
@@ -84,13 +103,19 @@ final class EssentialsBasics implements CommandExecutor, TabCompleter, Listener 
                 case "essentials" -> menu(p);
                 case "homes" -> homeMenu(p);
                 case "sethome" -> {
-                    String name=homeName(args), path=key(p,name);
-                    if(!homes.contains(path) && names(p).size()>=Math.max(1,plugin.getConfig().getInt("essentials.max-homes",3))) throw new IllegalArgumentException("Your home limit has been reached.");
+                    HomeAddress address=address(p,args);String name=address.name(),path=address.explicitWorld()?worldKey(p,name):key(p,name);
+                    if(!names(p).contains(name) && names(p).size()>=Math.max(1,plugin.getConfig().getInt("essentials.max-homes",3))) throw new IllegalArgumentException("Your home limit has been reached.");
                     homes.set(path,p.getLocation()); save(); p.sendMessage("Home saved: "+name);
                 }
-                case "home" -> homeTravel.begin(p,homes.getLocation(key(p,homeName(args))));
+                case "rescue" -> {if(args.length!=0)throw new IllegalArgumentException("Use /rescue for emergency travel.");homeTravel.rescue(p,location(p,"home"));}
+                case "home" -> {
+                    HomeAddress address=address(p,args);
+                    Location destination=location(p,address.name());
+                    if(address.explicitWorld()||homes.contains(worldKey(p,address.name())))homeTravel.worldHome(p,destination);
+                    else homeTravel.begin(p,destination);
+                }
                 case "delhome" -> {
-                    String name=homeName(args),path=key(p,name);
+                    HomeAddress address=address(p,args);String name=address.name(),scoped=worldKey(p,name),path=address.explicitWorld()||homes.contains(scoped)?scoped:key(p,name);
                     if(!homes.contains(path)) throw new IllegalArgumentException("That home does not exist.");
                     homes.set(path,null); save(); p.sendMessage("Home removed: "+name);
                 }
@@ -124,9 +149,12 @@ final class EssentialsBasics implements CommandExecutor, TabCompleter, Listener 
         return true;
     }
     @Override public List<String> onTabComplete(CommandSender sender,Command command,String alias,String[] args) {
-        if(!(sender instanceof Player p) || args.length!=1) return List.of();
+        if(!(sender instanceof Player p))return List.of();
+        if(args.length==2&&Set.of("home","delhome").contains(command.getName())&&p.getWorld().getName().equalsIgnoreCase(args[0]))return names(p).stream().filter(n->n.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        if(args.length!=1)return List.of();
         Collection<String> values=switch(command.getName()) {
-            case "home","delhome" -> names(p);
+            case "home","delhome" -> {var choices=new TreeSet<>(names(p));choices.add(p.getWorld().getName());yield choices;}
+            case "sethome" -> List.of(p.getWorld().getName());
             case "tpa" -> Bukkit.getOnlinePlayers().stream().filter(p::canSee).map(Player::getName).toList();
             case "server" -> List.of("arrakis","giedi_prime","caladan","kaitain","sigma_draconis_iv","spacing_guild");
             default -> List.of();

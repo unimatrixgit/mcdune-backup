@@ -1,10 +1,10 @@
 import {itemMaterialIcon,itemLoreModel,itemPublicHref} from './item-lore-model.mjs';
 const el=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
 export function itemLoreStyles(){if(document.querySelector('link[data-item-lore]'))return;const css=el('link');css.rel='stylesheet';css.href=new URL('./item-lore.css',import.meta.url).href;css.dataset.itemLore='';document.head.append(css);}
-function section(title,rows,missing,cls=''){const box=el('section',undefined,'item-lore-section '+cls);box.append(el('h3',title));if(!rows.length)box.append(el('p',missing,'item-lore-missing'));else{const dl=el('dl');for(const row of rows)dl.append(el('dt',row.name),el('dd',row.value||row.level));box.append(dl);}return box;}
+function section(title,rows,missing,cls=''){const box=el('section',undefined,'item-lore-section '+cls);box.append(el('h3',title));if(!rows.length)box.append(el('p',missing,'item-lore-missing'));else{const dl=el('dl');for(const row of rows){const pair=el('div');pair.append(el('dt',row.name),el('dd',row.value||row.level));dl.append(pair);}box.append(dl);}return box;}
 export function itemLoreCard(record,{compact=false}={}){
  itemLoreStyles();const item=itemLoreModel(record),card=el('article',undefined,'item-lore-card'+(compact?' item-lore-compact':''));card.dataset.quality=item.quality||'unknown';
- const art=el('div',undefined,'item-lore-art'),scene=el('img');scene.src=item.art;scene.alt='';scene.loading='lazy';art.append(scene);card.append(art);
+ const art=el('div',undefined,'item-lore-art'),scene=el('img');scene.src="https://www.dunerealms.com/assets/item-card-banner.png";scene.alt='';scene.loading='lazy';art.append(scene);card.append(art);
  const name=el('header',undefined,'item-lore-name'),icon=el('img');icon.src=item.icon;icon.alt='';icon.width=icon.height=64;icon.onerror=()=>{const fallback=itemMaterialIcon(item.material);if(fallback&&icon.src!==fallback){icon.src=fallback;return;}icon.onerror=null;icon.hidden=true;};name.append(icon,el('h2',item.title));card.append(name);
  const identity=el('div',undefined,'item-lore-identity');identity.append(el('strong',item.qualityLabel),el('em',item.markLabel));card.append(identity);
  if(item.organisationGear){card.dataset.organisationGear=item.organisationGear.kind;card.append(el('small',item.organisationGear.tag+' · Organisation equipment','item-lore-organisation'));}

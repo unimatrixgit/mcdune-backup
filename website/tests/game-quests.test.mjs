@@ -19,3 +19,13 @@ test('the workshop uses the same authenticated player route and rejects caller-s
  for(const extra of [{xp:1000},{output:{quality:'legendary'}},{consumed:true},{confirmed:false}])assert.equal((await f.request({...input,...extra})).status,400);
  assert.equal(calls.length,0);assert.equal((await f.request(input)).status,200);assert.equal(calls.length,1);assert.equal(calls[0].uuid,uuid);f.unlink();assert.equal((await f.request(input)).status,403);
 });
+
+
+test('native claims receive the authoritative successor without accepting a client-selected next quest',async()=>{
+ const autoNext={started:1,failed:0,pending:false,nextQuestId:'GAME-2',choices:[]};
+ const runtime={collect:async()=>{},quests:{list:async()=>({state:'active',quests:[{id:'GAME-1',executionRequirements:{website:true,minecraft:true}}]}),claim:async()=>({keyId:requestId,autoNext}),processCompletions:async()=>{}}};
+ const f=fixture({personal:runtime});
+ const response=await f.request({action:'claim',definitionId:'GAME-1',requestId,revision:1,confirmed:true});assert.equal(response.status,200);
+ const body=await response.json();assert.equal(body.nextQuestId,'GAME-2');assert.deepEqual(body.autoNext,autoNext);
+ assert.equal((await f.request({action:'claim',definitionId:'GAME-1',requestId,revision:1,confirmed:true,nextQuestId:'forged'})).status,400);
+});

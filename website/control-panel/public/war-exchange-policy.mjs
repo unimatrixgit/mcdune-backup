@@ -15,5 +15,5 @@ export function agreedWarBlock(parties,selections){
 }
 export function warProposalFacts(proposal){
  const mode=WAR_MODES[proposal.mode];
- return [mode?.label||'War proposal',mode?mode.parties+' sides · '+mode.playersPerSide+' players per side':'',proposal.state==='scheduled'?(proposal.forcedEmperor?'Qualified rebellion scheduled after Imperial deadline':'All parties agreed'):proposal.state==='cancelled'?'Withdrawn':'Awaiting matching calendar blocks'].filter(Boolean);
+ return [mode?.label||'War proposal',proposal.raidEscalation?'Both complete clan rosters':mode?mode.parties+' sides · '+mode.playersPerSide+' players per side':'',proposal.state==='scheduled'?(proposal.raidEscalation?'Automatic escalation after the third retaliation':proposal.forcedEmperor?'Qualified rebellion scheduled after Imperial deadline':'All parties agreed'):proposal.state==='cancelled'?'Withdrawn':'Awaiting matching calendar blocks'].filter(Boolean);
 }

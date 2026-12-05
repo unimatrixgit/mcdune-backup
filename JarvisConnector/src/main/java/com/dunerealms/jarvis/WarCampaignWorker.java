@@ -63,7 +63,7 @@ final class WarCampaignWorker implements Listener,AutoCloseable {
    if(lease<=now||lease>now+46000||lease>campaign.get("endsAt").getAsLong())throw new IllegalStateException("Invalid war lease");
    var worlds=new HashSet<UUID>();for(JsonElement p:campaign.getAsJsonArray("provinces"))worlds.add(UUID.fromString(p.getAsJsonObject().getAsJsonObject("homeBlock").get("worldUuid").getAsString()));
    var teams=campaign.getAsJsonArray("teams");if(teams.size()<2||teams.size()>3||worlds.isEmpty())throw new IllegalStateException("Invalid war sides");
-   for(JsonElement t:teams){var team=t.getAsJsonObject();String side=team.get("id").getAsString();var roster=team.getAsJsonArray("roster");if(roster.size()>86)throw new IllegalStateException("War roster too large");for(JsonElement p:roster){UUID player=UUID.fromString(p.getAsJsonObject().get("uuid").getAsString());if(next.putIfAbsent(player,new WarCombatPolicy.Member(id,side,lease,worlds))!=null)throw new IllegalStateException("Ambiguous war membership");}}
+   for(JsonElement t:teams){var team=t.getAsJsonObject();String side=team.get("id").getAsString();var roster=team.getAsJsonArray("roster");WarRosterBound.validate(campaign,roster);for(JsonElement p:roster){UUID player=UUID.fromString(p.getAsJsonObject().get("uuid").getAsString());if(next.putIfAbsent(player,new WarCombatPolicy.Member(id,side,lease,worlds))!=null)throw new IllegalStateException("Ambiguous war membership");}}
    if(desired.putIfAbsent(id,campaign.deepCopy())!=null)throw new IllegalStateException("Duplicate campaign");
   }
   members.clear();members.putAll(next);campaigns.clear();campaigns.putAll(desired);projectTeams();refreshObjectives();lastFailure="";
@@ -130,6 +130,7 @@ final class WarCampaignWorker implements Listener,AutoCloseable {
  JsonObject report(UUID player){
   var result=new JsonObject();result.addProperty("ok",true);var rows=new JsonArray();var member=members.get(player);if(member!=null&&member.leaseUntil()>System.currentTimeMillis()){var campaign=campaigns.get(member.campaign());if(campaign!=null)rows.add(campaign.getAsJsonObject("report").deepCopy());}result.add("campaigns",rows);return result;
  }
+ void captureTarget(Player player){if(!closed)objectives.captureTarget(player);}
  void refreshObjectives(){if(!closed)objectives.sync(campaigns.values());}
  JsonObject objective(Player player,UUID campaignId,UUID provinceId){
   var campaign=campaigns.get(campaignId);if(campaign==null||campaign.get("leaseUntil").getAsLong()<=System.currentTimeMillis())return null;

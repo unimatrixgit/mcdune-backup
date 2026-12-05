@@ -12,10 +12,25 @@ import net.kyori.adventure.text.format.*;
 /** Builds a temporary tooltip specimen, never a deliverable inventory item. */
 final class ItemDesignPreview {
  private final ItemMetadataPolicy policy;
- ItemDesignPreview(ItemMetadataPolicy policy){this.policy=policy;}
- ItemStack build(Player player,JsonObject response,boolean panels){
+ private final ItemCardArt cardArt;
+ ItemDesignPreview(ItemMetadataPolicy policy,ItemCardArt cardArt){this.policy=policy;this.cardArt=cardArt;}
+ ItemStack build(Player player,JsonObject response,boolean panels,boolean banners){
   if(!Bukkit.isPrimaryThread()||!response.get("ok").getAsBoolean()||response.get("schema").getAsInt()!=1||!player.getUniqueId().toString().equals(response.get("playerUuid").getAsString())||!"draft".equals(response.get("state").getAsString()))throw new IllegalArgumentException("Invalid saved item preview");
-  return render(response,panels,false,false);
+  var item=render(response,panels,false,false);
+  if(!panels||!banners)return item;
+  var meta=item.getItemMeta();
+  var design=response.getAsJsonObject("design");
+  var quality=design.get("quality").getAsString();
+  var lore=new ArrayList<>(Objects.requireNonNull(meta.lore()));
+  lore.addFirst(Component.text(design.get("name").getAsString(),TextColor.color(0xe5b95e))
+   .decorate(TextDecoration.BOLD).decoration(TextDecoration.ITALIC,false));
+  var model=meta.getItemModel();
+  // This preview is private and non-withdrawable. Issued inventory items retain normal names.
+  meta.displayName(cardArt.banner(design.get("templateId").getAsString(),model==null?null:model.toString(),
+   item.getType().getKey().getKey(),quality));
+  meta.lore(lore);
+  item.setItemMeta(meta);
+  return item;
  }
  /** Called only by the console-only, centrally signed published-kit delivery. */
  ItemStack issue(JsonObject definition,boolean panels){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Build items on the server thread");var item=render(definition,panels,true,false);ItemOrigin.created(item);return item;}
@@ -60,6 +75,19 @@ final class ItemDesignPreview {
   lore.add(line(quality,1,colour+"&l"+grade.quality().replace('_',' ').toUpperCase(Locale.ROOT)+" &r&8| "+shade+"&oMK "+EquipmentLoreStyle.roman(Integer.parseInt(grade.mark())),panels));
   lore.add(LorePanels.LEGACY.deserialize(issued?"&8S1 | "+(grade.itemClass().equals("equipment")?"STILLSUIT EQUIPMENT":grade.itemClass().toUpperCase(Locale.ROOT)):"&8S1 | Item design preview"));lore.add(Component.empty());
   var story=design.getAsJsonArray("lore");if(story.size()>6)throw new IllegalArgumentException("Too many lore lines");for(var entry:story){var row=entry.getAsJsonObject();String text=row.get("text").getAsString(),hex=row.get("color").getAsString();if(text.length()>120||!hex.matches("#[0-9a-fA-F]{6}"))throw new IllegalArgumentException("Invalid lore line");lore.add(Component.text(text,TextColor.fromHexString(hex)).decoration(TextDecoration.BOLD,row.get("bold").getAsBoolean()).decoration(TextDecoration.ITALIC,row.get("italic").getAsBoolean()));}
+  if(!issued){
+   lore.add(Component.empty());
+   lore.add(LorePanels.LEGACY.deserialize(EquipmentLoreStyle.hex("e5b95e")+"DETAILS").decoration(TextDecoration.ITALIC,false));
+   lore.add(Component.text("Grade — MK "+EquipmentLoreStyle.roman(Integer.parseInt(grade.mark()))+" · "+grade.quality().replace('_',' '),TextColor.color(0xeae3cc)).decoration(TextDecoration.ITALIC,false));
+   if(meta instanceof org.bukkit.inventory.meta.Damageable damageable){
+    int maximum=damageable.hasMaxDamage()?damageable.getMaxDamage():material.getMaxDurability();
+    if(maximum>0){
+     String durability=Math.max(0,maximum-damageable.getDamage())+" / "+maximum;
+     lore.add(Component.text("Durability — "+durability,TextColor.color(0xeae3cc)).decoration(TextDecoration.ITALIC,false));
+     ItemLoreCard.durabilityBar(durability).ifPresent(bar->lore.add(LorePanels.LEGACY.deserialize(bar).decoration(TextDecoration.ITALIC,false)));
+    }
+   }
+  }
   lore.add(Component.empty());lore.add(line(quality,2,colour+"&lENCHANTMENTS",panels));var rows=new ArrayList<String>();actual.forEach((key,value)->rows.add(colour+EquipmentLoreStyle.label(key)+"  &r"+shade+"&o"+EquipmentLoreStyle.roman(value)));if(rows.isEmpty())rows.add("&8None");for(int i=0;i<rows.size();i++)lore.add(line(quality,i==rows.size()-1?4:3,rows.get(i),panels));
   lore.add(Component.empty());var stats=EquipmentLoreStyle.stats(item);lore.add(line(quality,5,EquipmentLoreStyle.hex("78c6b0")+"&lSTATS",panels));for(int i=0;i<stats.size();i++)lore.add(line(quality,i==stats.size()-1?7:6,stats.get(i),panels));
   lore.add(Component.empty());lore.add(LorePanels.LEGACY.deserialize(headquarters?"&8J.A.R.V.I.S. HQ":issued?"&8J.A.R.V.I.S. | Published kit":"&8PREVIEW · NOT AN ISSUED ITEM"));meta.lore(lore);meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES,ItemFlag.HIDE_ENCHANTS);if(panels)meta.setTooltipStyle(new NamespacedKey("dunerealms","quality/"+grade.quality()));item.setItemMeta(meta);return item;

@@ -1,0 +1,21 @@
+{
+  "purpose": "Reviewed merged-source recovery backup, not a deployment artifact",
+  "plugins": {
+    "repository": "https://www.dunerealms.com/git/unimatrix/plugins",
+    "commit": "31dbf92e9c4f716a4e6d6a7eba733e488daef247",
+    "checks": [
+      1456,
+      1457
+    ]
+  },
+  "web": {
+    "repository": "https://www.dunerealms.com/git/unimatrix/web",
+    "commit": "e5845b120cbb638cb171525b7c3d21af8eb81c50",
+    "checks": [
+      1462
+    ]
+  },
+  "githubPreviousMain": "0a11a18274cb29af45f30377fd396df4e771d2c2",
+  "rootMetadataResolution": "Web AGENTS retained; both original instruction/readme/attributes files archived; attributes combined without removing original rules.",
+  "codeAndAssetBlobs": "Exact union of both canonical source trees; no code or asset content regenerated."
+}

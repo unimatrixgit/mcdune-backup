@@ -1,0 +1,119 @@
+{
+  "home_list": {
+    "action": "home_list",
+    "origin": {
+      "kind": "clan",
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "sourceWorld": "caladan",
+    "sourceLocation": {
+      "worldUuid": "00000000-0000-4000-8000-000000000004",
+      "position": {
+        "x": 14,
+        "y": 66,
+        "z": -22
+      },
+      "observedAt": 1795990000000
+    }
+  },
+  "home_quote": {
+    "target": {
+      "kind": "company",
+      "id": "00000000-0000-4000-8000-000000000003"
+    },
+    "action": "home_quote",
+    "origin": {
+      "kind": "clan",
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "sourceWorld": "caladan",
+    "sourceLocation": {
+      "worldUuid": "00000000-0000-4000-8000-000000000004",
+      "position": {
+        "x": 14,
+        "y": 66,
+        "z": -22
+      },
+      "observedAt": 1795990000000
+    }
+  },
+  "home_board": {
+    "target": {
+      "kind": "company",
+      "id": "00000000-0000-4000-8000-000000000003"
+    },
+    "requestId": "00000000-0000-4000-8000-000000000008",
+    "confirmed": true,
+    "keyId": "00000000-0000-4000-8000-000000000005",
+    "version": 3,
+    "fareMinor": 12507,
+    "originHomeBlockId": "00000000-0000-4000-8000-000000000006",
+    "originRevision": 4,
+    "targetHomeBlockId": "00000000-0000-4000-8000-000000000007",
+    "targetRevision": 8,
+    "action": "home_board",
+    "origin": {
+      "kind": "clan",
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "sourceWorld": "caladan",
+    "sourceLocation": {
+      "worldUuid": "00000000-0000-4000-8000-000000000004",
+      "position": {
+        "x": 14,
+        "y": 66,
+        "z": -22
+      },
+      "observedAt": 1795990000000
+    }
+  },
+  "home_arrive": {
+    "action": "home_arrive",
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "server": "kaitain"
+  },
+  "home_ready": {
+    "action": "home_ready",
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "server": "kaitain",
+    "requestId": "00000000-0000-4000-8000-000000000008"
+  },
+  "home_delivered": {
+    "action": "home_delivered",
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "server": "kaitain",
+    "requestId": "00000000-0000-4000-8000-000000000008",
+    "arrivedAt": 1795990001000,
+    "arrival": {
+      "worldUuid": "00000000-0000-4000-8000-000000000009",
+      "position": {
+        "x": 100,
+        "y": 72,
+        "z": 200
+      }
+    }
+  },
+  "smuggler_quote": {
+    "action": "smuggler_quote",
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "sourceWorld": "sigma_draconis_iv"
+  },
+  "smuggler_board": {
+    "action": "smuggler_board",
+    "requestId": "00000000-0000-4000-8000-000000000010",
+    "keyId": "00000000-0000-4000-8000-000000000005",
+    "version": 3,
+    "fareMinor": 12507,
+    "destination": "kaitain",
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "sourceWorld": "sigma_draconis_iv"
+  },
+  "smuggler_return": {
+    "action": "smuggler_return",
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "sourceWorld": "kaitain"
+  }
+}

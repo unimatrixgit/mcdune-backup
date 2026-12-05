@@ -1,5 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Script} from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {MAIN_MENU_GROUPS} from '../scripts/main-menu.mjs';
+import {RELEASE,RELEASE_SCRIPT,updateReleaseBadge} from '../scripts/release-branding.mjs';
+import {sharedHomepageHeaderScript} from '../scripts/homepage-header.mjs';
 import {LocalD1} from './d1-adapter.mjs';
 import {createMenuBadges,readMenuBadges,validateMenuBadges,validReleaseVersion} from '../node/menu-badges.mjs';
 import {visibleCPItem} from '../control-panel/public/cp-v2/cp-v2-access.mjs';
@@ -29,4 +34,29 @@ test('release version is 4.1-only, shared publicly, audited and preserved by bad
  }finally{db.close();}
 });
 
-test('Beta starts at 1.0.0.0 and does not inherit an unstaged Alpha override',async()=>{const db=fixture();try{await db.prepare('INSERT INTO website_settings(setting_key,setting_value,updated_at) VALUES(?,?,?)').bind('main_menu_badges',JSON.stringify({releaseVersion:'1.0.1.3'}),1).run();const data=await readMenuBadges(db);assert.equal(data.stage,'beta');assert.equal(data.releaseVersion,'1.0.0.0');}finally{db.close();}});
+test('Beta defaults to 1.0.3.0 and does not inherit an unstaged Alpha override',async()=>{const db=fixture();try{await db.prepare('INSERT INTO website_settings(setting_key,setting_value,updated_at) VALUES(?,?,?)').bind('main_menu_badges',JSON.stringify({releaseVersion:'1.0.1.3'}),1).run();const data=await readMenuBadges(db);assert.equal(data.stage,'beta');assert.equal(data.releaseVersion,'1.0.3.0');}finally{db.close();}});
+
+test('both header scripts use a validated stage and four-part release version',async()=>{
+ const api='/api/menu-badges',badge={};
+ assert.doesNotThrow(()=>new Script(RELEASE_SCRIPT));
+ assert.doesNotThrow(()=>new Script(sharedHomepageHeaderScript()));
+ await updateReleaseBadge(badge,api,RELEASE,async()=>Response.json({stage:'beta',releaseVersion:'1.0.1.0'}));
+ assert.equal(badge.textContent,'Beta 1.0.1.0');
+ const paths=[];
+ await updateReleaseBadge(badge,api,RELEASE,async path=>{
+  paths.push(path);
+  return Response.json(path===api?{stage:'other',releaseVersion:'1.0.1.0'}:{stage:'alpha',version:'1.0.1.2'});
+ });
+ assert.deepEqual(paths,[api,'/release.json']);
+ assert.equal(badge.textContent,'Alpha 1.0.1.2');
+ await updateReleaseBadge(badge,api,RELEASE,async()=>Response.json({stage:'alpha',releaseVersion:'1.0.1',version:'1.0.1'}));
+ assert.equal(badge.textContent,'Beta 1.0.3.0');
+});
+
+test('homepage Trade fallback and shared menu point Equipment and kits to the same route',()=>{
+ const homepage=readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
+ const kitLinks=[...homepage.matchAll(/<a href="([^"]+)">Equipment & kits<\/a>/g)];
+ const entry=MAIN_MENU_GROUPS.Trade.find(([label])=>label==='Equipment & kits');
+ assert.equal(kitLinks.length,1);
+ assert.equal(kitLinks[0][1],entry[1]);
+});

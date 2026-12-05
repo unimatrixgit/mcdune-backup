@@ -22,11 +22,14 @@ import java.util.function.Consumer;
 
 /** Lobby presentation only. Character authority and committed keys remain central. */
 public final class DuneGUI extends JavaPlugin implements Listener,CommandExecutor {
+ public void openOrganisationServices(Player player,String kind,String id){if(!Bukkit.isPrimaryThread()||!player.isOnline())return;organisations.openHomeNpc(player,kind.equals("clan")?"clans":"companies",id);}
+ public boolean menuAssetsLoaded(Player player){return MCGUIMenus.assetsLoaded(player);}
+ public boolean presentSuppliedMenu(Player player,String title,String html,Map<Integer,Runnable> actions,Runnable close){return MCGUIMenus.showDocument(player,title,html,actions,close);}
+
  public void warObjective(Player player,JsonObject target,Runnable capture){if(!Bukkit.isPrimaryThread()||!isEnabled())throw new IllegalStateException("Open objectives on the server thread");organisations.warObjective(player,target,capture);}
  private HouseBridge bridge;
  private OrganisationMenus organisations;
  private MCGUIMenus modernMenus;
- private EcologyArtwork ecologyArtwork;
  private QuestMenus quests;
  private WarMenus warMenus;
  private PolQuestNpc polQuestNpcs;
@@ -71,10 +74,10 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   quests=new QuestMenus(this,bridge,p->organisations.console(p));warMenus=new WarMenus(this,bridge);
   itemPreviews=new ItemPreviewMenu(this,bridge,p->guiPackLoaded.contains(p.getUniqueId()));
   organisations=new OrganisationMenus(this,bridge,p->fetch(p,null,0,null,data->mentat(p,data)),p->openGuild(p,null),p->fetch(p,null,0,null,data->select(p,data,null)),p->quests.open(p),p->exchange.open(p),p->spice.open(p),p->guiPackLoaded.contains(p.getUniqueId()));
-  registrar=new NamespacedKey(this,"house_registrar");
+  registrar=new NamespacedKey(this,"house_registrar"); com.dunerealms.npc.CitizensBridge.start(this,registrar,new NamespacedKey("dunerealms","quartermaster"),new NamespacedKey("dunerealms","quest_character"));
   modernMenus=new MCGUIMenus(this);
-  ecologyArtwork=new EcologyArtwork(this);
-  new PlanetTexturePacks(this);
+  var centralSettings=org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.File(getDataFolder(),"menu-pack.yml"));
+  if("server".equals(centralSettings.getString("delivery")))new CentralItemModels(this);
 
   sidebar=new PersonalSidebar(this);nameplates=new PublicNameplates(this);
   for(String command:List.of("start","spice","sellall","exchange","house","mentat","drgui","drscoreboard","guildtravel","clan","company","polgui"))Objects.requireNonNull(getCommand(command)).setExecutor(this);
@@ -91,13 +94,14 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
  @Override public void onDisable(){if(modernMenus!=null)modernMenus.close();if(nameplates!=null)nameplates.close();if(exchange!=null)exchange.close();if(itemPreviews!=null)itemPreviews.close();if(quests!=null)quests.close();requests.clear();records.clear();bookings.clear();boarding.clear();if(guild!=null)guild.close();GuiSession.clear();if(sidebar!=null)sidebar.clear();for(var controller:detached.values())try{controller.restore();}catch(ReflectiveOperationException ignored){}detached.clear();if(departure!=null)departure.removeAll();for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Screen)p.closeInventory();}
  private boolean lobby(Player p){return p.getWorld().getName().equals("guild_lobby");}
  @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
+  if(sender instanceof Player player&&ExchangeEntryPoint.matches(command.getName(),args)){exchange.open(player);return true;}
+  if(sender instanceof Player supplied&&SuppliedMenus.command(supplied,command.getName(),args))return true;
   if(sender instanceof Player p&&command.getName().equals("sellall")){spice.sellAll(p,args.length==0?"guild":args[0].toLowerCase(Locale.ROOT));return true;}
   if(sender instanceof Player p&&(command.getName().equals("spice")||command.getName().equals("drgui")&&args.length==1&&args[0].equalsIgnoreCase("spice"))){spice.open(p);return true;}
-  if(sender instanceof Player player&&(command.getName().equals("exchange")||command.getName().equals("drgui")&&args.length==1&&args[0].equalsIgnoreCase("exchange"))){exchange.open(player);return true;}
   if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length>0&&args[0].equalsIgnoreCase("previewitem")){try{if(args.length!=3)throw new IllegalArgumentException();int revision=Integer.parseInt(args[2]);if(revision<1||revision>999999)throw new IllegalArgumentException();itemPreviews.open(player,UUID.fromString(args[1]),revision);}catch(IllegalArgumentException invalid){player.sendMessage("Use /drgui previewitem <saved-design-id> <revision>");}return true;}
   if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length==1&&args[0].equalsIgnoreCase("quests")){quests.open(player);return true;}
   if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length==2&&args[0].equalsIgnoreCase("movenpc")){polQuestNpcs.move(player,args[1]);return true;}
-  if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length==1&&args[0].equalsIgnoreCase("lore")){organisations.lore(player);return true;}
+  if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length==1&&(args[0].equalsIgnoreCase("lore")||args[0].equalsIgnoreCase("cookbook"))){organisations.cookbook(player);return true;}
   if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length==0){organisations.console(player);return true;}
   if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length==1&&args[0].equalsIgnoreCase("item")){giveCodex(player,true);return true;}
   if(sender instanceof Player member&&List.of("clan","company","polgui").contains(command.getName())){organisations.open(member,command.getName().equals("clan")?"clans":command.getName().equals("company")?"companies":"offices");return true;}
@@ -127,31 +131,103 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
    var data=item.getItemMeta().getPersistentDataContainer();for(var key:data.getKeys())if(data.has(key,PersistentDataType.STRING)&&"menu_opener".equals(data.get(key,PersistentDataType.STRING))){inventory.setItem(slot,null);break;}
   }
  }
- private void openGuild(Player p,String requested){if(!lobby(p)){try{bridge.returnGuild(p);}catch(Exception unavailable){p.sendMessage("The Guild could not confirm your return. Please retry.");}return;}fetch(p,null,0,null,data->{String house=selection(data);if(house==null){p.sendMessage("Choose and confirm your House before Guild passage.");select(p,data,null);return;}travelMenu(p,data);});}
+ private void openGuild(Player p,String requested){if(!lobby(p)){guildReturnMenu(p);return;}fetch(p,null,0,null,data->{String house=selection(data);if(house==null){p.sendMessage("Choose and confirm your House before Guild passage.");select(p,data,null);return;}travelMenu(p,data);});}
+ private void guildReturnMenu(Player player){
+  String title="Spacing Guild · Return passage";
+  String detail="Return to the Guild Lobby to book onward passage.";
+  Runnable returnToLobby=()->{
+   player.closeInventory();
+   try{bridge.returnGuild(player);}
+   catch(Exception failure){player.sendMessage("The Guild could not confirm your return. Please retry.");}
+  };
+  if(BedrockForms.isBedrock(player)){
+   BedrockForms.show(this,player,title,detail,List.of(new BedrockForms.Choice("Return to Guild Lobby",detail,returnToLobby)));
+   return;
+  }
+  Screen panel=new Screen(player);
+  panel.inventory=Bukkit.createInventory(panel,54,Component.text(title,NamedTextColor.GOLD));
+  panel.inventory.setItem(22,icon(player,"Return to Guild Lobby",detail,"drgui_transparent",Material.COMPASS));
+  panel.actions.put(22,returnToLobby);
+  if(MCGUIMenus.show(player,title,detail,panel.inventory,panel.actions,panel.gate))return;
+  player.openInventory(panel.inventory);
+  expire(panel);
+ }
  private static GuildBookings.Permit permit(JsonObject data){String house=selection(data);if(house==null||!data.has("keyId")||data.get("keyId").isJsonNull())return null;try{return new GuildBookings.Permit(house,UUID.fromString(data.get("keyId").getAsString()),data.get("version").getAsInt());}catch(RuntimeException invalid){return null;}}
  private void travelMenu(Player p,JsonObject data){var q=new JsonObject();q.addProperty("action","quote");guildRequest(p,q,quote->{data.add("guildQuote",quote);renderTravelMenu(p,data);});}
  private void guildRequest(Player p,JsonObject input,Consumer<JsonObject> done){UUID id=p.getUniqueId(),world=p.getWorld().getUID();if(!boarding.add(id)){p.sendMessage("J.A.R.V.I.S. is processing your passage.");return;}Bukkit.getScheduler().runTaskAsynchronously(this,()->{JsonObject result=null;String failure=null;try{result=bridge.guild(id,input);}catch(Exception e){failure=e.getMessage();}var response=result;String message=failure;if(!isEnabled())return;Bukkit.getScheduler().runTask(this,()->{if(!boarding.remove(id)||!p.isOnline()||!p.getWorld().getUID().equals(world))return;if(response==null){p.sendMessage(message==null?"The central Guild service is unavailable.":message);return;}done.accept(response);});});}
  private void renderTravelMenu(Player p,JsonObject data){
-  String house=selection(data);var home=GuildRoutes.home(house);if(home==null){select(p,data,null);return;}if(data.getAsJsonObject("guildQuote").has("prologueRequired")&&data.getAsJsonObject("guildQuote").get("prologueRequired").getAsBoolean()){p.sendMessage("Complete the House Prologue first: meet your matching named Mentat at the Guild spawn, finish your website account and profile, and obtain your original starter kit with /start.");mentat(p,data);return;}
-  String quote="Guild fare: "+String.format(java.util.Locale.ROOT,"%.2f",data.getAsJsonObject("guildQuote").get("fareMinor").getAsInt()/100.0)+" DM from your central personal bank account. Collected after arrival."+(data.getAsJsonObject("guildQuote").has("subsidyMinor")?" Guild subsidy: "+String.format(java.util.Locale.ROOT,"%.2f",data.getAsJsonObject("guildQuote").get("subsidyMinor").getAsInt()/100.0)+" DM.":"");
-  var booked=bookings.get(p.getUniqueId());String detail=quote+"\nTravel opens at :00, :20 and :40 for five minutes."+(booked==null?"":"\nYour passage is already booked.");
-  if(BedrockForms.isBedrock(p)){List<BedrockForms.Choice> choices=new ArrayList<>();for(var route:GuildRoutes.ALL){boolean allowed=quotedDestinations(data.getAsJsonObject("guildQuote")).contains(route.world());choices.add(new BedrockForms.Choice((allowed?"§6":"§8")+route.name()+(allowed?(route.house().equals(house)?" · Your House":" · Imperial passage"):" · Unavailable"),allowed?detail:"Another House world",allowed?()->bookPassage(p,data,route.world()):()->travelMenu(p,data),"https://www.dunerealms.com/assets/gui/guild-world-"+route.world().replace('_','-')+(allowed?"":"-locked")+"-v1.png"));}choices.add(new BedrockForms.Choice("Cancel booking","No fare has been charged",()->{cancelBooking(p);travelMenu(p,data);}));choices.add(new BedrockForms.Choice("Your Mentat","Return to your House adviser",()->mentat(p,data)));BedrockForms.show(this,p,"Spacing Guild · Imperial passage",detail,choices);return;}
+  String house=selection(data);var home=GuildRoutes.home(house);if(home==null){select(p,data,null);return;}
+  var passage = data.getAsJsonObject("guildQuote");
+  var eligible = quotedDestinations(passage);
+  var catalog = GuildRoutes.catalog(passage);
+  var booked=bookings.get(p.getUniqueId());
+  String detail="Travel opens at :00, :20 and :40 for five minutes."+(booked==null?"":"\nYour passage is already booked.");
+  if(BedrockForms.isBedrock(p)){
+   List<BedrockForms.Choice> choices=new ArrayList<>();
+   for(var route:GuildRoutes.ALL){
+    var offer=catalog.get(route.world());
+    String reason=offer==null?guildUnavailable(passage,eligible,route.world()):offer.available()?null:offer.reason();
+    String name=offer==null?route.name():offer.name();
+    choices.add(new BedrockForms.Choice((reason==null?"§6":"§8")+name+(reason==null?"":" · "+reason),
+        reason==null?guildQuoteText(passage,offer)+"\n"+detail:reason,reason==null?()->bookPassage(p,data,route.world()):()->{p.sendMessage(reason);renderTravelMenu(p,data);},
+        "https://www.dunerealms.com/assets/gui/guild-world-"+route.world().replace('_','-')+(reason==null?"":"-locked")+"-v1.png"));
+   }
+   choices.add(new BedrockForms.Choice("Cancel booking","No fare has been charged",()->{cancelBooking(p);travelMenu(p,data);}));
+   choices.add(new BedrockForms.Choice("Your Mentat","Return to your House adviser",()->mentat(p,data)));
+   BedrockForms.show(this,p,"Spacing Guild · Imperial passage",detail,choices);return;
+  }
   int own=Arrays.asList(IDS).indexOf(house);Screen screen=screen(p,"Spacing Guild · Imperial passage",0xE330+own);
-  for(int i=0;i<GuildRoutes.ALL.size();i++){var route=GuildRoutes.ALL.get(i);boolean allowed=quotedDestinations(data.getAsJsonObject("guildQuote")).contains(route.world());var item=icon(p,route.name(),allowed?detail:"Unavailable · another House world","drgui_transparent",allowed?Material.ENDER_PEARL:Material.GRAY_DYE);int centre=CENTRES[i];for(int row=i<3?-1:0;row<=1;row++)for(int col=-1;col<=1;col++){int slot=centre+row*9+col;screen.inventory.setItem(slot,item.clone());if(allowed)screen.actions.put(slot,()->bookPassage(p,data,route.world()));}}
+  for(int i=0;i<GuildRoutes.ALL.size();i++){
+   var route=GuildRoutes.ALL.get(i);
+   var offer=catalog.get(route.world());
+   String reason=offer==null?guildUnavailable(passage,eligible,route.world()):offer.available()?null:offer.reason();
+   String name=offer==null?route.name():offer.name();
+   int centre=CENTRES[i];
+   var item=icon(p,name,reason==null?guildQuoteText(passage,offer)+"\n"+detail:reason,"drgui_transparent",reason==null?Material.ENDER_PEARL:Material.GRAY_DYE);
+   if(reason!=null){
+    item.setType(Material.GRAY_DYE);
+    var meta=item.getItemMeta();meta.setItemModel(null);meta.displayName(Component.text(name,NamedTextColor.GRAY));item.setItemMeta(meta);
+   }
+   screen.inventory.setItem(centre,item);
+   if(reason==null)screen.actions.put(centre,()->bookPassage(p,data,route.world()));
+  }
   button(screen,p,45,"Your Mentat","Return to your House adviser",Material.ARROW,()->mentat(p,data));screen.actions.put(46,screen.actions.get(45));
   button(screen,p,49,"Cancel booking","No fare is taken for a cancelled booking",Material.BARRIER,()->{cancelBooking(p);travelMenu(p,data);});for(int slot:new int[]{48,50})screen.actions.put(slot,screen.actions.get(49));
-  if(guild!=null){button(screen,p,53,booked==null?"Book passage":"Review booked passage",detail,Material.EMERALD,()->bookPassage(p,data));screen.actions.put(52,screen.actions.get(53));}
+  if(guild!=null&&booked!=null){button(screen,p,53,"Review booked passage",detail,Material.EMERALD,()->bookPassage(p,data));screen.actions.put(52,screen.actions.get(53));}
   if(MCGUIMenus.show(p,"Spacing Guild · Imperial passage","",screen.inventory,screen.actions,screen.gate))return;
   p.openInventory(screen.inventory);expire(screen);
  }
+ private static String guildQuoteText(JsonObject quote,GuildRoutes.Offer offer){
+  long fare=offer==null?quote.get("fareMinor").getAsLong():offer.fareMinor();
+  if(fare==0)return "Free passage";
+  String terms=String.format(Locale.ROOT,"Fare %.2f DM, collected after arrival.",fare/100.0);
+  if(offer!=null&&offer.bountyMinor()>0)terms+=String.format(Locale.ROOT,"\nArrival bounty %.2f DM",offer.bountyMinor()/100.0)+(offer.reduced()?" · Home Block discount":"");
+  return terms;
+ }
  private void cancelBooking(Player p){boolean removed=bookings.cancel(p.getUniqueId());removed=boarding.remove(p.getUniqueId())||removed;p.sendMessage(removed?"Guild passage cancelled. No fare was charged.":"You have no pending Guild booking.");}
+ private static String guildUnavailable(JsonObject quote,Set<String> eligible,String world){
+  if(quote.has("prologueRequired")&&quote.get("prologueRequired").getAsBoolean())return "Complete your House Prologue.";
+  if(!eligible.contains(world))return "This route is unavailable under your current Guild passage.";
+  if(!quote.get("affordable").getAsBoolean())return "Insufficient available funds in your personal account.";
+  return null;
+ }
  private static Set<String> quotedDestinations(JsonObject quote){Set<String> worlds=new HashSet<>();if(quote.has("destinations"))for(var value:quote.getAsJsonArray("destinations"))worlds.add(value.getAsString());else worlds.add(quote.get("destination").getAsString());return Set.copyOf(worlds);}
  private void bookPassage(Player p,JsonObject shown){var booked=bookings.get(p.getUniqueId());bookPassage(p,shown,booked==null?GuildRoutes.home(selection(shown)).world():booked.world());}
  private void bookPassage(Player p,JsonObject shown,String destination){
   if(boarding.contains(p.getUniqueId())){p.sendMessage("Guild boarding is already being confirmed.");return;}
   var expected=permit(shown);if(expected==null){p.sendMessage("Confirm your current House key before booking passage.");select(p,shown,selection(shown));return;}
   fetch(p,null,0,null,fresh->{var current=permit(fresh);if(current==null||!current.equals(expected)){p.sendMessage("Your House key changed. Review the current passage.");travelMenu(p,fresh);return;}
-   var q=new JsonObject();q.addProperty("action","quote");guildRequest(p,q,quote->{if(!quote.get("affordable").getAsBoolean()){p.sendMessage("Not enough available Dunemarks in your central personal bank account.");return;}var home=GuildRoutes.ALL.stream().filter(r->r.world().equals(destination)).findFirst().orElseThrow();int fare=quote.get("fareMinor").getAsInt();if(!quotedDestinations(quote).contains(destination)){p.sendMessage("Your House destination changed. Reopen the menu.");return;}var booked=bookings.book(p.getUniqueId(),current,home.world(),fare,Instant.now().getEpochSecond(),quotedDestinations(quote));p.closeInventory();p.sendMessage(Component.text("Passage booked to "+home.name()+". Fare "+String.format(java.util.Locale.ROOT,"%.2f",booked.fare()/100.0)+" DM is reserved at boarding and collected after arrival.",NamedTextColor.GOLD));});
+   var q=new JsonObject();q.addProperty("action","quote");guildRequest(p,q,quote->{var available=quotedDestinations(quote);var offer=GuildRoutes.catalog(quote).get(destination);
+    String reason=offer==null?guildUnavailable(quote,available,destination):offer.available()?null:offer.reason();
+    if(reason!=null||!available.contains(destination)){p.sendMessage(reason==null||reason.isBlank()?"That route is no longer available.":reason);return;}
+    var home=GuildRoutes.ALL.stream().filter(r->r.world().equals(destination)).findFirst().orElseThrow();
+    int fare=offer==null?quote.get("fareMinor").getAsInt():Math.toIntExact(offer.fareMinor());
+    var shownQuote=shown.getAsJsonObject("guildQuote");
+    var shownOffer=GuildRoutes.catalog(shownQuote).get(destination);
+    if(!guildQuoteText(shownQuote,shownOffer).equals(guildQuoteText(quote,offer))){
+     p.sendMessage("The Guild changed this fare or arrival bounty. Review the current passage.");
+     fresh.add("guildQuote",quote);renderTravelMenu(p,fresh);return;
+    }var booked=bookings.book(p.getUniqueId(),current,home.world(),fare,Instant.now().getEpochSecond(),quotedDestinations(quote));p.closeInventory();p.sendMessage(Component.text("Passage booked to "+home.name()+". Fare "+String.format(java.util.Locale.ROOT,"%.2f",booked.fare()/100.0)+" DM is reserved at boarding and collected after arrival.",NamedTextColor.GOLD));});
   });
  }
  private void board(GuildBookings.Booking booking){
@@ -181,33 +257,25 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
  }
  private void updateSidebar(Player p,JsonObject data){String house=selection(data),label=house==null?null:houseName(data,house);sidebar.update(p,data,label);nameplates.update(p,data,house,label);}
  private void toggleSidebar(Player p){sidebar.toggle(p);p.sendMessage(Component.text(sidebar.enabled(p)?"Personal scoreboard enabled.":"Personal scoreboard hidden.",NamedTextColor.GOLD));if(sidebar.enabled(p)){JsonObject data=records.get(p.getUniqueId());if(data!=null)updateSidebar(p,data);refreshSidebar(p);}}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void organisationContact(org.bukkit.event.player.PlayerInteractEntityEvent event){String marker=event.getRightClicked().getPersistentDataContainer().get(new NamespacedKey("dunerealms","organisation_home_npc"),PersistentDataType.STRING);if(marker==null)return;event.setCancelled(true);if(event.getHand()!=org.bukkit.inventory.EquipmentSlot.HAND)return;String[] parts=marker.split(":",2);if(parts.length!=2||!Set.of("clan","company").contains(parts[0]))return;try{String id=UUID.fromString(parts[1]).toString();organisations.openHomeNpc(event.getPlayer(),parts[0].equals("clan")?"clans":"companies",id);}catch(IllegalArgumentException ignored){}}
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=false) public void organisationContact(org.bukkit.event.player.PlayerInteractEntityEvent event){String marker=event.getRightClicked().getPersistentDataContainer().get(new NamespacedKey("dunerealms","organisation_home_npc"),PersistentDataType.STRING);if(marker==null)return;event.setCancelled(true);if(event.getHand()!=org.bukkit.inventory.EquipmentSlot.HAND)return;String[] parts=marker.split(":",2);if(parts.length!=2||!Set.of("clan","company").contains(parts[0]))return;try{String id=UUID.fromString(parts[1]).toString();organisations.openHomeNpc(event.getPlayer(),parts[0].equals("clan")?"clans":"companies",id,event.getRightClicked().getUniqueId());}catch(IllegalArgumentException ignored){}}
  @EventHandler public void scoreboardCommand(PlayerCommandPreprocessEvent e){String command=e.getMessage().trim();if(command.equalsIgnoreCase("/scoreboard")){e.setCancelled(true);toggleSidebar(e.getPlayer());}}
- @EventHandler(priority=EventPriority.HIGHEST) public void oldNavigator(PlayerInteractEvent e){if(e.getHand()!=EquipmentSlot.HAND||e.getItem()==null||!e.getItem().hasItemMeta()||!e.getAction().isRightClick())return;var data=e.getItem().getItemMeta().getPersistentDataContainer();for(var key:data.getKeys())if(data.has(key,PersistentDataType.STRING)&&"menu_opener".equals(data.get(key,PersistentDataType.STRING))){e.setCancelled(true);organisations.console(e.getPlayer());return;}}
- @EventHandler(priority=EventPriority.LOWEST,ignoreCancelled=true) public void legacyTravel(PlayerCommandPreprocessEvent e){String[] args=e.getMessage().substring(1).trim().toLowerCase(Locale.ROOT).split("\\s+");String label=args[0].replaceFirst("^[^:]+:","");if(label.equals("balance")||label.equals("bal")||label.equals("money")){e.setCancelled(true);if(!sidebar.enabled(e.getPlayer()))sidebar.toggle(e.getPlayer());refreshSidebar(e.getPlayer());return;}if(label.equals("exchange")){e.setCancelled(true);exchange.open(e.getPlayer());return;}if(label.equals("server")||label.equals("duneess")&&args.length>1&&args[1].equals("travel")){e.setCancelled(true);openGuild(e.getPlayer(),null);}}
+ @EventHandler(priority=EventPriority.HIGHEST) public void oldNavigator(PlayerInteractEvent e){if(e.getHand()!=EquipmentSlot.HAND||e.getItem()==null||!e.getItem().hasItemMeta()||!e.getAction().isRightClick())return;var data=e.getItem().getItemMeta().getPersistentDataContainer();for(var key:data.getKeys())if(data.has(key,PersistentDataType.STRING)&&"menu_opener".equals(data.get(key,PersistentDataType.STRING))){e.setCancelled(true);if(!SuppliedMenus.open(e.getPlayer(),"hub"))organisations.console(e.getPlayer());return;}}
+ @EventHandler(priority=EventPriority.LOWEST,ignoreCancelled=true) public void legacyTravel(PlayerCommandPreprocessEvent e){String[] args=e.getMessage().substring(1).trim().toLowerCase(Locale.ROOT).split("\\s+");String label=args[0].replaceFirst("^[^:]+:","");if(label.equals("balance")||label.equals("bal")||label.equals("money")){e.setCancelled(true);if(!sidebar.enabled(e.getPlayer()))sidebar.toggle(e.getPlayer());refreshSidebar(e.getPlayer());return;}if(label.equals("exchange")){e.setCancelled(true);exchange.open(e.getPlayer());return;}if(label.equals("server")||label.equals("duneess")&&args.length>1&&args[1].equals("travel")){e.setCancelled(true);if(!SuppliedMenus.open(e.getPlayer(),"travel"))openGuild(e.getPlayer(),null);}}
  private void offerGuiPack(Player p){offerGuiPack(p,true);}
  private void offerGuiPack(Player p,boolean force){
-  if(!p.isOnline()||BedrockForms.isBedrock(p))return;
-  var pack=guiPack(p);
-  if(!force&&pack.equals(offeredGuiPacks.get(p.getUniqueId())))return;
-  guiPackLoaded.remove(p.getUniqueId());
-  // Replace only the network pack, never the separately managed planet pack.
-  offeredGuiPacks.put(p.getUniqueId(),pack);
-  p.addResourcePack(NetworkArtworkPolicy.PACK_ID,pack.url(),java.util.HexFormat.of().parseHex(pack.hash()),"DuneRealms menus and item artwork",true);
-  if(lobby(p)){MCGUIMenus.offerPack(p);ecologyArtwork.offer(p);}
+  if(p.isOnline()&&!BedrockForms.isBedrock(p))MCGUIMenus.offerPack(p);
  }
  @EventHandler public void join(PlayerJoinEvent e){Bukkit.getScheduler().runTaskLater(this,()->{
   Player p=e.getPlayer();if(!p.isOnline())return;
   // Offer once in the play phase too: configuration-phase pack loading may finish
   // before the ordinary Bukkit player status event is available. The hash reuses cache.
   offerGuiPack(p,false);
-  giveCodex(p,false);
   if(sidebar.enabled(p))refreshSidebar(p);
  },40L);}
  @EventHandler public void packStatus(PlayerResourcePackStatusEvent e){
-  if(!NetworkArtworkPolicy.PACK_ID.equals(e.getID()))return;
+  if(!MCGUIMenus.isMenuPack(e.getID()))return;
   getLogger().info("GUI pack status for "+e.getPlayer().getName()+": "+e.getStatus());
-  if(e.getStatus()==PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED){guiPackLoaded.add(e.getPlayer().getUniqueId());e.getPlayer().sendMessage(Component.text("DuneRealms artwork loaded. Reopen your menu.",NamedTextColor.GREEN));return;}
+  if(e.getStatus()==PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED){e.getPlayer().sendMessage(Component.text("DuneRealms artwork loaded. Reopen your menu.",NamedTextColor.GREEN));return;}
   guiPackLoaded.remove(e.getPlayer().getUniqueId());
   if(Set.of("FAILED_DOWNLOAD","FAILED_RELOAD","INVALID_URL","DECLINED","DISCARDED").contains(e.getStatus().name()))offeredGuiPacks.remove(e.getPlayer().getUniqueId());
  }
@@ -227,21 +295,46 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   Screen screen=screen(p,"Choose your House",0xE300+(chosen==null?0:Arrays.asList(IDS).indexOf(chosen)+1));
   for(int i=0;i<IDS.length;i++){String id=IDS[i];int centre=CENTRES[i];boolean selected=id.equals(chosen);
    var item=icon(p,houseName(data,id),selected?"Selected · confirm below":"Click to select this House","drgui_transparent",Material.PAPER);menuArt(item,"house_"+id);
-   for(int row=i<3?-1:0;row<=1;row++)for(int col=-1;col<=1;col++){int slot=centre+row*9+col;screen.inventory.setItem(slot,item.clone());screen.actions.put(slot,()->select(p,data,id));}
+   screen.inventory.setItem(centre,item);
+   screen.actions.put(centre,()->select(p,data,id));
   }
   button(screen,p,45,"Close","Return to the lobby",Material.ARROW,p::closeInventory);
   button(screen,p,49,sidebar.enabled(p)?"Hide scoreboard":"Show scoreboard","Toggle your personal briefing",Material.LEVER,()->{toggleSidebar(p);select(p,data,chosen);});
-  for(int slot:new int[]{48,50})screen.actions.put(slot,screen.actions.get(49));
   if(chosen!=null)button(screen,p,53,"Confirm "+houseName(data,chosen),"Write your confirmed House key",Material.LIME_DYE,()->confirm(p,data,chosen));
-  screen.actions.put(46,screen.actions.get(45));if(chosen!=null)screen.actions.put(52,screen.actions.get(53));
-  if(MCGUIMenus.show(p,"Choose your House","",screen.inventory,screen.actions,screen.gate))return;
+  if(presentHouseCards(screen.inventory,screen.actions,
+    ()->MCGUIMenus.show(p,"Choose your House","",screen.inventory,screen.actions,screen.gate)))return;
   p.openInventory(screen.inventory);expire(screen);
+ }
+ static boolean presentHouseCards(Inventory inventory,Map<Integer,Runnable> actions,java.util.function.BooleanSupplier showCards){
+  if(showCards.getAsBoolean())return true;
+  // Only the chest fallback needs a multi-slot hit area for each background tile.
+  for(int i=0;i<CENTRES.length;i++){
+   int centre=CENTRES[i];
+   ItemStack item=inventory.getItem(centre);
+   Runnable action=actions.get(centre);
+   for(int row=i<3?-1:0;row<=1;row++)for(int col=-1;col<=1;col++){
+    int slot=centre+row*9+col;
+    if(slot==centre)continue;
+    inventory.setItem(slot,item.clone());
+    actions.put(slot,action);
+   }
+  }
+  for(int slot:new int[]{48,50})actions.put(slot,actions.get(49));
+  actions.put(46,actions.get(45));
+  if(actions.containsKey(53))actions.put(52,actions.get(53));
+  return false;
  }
  private void confirmForm(Player p,JsonObject data,String id){BedrockForms.show(this,p,"Confirm House · "+houseName(data,id),"Confirm your allegiance to "+houseName(data,id)+". This initial selection does not grant an elected office.",List.of(new BedrockForms.Choice("Confirm House","Save through J.A.R.V.I.S.",()->confirm(p,data,id)),new BedrockForms.Choice("Back","Review all five Houses",()->select(p,data,id))));}
  private void confirm(Player p,JsonObject data,String id){
   if(id.equals(selection(data))&&data.has("keyId")&&!data.get("keyId").isJsonNull()){mentat(p,data);return;}
   fetch(p,id,data.get("version").getAsInt(),UUID.randomUUID(),saved->{p.sendMessage(Component.text("House allegiance confirmed in J.A.R.V.I.S.",NamedTextColor.GREEN));mentat(p,saved);});
  }
+ public void openNativeMenu(Player player,String id){
+  if(!Bukkit.isPrimaryThread()||!player.isOnline())throw new IllegalStateException("Native menus require an online player on the server thread");
+  switch(id){case "hub"->organisations.console(player);case "exchange"->exchange.open(player);case "spice"->spice.open(player);case "travel"->openGuild(player,null);case "clan"->organisations.open(player,"clans");case "company"->organisations.open(player,"companies");case "politics"->organisations.open(player,"offices");case "missions"->quests.open(player);case "war"->warMenus.open(player);case "lore","cookbook"->organisations.cookbook(player);case "mentat"->fetch(player,null,0,null,data->mentat(player,data));case "house"->fetch(player,null,0,null,data->select(player,data,selection(data)));case "equipment"->quests.quartermaster(player,()->exchange.open(player),()->exchange.openKits(player));default->throw new IllegalArgumentException("Unknown native menu");}
+ }
+ public void closeSuppliedMenu(Player player){MCGUIMenus.dismiss(player);}
+ public void openExchangeMenu(Player player){if(!Bukkit.isPrimaryThread()||!player.isOnline())throw new IllegalStateException("Exchange entry requires an online player on the server thread");exchange.open(player);}
  private void mentat(Player p,JsonObject data){
   String house=selection(data);if(house==null){select(p,data,null);return;}
   JsonObject mentor=data.getAsJsonObject("mentat");String name=mentor.get("name").getAsString();int index=Arrays.asList(IDS).indexOf(house);
@@ -272,7 +365,8 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
  @EventHandler public void quit(PlayerQuitEvent e){MCGUIMenus.forget(e.getPlayer().getUniqueId());guiPackLoaded.remove(e.getPlayer().getUniqueId());offeredGuiPacks.remove(e.getPlayer().getUniqueId());bookings.cancel(e.getPlayer().getUniqueId());boarding.remove(e.getPlayer().getUniqueId());requests.remove(e.getPlayer().getUniqueId());records.remove(e.getPlayer().getUniqueId());sidebar.hide(e.getPlayer());departure.removePlayer(e.getPlayer());}
  private void ensureRegistrar(){World world=Bukkit.getWorld("guild_lobby");if(world==null)return;Location at=world.getSpawnLocation().clone().add(2,0,0);at.getChunk().load();
   for(Entity entity:world.getEntities())if(entity.getPersistentDataContainer().has(registrar,PersistentDataType.BYTE))return;
-  Villager npc=world.spawn(at,Villager.class);npc.setAI(false);npc.setInvulnerable(true);npc.setPersistent(true);npc.setSilent(true);npc.setCollidable(false);npc.setProfession(Villager.Profession.LIBRARIAN);npc.customName(Component.text("House Registrar · Choose your House",NamedTextColor.GOLD));npc.setCustomNameVisible(true);npc.getPersistentDataContainer().set(registrar,PersistentDataType.BYTE,(byte)1);
+  if(!com.dunerealms.npc.CitizensBridge.ready()||com.dunerealms.npc.CitizensBridge.exists(this,world,registrar,"1"))return;
+  com.dunerealms.npc.CitizensBridge.spawnContact(this,at,"§6House Registrar · Choose your House",registrar,"1",true);
  }
  @EventHandler public void npc(PlayerInteractEntityEvent e){if(!e.getRightClicked().getPersistentDataContainer().has(registrar,PersistentDataType.BYTE))return;e.setCancelled(true);if(e.getHand()!=EquipmentSlot.HAND||!lobby(e.getPlayer()))return;fetch(e.getPlayer(),null,0,null,data->{if(selection(data)!=null)mentat(e.getPlayer(),data);else select(e.getPlayer(),data,null);});}
  private void tick(){

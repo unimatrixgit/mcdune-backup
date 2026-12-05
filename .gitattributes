@@ -1,3 +1,14 @@
 *.pdf binary
 *.png binary
 *.zip binary
+network/resource-pack/vanilla-art/*.json text eol=lf
+network/resource-pack/vanilla-art/**/*.json text eol=lf
+network/resource-pack/vanilla-art/**/*.png.mcmeta text eol=lf
+
+# Preserve reviewed third-party asset bytes, including original JSON line endings.
+network/resource-pack/excalibur/overlay/** -text
+network/resource-pack/excalibur/CREATOR-LICENSE.txt -text
+.forgejo/workflows/web-deploy.yml text eol=lf
+website/ops/dunerealms-ci-trigger text eol=lf
+website/ops/dunerealms-build-release text eol=lf
+website/ops/README.md text eol=lf

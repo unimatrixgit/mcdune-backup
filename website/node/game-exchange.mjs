@@ -6,6 +6,7 @@ import {createExchangeIncentives,verifyExchangeIncentive} from './exchange-incen
 import {createGameExchangeService} from './game-exchange-service.mjs';
 import {BankError} from './postbank-service.mjs';
 import {createBankTradePolicy} from './world-trade-governance.mjs';
+import {createCMSItemResolver} from './cms-item-publication.mjs';
 
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const price=v=>Number.isSafeInteger(v)&&v>=1&&v<=100000000;
@@ -27,7 +28,13 @@ export function createGameExchangeAPI(db,bank,pool,settings={},dependencies={}){
    const tables=['dune_exchange_listings','dune_exchange_sales','dune_exchange_deliveries'];
    const engines=await bank.query('SELECT TABLE_NAME AS name,ENGINE AS engine FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME IN (?,?,?)',[url.pathname.slice(1),...tables]);
    if(engines.length!==tables.length||engines.some(row=>row.engine!=='InnoDB'||!tables.includes(row.name)))throw Error('Transactional Exchange tables required');
-   service=createGameExchangeService(bank,{gameSchema:url.pathname.slice(1),tradePolicy:db.worldTradeEnabled?createBankTradePolicy(db,bank):undefined,incentives:db.exchangeIncentiveEnabled?createExchangeIncentives(bank,{verify:(pool,now)=>verifyExchangeIncentive(db,pool,now)}):null,authority:createPostbankAuthority(db,{bank}),resolveSeller:actorFor,revalidate:async(actor,player)=>{const fresh=await actorFor(player);return fresh?.id===actor.id&&await allowed(fresh)?fresh:null;}});
+   let publications;
+   const resolvePublication=async(tx,row)=>{
+    if(row.category!=='cms.item')return null;
+    if(!publications){const central=(await db.query('SELECT DATABASE() AS name,@@hostname AS host,@@port AS port,@@server_id AS server_id'))[0];if(!central||['host','port','server_id'].some(k=>String(central[k])!==String(b[k])))throw new BankError('Official publication storage requires review.',503);publications=createCMSItemResolver({centralSchema:central.name,secret:settings.GAME_LINK_SECRET});}
+    return publications(tx,row);
+   };
+   service=createGameExchangeService(bank,{gameSchema:url.pathname.slice(1),resolvePublication,tradePolicy:db.worldTradeEnabled?createBankTradePolicy(db,bank):undefined,incentives:db.exchangeIncentiveEnabled?createExchangeIncentives(bank,{verify:(pool,now)=>verifyExchangeIncentive(db,pool,now)}):null,authority:createPostbankAuthority(db,{bank}),resolveSeller:actorFor,revalidate:async(actor,player)=>{const fresh=await actorFor(player);return fresh?.id===actor.id&&await allowed(fresh)?fresh:null;}});
   })().catch(error=>{storage=null;throw error;});
   await storage;
  };
@@ -53,6 +60,6 @@ export function createGameExchangeAPI(db,bank,pool,settings={},dependencies={}){
    else if(input.action==='prepare_sale'){result=await service.prepareSale(actor);Object.assign(result,{requestId:input.requestId,amount:input.amount,priceMinor:input.priceMinor,expiresAt:Date.now()+30000});}
    else result={allowed:true,requestId:input.requestId,expiresAt:Date.now()+30000};
    return json({ok:true,schema:1,action:input.action,playerUuid:input.uuid,...result});
-  }catch(error){return json({message:error instanceof BankError?error.message:'The Exchange is temporarily unavailable. Retry the same purchase reference; paid items remain queued.'},error instanceof BankError?error.status||409:503);}
+  }catch(error){if(!(error instanceof BankError)){const safe=value=>typeof value==='string'&&/^[A-Za-z0-9_]{1,64}$/.test(value)?value:'unknown';(dependencies.reportError||((details)=>console.error('Game Exchange failure',JSON.stringify(details))))({action:input.action,requestId:validUuid(input.requestId)?input.requestId:null,code:safe(error.code),name:safe(error.name)});}return json({message:error instanceof BankError?error.message:'The Exchange is temporarily unavailable. Retry the same purchase reference; paid items remain queued.'},error instanceof BankError?error.status||409:503);}
  };
 }

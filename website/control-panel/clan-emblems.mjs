@@ -3,8 +3,8 @@ import {spawn} from 'node:child_process';import {fileURLToPath} from 'node:url';
 export const CLAN_EMBLEM_SCHEMA=`CREATE TABLE IF NOT EXISTS site_clan_emblems (clan_id CHAR(36) PRIMARY KEY,image_blob MEDIUMBLOB NULL,version INT NOT NULL DEFAULT 0,updated_by CHAR(36) NOT NULL,updated_at BIGINT NOT NULL,FOREIGN KEY(clan_id) REFERENCES site_clans(id))`;
 const placeholder='https://www.dunerealms.com/assets/nav-clan-v2.webp';
 export const clanEmblemUrl=(id,version=0)=>'https://cp.dunerealms.com/api/clan-emblems/'+encodeURIComponent(id)+'?v='+Number(version);
-export async function normalizeClanImage(bytes){return new Promise((resolve,reject)=>{
- const child=spawn('python3',[fileURLToPath(new URL('../node/clan-image.py',import.meta.url))],{stdio:['pipe','pipe','ignore'],timeout:8000}),chunks=[];let size=0;
+export async function normalizeClanImage(bytes,{png=false}={}){return new Promise((resolve,reject)=>{
+ const child=spawn('python3',[fileURLToPath(new URL('../node/clan-image.py',import.meta.url)),...(png?['png']:[])],{stdio:['pipe','pipe','ignore'],timeout:8000}),chunks=[];let size=0;
  child.stdout.on('data',chunk=>{size+=chunk.length;if(size>1048576){child.kill();return;}chunks.push(chunk);});child.on('error',reject);child.stdin.on('error',()=>{});
  child.on('close',code=>code===0&&size>0&&size<=1048576?resolve(Buffer.concat(chunks)):reject(Error('Use a still PNG, JPEG or WebP image, at most 2 MB and 4 million pixels.')));child.stdin.end(bytes);
 });}

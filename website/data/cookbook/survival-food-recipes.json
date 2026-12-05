@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "smoker": [
+    {
+      "id": "jerboa_leather",
+      "input": "jerboa_hide_paste",
+      "inputCommand": "minecraft:clay_ball[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"jerboa_hide_paste\",\"score:usage\":-1,\"dunerealms:quality\":\"common\",\"dunerealms:equipment_mark\":\"2\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Jerboa Hide Paste\",\"color\":\"white\",\"italic\":false},minecraft:lore=[{\"text\":\"COMMON | MK II\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:item_model=\"dunerealms:ecology/jerboa_hide_paste\"]",
+      "result": "jerboa_leather",
+      "amount": 4
+    },
+    {
+      "id": "spice_bread",
+      "input": "bio_paste",
+      "inputCommand": "minecraft:magma_cream[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"bio_paste\",\"score:usage\":-1,\"dunerealms:quality\":\"very_rare\",\"dunerealms:equipment_mark\":\"8\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Bio Paste\",\"color\":\"dark_purple\",\"italic\":false},minecraft:lore=[{\"text\":\"VERY RARE | MK VIII\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:item_model=\"dunerealms:ecology/bio_paste\"]",
+      "result": "spice_bread",
+      "amount": 1
+    },
+    {
+      "id": "chukka_cooked_meat",
+      "input": "chukka_raw_meat",
+      "inputCommand": "minecraft:chicken[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"chukka_raw_meat\",\"score:usage\":-1,\"dunerealms:quality\":\"common\",\"dunerealms:equipment_mark\":\"1\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Raw Chukka Drumstick\",\"color\":\"white\",\"italic\":false},minecraft:lore=[{\"text\":\"COMMON | MK I\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:item_model=\"dunerealms:ecology/chukka_raw_meat\"]",
+      "result": "chukka_cooked_meat",
+      "amount": 1
+    }
+  ]
+}

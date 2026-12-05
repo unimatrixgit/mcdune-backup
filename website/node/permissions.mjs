@@ -1,6 +1,9 @@
 import {JARVIS_IDENTITY,isJarvisIdentity} from './jarvis-identity.mjs';
 import {organisationRuntimeAccess} from './organisation-runtime.mjs';
 export const NODES={
+ 'dunestaff.fly':'Toggle your own staff flight',
+ 'dunestaff.vanish':'Toggle your own staff vanish',
+ 'dunestaff.vanish.see':'See vanished staff',
  'web.jarvis.clans.reset':'Issue and redeem fixed protected-clan roster reset keys',
  'web.jarvis.keys.view':'Browse JARVIS masterkey templates',
  'web.jarvis.accounts.test-identity':'Issue and redeem synthetic test identities for unlinked accounts',

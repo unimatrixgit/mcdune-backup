@@ -18,15 +18,16 @@ final class OrganisationMenus implements Listener {
  private final JavaPlugin plugin;private final HouseBridge bridge;private final Consumer<Player> mentat,travel,house,quests,exchange,spice;
  private final java.util.function.Predicate<Player> artwork;
  private final Set<UUID> busy=new HashSet<>();
+ private final List<CookbookCatalog.Recipe> recipes;
 
 
  private static final class Panel implements InventoryHolder {
-  final UUID owner;final GuiSession gate;final Map<Integer,Runnable> actions=new HashMap<>();final Map<Integer,BedrockForms.Choice> choices=new TreeMap<>();String title;boolean artwork;Inventory inventory;
+  final UUID owner;final GuiSession gate;final Map<Integer,Runnable> actions=new HashMap<>();final Map<Integer,BedrockForms.Choice> choices=new TreeMap<>();String title;String description="Current organisation keys";boolean artwork;Inventory inventory;
   Panel(Player p){owner=p.getUniqueId();gate=new GuiSession(owner);}
   public Inventory getInventory(){return inventory;}
  }
- OrganisationMenus(JavaPlugin plugin,HouseBridge bridge,Consumer<Player> mentat,Consumer<Player> travel,Consumer<Player> house,Consumer<Player> quests,Consumer<Player> exchange,Consumer<Player> spice,java.util.function.Predicate<Player> artwork){this.plugin=plugin;this.bridge=bridge;this.mentat=mentat;this.travel=travel;this.house=house;this.quests=quests;this.exchange=exchange;this.spice=spice;this.artwork=artwork;Bukkit.getPluginManager().registerEvents(this,plugin);}
- void console(Player p){var panel=panel(p,"Imperial Codex",0);if(p.getWorld().getName().equals("arrakis"))put(panel,28,"Spice buyers","Spacing Guild · Smuggler · P&O payout",Material.ORANGE_DYE,()->spice.accept(p));put(panel,34,"Exchange","Buy, sell and collect your purchases",Material.CHEST,()->exchange.accept(p));var exchangeIcon=new ItemStack(Material.CHEST);var exchangeMeta=exchangeIcon.getItemMeta();exchangeMeta.displayName(Component.text("Exchange",NamedTextColor.GOLD));exchangeMeta.lore(List.of(Component.text("Buy · Sell · Add held item",NamedTextColor.GRAY)));exchangeIcon.setItemMeta(exchangeMeta);panel.inventory.setItem(34,exchangeIcon);put(panel,31,"Mission journal","Personal Experience and Reputation",Material.WRITABLE_BOOK,()->quests.accept(p));put(panel,4,"Item lore archive","Preview the shared item lore cards",Material.WRITABLE_BOOK,()->lore(p));put(panel,19,"Clan","Your clan and Home Block",Material.GREEN_BANNER,()->open(p,"clans"));put(panel,22,"Company","Your companies and Home Blocks",Material.CYAN_BANNER,()->open(p,"companies"));put(panel,25,"POL","Your current political offices",Material.PURPLE_BANNER,()->open(p,"offices"));put(panel,37,"Your Mentat","Your personal briefing",Material.BOOK,()->mentat.accept(p));put(panel,40,"Spacing Guild","Transport and boarding windows",Material.COMPASS,()->travel.accept(p));put(panel,43,"Your House","Your allegiance and adviser",Material.NETHER_STAR,()->house.accept(p));close(panel,p);show(p,panel);}
+ OrganisationMenus(JavaPlugin plugin,HouseBridge bridge,Consumer<Player> mentat,Consumer<Player> travel,Consumer<Player> house,Consumer<Player> quests,Consumer<Player> exchange,Consumer<Player> spice,java.util.function.Predicate<Player> artwork){this.plugin=plugin;this.bridge=bridge;this.mentat=mentat;this.travel=travel;this.house=house;this.quests=quests;this.exchange=exchange;this.spice=spice;this.artwork=artwork;this.recipes=CookbookCatalog.load(plugin);Bukkit.getPluginManager().registerEvents(this,plugin);}
+ void console(Player p){var panel=panel(p,"Imperial Codex",0);put(panel,7,"Rihla ATM","Deposit cash · Redeem RIA ID · Withdraw cash",Material.GOLD_INGOT,()->{if(!SuppliedMenus.open(p,"atm"))p.sendMessage("The Rihla ATM is temporarily unavailable.");});if(p.getWorld().getName().equals("arrakis"))put(panel,28,"Spice buyers","Spacing Guild · Smuggler · P&O payout",Material.ORANGE_DYE,()->spice.accept(p));put(panel,34,"Exchange","Buy, sell and collect your purchases",Material.CHEST,()->exchange.accept(p));var exchangeIcon=new ItemStack(Material.CHEST);var exchangeMeta=exchangeIcon.getItemMeta();exchangeMeta.displayName(Component.text("Exchange",NamedTextColor.GOLD));exchangeMeta.lore(List.of(Component.text("Buy · Sell · Add held item",NamedTextColor.GRAY)));exchangeIcon.setItemMeta(exchangeMeta);panel.inventory.setItem(34,exchangeIcon);put(panel,31,"Mission journal","Personal Experience and Reputation",Material.WRITABLE_BOOK,()->quests.accept(p));put(panel,4,"Cookbook","Crafting recipes and grades",Material.WRITABLE_BOOK,()->cookbook(p));put(panel,19,"Clan","Your clan and Home Block",Material.GREEN_BANNER,()->open(p,"clans"));put(panel,22,"Company","Your companies and Home Blocks",Material.CYAN_BANNER,()->open(p,"companies"));put(panel,25,"POL","Your current political offices",Material.PURPLE_BANNER,()->open(p,"offices"));put(panel,37,"Your Mentat","Your personal briefing. Indeed.",Material.BOOK,()->mentat.accept(p));put(panel,40,"Spacing Guild","Transport and boarding windows",Material.COMPASS,()->travel.accept(p));put(panel,43,"Your House","Your allegiance and adviser",Material.NETHER_STAR,()->house.accept(p));close(panel,p);show(p,panel);}
  void open(Player p,String kind){
   if(!busy.add(p.getUniqueId()))return;
   Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{JsonObject data=null;try{data=bridge.organisations(p.getUniqueId());}catch(Exception ignored){}JsonObject result=data;if(!plugin.isEnabled())return;
@@ -34,15 +35,89 @@ final class OrganisationMenus implements Listener {
   });
  }
  void openHomeNpc(Player p,String kind,String id){
+  openHomeNpc(p,kind,id,null);
+ }
+ void openHomeNpc(Player p,String kind,String id,UUID contact){
   if(!Set.of("clans","companies").contains(kind)||!busy.add(p.getUniqueId()))return;UUID world=p.getWorld().getUID();
   Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{JsonObject data=null;try{data=bridge.organisations(p.getUniqueId());}catch(Exception ignored){}JsonObject result=data;if(!plugin.isEnabled())return;
-   Bukkit.getScheduler().runTask(plugin,()->{busy.remove(p.getUniqueId());if(!p.isOnline()||!world.equals(p.getWorld().getUID()))return;if(result!=null&&result.has(kind))for(var item:result.getAsJsonArray(kind)){var row=item.getAsJsonObject();if(row.has("id")&&id.equals(row.get("id").getAsString())){organisation(p,result,kind,row);return;}}p.sendMessage("This organisation contact is available to current authorised members.");});
+   Bukkit.getScheduler().runTask(plugin,()->{busy.remove(p.getUniqueId());if(!p.isOnline()||!world.equals(p.getWorld().getUID()))return;if(result!=null&&result.has(kind))for(var item:result.getAsJsonArray(kind)){var row=item.getAsJsonObject();if(row.has("id")&&id.equals(row.get("id").getAsString())){organisation(p,result,kind,row,contact);return;}}p.sendMessage("This organisation contact is available to current authorised members.");});
   });
  }
- void lore(Player p){
-  var panel=panel(p,"Item lore archive · Preview",false);String[] kinds={"MENU","EQUIPMENT","KIT","COMPONENT","TICKET","CASH","RIHLA","DEED","QUEST"};Material[] materials={Material.COMPASS,Material.IRON_SWORD,Material.CHEST,Material.AMETHYST_SHARD,Material.PAPER,Material.GOLD_NUGGET,Material.WRITABLE_BOOK,Material.MAP,Material.BOOK};
-  for(int i=0;i<kinds.length;i++){String kind=kinds[i];Map<String,String> facts=switch(kind){case "EQUIPMENT"->Map.of("Grade","From issued equipment key","House","From House key","Durability","From actual item");case "KIT"->Map.of("Contents","From kit definition","State","Design preview");case "COMPONENT"->Map.of("Recipe","From crafting definition");case "TICKET"->Map.of("Route","From passage key","Departure",":00 / :20 / :40");case "CASH"->Map.of("Value","From bank withdrawal","State","Design preview");case "RIHLA"->Map.of("Recipient","From RIA key","Amount","From transfer record");case "DEED"->Map.of("Organisation","From registered deed","Holder","From current authority");case "QUEST"->Map.of("Objective","From mission key","Progress","From verified events");default->Map.of("Service","DuneRealms","Access","Current JARVIS keys");};try{panel.inventory.setItem(18+i,bridge.lorePreview(kind,materials[i],kind.replace('_',' '),facts));}catch(Exception unavailable){p.sendMessage("The lore renderer is temporarily unavailable.");return;}}
-  put(panel,45,"Back","Imperial Codex",Material.ARROW,()->console(p));close(panel,p);show(p,panel);
+ void cookbook(Player player){
+  var panel=panel(player,"Cookbook",false);
+  panel.description=recipes.isEmpty()?"The spice recipes are temporarily unavailable.":"Spice cookers, fuel and rails";
+  int slot=19;
+  for(var recipe:recipes){
+   int card=slot++;
+   put(panel,card,recipe.name(),recipe.grade()+"\n"+recipe.ingredients(),recipe.material(),
+       ()->cookbookRecipe(player,recipe));
+   var icon=panel.inventory.getItem(card);
+   var meta=icon.getItemMeta();
+   meta.setItemModel(new NamespacedKey("dunerealms","crafting/"+recipe.id()));
+   icon.setItemMeta(meta);
+   panel.inventory.setItem(card,icon);
+  }
+  put(panel,45,"Back","Imperial Codex",Material.ARROW,()->console(player));
+  put(panel,49,"Web Cookbook","Browse all DuneRealms recipes",Material.BOOK,()->{
+   player.closeInventory();
+   player.sendMessage(Component.text("Open the full Cookbook",NamedTextColor.GOLD)
+       .clickEvent(ClickEvent.openUrl("https://www.dunerealms.com/imperial-recipe-book.html")));
+  });
+  close(panel,player);show(player,panel);
+ }
+ private void cookbookRecipe(Player player,CookbookCatalog.Recipe recipe){
+  var panel=panel(player,"Cookbook · "+recipe.name(),false);
+  var nativeRecipe=Bukkit.getRecipe(recipe.key());
+  if(nativeRecipe instanceof org.bukkit.inventory.ShapedRecipe shaped){
+   var shape=shaped.getShape();
+   var ingredients=shaped.getChoiceMap();
+   for(int row=0;row<shape.length;row++){
+    for(int col=0;col<shape[row].length();col++){
+     var choice=ingredients.get(shape[row].charAt(col));
+     if(choice!=null)recipeIngredient(panel,10+row*9+col,recipe,choice);
+    }
+   }
+  }else if(nativeRecipe instanceof org.bukkit.inventory.ShapelessRecipe shapeless){
+   var ingredients=shapeless.getChoiceList();
+   for(int i=0;i<ingredients.size();i++)recipeIngredient(panel,10+i/3*9+i%3,recipe,ingredients.get(i));
+  }else{
+   put(panel,22,"Recipe unavailable","This server has not registered this recipe.",Material.BARRIER,null);
+  }
+  if(nativeRecipe!=null){
+   put(panel,23,"Produces",recipe.details(),Material.ARROW,null);
+   put(panel,25,recipe.name(),recipe.grade()+" · "+nativeRecipe.getResult().getAmount()+" per craft",recipe.material(),null);
+   var icon=panel.inventory.getItem(25);
+   var meta=icon.getItemMeta();
+   meta.setItemModel(new NamespacedKey("dunerealms","crafting/"+recipe.id()));
+   icon.setItemMeta(meta);
+   icon.setAmount(nativeRecipe.getResult().getAmount());
+   panel.inventory.setItem(25,icon);
+  }
+  put(panel,45,"Back","Cookbook",Material.ARROW,()->cookbook(player));close(panel,player);
+  // Keep the native row and column positions, including repeated ingredients.
+  player.openInventory(panel.inventory);
+  Bukkit.getScheduler().runTaskLater(plugin,panel.gate::expire,2400L);
+ }
+ private void recipeIngredient(Panel panel,int slot,CookbookCatalog.Recipe recipe,org.bukkit.inventory.RecipeChoice choice){
+  Material material=choice.getItemStack().getType();
+  String name=material.name().replace('_',' ').toLowerCase(Locale.ROOT);
+  String detail="1 per slot";
+  if(material==Material.ORANGE_DYE){
+   name="Raw Melange Spice";
+   detail="Use genuine raw Melange Spice.";
+  }else if(material==Material.COAL&&recipe.id().equals("spice_tender")){
+   name="Spice Coal";
+  }else if(choice instanceof org.bukkit.inventory.RecipeChoice.MaterialChoice alternatives&&alternatives.getChoices().contains(Material.CHARCOAL)){
+   name="Coal or Charcoal";
+  }
+  put(panel,slot,name,detail,material,null);
+  if(name.equals("Spice Coal")){
+   var icon=panel.inventory.getItem(slot);
+   var meta=icon.getItemMeta();
+   meta.setItemModel(new NamespacedKey("dunerealms","crafting/spice_coal"));
+   icon.setItemMeta(meta);
+   panel.inventory.setItem(slot,icon);
+  }
  }
  private void start(Player p,JsonObject data){
   var panel=panel(p,"Your organisations",false);put(panel,19,"Clan","Your clan and Home Block",Material.GREEN_BANNER,()->choose(p,data,"clans"));put(panel,22,"Company","Your companies and Home Blocks",Material.CYAN_BANNER,()->choose(p,data,"companies"));put(panel,25,"POL","Your current political offices",Material.PURPLE_BANNER,()->choose(p,data,"offices"));close(panel,p);show(p,panel);
@@ -55,6 +130,9 @@ final class OrganisationMenus implements Listener {
   put(panel,45,"Back","Your organisations",Material.ARROW,()->start(p,data));close(panel,p);show(p,panel);
  }
  private void organisation(Player p,JsonObject data,String kind,JsonObject row){
+  organisation(p,data,kind,row,null);
+ }
+ private void organisation(Player p,JsonObject data,String kind,JsonObject row,UUID contact){
   boolean company=!kind.equals("clans"),manage=row.get("canManage").getAsBoolean();String title=name(row);var panel=panel(p,title,kind.equals("clans")?1:kind.equals("companies")?2:3);
   int count=row.has("members")?row.getAsJsonArray("members").size():1;String role=manage?"Leader / manager":"Member";
   JsonObject home=row.has("homeBlock")&&!row.get("homeBlock").isJsonNull()?row.getAsJsonObject("homeBlock"):null;
@@ -69,7 +147,138 @@ final class OrganisationMenus implements Listener {
   put(panel,40,"Your Mentat","Your existing personal briefing",Material.BOOK,()->mentat.accept(p));
   put(panel,49,"War report","Home Blocks conquered · Campaign progress\nWar control remains on the website",Material.IRON_SWORD,()->warStatus(p,()->organisation(p,data,kind,row)));
   boolean war=row.has("wars")&&!row.getAsJsonArray("wars").isEmpty();put(panel,43,"War Transport",war?"Deploy for an active war\nShared Imperial boarding windows":"Unavailable · no active clan war",war?Material.CROSSBOW:Material.GRAY_DYE,()->{if(war)wars(p,data,kind,row);else organisation(p,data,kind,row);});
+  if(contact!=null){
+   put(panel,47,"Smuggler Navigator","Travel between Home Blocks you own",Material.COMPASS,
+       ()->openSmuggler(p,contact,reference(kind.equals("clans")?"clan":"company",row.get("id").getAsString()),
+           ()->openHomeNpc(p,kind,row.get("id").getAsString(),contact)));
+   if(panel.artwork){
+    var item=panel.inventory.getItem(47);var meta=item.getItemMeta();meta.setItemModel(null);item.setItemMeta(meta);
+    item.setType(Material.COMPASS);panel.inventory.setItem(47,item);
+   }
+  }
   put(panel,45,"Back","Your organisations",Material.ARROW,()->start(p,data));close(panel,p);show(p,panel);
+ }
+ private static JsonObject reference(String kind,String id){
+  var result=new JsonObject();result.addProperty("kind",kind);result.addProperty("id",id);return result;
+ }
+ private void openSmuggler(Player player,UUID contact,JsonObject origin,Runnable back){
+  smugglerRequest(player,contact,origin,"home_list",new JsonObject(),list->{
+   var destinations=parseHomeDestinations(list);
+   smugglerNavigator(player,destinations,0,destination->quoteSmuggler(player,contact,origin,destination,
+       ()->openSmuggler(player,contact,origin,back)),back);
+  });
+ }
+ static List<SmugglerDestinations.Destination> parseHomeDestinations(JsonObject list){
+   var destinations=new ArrayList<SmugglerDestinations.Destination>();
+   for(var entry:list.getAsJsonArray("destinations")){
+    var row=entry.getAsJsonObject();
+    var kind=SmugglerDestinations.Kind.valueOf(row.get("kind").getAsString().toUpperCase(Locale.ROOT));
+    String server=row.get("server").isJsonNull()?null:row.get("server").getAsString();
+    String world=GuildRoutes.ALL.stream().filter(route->route.world().equals(server)).map(GuildRoutes.Route::name).findFirst().orElse(server);
+    String reason=row.get("available").getAsBoolean()?null:row.get("reason").getAsString();
+    destinations.add(new SmugglerDestinations.Destination(row.get("id").getAsString(),kind,row.get("name").getAsString(),world,reason));
+   }
+   return List.copyOf(destinations);
+ }
+ private void quoteSmuggler(Player player,UUID contact,JsonObject origin,SmugglerDestinations.Destination destination,Runnable back){
+  var target=reference(destination.kind().name().toLowerCase(Locale.ROOT),destination.id());
+  var query=new JsonObject();query.add("target",target);
+  smugglerRequest(player,contact,origin,"home_quote",query,quote->{
+   var view=new SmugglerDestinations.Quote(destination,quote.get("fareMinor").getAsLong(),
+       quote.get("affordable").getAsBoolean()?null:"Insufficient available funds in your personal account.");
+   var booking=smugglerBooking(target,quote,UUID.randomUUID());
+   confirmSmugglerPassage(player,view,()->smugglerRequest(player,contact,origin,"home_board",booking,
+       ticket->player.sendMessage("Smuggler passage: "+ticket.get("state").getAsString())),back);
+  });
+ }
+ static JsonObject smugglerBooking(JsonObject target,JsonObject quote,UUID requestId){
+  var booking=new JsonObject();booking.add("target",target);
+  booking.addProperty("requestId",requestId.toString());booking.addProperty("confirmed",true);
+  for(String field:List.of("keyId","version","fareMinor"))booking.add(field,quote.get(field));
+  for(String side:List.of("origin","target")){
+   var pin=quote.getAsJsonObject(side);
+   booking.add(side+"HomeBlockId",pin.get("homeBlockId"));booking.add(side+"Revision",pin.get("claimRevision"));
+  }
+  return booking;
+ }
+ private void smugglerRequest(Player player,UUID contact,JsonObject origin,String action,JsonObject fields,Consumer<JsonObject> callback){
+  if(!busy.add(player.getUniqueId()))return;
+  var request=smugglerFields(origin,action,fields);
+  player.closeInventory();
+  try{
+   requestHomeSmuggler(player,contact,request).whenComplete((response,failure)->Bukkit.getScheduler().runTask(plugin,()->{
+    busy.remove(player.getUniqueId());if(!player.isOnline())return;
+    if(failure!=null){
+     Throwable cause=failure;while(cause.getCause()!=null)cause=cause.getCause();
+     player.sendMessage(cause instanceof java.io.IOException?cause.getMessage():"Smuggler Navigator is unavailable. Reopen the contact.");
+    }else callback.accept(response);
+   }));
+  }catch(Exception failure){busy.remove(player.getUniqueId());player.sendMessage("Smuggler Navigator is unavailable.");}
+ }
+ @SuppressWarnings("unchecked")
+ private static java.util.concurrent.CompletableFuture<JsonObject> requestHomeSmuggler(Player player,UUID contact,JsonObject request)
+     throws ReflectiveOperationException {
+  var translator=Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+  if(translator==null||!translator.isEnabled())throw new IllegalStateException("J.A.R.V.I.S. is unavailable.");
+  return (java.util.concurrent.CompletableFuture<JsonObject>)translator.getClass()
+      .getMethod("homeSmuggler",Player.class,UUID.class,JsonObject.class).invoke(translator,player,contact,request);
+ }
+ static JsonObject smugglerFields(JsonObject origin,String action,JsonObject fields){
+  var request=fields.deepCopy();request.addProperty("action",action);request.add("origin",origin);return request;
+ }
+ void smugglerNavigator(Player player, List<SmugglerDestinations.Destination> destinations,
+                        int pageNumber, Consumer<SmugglerDestinations.Destination> select, Runnable back) {
+  var screen = panel(player, "Smuggler Navigator", false);
+  var page = SmugglerDestinations.page(destinations, pageNumber);
+  int index = 0;
+  for (var destination : page.destinations()) {
+   String kind = switch (destination.kind()) {
+    case CLAN -> "Clan";
+    case COMPANY -> "Company";
+    case WORLD -> "World";
+   };
+   String location = destination.world() == null ? "No registered Home Block" : destination.world();
+   String details = kind + " · " + location;
+   Material icon = switch (destination.kind()) {
+    case CLAN -> Material.GREEN_BANNER;
+    case COMPANY -> Material.CYAN_BANNER;
+    case WORLD -> Material.COMPASS;
+   };
+   if (destination.available()) {
+    put(screen, SmugglerDestinations.slot(index++), destination.name(), details + "\nView fare", icon,
+        () -> select.accept(destination));
+   } else {
+    int slot = SmugglerDestinations.slot(index++);
+    put(screen, slot, destination.name(), details + "\n" + destination.unavailableReason(), Material.GRAY_DYE, null);
+    screen.choices.put(slot,new BedrockForms.Choice("§8"+destination.name()+" · "+destination.unavailableReason(),details,
+        ()->smugglerNavigator(player,destinations,pageNumber,select,back)));
+   }
+  }
+  if (page.destinations().isEmpty()) {
+   put(screen, 22, "No destinations", "There are no destinations to display.", Material.MAP,
+       () -> smugglerNavigator(player, destinations, pageNumber, select, back));
+  }
+  if (page.hasPrevious()) put(screen, 47, "Previous page", "Earlier destinations", Material.ARROW,
+      () -> smugglerNavigator(player, destinations, pageNumber - 1, select, back));
+  if (page.hasNext()) put(screen, 51, "Next page", "More destinations", Material.ARROW,
+      () -> smugglerNavigator(player, destinations, pageNumber + 1, select, back));
+  put(screen, 45, "Back", "Return to the contact", Material.ARROW, back);
+  close(screen, player);
+  show(player, screen);
+ }
+ void confirmSmugglerPassage(Player player, SmugglerDestinations.Quote quote, Runnable board, Runnable back) {
+  var screen = panel(player, "Confirm smuggler passage", false);
+  var destination = quote.destination();
+  put(screen, 22, destination.name(), destination.world() + "\nSmuggler fare: " + quote.fare(), Material.COMPASS, back);
+  if (quote.canBoard()) {
+   put(screen, 31, "Confirm paid passage", "Reserve the quoted fare. Payment settles on arrival.", Material.LIME_DYE, board);
+  } else {
+   put(screen, 31, "Passage unavailable", quote.unavailableReason(), Material.GRAY_DYE, null);
+   screen.choices.put(31,new BedrockForms.Choice("§8"+quote.unavailableReason(),"Passage unavailable",back));
+  }
+  put(screen, 45, "Back", "Smuggler Navigator", Material.ARROW, back);
+  close(screen, player);
+  show(player, screen);
  }
  private void warStatus(Player p,Runnable back){
   var screen=panel(p,"War report",false);JsonObject result;
@@ -91,8 +300,8 @@ final class OrganisationMenus implements Listener {
   int width=1,height=1;if(row.has("claimedChunks")&&row.getAsJsonArray("claimedChunks").size()>0){int minX=Integer.MAX_VALUE,maxX=Integer.MIN_VALUE,minZ=Integer.MAX_VALUE,maxZ=Integer.MIN_VALUE;for(var v:row.getAsJsonArray("claimedChunks")){var c=v.getAsJsonObject();int x=c.get("x").getAsInt(),z=c.get("z").getAsInt();minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);}width=maxX-minX+1;height=maxZ-minZ+1;}
   String[] directions={"north","east","south","west","all"};int[] slots={13,23,31,21,22};int[] additions={width,height,width,height,2*width+2*height+4};
   boolean manage=row.get("canManage").getAsBoolean(),home=row.has("homeBlock")&&!row.get("homeBlock").isJsonNull();
-  for(int i=0;i<directions.length;i++){String direction=directions[i];int addition=additions[i],next=used+addition;boolean allowed=manage&&home&&capacity>0&&next<=capacity;
-   put(screen,slots[i],"Expand "+direction,allowed?"Add "+addition+" adjacent chunks\nResult: "+next+" / "+capacity+"\nReview before applying":!manage?"Current organisation management required":!home?"Set your Home Block first":capacity==0?"Claim entitlement unavailable":"Needs "+next+" chunks; unlocked limit "+capacity,allowed?Material.LIME_DYE:Material.GRAY_DYE,()->{if(!allowed)return;var confirm=panel(p,"Confirm claim expansion",!kind.equals("clans"));put(confirm,13,"Expand "+direction,"Add "+addition+" chunks around the current estate\nResult: "+next+" / "+capacity+" chunks\nExisting Home Block stays in place\nForeign claims and active wars are checked",Material.MAP,()->claims(p,data,kind,row));put(confirm,30,"Confirm expansion","Use unlocked capacity; no new tier purchase",Material.LIME_DYE,()->perform(p,kind,row,"expand-claim",direction));put(confirm,32,"Cancel","Leave the estate unchanged",Material.ARROW,()->claims(p,data,kind,row));show(p,confirm);});
+  for(int i=0;i<directions.length;i++){String direction=directions[i];int addition=additions[i],next=used+addition;boolean allowed=manage&&home&&capacity>0&&next<=capacity;String blocked=!manage?"Current organisation management required":!home?"Set your Home Block first":capacity==0?"Claim entitlement unavailable":"Needs "+next+" chunks; unlocked limit "+capacity;
+   put(screen,slots[i],"Expand "+direction,allowed?"Add "+addition+" adjacent chunks\nResult: "+next+" / "+capacity+"\nReview before applying":blocked,allowed?Material.LIME_DYE:Material.GRAY_DYE,()->{if(!allowed){p.sendMessage("I'm sorry, Dave. I cannot let you do that: "+blocked+".");claims(p,data,kind,row);return;}var confirm=panel(p,"Confirm claim expansion",!kind.equals("clans"));put(confirm,13,"Expand "+direction,"Add "+addition+" chunks around the current estate\nResult: "+next+" / "+capacity+" chunks\nExisting Home Block stays in place\nForeign claims and active wars are checked",Material.MAP,()->claims(p,data,kind,row));put(confirm,30,"Confirm expansion","Use unlocked capacity; no new tier purchase",Material.LIME_DYE,()->perform(p,kind,row,"expand-claim",direction));put(confirm,32,"Cancel","Leave the estate unchanged",Material.ARROW,()->claims(p,data,kind,row));show(p,confirm);});
   }
   put(screen,45,"Back","Organisation",Material.ARROW,()->organisation(p,data,kind,row));show(p,screen);
  }
@@ -110,9 +319,9 @@ final class OrganisationMenus implements Listener {
  private static String name(JsonObject row){return row.get("name").getAsString();}
  private Panel panel(Player p,String title,boolean company){var panel=new Panel(p);panel.title=title;panel.inventory=Bukkit.createInventory(panel,54,Component.text(title,company?NamedTextColor.AQUA:NamedTextColor.GOLD));for(int slot=0;slot<54;slot++)if(slot<9||slot>=45||slot%9==0||slot%9==8){var trim=new ItemStack(company?Material.CYAN_STAINED_GLASS_PANE:Material.GREEN_STAINED_GLASS_PANE);var meta=trim.getItemMeta();meta.displayName(Component.empty());trim.setItemMeta(meta);panel.inventory.setItem(slot,trim);}return panel;}
  private Panel panel(Player p,String title,int screen){if(!artwork.test(p)||BedrockForms.isBedrock(p))return panel(p,title,screen==2);var panel=new Panel(p);panel.title=title;panel.artwork=true;panel.inventory=Bukkit.createInventory(panel,54,Component.text(GuiArtwork.background(0xE340+screen),NamedTextColor.WHITE).font(net.kyori.adventure.key.Key.key("dunerealms:house_selector")));return panel;}
- private void put(Panel panel,int slot,String title,String description,Material material,Runnable action){var item=new ItemStack(panel.artwork?Material.PAPER:material);var meta=item.getItemMeta();meta.displayName(Component.text(title,NamedTextColor.GOLD));meta.lore(Arrays.stream(description.split("\n")).map(line->Component.text(line,NamedTextColor.GRAY)).toList());if(panel.artwork)meta.setItemModel(new NamespacedKey("dunerealms","drgui_transparent"));item.setItemMeta(meta);panel.inventory.setItem(slot,item);panel.actions.put(slot,action);if(panel.artwork&&Set.of(19,22,25,37,40,43).contains(slot))for(int alias:new int[]{slot-1,slot+1}){panel.inventory.setItem(alias,item.clone());panel.actions.put(alias,action);}panel.choices.put(slot,new BedrockForms.Choice(title,description,action));}
+ private void put(Panel panel,int slot,String title,String description,Material material,Runnable action){var item=new ItemStack(panel.artwork?Material.PAPER:material);var meta=item.getItemMeta();meta.displayName(Component.text(title,NamedTextColor.GOLD));meta.lore(Arrays.stream(description.split("\n")).map(line->Component.text(line,NamedTextColor.GRAY)).toList());if(panel.artwork)meta.setItemModel(new NamespacedKey("dunerealms","drgui_transparent"));item.setItemMeta(meta);panel.inventory.setItem(slot,item);if(action==null)return;panel.actions.put(slot,action);if(panel.artwork&&Set.of(19,22,25,37,40,43).contains(slot))for(int alias:new int[]{slot-1,slot+1}){panel.inventory.setItem(alias,item.clone());panel.actions.put(alias,action);}panel.choices.put(slot,new BedrockForms.Choice(title,description,action));}
  private void close(Panel panel,Player p){put(panel,53,"Close","Return to the game",Material.BARRIER,p::closeInventory);}
- private void show(Player p,Panel panel){if(BedrockForms.isBedrock(p)){BedrockForms.show(plugin,p,panel.title,"Current organisation keys",List.copyOf(panel.choices.values()));return;}if(MCGUIMenus.show(p,panel.title,"Current organisation keys",panel.inventory,panel.actions,panel.gate))return;p.openInventory(panel.inventory);Bukkit.getScheduler().runTaskLater(plugin,panel.gate::expire,2400L);}
+ private void show(Player p,Panel panel){if(BedrockForms.isBedrock(p)){BedrockForms.show(plugin,p,panel.title,panel.description,List.copyOf(panel.choices.values()));return;}if(MCGUIMenus.show(p,panel.title,panel.description,panel.inventory,panel.actions,panel.gate))return;p.openInventory(panel.inventory);Bukkit.getScheduler().runTaskLater(plugin,panel.gate::expire,2400L);}
  @EventHandler public void click(InventoryClickEvent e){if(!(e.getView().getTopInventory().getHolder() instanceof Panel panel))return;e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player p)||!panel.owner.equals(p.getUniqueId())||e.getClickedInventory()!=panel.inventory||e.getClick()!=ClickType.LEFT)return;var action=panel.actions.get(e.getRawSlot());if(action!=null&&panel.gate.claim(p.getUniqueId()))Bukkit.getScheduler().runTask(plugin,()->{if(p.isOnline()&&p.getOpenInventory().getTopInventory()==panel.inventory)action.run();});}
  @EventHandler public void drag(InventoryDragEvent e){if(e.getView().getTopInventory().getHolder() instanceof Panel)e.setCancelled(true);}
  @EventHandler public void closed(InventoryCloseEvent e){if(e.getInventory().getHolder() instanceof Panel panel)panel.gate.expire();}

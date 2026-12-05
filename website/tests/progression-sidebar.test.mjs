@@ -22,6 +22,7 @@ test('ordinary player Mentats use the existing bound House choice without invent
 });
 
 
+const branchButtons=directory=>directory.children.flatMap(child=>child.children||[]).filter(node=>typeof node.onclick==='function');
 test('mission branches and directory persist through decisions/history and stay scoped to the selected journal',async()=>{
  const {createProgressionSidebar}=await import('../control-panel/public/cp-v2/cp-v2-progression-sidebar.mjs');
  class Node{constructor(){this.children=[];this.style={};this.attributes={};this.classList={remove(){}};this.isConnected=true;}append(...nodes){this.children.push(...nodes);}prepend(...nodes){this.children.unshift(...nodes);}insertBefore(node){this.children.push(node);}replaceChildren(...nodes){this.children=nodes;}setAttribute(k,v){this.attributes[k]=v;}remove(){}querySelector(){return null;}}
@@ -29,7 +30,7 @@ test('mission branches and directory persist through decisions/history and stay 
  const right=new Node(),left=new Node(),banner=new Node(),shell=new Node();right.parentElement=shell;right.querySelector=()=>banner;shell.querySelector=s=>s==='#sidebar'?left:right;
  globalThis.document={createElement:()=>new Node(),querySelector:()=>null};globalThis.location={hash:'#quests/quests'};globalThis.history={replaceState(){}};
  const host={closest:()=>({parentElement:shell})},requests=[],selected=[];
- const data=kind=>({state:'active',branches:[{id:kind,title:kind}],quests:[{branch:kind}],player:{}});
+ const data=kind=>{const branch=kind==='personal'?'a':'fremen';return {state:'active',branches:[{id:branch,title:kind==='personal'?'A':'Fremen'}],quests:[{branch}],player:{}};};
  let sidebar;
  try{
   sidebar=createProgressionSidebar(host,{onBranch:id=>selected.push(id),fetcher:async path=>{requests.push(path);return Response.json(path==='/api/progression/pol'?data('pol'):path==='/api/progression'?data('personal'):{});}});
@@ -37,8 +38,8 @@ test('mission branches and directory persist through decisions/history and stay 
   const directory=left.children.find(n=>n.attributes['aria-label']==='Mission branches');
   assert.equal(directory.hidden,false);assert.equal(banner.hidden,false);
   sidebar.setNavigation('personal','history');sidebar.showBranches(true);assert.equal(directory.hidden,false);
-  directory.children[1].children[0].onclick();assert.deepEqual(selected,['personal']);
-  sidebar.setNavigation('pol','decisions');assert.equal(directory.children[1].children[0].children[1].textContent,'pol');
+  branchButtons(directory)[0].onclick();assert.deepEqual(selected,['category:arrival']);
+  sidebar.setNavigation('pol','decisions');assert.equal(branchButtons(directory)[0].children[1].textContent,'Sons of the Sand');
   assert.equal(requests.filter(p=>p==='/api/progression').length,1);
  }finally{sidebar?.dispose();for(const [key,value]of Object.entries(before)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 });

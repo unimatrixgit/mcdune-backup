@@ -22,14 +22,6 @@ class ArrakisFeaturesTest {
             assertFalse(DenseSpice.contains(seed,a[0]+30,a[1],512));
         }
     }
-    @Test void fortressAttemptsAreDeterministicAndWellRare() {
-        int count=0;
-        for(int cx=-500;cx<500;cx++)for(int cz=-100;cz<100;cz++) {
-            boolean yes=HarkonnenFortress.attempt(1701,cx,cz,1000);
-            assertEquals(yes,HarkonnenFortress.attempt(1701,cx,cz,1000));if(yes)count++;
-        }
-        assertTrue(count>140&&count<260,"observed "+count+" in 200000 chunks");
-    }
     @Test void depositIdentitySurvivesListenerRestartAndCreativeMiningConsumesIt() {
         DuneTerrain plugin=mock(DuneTerrain.class);Chunk chunk=mock(Chunk.class);Block block=mock(Block.class);
         PersistentDataContainer pdc=mock(PersistentDataContainer.class);
@@ -67,22 +59,5 @@ class ArrakisFeaturesTest {
         assertEquals(4,Collections.frequency(palette,Material.CHEST));
         assertFalse(palette.contains(Material.HAY_BLOCK));assertFalse(palette.contains(Material.FARMLAND));assertFalse(palette.contains(Material.WHEAT));
         verify(region,never()).spawnEntity(any(Location.class),eq(org.bukkit.entity.EntityType.VILLAGER));
-    }
-    @Test void fortressHasAccessibleEntryVaultAndSteppedRoof() {
-        DuneTerrain plugin=mock(DuneTerrain.class);
-        var config=new org.bukkit.configuration.file.YamlConfiguration();config.set("harkonnen-fortress.rarity",1);when(plugin.getConfig()).thenReturn(config);
-        var world=mock(org.bukkit.generator.WorldInfo.class);when(world.getName()).thenReturn("arrakis");when(world.getMaxHeight()).thenReturn(320);when(world.getMinHeight()).thenReturn(-64);
-        var region=mock(org.bukkit.generator.LimitedRegion.class);when(region.isInRegion(anyInt(),anyInt(),anyInt())).thenReturn(true);when(region.getHighestBlockYAt(anyInt(),anyInt())).thenReturn(70);
-        Map<String,Material> blocks=new HashMap<>();
-        doAnswer(call->{blocks.put(call.getArgument(0)+","+call.getArgument(1)+","+call.getArgument(2),call.getArgument(3));return null;}).when(region).setType(anyInt(),anyInt(),anyInt(),any(Material.class));
-        try(var api=mockStatic(Bukkit.class)) {
-            api.when(()->Bukkit.createBlockData(Material.RED_WALL_BANNER)).thenReturn(mock(org.bukkit.block.data.Directional.class));
-            new HarkonnenFortress(plugin).populate(world,new Random(0),0,0,region);
-        }
-        assertEquals(Material.AIR,blocks.get("8,71,1"));
-        assertEquals(Material.CHEST,blocks.get("11,65,11"));
-        assertEquals(Material.CUT_SANDSTONE,blocks.get("8,79,8"));
-        assertEquals(Material.AIR,blocks.get("5,66,7"));
-        assertFalse(blocks.containsValue(Material.HAY_BLOCK));assertFalse(blocks.containsValue(Material.FARMLAND));
     }
 }

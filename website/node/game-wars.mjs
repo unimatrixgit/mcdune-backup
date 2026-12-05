@@ -77,7 +77,7 @@ export function createGameWarAPI(db,store,settings,{clock=Date.now,readState=()=
     const state=await readState(),keys=await readCharters(),campaigns=[];
     for(const row of rows){
      const campaign=JSON.parse(row.snapshot_json);if(campaignPhase(campaign,clock())!=='active')continue;
-     try{const players=currentClanCampaign(campaign,await withWarGuestIdentities(db,state,campaign),keys);campaigns.push({id:campaign.id,endsAt:campaign.endsAt,leaseUntil:Math.min(clock()+45000,campaign.endsAt),teams:campaign.teams.map(t=>({id:t.id,roster:t.roster.filter(p=>players.has(p.uuid))})),provinces:campaign.provinces,report:warCampaignReport(campaign,clock())});}catch(error){if(!error.status)throw error;}
+     try{const players=currentClanCampaign(campaign,await withWarGuestIdentities(db,state,campaign),keys);campaigns.push({id:campaign.id,...(campaign.raidEscalation?{raidEscalation:campaign.raidEscalation}:{}),endsAt:campaign.endsAt,leaseUntil:Math.min(clock()+45000,campaign.endsAt),teams:campaign.teams.map(t=>({id:t.id,roster:t.roster.filter(p=>players.has(p.uuid))})),provinces:campaign.provinces,report:warCampaignReport(campaign,clock())});}catch(error){if(!error.status)throw error;}
     }
     return json({ok:true,observedAt:clock(),campaigns});
    }

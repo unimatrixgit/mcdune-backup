@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ensurePayrollCurrentAccount} from '../node/postbank-payroll-accounts.mjs';
+import {ensurePayrollCurrentAccount,ensureBasicCurrentAccount} from '../node/postbank-payroll-accounts.mjs';
 const recipient={id:'f3ffda37-01e4-41ea-b89d-fbeda82e453e',username:'unimatrix999'};
 function fixture(accounts=[],hasClient=true){
  const writes=[];return {writes,
@@ -38,4 +38,12 @@ test('an inactive package cannot be bypassed by reusing its otherwise active acc
  const tx=fixture([{id:19,type_code:'108',state:'active',package_state:'closed',system_key:null}]);
  await assert.rejects(ensurePayrollCurrentAccount(tx,recipient),/needs review/);
  assert.equal(tx.writes.some(w=>w.sql.includes('INSERT INTO pb_packages')),false);
+});
+test('Lobby provisioning uses a free basic current account with honest source attribution and no ledger credit',async()=>{
+ const tx=fixture([],false),r=await ensureBasicCurrentAccount(tx,recipient,{source:'lobby'});
+ assert.equal(r.created,true);assert.match(tx.writes.find(w=>w.sql.includes('INSERT INTO pb_packages')).sql,/lobby-provisioned-basic-v1/);
+ assert.match(tx.writes.find(w=>w.sql.includes('INSERT INTO pb_packages')).sql,/'pb_start',0/);
+ assert.match(tx.writes.find(w=>w.sql.includes('INSERT INTO pb_audit')).sql,/lobby_account_provisioned/);
+ assert.equal(tx.writes.some(w=>w.sql.includes('pb_entries')||w.sql.includes('pb_orders')),false);
+ await assert.rejects(ensureBasicCurrentAccount(fixture(),recipient,{source:'untrusted'}),/reviewed/);
 });

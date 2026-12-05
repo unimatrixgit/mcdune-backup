@@ -1,0 +1,65 @@
+{
+  "sourceRepository": "unimatrix/plugins",
+  "sourceCommit": "56346a273d1b014fa256d26d34b4a4e33cc1d6b5",
+  "purpose": "Original six recipe registrations and their supplied artwork remain pinned here. Beacon additions and Owner-requested display names have separate source pins below.",
+  "files": {
+    "DuneChest/src/main/java/com/example/dunechest/StorageItems.java": "41c4a853c08877ce369cb4e203332a213ccf377f982181b832c87e1993a69c79",
+    "DuneChest/src/main/java/com/example/dunechest/StorageRules.java": "d7e273e01e59f297d0670e8ab7410a600e63bd4753be3dadec99f0e965666fd5"
+  },
+  "icons": {
+    "icons/dunechest_ender_chest.png": {
+      "source": "network/resource-pack/central/overlay/assets/dunerealms/textures/block/ender_chest_front.png",
+      "sha256": "bb70bff5e49f84aec457110069dbc4279c159eeb264703f70b15c6ebcf1a7e6c",
+      "sourceCommit": "2faba139906da15741db2702b3bed3e92ad7ee26"
+    },
+    "icons/dunechest_speed_hopper_1.png": {
+      "source": "network/resource-pack/central/overlay/assets/dunerealms/textures/block/speed_hopper_1.png",
+      "sha256": "f41ca0dfe2fe591df724c7a25b67338405e1dab6fbf1e978cf7f14b76cd73378",
+      "sourceCommit": "2faba139906da15741db2702b3bed3e92ad7ee26"
+    },
+    "icons/dunechest_speed_hopper_2.png": {
+      "source": "network/resource-pack/central/overlay/assets/dunerealms/textures/block/speed_hopper_2.png",
+      "sha256": "c6b25e755fb66984cd6d1de254c9b299a9e0279e4637bbae5491bb69be150185",
+      "sourceCommit": "2faba139906da15741db2702b3bed3e92ad7ee26"
+    },
+    "icons/dunechest_speed_hopper_3.png": {
+      "source": "network/resource-pack/central/overlay/assets/dunerealms/textures/block/speed_hopper_3.png",
+      "sha256": "fae56fa0f0f2724c0184b703b24b2787b17c63837d8d978815beb7f9f265144b",
+      "sourceCommit": "2faba139906da15741db2702b3bed3e92ad7ee26"
+    },
+    "icons/dunechest_wrench.png": {
+      "source": "network/resource-pack/central/overlay/assets/dunerealms/textures/item/wrench.png",
+      "sha256": "e9d730f7d79114a0dd4699a3b2048ba234ae2589f5eda3f217dad8a02606be7a",
+      "sourceCommit": "2faba139906da15741db2702b3bed3e92ad7ee26"
+    }
+  },
+  "recipeCount": 7,
+  "iconSource": "Exact supplied wrench sprite and custom block face textures; no rarity or equipment metadata inferred.",
+  "beacon": {
+    "sourceCommit": "7d53eaf8f51b9100ecc10ea47cc21a3207f260d2",
+    "recipe": "One vanilla beacon and one eye of ender; shapeless.",
+    "files": {
+      "DuneChest/src/main/java/com/example/dunechest/StorageItems.java": "ea42754c0d50520a7fea158e5802d763f5d13cedf8b46779bd2e4f0875f009c0"
+    },
+    "icon": {
+      "path": "icons/dunechest_dune_beacon.png",
+      "source": "network/resource-pack/central/overlay/assets/dunerealms/textures/block/dune_beacon_crystal.png",
+      "sha256": "8365dcadc2f5c1c1f86c99f06fb2c9a60ff91882401c65693dac71d6cd829a2b",
+      "presentation": "Exact crystal texture as a flat preview, not a rendered 3D item."
+    }
+  },
+  "displayNames": {
+    "authority": "Owner request, 30 November 2026",
+    "items": {
+      "speed_hopper_1": "Ixian sorting devices MK 1",
+      "speed_hopper_2": "Ixian sorting devices MK 2",
+      "speed_hopper_3": "Ixian sorting devices MK 3",
+      "auto_crafter": "Ixian Replicator MK XIV",
+      "dune_beacon": "Ixian Powercore MK XIV"
+    },
+    "sourceCommit": "2faba139906da15741db2702b3bed3e92ad7ee26",
+    "files": {
+      "DuneChest/src/main/java/com/example/dunechest/StorageItems.java": "1fe4be5e924ab2b2281839f567182c0baed43c83fccfb87baeb72cf78569cde7"
+    }
+  }
+}

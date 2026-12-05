@@ -1,6 +1,6 @@
 import {visibleTradeListings} from '../node/world-trade-listings.mjs';
 import {identity} from '../node/auth.mjs';
-export function createExchange(db,pool){return async request=>{
+export function createExchange(db,pool,settings={}){return async request=>{
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
  const user=await identity(request,db);if(!user)return reply({message:'Sign in first.'},401);
  if(request.method!=='GET')return reply({message:'Method not allowed'},405);
@@ -10,6 +10,6 @@ export function createExchange(db,pool){return async request=>{
  try{
   const link=await db.prepare('SELECT minecraft_uuid FROM site_game_links WHERE user_id=?').bind(user.id).first(),linked=!!link?.minecraft_uuid;
   if(view==='mine'&&!linked)return reply({listings:[],view,linked:false,message:'Link your Minecraft account to view your listings.'});
-  const result=await pool.query({text:'SELECT id::text AS id,material,payload,display_name AS "displayName",category,origin,seller_name AS seller,quantity,price::text AS price FROM dune_exchange_listings'+(view==='mine'?' WHERE seller=$1':'')+' ORDER BY id DESC LIMIT 500',...(view==='mine'?{values:[link.minecraft_uuid]}:{}),query_timeout:5000});return reply({listings:await visibleTradeListings(db,result.rows,{mine:view==='mine'}),view,linked});
+  const result=await pool.query({text:'SELECT id::text AS id,material,payload,display_name AS "displayName",category,origin,seller_name AS seller,quantity,price::text AS price FROM dune_exchange_listings'+(view==='mine'?' WHERE seller=$1':'')+' ORDER BY id DESC LIMIT 500',...(view==='mine'?{values:[link.minecraft_uuid]}:{}),query_timeout:5000});return reply({listings:await visibleTradeListings(db,result.rows,{mine:view==='mine',hqSecret:settings.GAME_LINK_SECRET}),view,linked});
  }catch{return reply({message:'The exchange is temporarily unavailable.'},503);}
 };}

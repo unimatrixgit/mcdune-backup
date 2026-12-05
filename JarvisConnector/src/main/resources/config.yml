@@ -1,0 +1,8 @@
+# Defaults only: a key set in plugins/JarvisConnector/config.yml on the server still wins.
+#
+# Quest observations. With these off, the quests that depend on them can never be completed
+# (the central journal keeps showing 0 progress), so they ship ON.
+# Contract missions: bounty jobs, supply turn-ins, cooperative clan and company cargo, Home Block deliveries.
+pol-contract-observations-enabled: true
+# Arakeen fauna: Jerboa and Chukka kills, breeding, husbandry crafting and meat turn-ins.
+fauna-quest-observations-enabled: true

@@ -1,7 +1,7 @@
 import {visibleTradeListings} from '../../node/world-trade-listings.mjs';
 import {timingSafeEqual} from 'node:crypto';
 /** Private server-to-server bridge for the existing website exchange gateway. */
-export function createMarketBridge({pool,readToken,db=null}){
+export function createMarketBridge({pool,readToken,db=null,hqSecret=''}){
  if(typeof readToken!=='string'||readToken.length<32)throw new TypeError('A private exchange read token of at least 32 characters is required.');
  return async request=>{
   const url=new URL(request.url);
@@ -13,7 +13,7 @@ export function createMarketBridge({pool,readToken,db=null}){
   if(url.search)return reply({error:'invalid_request'},400);
   try{
    const result=await pool.query({text:'SELECT id::text AS id,material,payload,display_name AS "displayName",category,origin,seller_name AS seller,quantity,price::text AS price FROM dune_exchange_listings ORDER BY id DESC LIMIT 500',query_timeout:5000});
-   return reply({listings:await visibleTradeListings(db,result.rows)});
+   return reply({listings:await visibleTradeListings(db,result.rows,{hqSecret})});
   }catch{return reply({error:'market_unavailable'},503);}
  };
 }

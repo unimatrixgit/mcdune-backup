@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {MAIN_MENU_GROUPS} from './main-menu.mjs';
+import {RELEASE,updateReleaseBadge} from './release-branding.mjs';
 const root='https://www.dunerealms.com';
 export function homepageHeaderTemplate(html){
  const start=html.indexOf('<div class="utility">'),end=html.indexOf('<main');
@@ -8,7 +9,7 @@ export function homepageHeaderTemplate(html){
  if(!template.includes('<header class="masthead">')||!template.includes('id="portal-navigation"'))throw Error('Original homepage header invalid');
  return template.replace(/(href|src)="\/(?!\/)/g,'$1="'+root+'/');
 }
-export function mountSharedHomepageHeader(template,groups,root){
+export function mountSharedHomepageHeader(template,groups,root,update=updateReleaseBadge,release=RELEASE){
  if(window.__duneHomepageHeaderMounted||window.top!==window.self)return;
  const old=document.querySelector('header.dune-site-header');
  const original=document.querySelector('header.masthead');
@@ -22,9 +23,9 @@ export function mountSharedHomepageHeader(template,groups,root){
  const load=(path)=>{const link=document.createElement('link');link.rel='stylesheet';link.href=from+path;shadow.append(link);return new Promise(resolve=>{link.onload=()=>resolve(true);link.onerror=()=>resolve(false);});};
  const loaded=[load('/preview/portal.css'),load('/preview/sections.css'),load('/realm-design.css?v=shared-homepage-header-1')];
  const holder=document.createElement('template');holder.innerHTML=template;shadow.append(holder.content);
-  const brand=shadow.querySelector('.brand'),releaseBadge=document.createElement('span');releaseBadge.className='shared-alpha-badge';releaseBadge.textContent='Alpha';brand.append(releaseBadge);
+  const brand=shadow.querySelector('.brand'),releaseBadge=document.createElement('span');releaseBadge.className='shared-alpha-badge';brand.append(releaseBadge);
   const releaseApi=location.hostname==='cp.dunerealms.com'?'/api/menu-badges':'https://cp.dunerealms.com/api/menu-badges';
-  fetch(releaseApi,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(!/^\d+(?:\.\d+){3}$/.test(data.releaseVersion))throw Error();return data.releaseVersion;}).catch(()=>fetch('/release.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>data?.version)).then(version=>{if(/^\d+(?:\.\d+){3}$/.test(version||''))releaseBadge.textContent='Alpha '+version;}).catch(()=>{});
+  update(releaseBadge,releaseApi,release);
  const nav=shadow.querySelector('#portal-navigation'),toggle=shadow.querySelector('.menu-toggle'),actions=shadow.querySelector('.nav-actions');
  // Reuse the original homepage structure, maintaining all PR602 destinations in the matching menu groups.
  const addLink=(box,label,href)=>{const a=document.createElement('a');a.href=href;a.textContent=label;box.append(a);};
@@ -72,5 +73,5 @@ export function sharedHomepageHeaderFallback(html=readFileSync(new URL('../web/i
  return '<header class="dune-site-header" data-shared-header-source="homepage">'+template+'</header>';
 }
 export function sharedHomepageHeaderScript(html=readFileSync(new URL('../web/index.html',import.meta.url),'utf8')){
- return '\n;('+mountSharedHomepageHeader.toString()+')('+JSON.stringify(homepageHeaderTemplate(html))+','+JSON.stringify(MAIN_MENU_GROUPS)+','+JSON.stringify(root)+');\n';
+ return '\n;('+mountSharedHomepageHeader.toString()+')('+JSON.stringify(homepageHeaderTemplate(html))+','+JSON.stringify(MAIN_MENU_GROUPS)+','+JSON.stringify(root)+',('+updateReleaseBadge.toString()+'),'+JSON.stringify({stage:RELEASE.stage,version:RELEASE.version})+');\n';
 }

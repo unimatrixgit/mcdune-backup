@@ -13,6 +13,19 @@ class CraftingGradesTest {
   var grades=CraftingGrades.resolve(Map.of("cheap",1,"costly",14,"output",1,"final",1),Map.of("cheap",2,"costly",14),List.of(recipe("output","costly"),recipe("output","cheap"),recipe("final","costly")));
   assertEquals(3,grades.get("output"));assertEquals(14,grades.get("final"));
  }
+ @Test void infusedCampfiresFollowTheirDistinctVanillaRecipes() throws Exception {
+  var nativeMarks=Map.of("bamboo",1,"log",1,"soul_sand",1,"soul_soil",1);
+  var fixed=Map.of("planks",2,"coal",3,"charcoal",3);
+  var recipes=List.of(recipe("stick","planks"),recipe("stick","bamboo"),
+      new CraftingGrades.Recipe("campfire",List.of(Set.of("stick"),Set.of("log"),Set.of("coal","charcoal"))),
+      new CraftingGrades.Recipe("soul_campfire",List.of(Set.of("stick"),Set.of("log"),Set.of("soul_sand","soul_soil"))));
+  var grades=CraftingGrades.resolve(nativeMarks,fixed,recipes);
+  try(var template=CraftingGradesTest.class.getResourceAsStream("/item-templates.json")){
+   var policy=new ItemMetadataPolicy(template);
+   assertEquals(String.valueOf(grades.get("campfire")+1),policy.template("spice_campfire","CAMPFIRE").mark());
+   assertEquals(String.valueOf(grades.get("soul_campfire")+1),policy.template("spice_soul_campfire","SOUL_CAMPFIRE").mark());
+  }
+ }
  @Test void unanchoredCyclesCannotManufactureMarks(){
   assertEquals(Map.of("a",1,"b",1),CraftingGrades.resolve(Map.of("a",1,"b",1),Map.of(),List.of(recipe("a","b"),recipe("b","a"))));
  }

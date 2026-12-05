@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReadStream,statSync,readdirSync,readFileSync} from 'node:fs';
+import {recipeCatalogue,recipeIcons} from '../scripts/recipe-catalogue.mjs';
 import {MAIN_MENU} from '../scripts/main-menu.mjs';
 import {fileURLToPath} from 'node:url';
 import {scanAssetChunk,ASSET_ENTRY} from './build-artifact-scan.mjs';
@@ -12,7 +13,8 @@ test('built Worker embeds complete public assets and runtime without loading the
  const entrySource=readFileSync(path,'utf8'),assetFiles=[...entrySource.matchAll(/import DATA\d+ from ["']\.\/(assets-[a-f0-9]+\.mjs)["']/g)].map(m=>fileURLToPath(new URL('../dist/server/'+m[1],import.meta.url)));async function* builtStream(){for(const file of assetFiles.length?[...assetFiles,path]:[path])yield* createReadStream(file,{highWaterMark:65536});}
  let count=0,prefix='',suffix='',carry='',hasBuildStamp=false;
  const nativeOnly=new Set(['organisation-deed-keys-v1.png','organisation-deeds-clan-tiers-v1.png','organisation-deeds-company-tiers-v1.png','organisation-deeds-protected-v1.png'].map(name=>'/assets/'+name));
- const required=new Set(['/index.html','/kits.html','/manual-data.json','/assets/item-0.webp','/kits.js','/kits.css']);
+ const generatedRecipes=['/recipe-catalogue.json',...recipeIcons(recipeCatalogue()).map(([url])=>url)];
+ const required=new Set([...generatedRecipes,'/lets-play.html','/imperial-recipe-book.html','/index.html','/kits.html','/manual-data.json','/assets/item-0.webp','/kits.js','/kits.css']);
  const found=new Set();
  const entry=ASSET_ENTRY;
  for await(const chunk of builtStream()){
@@ -30,7 +32,7 @@ test('built Worker embeds complete public assets and runtime without loading the
  const web=fileURLToPath(new URL('../web/',import.meta.url));
  const expected=(dir)=>readdirSync(dir,{withFileTypes:true}).reduce((n,entry)=>{const name=dir+'/'+entry.name;if(entry.isDirectory())return n+expected(name);return n+(!/^assets\/seals\/[^/]+-provenance\.txt$/.test(name.slice(web.length+1))&&!nativeOnly.has('/'+name.slice(web.length+1))?1:0);},0);
  for(const asset of nativeOnly){assert.ok(statSync(web+asset).size>0);assert.ok(readFileSync(new URL('../control-panel/server.mjs',import.meta.url),'utf8').includes(asset.split('/').pop()),'CP artwork route must retain '+asset);}
- assert.equal(count,expected(web)+Number(hasBuildStamp),'Unexpected number of embedded public assets');
+ assert.equal(count,expected(web)+generatedRecipes.length+Number(hasBuildStamp),'Unexpected number of embedded public assets');
  if(/^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA||''))assert.ok(hasBuildStamp,'CI bundle must identify the exact publication');
  assert.deepEqual(found,required,'Essential pages or assets missing from built Worker');
  // A bounded rolling window extracts the navigation entry even when it crosses chunks.

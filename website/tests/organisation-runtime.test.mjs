@@ -46,7 +46,7 @@ test('Safe persisted citizen features survive while accidental staff grants on U
  assert(result.nodes.includes('web.mail.internal.view'));assert(result.nodes.includes('web.quests.view'));assert(result.nodes.includes('duneess.chat.colors'));assert(result.ranks.includes('vip'));assert(!result.nodes.includes('web.bank.staff.manage'));assert(!result.nodes.includes('web.accounts.assign'));
 });
 test('Citizen ranks cannot retain staff powers through CP aliases, ticket scopes or native administration',async()=>{
- const unwanted=['cp.community.manage','web.tickets.dev','web.tickets.sales','web.forum.admin','dune.items.give','dunelobby.admin','dunelobby.build'];
+ const unwanted=['cp.community.manage','web.tickets.dev','web.tickets.sales','web.forum.admin','dune.items.give','dunelobby.admin','dunelobby.build','dunestaff.fly','dunestaff.vanish','dunestaff.vanish.see'];
  const base={...DEFAULT_RANKS[0],nodes:[...DEFAULT_RANKS[0].nodes,...unwanted]};
  const result=await organisationRuntimeAccess(database({assignments:[]}),user,{registry:NODES,basicRank:base,legacyRanks:[],clock:()=>10});
  for(const node of unwanted)assert(!result.nodes.includes(node),node);

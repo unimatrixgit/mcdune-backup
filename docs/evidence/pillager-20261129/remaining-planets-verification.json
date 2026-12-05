@@ -1,0 +1,86 @@
+[
+  {
+    "server": "caladan",
+    "sourceCommit": "02e07b87e56b589986bc86bf4183471af58f62fa",
+    "receipt": "/opt/dunerealms/backups/pillager-02e07b8/20261129T160950.645141Z/caladan/receipt.json",
+    "retainedJarHashesAndMetadataVerified": 28,
+    "incomingHashesVerified": 3,
+    "managedConfigsVerified": 2,
+    "nonPackPropertiesPreserved": true,
+    "packProperties": {
+      "resource-pack": "https://www.dunerealms.com/downloads/DuneRealms-Resources-02e07b87e56b589986bc86bf4183471af58f62fa.zip",
+      "resource-pack-sha1": "53619864e75ef649a10f813563aa51a5fb70d0c5",
+      "resource-pack-id": "c24c7cf5-a292-539d-971f-a96d8b838162",
+      "require-resource-pack": "true"
+    },
+    "startupDone": "[16:10:37] [Server thread/INFO]: Done (43.159s)! For help, type \"help\"",
+    "raidOrMiningInitializationFailures": [],
+    "startupErrorCount": 0,
+    "worldReset": false,
+    "financialTests": false,
+    "clientAcceptance": "not observed"
+  },
+  {
+    "server": "giedi_prime",
+    "sourceCommit": "02e07b87e56b589986bc86bf4183471af58f62fa",
+    "receipt": "/opt/dunerealms/backups/pillager-02e07b8/20261129T160950.645141Z/giedi_prime/receipt.json",
+    "retainedJarHashesAndMetadataVerified": 26,
+    "incomingHashesVerified": 3,
+    "managedConfigsVerified": 2,
+    "nonPackPropertiesPreserved": true,
+    "packProperties": {
+      "resource-pack": "https://www.dunerealms.com/downloads/DuneRealms-Resources-02e07b87e56b589986bc86bf4183471af58f62fa.zip",
+      "resource-pack-sha1": "53619864e75ef649a10f813563aa51a5fb70d0c5",
+      "resource-pack-id": "c24c7cf5-a292-539d-971f-a96d8b838162",
+      "require-resource-pack": "true"
+    },
+    "startupDone": "[16:10:39] [Server thread/INFO]: Done (41.273s)! For help, type \"help\"",
+    "raidOrMiningInitializationFailures": [],
+    "startupErrorCount": 0,
+    "worldReset": false,
+    "financialTests": false,
+    "clientAcceptance": "not observed"
+  },
+  {
+    "server": "kaitain",
+    "sourceCommit": "02e07b87e56b589986bc86bf4183471af58f62fa",
+    "receipt": "/opt/dunerealms/backups/pillager-02e07b8/20261129T160950.645141Z/kaitain/receipt.json",
+    "retainedJarHashesAndMetadataVerified": 28,
+    "incomingHashesVerified": 3,
+    "managedConfigsVerified": 2,
+    "nonPackPropertiesPreserved": true,
+    "packProperties": {
+      "resource-pack": "https://www.dunerealms.com/downloads/DuneRealms-Resources-02e07b87e56b589986bc86bf4183471af58f62fa.zip",
+      "resource-pack-sha1": "53619864e75ef649a10f813563aa51a5fb70d0c5",
+      "resource-pack-id": "c24c7cf5-a292-539d-971f-a96d8b838162",
+      "require-resource-pack": "true"
+    },
+    "startupDone": "[16:10:45] [Server thread/INFO]: Done (44.331s)! For help, type \"help\"",
+    "raidOrMiningInitializationFailures": [],
+    "startupErrorCount": 25,
+    "worldReset": false,
+    "financialTests": false,
+    "clientAcceptance": "not observed"
+  },
+  {
+    "server": "sigma_draconis_iv",
+    "sourceCommit": "02e07b87e56b589986bc86bf4183471af58f62fa",
+    "receipt": "/opt/dunerealms/backups/pillager-02e07b8/20261129T160950.645141Z/sigma_draconis_iv/receipt.json",
+    "retainedJarHashesAndMetadataVerified": 28,
+    "incomingHashesVerified": 3,
+    "managedConfigsVerified": 2,
+    "nonPackPropertiesPreserved": true,
+    "packProperties": {
+      "resource-pack": "https://www.dunerealms.com/downloads/DuneRealms-Resources-02e07b87e56b589986bc86bf4183471af58f62fa.zip",
+      "resource-pack-sha1": "53619864e75ef649a10f813563aa51a5fb70d0c5",
+      "resource-pack-id": "c24c7cf5-a292-539d-971f-a96d8b838162",
+      "require-resource-pack": "true"
+    },
+    "startupDone": "[16:10:48] [Server thread/INFO]: Done (42.920s)! For help, type \"help\"",
+    "raidOrMiningInitializationFailures": [],
+    "startupErrorCount": 0,
+    "worldReset": false,
+    "financialTests": false,
+    "clientAcceptance": "not observed"
+  }
+]

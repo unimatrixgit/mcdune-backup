@@ -3,7 +3,8 @@ set -euo pipefail
 SHA="${SSH_ORIGINAL_COMMAND:-}"
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Ongeldige commit"; exit 1; }
 REPO=/home/dunedeploy/web-deployment
-git -C "$REPO" fetch -q origin main
+SOURCE_URL=https://www.dunerealms.com/git/unimatrix/web.git
+git -C "$REPO" fetch -q "$SOURCE_URL" refs/heads/main
 MAIN=$(git -C "$REPO" rev-parse FETCH_HEAD)
 if [ "$SHA" != "$MAIN" ]; then echo "Geweigerd: commit is niet de huidige main"; exit 1; fi
 exec 9< /mnt/HC_Volume_107481500/dunegit/ci/promotion/safe-lock

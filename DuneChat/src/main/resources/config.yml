@@ -1,0 +1,8 @@
+# Prefix order in public chat. Remove an entry to hide it.
+prefix-order: [staff, race, clan, company]
+max-prefix-length: 16
+clan-chat-label: "CLAN"
+company-chat-label: "COMPANY"
+staff-chat-label: "STAFF"
+# Staff with dunechat.spy can opt in using /chatspy. Private messages stay out of the console by default.
+log-private-chat: false

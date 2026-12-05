@@ -41,3 +41,17 @@ test('embargo applies before pagination and purchase but preserves owner withdra
  for(let id=2;id<145;id++)await f.db.query('INSERT INTO dunegameplay.dune_exchange_listings VALUES(?,?,?,?,?,?,?,?,?,?)',[id,f.users[1].uuid,'Seller','arrakis','ores','DIAMOND',1,'1.00',originPayload('caladan'),'Diamond']);await f.db.query('UPDATE dunegameplay.dune_exchange_listings SET payload=NULL WHERE id IN (1,2,3,4,5,6,7,8,9,10,11,12,13)');const page=await f.service.list(f.users[0],f.users[0].uuid);assert.equal(page.listings.length,12);assert.equal(page.hasNext,true);assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{page:1})).listings.length,1);
  }finally{f.db.close();}
 });
+test('a checkout offer with a stale unit price or quantity moves no stock or funds',async()=>{
+ const f=await fixture();
+ try{
+  const quoted=f.input({amount:2});
+  await f.db.query("UPDATE dunegameplay.dune_exchange_listings SET price='22.01' WHERE id=1");
+  await assert.rejects(f.service.buy(f.users[0],f.users[0].uuid,quoted),/price or available quantity changed/);
+  await f.db.query("UPDATE dunegameplay.dune_exchange_listings SET price='21.01',quantity=1 WHERE id=1");
+  await assert.rejects(f.service.buy(f.users[0],f.users[0].uuid,quoted),/price or available quantity changed/);
+  assert.equal((await f.db.first('SELECT quantity FROM dunegameplay.dune_exchange_listings WHERE id=1')).quantity,1);
+  assert.equal((await f.db.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.account(0)])).balance_minor,10000);
+  assert.equal((await f.db.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.account(1)])).balance_minor,0);
+  assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_deliveries')).n,0);
+ }finally{f.db.close();}
+});

@@ -1,0 +1,41 @@
+name: DuneStaff
+main: com.dunerealms.staff.DuneStaff
+version: 1.1.0
+api-version: '1.21.8'
+provides: [DuneBan, DuneProtect]
+softdepend: [CoreProtect, WorldEdit, WorldGuard, DuneCore, DuneMenus, LuckPerms]
+commands:
+  duneprotect:
+    description: Block history, building tools and protected regions
+    usage: /duneprotect inspect|lookup|rollback|restore|worldedit|worldguard
+  duneban:
+    description: Create an explicitly local or global ban
+  duneunban:
+    description: Remove an exact reviewed local or global ban
+  fly:
+    description: Toggle your staff flight
+    usage: /fly
+    permission: dunestaff.fly
+  vanish:
+    description: Toggle your staff visibility
+    usage: /vanish
+    permission: dunestaff.vanish
+permissions:
+  duneprotect.inspect: {default: op}
+  duneprotect.lookup: {default: op}
+  duneprotect.rollback: {default: op}
+  duneprotect.restore: {default: op}
+  duneprotect.worldedit: {default: op}
+  duneprotect.regions: {default: op}
+  dune.ban.local: {default: op}
+  dune.ban.global: {default: op}
+  dune.unban.local: {default: op}
+  dune.unban.global: {default: op}
+  dune.ban.protected: {default: false}
+  dune.buildtransfer: {default: op}
+  dunestaff.fly:
+    default: op
+  dunestaff.vanish:
+    default: op
+  dunestaff.vanish.see:
+    default: op

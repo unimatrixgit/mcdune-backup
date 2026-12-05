@@ -1,1 +1,1 @@
-html:has(body.clan-cp-shell){overflow:hidden}body.clan-cp-shell{display:flow-root;overflow:visible;min-height:0}.clan-cp-shell .layout{min-height:0}
+html:has(body.clan-cp-shell){overflow:auto}html.dune-embedded:has(body.clan-cp-shell){overflow:hidden}body.clan-cp-shell{display:flow-root;overflow:visible;min-height:0}.clan-cp-shell .layout{min-height:0}

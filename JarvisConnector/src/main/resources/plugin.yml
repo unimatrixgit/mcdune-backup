@@ -1,10 +1,16 @@
 name: JarvisTranslator
 main: com.dunerealms.jarvis.JarvisTranslator
-version: 0.5.35
+version: 0.5.39-rawspice1
 api-version: '1.21.8'
 description: Shared J.A.R.V.I.S. website API and native server action translator.
-softdepend: [CoreProtect, SCore, ExecutableItems, ExecutableCrafting, DuneEss, ImageFrame, DecentHolograms, MedievalFactions, Towny, WorldGuard]
+softdepend: [Citizens, CoreProtect, SCore, ExecutableItems, ExecutableCrafting, DuneEss, ImageFrame, DecentHolograms, MedievalFactions, Towny, WorldGuard, DuneGroups]
 commands:
+  clanraid:
+    description: Order an Imperial raid through the authorised clan bank
+    usage: /clanraid order <clan> [--account <ID>] | pending | cancel-order | status | cancel
+  capturedeed:
+    description: Contest the current Home Block deed you are looking at
+    usage: /capturedeed
   redeem:
     description: Redeem a personal J.A.R.V.I.S. item gift
     usage: /dune redeem <key>
@@ -13,6 +19,12 @@ commands:
     description: Show the shared API and native adapter status
     permission: dunerealms.jarvis.status
 permissions:
+  dunerealms.raid.order:
+    description: Open the centrally authorised paid clan raid flow; clan and bank authority are checked centrally
+    default: true
+  dunerealms.raid.admin:
+    description: Cancel local Imperial raids with neutral outcomes
+    default: op
   dunerealms.jarvis.status:
     default: op
 

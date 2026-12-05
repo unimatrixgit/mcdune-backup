@@ -13,7 +13,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 /** One shared central key reader. Both initial records and changes use the same native handlers. */
-final class NativeKeyWorker implements AutoCloseable {
+final class NativeKeyWorker implements NativeKeys {
  private final JavaPlugin plugin;private final SharedGameApi api;private final FactionsAdapter factions;
  private final Set<String> owned=new HashSet<>();private final AtomicBoolean busy=new AtomicBoolean();
  private final Set<String> towns=new HashSet<>(),nations=new HashSet<>();private final TownyAdapter towny;
@@ -39,8 +39,8 @@ final class NativeKeyWorker implements AutoCloseable {
   towny=new TownyAdapter(townyPlugin,towns,nations);
   task=Bukkit.getScheduler().runTaskTimerAsynchronously(plugin,this::refresh,60L,300L);
  }
- String status(){return status;}
- void request(){Bukkit.getScheduler().runTaskAsynchronously(plugin,this::refresh);}
+ @Override public String status(){return status;}
+ @Override public void request(){Bukkit.getScheduler().runTaskAsynchronously(plugin,this::refresh);}
  private void refresh(){
   if(closed||!busy.compareAndSet(false,true))return;
   try{

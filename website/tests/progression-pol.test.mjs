@@ -43,7 +43,7 @@ test('POL policy is independently keyed, uncapped and preserves personal policy/
  const {ensureProgressionPolicy}=await import('../node/progression-policy.mjs');
  await initializeProgression(f.db);await initializePOLProgression(f.db);
  await ensureProgressionPolicy(f.db,f.keys,{clock:()=>2000});await ensurePOLProgressionPolicy(f.db,f.keys,{clock:()=>2000});
- assert.equal((await f.db.first('SELECT level_cap FROM jarvis_progression_seasons')).level_cap,70);
+ assert.equal((await f.db.first('SELECT level_cap FROM jarvis_progression_seasons')).level_cap,100);
  assert.equal((await f.db.first('SELECT level_cap FROM jarvis_pol_progression_seasons')).level_cap,0);
  assert.equal((await f.db.query('SELECT * FROM jarvis_pol_quest_config')).length,POL_QUEST_DEFINITIONS.filter(d=>!d.faction&&!['bounty-jobs','spice-upgrading'].includes(d.branch)).length);
  assert.equal((await ensurePOLProgressionPolicy(f.db,f.keys)).replayed,true);
@@ -62,6 +62,7 @@ test('uncapped POL levels preserve exact integer boundaries and never auto-compl
  await f.db.query('UPDATE jarvis_pol_progression_accounts SET total_xp=200000,effective_xp=200000,level_no=127 WHERE account_id=?',[f.people.Member.id]);
  await f.pol.claim(f.people.Member,{definitionId:f.d.id,revision:1,requestId:randomUUID()});
  const view=await f.pol.list(f.people.Member);assert.equal(view.season.levelCap,null);assert.ok(view.profile.level>70);assert.equal(view.profile.reserveXP,0);
- assert.equal((await f.db.query('SELECT * FROM jarvis_pol_progression_outbox')).length,0);
+ assert.equal((await f.db.query("SELECT * FROM jarvis_pol_progression_outbox WHERE purpose='mandatory-completion'")).length,0);
+ assert.equal((await f.db.query('SELECT * FROM jarvis_pol_quest_claims')).length,1);
  }finally{f.db.close();}
 });

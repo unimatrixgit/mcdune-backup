@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {nativeToolCatalogue,nativeToolDefinition} from '../../tools/generate-native-tools.mjs';
+import {nativeToolCatalogue,nativeToolDefinition} from '../scripts/generate-native-tools.mjs';
 import {toolTemplate} from '../control-panel/public/tool-template-policy.mjs';
 import {defaultItemDesign} from '../control-panel/public/item-design-model.mjs';
 test('native tool export uses the actual server version and never substitutes copper materials',()=>{

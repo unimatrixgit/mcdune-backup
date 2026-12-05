@@ -1,7 +1,21 @@
+import {clanMemberLimit} from './clan-membership-policy.mjs';
+import {connectionReader} from './clan-deeds.mjs';
+import {readCompanyDeed} from './company-deeds.mjs';
 // Shared request/decision transaction builder. Domain adapters retain their
 // authority lock, membership storage and current capacity guard.
 const sources=Object.freeze({clan:{requests:'site_clan_requests',column:'clan_id'},company:{requests:'site_company_requests',column:'company_id'}});
 export class MembershipError extends Error{constructor(message,status=409){super(message);this.status=status;}}
+export const companyMembership=(db,userId)=>db.prepare("SELECT c.id FROM corrino_companies c WHERE c.status='active' AND NOT EXISTS(SELECT 1 FROM site_company_institutions i WHERE i.company_id=c.id) AND (c.ceo_account_id=? OR EXISTS(SELECT 1 FROM site_company_members m WHERE m.company_id=c.id AND m.user_id=?)) LIMIT 1").bind(userId,userId).first();
+export function clanAcceptanceStatements({db,record,target,link,now}){return [
+ {async run(connection){const sql="SELECT c.active,COALESCE(ch.charter_kind,'basic') charter_kind,(SELECT COUNT(*) FROM site_clan_members m WHERE m.clan_id=c.id) member_count FROM site_clans c LEFT JOIN site_clan_charters ch ON ch.clan_id=c.id WHERE c.id=?";const current=connection?(await connection.execute(sql,[record.id]))[0][0]:await db.prepare(sql).bind(record.id).first();if(!current||!current.active)throw new MembershipError('The clan is unavailable.');const limit=clanMemberLimit(current.charter_kind);if(Number(current.member_count)>=limit)throw new MembershipError(`This clan has at most ${limit} members, including the owner. An outside Consort remains a member of their own clan.`);return {success:true,meta:{changes:0}};}},
+ db.prepare("INSERT INTO site_clan_members(user_id,minecraft_uuid,clan_id,clan_role,joined_at) VALUES(?,?,?,'member',?)").bind(target.user_id,link.minecraft_uuid,record.id,now),
+ db.prepare("UPDATE site_clan_requests SET status='withdrawn',updated_at=? WHERE user_id=? AND status='pending' AND clan_id<>?").bind(now,target.user_id,record.id)
+];}
+export function companyAcceptanceStatements({db,record,target,now}){return [
+ {async run(connection){if(connection)await connection.execute('SELECT id FROM site_accounts WHERE id=? FOR UPDATE',[target.user_id]);const reader=connectionReader(db,connection),current=await readCompanyDeed(reader,record.id);if(current.memberCount>=current.memberLimit)throw new MembershipError('The company membership limit has been reached.');if(await companyMembership(reader,target.user_id))throw new MembershipError('The applicant already belongs to a company.');return {meta:{changes:0}};}},
+ db.prepare('INSERT INTO site_company_members(company_id,user_id,joined_at) VALUES(?,?,?)').bind(record.id,target.user_id,now),
+ db.prepare("UPDATE site_company_requests SET status='withdrawn',updated_at=? WHERE user_id=? AND company_id<>? AND status='pending'").bind(now,target.user_id,record.id)
+];}
 export function changed(statement){return{async run(connection){const result=await statement.run(connection);if(result.meta.changes!==1)throw new MembershipError('The membership record changed. Refresh first.');return result;}};}
 export async function membershipRequest({db,kind,user,record,body,now,hasMembership,lock,audit,integration}){
  const source=sources[kind];if(!source)throw TypeError('Unknown membership domain');

@@ -1,0 +1,61 @@
+{
+  "name": "&9Spice Cake",
+  "material": "PUMPKIN_PIE",
+  "lore": [
+    "&9RARE | MK VII",
+    "&7S1 · ARRAKIS"
+  ],
+  "glow": false,
+  "disableStack": false,
+  "keepItemOnDeath": false,
+  "storeItemInfo": false,
+  "canBeUsedOnlyByTheOwner": false,
+  "cancelEventIfNoPermission": false,
+  "config_5": true,
+  "config_update": false,
+  "usageFeatures": {
+    "usage": -1,
+    "isRefreshableClean": false,
+    "usageLimit": -1
+  },
+  "hiders": {
+    "hideUsage": true
+  },
+  "giveFirstJoinFeatures": {
+    "giveFirstJoin": false
+  },
+  "activators": {},
+  "variables": {},
+  "foodFeatures": {
+    "isMeat": true,
+    "nutrition": 16,
+    "saturation": 20,
+    "canAlwaysEat": true
+  },
+  "consumableFeatures": {
+    "enable": true,
+    "animation": "EAT",
+    "sound": "ENTITY_GENERIC_EAT",
+    "hasConsumeParticles": true,
+    "consumeSeconds": 2,
+    "potionEffects": {
+      "effect0": {
+        "potionEffectType": "STRENGTH",
+        "duration": 1200,
+        "amplifier": 0,
+        "isAmbient": false,
+        "hasParticles": true,
+        "hasIcon": true
+      },
+      "effect1": {
+        "potionEffectType": "REGENERATION",
+        "duration": 1200,
+        "amplifier": 0,
+        "isAmbient": false,
+        "hasParticles": true,
+        "hasIcon": true
+      }
+    }
+  },
+  "itemModel": "dunerealms:ecology/spice_cake"
+}
