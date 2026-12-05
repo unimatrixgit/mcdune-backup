@@ -79,6 +79,47 @@ class SharedDatabaseTest {
         DriverManager.deregisterDriver(driver);
     }
 
+    @Test void builderCheckpointRejectsCreativeWritesAndRestoresCommittedInventory() throws Exception {
+        db.loadPlayer(player, factions);
+        when(owner.getAutoCommit()).thenReturn(true);
+        var meta = mock(DatabaseMetaData.class);
+        when(meta.getDatabaseProductName()).thenReturn("PostgreSQL");
+        when(owner.getMetaData()).thenReturn(meta);
+        var encoded = org.mockito.ArgumentCaptor.forClass(String.class);
+        UUID token = db.freezeBuilderProfile(player, factions);
+        assertNotNull(token);
+        verify(update, atLeastOnce()).setString(eq(2), encoded.capture());
+        var checkpoint = encoded.getValue();
+        assertNotNull(checkpoint);
+        clearInvocations(update, inventory);
+        db.savePlayer(player, factions);
+        assertThrows(SQLException.class, () -> db.transaction(player, Map.of(), connection -> fail("creative transaction ran")));
+        assertThrows(SQLException.class, () -> db.thawBuilderProfile(player, UUID.randomUUID()));
+        verifyNoInteractions(update, inventory);
+        when(update.executeQuery()).thenReturn(profile);
+        when(profile.getString("inventory")).thenReturn(checkpoint);
+        db.thawBuilderProfile(player, token);
+        verify(inventory).setContents(any(ItemStack[].class));
+        db.savePlayer(player, factions);
+        verify(update).setString(eq(2), anyString());
+    }
+
+    @Test void quittingBuilderClosesOnlyTheDurableMarker() throws Exception {
+        db.loadPlayer(player, factions);
+        when(owner.getAutoCommit()).thenReturn(true);
+        var meta = mock(DatabaseMetaData.class);
+        when(meta.getDatabaseProductName()).thenReturn("PostgreSQL");
+        when(owner.getMetaData()).thenReturn(meta);
+        db.freezeBuilderProfile(player, factions);
+        clearInvocations(owner, update, inventory);
+        db.releasePlayer(player, factions);
+        verify(owner).prepareStatement("UPDATE dune_players SET session_open=FALSE WHERE uuid=? AND session_open=TRUE");
+        verify(update).setObject(1, id);
+        verify(update, never()).setString(eq(2), anyString());
+        verifyNoInteractions(inventory);
+        assertFalse(db.isLoaded(id));
+    }
+
     @Test void failedLockNeverLoadsOrSavesLocalItems() throws Exception {
         when(lockResult.getBoolean(1)).thenReturn(false);
         assertThrows(SQLException.class, () -> db.loadPlayer(player, factions));
