@@ -31,8 +31,15 @@ final class ElytraAnvil implements Listener {
     private final ExchangeInventory inventory;
     private final QuestObservations observations;
     private final String server;
-    private final Map<AnvilInventory, String> previews = new WeakHashMap<>();
+    private final Map<AnvilInventory, Preview> previews = new WeakHashMap<>();
     private final Map<UUID, Set<String>> checked = new HashMap<>();
+
+    private record Preview(ItemStack chestplate, ItemStack wings, ItemStack output) {
+        boolean matches(AnvilInventory anvil, ItemStack current) {
+            return chestplate.equals(anvil.getFirstItem()) && wings.equals(anvil.getSecondItem())
+                    && output.equals(current);
+        }
+    }
 
     static void register(Plugin plugin, ExchangeInventory inventory, QuestObservations observations, String server) {
         if (!server.equals("lobby")) new ElytraAnvil(plugin, inventory, observations, server);
@@ -53,6 +60,7 @@ final class ElytraAnvil implements Listener {
         var anvil = event.getInventory();
         var result = ElytraMerge.result(anvil.getFirstItem(), anvil.getSecondItem());
         if (result == null || event.getResult() != null && !event.getResult().isEmpty()) return;
+        ItemOrigin.created(result, player.getWorld().getName());
         var meta = result.getItemMeta();
         meta.getPersistentDataContainer().set(RECEIPT, PersistentDataType.STRING,
                 player.getUniqueId() + ":" + UUID.randomUUID() + ":" + server);
@@ -60,7 +68,7 @@ final class ElytraAnvil implements Listener {
         event.getView().setRepairItemCountCost(1);
         event.getView().setRepairCost(0);
         event.setResult(result);
-        previews.put(anvil, token(result));
+        previews.put(anvil, new Preview(anvil.getFirstItem().clone(), anvil.getSecondItem().clone(), result.clone()));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -68,9 +76,10 @@ final class ElytraAnvil implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)
                 || !(event.getView() instanceof AnvilView view) || event.getRawSlot() != 2) return;
         var anvil = view.getTopInventory();
-        String expected = previews.get(anvil);
-        if (expected == null || !expected.equals(token(event.getCurrentItem()))) return;
-        if (!eligible(player) || ElytraMerge.result(anvil.getFirstItem(), anvil.getSecondItem()) == null
+        Preview expected = previews.get(anvil);
+        if (expected == null) return;
+        if (!eligible(player) || !expected.matches(anvil, event.getCurrentItem())
+                || view.getRepairCost() != 0 || view.getRepairItemCountCost() != 1
                 || event.getAction() == org.bukkit.event.inventory.InventoryAction.DROP_ALL_SLOT
                 || event.getAction() == org.bukkit.event.inventory.InventoryAction.DROP_ONE_SLOT) {
             event.setCancelled(true);

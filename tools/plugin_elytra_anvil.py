@@ -9,7 +9,7 @@ from plugin_wild_update import digest, read_archive, write_archive
 
 PKG = "com/dunerealms/jarvis/"
 CHANGED = ("JarvisTranslator", "ExchangeInventory", "QuestObservations")
-ADDED = ("ExchangeInventory$MergedFlight", "ElytraAnvil", "ElytraMerge", "ElytraMerge$1")
+ADDED = ("ExchangeInventory$MergedFlight", "ElytraAnvil", "ElytraAnvil$Preview", "ElytraMerge", "ElytraMerge$1")
 BASELINES = {
     "535f4c6d60a9486358dfb70b6982ba2db52249ca439170ba458b8d8d1befbad1",
     "faf1124cb818f37c76dc90b1e8b112a4da422a35b7d117169cff87b301aa2891",
