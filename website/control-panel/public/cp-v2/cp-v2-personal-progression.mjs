@@ -22,6 +22,7 @@ export function mountPersonalProgression(host,{view='missions',fetcher=fetch,api
  const controller=new AbortController(),status=el('p','Opening your mission journal…','progression-notice'),body=el('div');
  status.setAttribute('role','status');host.replaceChildren(status,body);
  let active=true,data=null,branch=initialBranch,selected=null,busy=false,uncertain=false,page=1,loadSequence=0,connectorObserver=null;
+ let requestedArc=typeof initialBranch==='string'&&initialBranch!=='a'?initialBranch:null;
  const journalMode=journal!==false&&view==='missions';
  if(journalMode&&!document.querySelector('link[data-mission-journal]')){const link=el('link');link.rel='stylesheet';link.href=new URL('./cp-v2-mission-journal.css',import.meta.url).href;link.dataset.missionJournal='true';document.head.append(link);}
  const trackKey=()=>'dunerealms.tracked-mission:'+(data?.xpType==='pol'?'pol':'personal');let tracked=null,trackedLoaded=false,lastJournal=null,lastData=null,banners=[];
@@ -61,6 +62,7 @@ export function mountPersonalProgression(host,{view='missions',fetcher=fetch,api
   if(journalMode&&!detailOpen){
    if(!trackedLoaded){trackedLoaded=true;try{tracked=localStorage.getItem(trackKey());}catch{tracked=null;}}
    const model=buildJournal(data);
+   if(requestedArc!==null){const scope=requestedArc;requestedArc=null;const choices=model.all.filter(q=>scope.startsWith('category:')?categoryFor(q.branch).id===scope.slice(9):q.branch===scope);if(choices.length)selected=pickSelection({all:choices},{tracked});}
    if(data!==lastData){banners=completions(lastJournal,model);lastData=data;lastJournal=model;const next=advanceTracked(model,tracked);if(next!==tracked)rememberTrack(next);}
    selected=pickSelection(model,{preferred:selected,tracked});
    branch=model.all.find(q=>q.id===selected)?.branch||branch;
@@ -96,5 +98,5 @@ export function mountPersonalProgression(host,{view='missions',fetcher=fetch,api
   const connect=()=>{if(!active||!tree.isConnected)return;const box=tree.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+box.width+' '+box.height);svg.replaceChildren();const cards=new Map([...tree.querySelectorAll('[data-mission-id]')].map(n=>[n.dataset.missionId,n]));for(const row of rows)for(const dependency of row.requires||[]){if(!cards.has(dependency))continue;const a=cards.get(dependency).getBoundingClientRect(),b=cards.get(row.id).getBoundingClientRect(),line=document.createElementNS(svg.namespaceURI,'path'),sameRow=Math.abs(a.top-b.top)<5,x1=(sameRow?a.right:a.left+a.width/2)-box.left,y1=(sameRow?a.top+a.height/2:a.bottom)-box.top,x2=(sameRow?b.left:b.left+b.width/2)-box.left,y2=(sameRow?b.top+b.height/2:b.top)-box.top;line.setAttribute('d',sameRow?`M ${x1} ${y1} H ${x2}`:`M ${x1} ${y1} V ${y1+14} H ${x2} V ${y2}`);svg.append(line);}};
   connectorObserver=new ResizeObserver(connect);connectorObserver.observe(tree);requestAnimationFrame(connect);
  }
- load();const poll=journalMode?setInterval(()=>{if(active&&!busy&&!document.hidden)load();},30000):null;const dispose=()=>{active=false;if(poll)clearInterval(poll);dossier.dispose();connectorObserver?.disconnect();controller.abort();};dispose.selectBranch=id=>{if(!active||!data?.quests)return;const model=buildJournal(data),quests=model.all.filter(q=>id.startsWith('category:')?categoryFor(q.branch).id===id.slice(9):q.branch===id);if(!quests.length)return;selected=pickSelection({all:quests},{tracked});branch=quests.find(q=>q.id===selected)?.branch||quests[0].branch;render();};return dispose;
+ load();const poll=journalMode?setInterval(()=>{if(active&&!busy&&!document.hidden)load();},30000):null;const dispose=()=>{active=false;if(poll)clearInterval(poll);dossier.dispose();connectorObserver?.disconnect();controller.abort();};dispose.selectBranch=id=>{if(!active||typeof id!=='string')return;requestedArc=id;if(data?.quests){selected=null;render();}};return dispose;
 }
