@@ -153,7 +153,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         ItemRedeemCommand.register(this,api,kitGrants);
         questObservations=new QuestObservations(this,api,serverKey);
         new FlightObservations(this,questObservations,serverKey);
-        if (!serverKey.equals("lobby")) new ElytraAnvil(this, exchangeInventory, questObservations, serverKey);
+        ElytraAnvil.register(this, exchangeInventory, questObservations, serverKey);
         new HusbandryObservations(this,questObservations,serverKey);
         spiceRefiner=new SpiceRefiner(this,exchangeInventory,questObservations,serverKey);
         starterKit=new StarterKitFlow(this,exchangeInventory,itemPreview,questObservations,serverKey);

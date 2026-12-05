@@ -34,7 +34,11 @@ final class ElytraAnvil implements Listener {
     private final Map<AnvilInventory, String> previews = new WeakHashMap<>();
     private final Map<UUID, Set<String>> checked = new HashMap<>();
 
-    ElytraAnvil(Plugin plugin, ExchangeInventory inventory, QuestObservations observations, String server) {
+    static void register(Plugin plugin, ExchangeInventory inventory, QuestObservations observations, String server) {
+        if (!server.equals("lobby")) new ElytraAnvil(plugin, inventory, observations, server);
+    }
+
+    private ElytraAnvil(Plugin plugin, ExchangeInventory inventory, QuestObservations observations, String server) {
         this.plugin = plugin;
         this.inventory = inventory;
         this.observations = observations;
