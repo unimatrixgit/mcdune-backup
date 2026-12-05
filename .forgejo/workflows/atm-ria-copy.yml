@@ -1,0 +1,47 @@
+name: ATM RIA Copy and Sigma Goats
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/atm-ria-copy-*']
+jobs:
+  atm-ria-copy:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test ATM controls and preserve Sigma ecology
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneMenus test jar
+          gradle --no-daemon -p DuneTerrain test jar
+          mkdir atm-ria-copy
+          PYTHONPATH=tools python3 - <<'PY'
+          from pathlib import Path
+          from plugin_ria_copy import ATM, COPY
+          from plugin_wild_update import read_archive, write_archive
+          compiled=read_archive(Path('DuneMenus/build/libs/DuneMenus.jar').read_bytes())
+          Path('atm-ria-copy/donor.zip').write_bytes(write_archive({p:compiled[p] for p in (ATM,COPY)}))
+          PY
+          cp tools/{plugin_ria_copy.py,plugin_wild_update.py,plugin_sigma_goats.py,SigmaGoatMerge.java} atm-ria-copy/
+          printf '%s\n' "$GITHUB_SHA" > atm-ria-copy/SOURCE_COMMIT
+          (cd atm-ria-copy && sha256sum -- *.zip *.py *.java SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-ATM-RIA-Copy-Sigma-Goats
+          path: atm-ria-copy
+          if-no-files-found: error

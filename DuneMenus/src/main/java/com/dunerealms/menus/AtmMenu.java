@@ -25,6 +25,7 @@ final class AtmMenu extends Menu {
     private String entered;    // RIA ID typed on the Redeem tab
     private String receiptOperation,receiptReference,receiptMessage;
     private Long receiptAmount;
+    private boolean receiptCanRedeem;
 
     AtmMenu(DuneMenusPlugin plugin, Player p, Menu parent, Tab tab) { super(plugin, p, parent); this.tab = tab; }
     String id() { return switch(tab){case WITHDRAW->"withdraw";case DEPOSIT->"deposit";case REDEEM->"redeem";case RECEIPT->"receipt";default->"atm";}; }
@@ -67,7 +68,12 @@ final class AtmMenu extends Menu {
         if(tab==Tab.RECEIPT){
             put(13,Ui.item(Material.PAPER,"<gold>"+receiptOperation,
                     receiptAmount==null?"<gray>"+receiptMessage:"<gray>Amount: <white>"+Ui.dm(receiptAmount),"<gray>"+receiptMessage));
-            if(receiptReference!=null&&!receiptReference.isBlank())put(29,Ui.item(Material.NAME_TAG,"<gold>RIA ID","<white>"+receiptReference));
+            String reference=RiaReference.normalize(receiptReference);
+            if(reference!=null){
+                referenceButton(reference);
+                if(receiptCanRedeem)put(31,Ui.item(Material.ENDER_CHEST,"<aqua>Use this RIA ID",
+                        "<gray>Open its payout options","<gray>No need to type the reference"),c->{entered=reference;tab=Tab.REDEEM;redraw();});
+            }
             return;
         }
         if (tab == Tab.REDEEM) drawRedeem(); else drawCash();
@@ -106,7 +112,19 @@ final class AtmMenu extends Menu {
     private void receipt(String operation,Backend.CashReceipt facts,String message){
         receiptOperation=facts!=null&&facts.recovered()?"Recovered Rihla transaction":operation;
         receiptAmount=facts==null?null:facts.amountMinor();receiptReference=facts==null?null:facts.riaId();receiptMessage=message;
+        receiptCanRedeem="Cash deposit".equals(operation)&&RiaReference.normalize(receiptReference)!=null;
         selected.clear();tab=Tab.RECEIPT;redraw();
+        if(RiaReference.normalize(receiptReference)!=null)player.sendMessage(RiaClipboard.message(receiptReference));
+    }
+
+    private void referenceButton(String reference){
+        boolean bedrock=plugin.modeFor(player)==Mode.BEDROCK;
+        put(29,Ui.item(Material.NAME_TAG,bedrock?"<gold>Show RIA ID in chat":"<gold>Copy RIA ID",
+                "<white>"+reference,bedrock?"<gray>Send the reference privately to chat":"<gray>Open a private click-to-copy link"),c->{
+            end();plugin.closeNativePresentation(player);
+            if(!bedrock)player.sendMessage(net.kyori.adventure.text.Component.text("Press T, then click the RIA ID below to copy it."));
+            player.sendMessage(RiaClipboard.message(reference));
+        });
     }
 
     private void drawRedeem() {
@@ -118,7 +136,7 @@ final class AtmMenu extends Menu {
         });
         for (int s : new int[]{28, 30}) put(s, Ui.pane(Material.YELLOW_STAINED_GLASS_PANE));
         if (entered == null) return;
-        put(29,Ui.item(Material.NAME_TAG,"<gold>RIA ID","<white>"+entered));
+        referenceButton(entered);
         final String id = entered;
         load(backend().atmLookup(player, id), v -> {
             if (v == null) { put(22, Ui.item(Material.BARRIER, "<red>RIA ID not found")); return; }
