@@ -50,7 +50,7 @@ final class PersonalHomeTravel implements Listener {
  private void begin(Player p,Location destination,String mode){
   boolean rescue=mode.equals("rescue");
   if(!valid(destination)){p.sendMessage("That saved home is unavailable or outside the world's playable bounds.");return;}
-  if(!p.getWorld().equals(destination.getWorld())){p.sendMessage("Travel to that world through the Guild first, then use /home.");return;}
+  if(rescue?!p.getWorld().equals(destination.getWorld()):!HomeDimensionRoutes.canReturn(p.getWorld(),destination.getWorld())){p.sendMessage("Travel to that world through the Guild first, then use /home.");return;}
   String id=p.getUniqueId().toString();if(waiting.containsKey(p.getUniqueId())||journal.contains(id)){p.sendMessage("Your home journey is already being completed.");return;}
   var connector=Bukkit.getPluginManager().getPlugin("JarvisTranslator");if(connector==null||!connector.isEnabled()){p.sendMessage("Central home travel is unavailable. No payment was made.");return;}
   UUID token=UUID.randomUUID(),world=p.getWorld().getUID();waiting.put(p.getUniqueId(),token);Location target=destination.clone();
@@ -91,7 +91,7 @@ final class PersonalHomeTravel implements Listener {
      if(!state.equals("pending")){journal.set(id,null);persist();return;}
      if(!stage.equals("reserve"))return;
      Player current=Bukkit.getPlayer(UUID.fromString(id));Location target=journal.getLocation(id+".destination");
-     if(current==null||!current.isOnline()||current.isDead()||!valid(target)||rescue&&!safe(target)||!current.getWorld().equals(target.getWorld())){stage(id,"cancel");return;}
+     if(current==null||!current.isOnline()||current.isDead()||!valid(target)||(rescue?!safe(target)||!current.getWorld().equals(target.getWorld()):!HomeDimensionRoutes.canReturn(current.getWorld(),target.getWorld()))){stage(id,"cancel");return;}
      // Keep the busy latch until the actual native result. Crash recovery re-delivers the same destination.
      current.teleportAsync(target).whenComplete((success,failure)->Bukkit.getScheduler().runTask(plugin,()->{
       boolean arrived=Boolean.TRUE.equals(success)&&failure==null;
