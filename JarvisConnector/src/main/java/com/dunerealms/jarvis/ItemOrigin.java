@@ -11,6 +11,10 @@ final class ItemOrigin {
  static void configure(String value){server=value;}
  static String label(String value){
   if("jarvis-hq".equals(value))return "J.A.R.V.I.S. HQ";
+  if("lobby_base".equals(value))return "Lobby";
+  if("lobby_base_nether".equals(value))return "Lobby · Nether";
+  if("lobby_base_the_end".equals(value))return "Lobby · The End";
+  if("lobby_arrakis".equals(value))return "Arrakis build world";
   String profile=PlanetItemArtwork.profile(value);
   if(profile==null)return null;
   return switch(profile){

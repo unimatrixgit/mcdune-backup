@@ -46,10 +46,7 @@ final class ArrakisBrewing implements Listener {
  }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void brewed(BrewEvent event){
   String world=event.getBlock().getWorld().getName();
-  if(!spice(event.getContents().getIngredient())){
-   // Ordinary brewing is left intact; record the world of newly brewed potions.
-   for(var result:event.getResults())if(result!=null&&!result.isEmpty())ItemOrigin.created(result,world);return;
-  }
+  if(!spice(event.getContents().getIngredient()))return;
   if(water==null||life==null)return;
   if(!arrakis(world)){for(int i=0;i<3;i++)if(vial(event.getContents().getItem(i),"blood_vial")||boostable(event.getContents().getItem(i))){event.setCancelled(true);return;}return;}
   for(int i=0;i<3&&i<event.getResults().size();i++){

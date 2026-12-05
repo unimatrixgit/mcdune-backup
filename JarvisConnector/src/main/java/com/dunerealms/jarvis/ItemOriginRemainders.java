@@ -30,10 +30,10 @@ final class ItemOriginRemainders implements Listener {
     private record Burn(FurnaceBurnEvent event, FurnaceInventory inventory, String origin) {}
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void fillLava(PlayerBucketFillEvent event) {
+    public void fillBucket(PlayerBucketFillEvent event) {
         ItemStack result = event.getItemStack();
         var source = event.getBlock();
-        if (result == null || !lavaPickup(event.getBucket(), source.getType(), result.getType())) return;
+        if (result == null || !bucketPickup(event.getBucket(), source.getType(), result.getType())) return;
         var meta = result.getItemMeta();
         if (meta == null || meta.getPersistentDataContainer().has(ItemOrigin.WORLD)) return;
 
@@ -49,9 +49,14 @@ final class ItemOriginRemainders implements Listener {
         event.setItemStack(tagged);
     }
 
-    static boolean lavaPickup(Material held, Material source, Material result) {
-        return held == Material.BUCKET && result == Material.LAVA_BUCKET
-                && (source == Material.LAVA || source == Material.LAVA_CAULDRON);
+    static boolean bucketPickup(Material held, Material source, Material result) {
+        if (held != Material.BUCKET) return false;
+        return switch (result) {
+            case LAVA_BUCKET -> source == Material.LAVA || source == Material.LAVA_CAULDRON;
+            case WATER_BUCKET -> source == Material.WATER || source == Material.WATER_CAULDRON;
+            case POWDER_SNOW_BUCKET -> source == Material.POWDER_SNOW || source == Material.POWDER_SNOW_CAULDRON;
+            default -> false;
+        };
     }
 
     static String pickupOrigin(String previous, String world) {
@@ -66,7 +71,8 @@ final class ItemOriginRemainders implements Listener {
                 || !consumes(event) || !(event.getBlock().getState(false) instanceof Furnace furnace)) return;
         var meta = fuel.getItemMeta();
         if (meta == null) return;
-        String origin = meta.getPersistentDataContainer().get(ItemOrigin.WORLD, PersistentDataType.STRING);
+        String origin = pickupOrigin(meta.getPersistentDataContainer().get(ItemOrigin.WORLD, PersistentDataType.STRING),
+                event.getBlock().getWorld().getName());
         if (origin != null && ItemOrigin.label(origin) != null)
             burns.put(event.getBlock(), new Burn(event, furnace.getInventory(), origin));
     }

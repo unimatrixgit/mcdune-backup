@@ -36,6 +36,7 @@ final class WorkstationOrigins implements Listener {
         this.plugin = plugin;
         this.stamp = stamp;
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        Bukkit.getPluginManager().registerEvents(new ComposterOrigins(), plugin);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

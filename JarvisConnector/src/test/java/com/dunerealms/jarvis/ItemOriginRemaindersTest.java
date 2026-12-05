@@ -23,14 +23,20 @@ final class ItemOriginRemaindersTest {
         assertFalse(ItemOriginRemainders.consumes(event));
     }
 
-    @Test void lavaPickupPreservesAnExistingOriginOrUsesTheActualWorld() {
-        assertTrue(ItemOriginRemainders.lavaPickup(Material.BUCKET, Material.LAVA, Material.LAVA_BUCKET));
-        assertTrue(ItemOriginRemainders.lavaPickup(Material.BUCKET, Material.LAVA_CAULDRON, Material.LAVA_BUCKET));
-        assertFalse(ItemOriginRemainders.lavaPickup(Material.BUCKET, Material.WATER, Material.WATER_BUCKET));
-        assertFalse(ItemOriginRemainders.lavaPickup(Material.BUCKET, Material.WATER, Material.LAVA_BUCKET));
+    @Test void bucketPickupPreservesAnExistingOriginOrUsesTheActualWorld() {
+        assertTrue(ItemOriginRemainders.bucketPickup(Material.BUCKET, Material.LAVA, Material.LAVA_BUCKET));
+        assertTrue(ItemOriginRemainders.bucketPickup(Material.BUCKET, Material.LAVA_CAULDRON, Material.LAVA_BUCKET));
+        assertTrue(ItemOriginRemainders.bucketPickup(Material.BUCKET, Material.WATER, Material.WATER_BUCKET));
+        assertTrue(ItemOriginRemainders.bucketPickup(Material.BUCKET, Material.WATER_CAULDRON, Material.WATER_BUCKET));
+        assertTrue(ItemOriginRemainders.bucketPickup(Material.BUCKET, Material.POWDER_SNOW, Material.POWDER_SNOW_BUCKET));
+        assertTrue(ItemOriginRemainders.bucketPickup(Material.BUCKET, Material.POWDER_SNOW_CAULDRON, Material.POWDER_SNOW_BUCKET));
+        assertFalse(ItemOriginRemainders.bucketPickup(Material.WATER_BUCKET, Material.WATER_CAULDRON, Material.WATER_BUCKET));
+        assertFalse(ItemOriginRemainders.bucketPickup(Material.BUCKET, Material.WATER, Material.LAVA_BUCKET));
         assertEquals("arrakis", ItemOriginRemainders.pickupOrigin("arrakis", "giedi_prime_nether"));
         assertEquals("giedi_prime_nether", ItemOriginRemainders.pickupOrigin(null, "giedi_prime_nether"));
         assertNull(ItemOriginRemainders.pickupOrigin(null, "unknown-world"));
+        for(String world:new String[]{"lobby_base","lobby_base_nether","lobby_base_the_end","lobby_arrakis","guild_lobby"})
+            assertEquals(world,ItemOriginRemainders.pickupOrigin(null,world));
     }
 
     @Test void provenanceOnlyAppliesToASingleCleanEmptyBucket() {
