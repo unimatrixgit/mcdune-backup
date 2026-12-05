@@ -27,7 +27,7 @@ MENU_PREFIX = "menu-art/pack/"
 
 def artwork(source):
     catalog = json.loads((source / CATALOG).read_text(encoding="utf-8"))
-    ids = {category["id"] for category in catalog["categories"]} | {"other"}
+    ids = {category["id"] for category in catalog["categories"] if category["id"] != "golden-path"} | {"other"}
     if len(ids) != 14:
         raise ValueError("Expected the thirteen story arcs and Other Work")
     overlay = source / OVERLAY

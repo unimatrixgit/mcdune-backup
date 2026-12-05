@@ -152,6 +152,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         exchangeInventory.configureHQ(itemPreview,new File(getDataFolder().getParentFile(),"DuneEss/website-bridge.yml"));
         ItemRedeemCommand.register(this,api,kitGrants);
         questObservations=new QuestObservations(this,api,serverKey);
+        LetoQuestRewards.register(this,api,exchangeInventory,serverKey);
         new FlightObservations(this,questObservations,serverKey);
         ElytraAnvil.register(this, exchangeInventory, questObservations, serverKey);
         new HusbandryObservations(this,questObservations,serverKey);

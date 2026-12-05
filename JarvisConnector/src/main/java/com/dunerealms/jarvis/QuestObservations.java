@@ -25,6 +25,7 @@ final class QuestObservations implements Listener,AutoCloseable {
  QuestObservations(JavaPlugin plugin,SharedGameApi api,String server){
   this.plugin=plugin;this.api=api;this.server=server;directory=plugin.getDataFolder().toPath().resolve("quest-receipts");
   Bukkit.getPluginManager().registerEvents(this,plugin);
+  LetoQuestObservations.register(plugin,this,server);
   new QuestLoginSettle(plugin,api);
   Bukkit.getPluginManager().registerEvents(new ItemOriginRemainders(),plugin);
   if(plugin instanceof JarvisTranslator translator)new SpiceFurnaces(plugin,translator::markCreatedItem);
@@ -44,7 +45,19 @@ final class QuestObservations implements Listener,AutoCloseable {
   var event=observation(player,"smuggler_delivery",eventId);event.addProperty("commodity",commodity);event.addProperty("amount",amount);event.addProperty("distance",distance);event.addProperty("opposed",opposed);event.addProperty("source",source.toString());event.addProperty("destination",destination.toString());event.addProperty("startedAt",startedAt);if(!durable(event)&&!captured.offer(event))warning();
  }
  void bounty(Player player,String kind,UUID source,long occurredAt){if(!Bukkit.isPrimaryThread()||closing||!QuestObservations.observationsEnabled(plugin.getConfig(),"pol-contract-observations-enabled")||!server.equals("arrakis")||!eligible(player)||source==null||!Set.of("bounty_accept","bounty_complete").contains(kind))return;UUID eventId=UUID.nameUUIDFromBytes((kind+":"+source).getBytes(java.nio.charset.StandardCharsets.UTF_8));var event=observation(player,kind,eventId);event.addProperty("source",source.toString());event.addProperty("occurredAt",occurredAt);if(!durable(event)&&!captured.offer(event))warning();}
- void supply(Player player,String kind,UUID request,long occurredAt){if(!Bukkit.isPrimaryThread()||closing||!QuestObservations.observationsEnabled(plugin.getConfig(),"pol-contract-observations-enabled")||!eligible(player)||request==null||ExchangeInventory.SUPPLIES.stream().noneMatch(t->t.kind().equals(kind)&&t.server().equals(server)))return;UUID id=UUID.nameUUIDFromBytes((kind+":"+request).getBytes(java.nio.charset.StandardCharsets.UTF_8));var event=observation(player,kind,id);event.addProperty("occurredAt",occurredAt);if(!durable(event)&&!captured.offer(event))warning();}
+ void supply(Player player,String kind,UUID request,long occurredAt){
+  if(!Bukkit.isPrimaryThread()||closing||!eligible(player)||request==null)return;
+  boolean leto=kind.startsWith("leto_gather_");
+  if(leto?!plugin.getConfig().getBoolean("golden-path.enabled",false)
+    :!observationsEnabled(plugin.getConfig(),"pol-contract-observations-enabled"))return;
+  var task=ExchangeInventory.SUPPLIES.stream().filter(t->t.kind().equals(kind)&&t.server().equals(server)).findFirst().orElse(null);
+  if(task==null)return;
+  UUID id=UUID.nameUUIDFromBytes((kind+":"+request).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  var event=observation(player,kind,id);
+  event.addProperty("occurredAt",occurredAt);
+  if(leto){event.addProperty("quantity",task.amount());event.addProperty("dimension","NORMAL");}
+  if(!durable(event)&&!captured.offer(event))warning();
+ }
  void cargo(Player player,String kind,UUID request,String origin,long occurredAt){if(!Bukkit.isPrimaryThread()||closing||!QuestObservations.observationsEnabled(plugin.getConfig(),"pol-contract-observations-enabled")||!player.isOnline()||request==null||!Set.of("cargo_seal","cargo_pickup","cargo_deliver").contains(kind))return;var event=observation(player,kind,request);event.addProperty("server",origin);event.addProperty("occurredAt",occurredAt);if(!durable(event)&&!captured.offer(event))warning();}
  void introduce(Player player){if(!Bukkit.isPrimaryThread()||!player.isOnline()||closing)throw new IllegalStateException("Player unavailable");if(!captured.offer(observation(player,"citizen_introduction",UUID.randomUUID())))throw new IllegalStateException("Quest receipt queue is full");}
  void fauna(Player player,String species,String action,org.bukkit.entity.LivingEntity animal){
@@ -85,6 +98,20 @@ final class QuestObservations implements Listener,AutoCloseable {
  }
  void paidElytra(Player player,ExchangeInventory.PaidFlight receipt){
   if(!Bukkit.isPrimaryThread()||closing)throw new IllegalStateException("Player unavailable");var event=observation(player,"flight_elytra_acquired",receipt.id());event.addProperty("server",receipt.server());event.addProperty("dimension","NORMAL");event.addProperty("source","exchange");event.addProperty("quantity",1);event.addProperty("occurredAt",receipt.occurredAt());if(!captured.offer(event))throw new IllegalStateException("Quest receipt queue is full");
+ }
+ void letoContact(Player player,String kind,UUID id,String role){
+  if(closing)return;
+  var event=observation(player,kind,id);
+  event.addProperty("dimension",player.getWorld().getEnvironment().name());
+  event.addProperty("npcRole",role);
+  if(!durable(event)&&!captured.offer(event))warning();
+ }
+ void letoGather(Player player,String kind,UUID id,int quantity,World.Environment dimension){
+  if(closing)return;
+  var event=observation(player,kind,id);
+  event.addProperty("dimension",dimension.name());
+  event.addProperty("quantity",quantity);
+  if(!durable(event)&&!captured.offer(event))warning();
  }
  private JsonObject observation(Player p,String kind,UUID id){var event=new JsonObject();event.addProperty("eventId",id.toString());event.addProperty("uuid",p.getUniqueId().toString());event.addProperty("kind",kind);event.addProperty("server",server);event.addProperty("occurredAt",System.currentTimeMillis());return event;}
  @EventHandler(priority=EventPriority.LOWEST) public void beginHarvest(BlockBreakEvent e){
