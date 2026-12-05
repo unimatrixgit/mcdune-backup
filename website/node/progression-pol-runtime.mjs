@@ -94,7 +94,7 @@ export function createPOLProgressionRuntime(central,keys,{clock=Date.now,verifyO
   if(!await authorizePlayer(actor,central))throw Error('Current player identity required');if(raidQuests)await raidQuests.collect(actor);let acquisitionAvailable=true;if(bank)try{await collectPOLAcquisition(central,bank,keys,actor,{clock});}catch{acquisitionAvailable=false;}const proof=await evidence(actor);if(!proof)return {state:'verified-key-sources',sources:[{source:'pol-activity-keys',available:false,reason:'pending-verified-producer'}]};
   const digest=createHash('sha256').update(JSON.stringify(proof.proofIds)).digest('hex');
   const current=await engineFor(actor),metrics=new Set(current.definitions.map(d=>d.metric));for(const [metric,value]of proof.totals)if(metrics.has(metric))await current.engine.observe(observer,{accountId:actor.id,seasonId:proof.season.season_id,metric,value,eventId:'pol-activity:'+actor.id+':'+metric+':'+digest.slice(0,32),source:'verified-activity-key'});
-  if((proof.totals.get('flight-elytra-acquired')||0)>0)await current.engine.completeVerifiedBranch(actor,'elytra');
+  if((proof.totals.get('flight-elytra-acquired')||0)>0)await current.engine.completeVerifiedBranch(actor,'elytra',{exclude:['POL-ELYTRA-MERGE']});
   return {state:'verified-key-sources',sources:[{source:'pol-activity-keys',available:true,verifiedEvents:proof.proofIds.length},...(bank?[{source:'posted-exchange-mission',available:acquisitionAvailable}]:[])]};
  }
  return Object.freeze({quests,collect});

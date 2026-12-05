@@ -147,9 +147,10 @@ export function createQuestProgression(db,keys,{definitions=QUEST_DEFINITIONS,au
    }
    return {completed};
   },
-  async completeVerifiedBranch(actor,branch){
+  async completeVerifiedBranch(actor,branch,{exclude=[]}={}){
+   if(!Array.isArray(exclude)||exclude.some(id=>typeof id!=='string'||!definitions.some(d=>d.id===id&&d.branch===branch)))throw TypeError('Registered branch exclusions required');
    await player(actor);let completed=0;
-   for(const d of definitions.filter(d=>d.branch===branch&&!d.repeatable)){
+   for(const d of definitions.filter(d=>d.branch===branch&&!d.repeatable&&!exclude.includes(d.id))){
     const view=await service.list(actor),q=view.quests.find(q=>q.id===d.id);if(!q||q.state==='claimed')continue;
     if(!q.canClaim||!q.rewardConfigured)throw Error('Verified branch completion is not ready');
     await service.claim(actor,{definitionId:q.id,revision:q.revision,requestId:deterministicId('branch:'+actor.id+':'+view.season.id+':'+q.id)});completed++;
