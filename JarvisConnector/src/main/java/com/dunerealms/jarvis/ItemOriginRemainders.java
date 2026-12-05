@@ -51,12 +51,9 @@ final class ItemOriginRemainders implements Listener {
 
     static boolean bucketPickup(Material held, Material source, Material result) {
         if (held != Material.BUCKET) return false;
-        return switch (result) {
-            case LAVA_BUCKET -> source == Material.LAVA || source == Material.LAVA_CAULDRON;
-            case WATER_BUCKET -> source == Material.WATER || source == Material.WATER_CAULDRON;
-            case POWDER_SNOW_BUCKET -> source == Material.POWDER_SNOW || source == Material.POWDER_SNOW_CAULDRON;
-            default -> false;
-        };
+        return result == Material.LAVA_BUCKET && (source == Material.LAVA || source == Material.LAVA_CAULDRON)
+                || result == Material.WATER_BUCKET && (source == Material.WATER || source == Material.WATER_CAULDRON)
+                || result == Material.POWDER_SNOW_BUCKET && (source == Material.POWDER_SNOW || source == Material.POWDER_SNOW_CAULDRON);
     }
 
     static String pickupOrigin(String previous, String world) {
