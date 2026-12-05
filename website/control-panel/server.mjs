@@ -48,6 +48,7 @@ import {POL_COOP_CARGO_SCHEMA} from '../node/pol-coop-cargo.mjs';
 import {createPOLCargoService} from '../node/pol-cargo-service.mjs';
 import {createGameRefits} from '../node/organisation-refits.mjs';
 import {createGameQuestEventsAPI} from '../node/game-quest-events.mjs';
+import {questCategoryArt} from './quest-category-art.mjs';
 import {createGameItemDesignAPI} from '../node/game-item-designs.mjs';
 import {createPOLFundedRewards} from '../node/pol-funded-rewards.mjs';
 import {ensurePOLMentorPolicy} from '../node/pol-mentor-rewards.mjs';
@@ -606,6 +607,7 @@ export function createPanel(db,settings={},dependencies={}){
   if(path==='/politics-cp')return new Response(request.method==='HEAD'?null:politicsCPDocument(await readFile(new URL('./public/cp-v2/index.html',import.meta.url),'utf8')),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   const calendarVendorFiles=new Set(['fullcalendar.global.min.js','monarch.global.min.js','skeleton.css','monarch.css','palette.css','LICENSE.md','SOURCE.json']);
   if(path.startsWith('/v2/vendor/fullcalendar/')&&['GET','HEAD'].includes(request.method)){const file=path.slice('/v2/vendor/fullcalendar/'.length);if(!calendarVendorFiles.has(file))return new Response('Not found',{status:404});const type=file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.json')?'application/json':'text/plain';return new Response(request.method==='HEAD'?null:await readFile(new URL('./public/cp-v2/vendor/fullcalendar/'+file,import.meta.url)),{headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});}
+  const categoryArtwork=await questCategoryArt(request);if(categoryArtwork)return categoryArtwork;
   // All authored cp-v2 browser modules share this bounded public directory.
   // New components must not require a second, manually maintained route list.
   if(path==='/mentat-report')return new Response(request.method==='HEAD'?null:await readFile(new URL('./public/cp-v2/cp-v2-mentat-embed.html',import.meta.url)),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':PANEL_CSP.replace("img-src 'self' data:;","img-src 'self' data: https://www.dunerealms.com;")}});

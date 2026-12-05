@@ -1,7 +1,7 @@
 import {element as el} from './cp-v2-page-template.mjs';
-import {actions,briefing,currentObjective,nextInArc,objectives,rewards} from './cp-v2-mission-journal-model.mjs';
+import {actions,briefing,currentObjective,nextInArc,objectives,rewards,pickSelection} from './cp-v2-mission-journal-model.mjs';
 
-import {categoryFor,categoryHero,groupBranches,orderChapters,bannerUrl,iconUrl,ensureStyles} from './cp-v2-quest-categories.mjs';
+import {categoryFor,categoryHero,groupJournalArcs,bannerUrl,iconUrl,ensureStyles} from './cp-v2-quest-categories.mjs';
 
 const bar=(percent,label)=>{const p=el('progress');p.max=100;p.value=percent;p.setAttribute('aria-label',label);return p;};
 const button=(text,fn,disabled=false)=>{const b=el('button',text);b.type='button';b.disabled=disabled;b.onclick=fn;return b;};
@@ -24,20 +24,21 @@ export function renderMissionJournal(body,{journal,selected,tracked,banners=[],b
 
  const layout=el('div',undefined,'mj-layout'),nav=el('nav',undefined,'mj-arcs');nav.setAttribute('aria-label','Story arcs');
  ensureStyles();
- for(const categoryGroup of groupBranches(journal.arcs)){
-  const heading=el('div',undefined,'quest-category-heading');heading.style.backgroundImage='url("'+bannerUrl(categoryGroup.category)+'")';
-  const icon=el('img');icon.src=iconUrl(categoryGroup.category);icon.alt='';icon.width=icon.height=24;heading.append(icon,el('span',categoryGroup.category.title));nav.append(heading);
-  for(const arc of categoryGroup.rows){
-  const group=el('details',undefined,'mj-arc');group.open=arc.quests.some(q=>q.id===selected)||(!arc.complete&&arc.quests.some(q=>q.status==='active'||q.status==='ready'))||journal.arcs.length===1;
-  const head=el('summary');head.append(el('span',arc.title),el('small',arc.done+' / '+arc.total));group.append(head);
+ for(const arc of groupJournalArcs(journal.arcs)){
+  const group=el('details',undefined,'mj-arc');group.dataset.categoryId=arc.category.id;group.open=arc.quests.some(q=>q.id===selected)||(!arc.complete&&arc.quests.some(q=>q.status==='active'||q.status==='ready'));
+  const head=el('summary',undefined,'quest-category-heading');head.style.backgroundImage='linear-gradient(90deg,rgba(24,34,25,.75),rgba(24,34,25,.15)),url("'+bannerUrl(arc.category)+'")';
+  const icon=el('img');icon.src=iconUrl(arc.category);icon.alt='';icon.width=icon.height=24;
+  head.append(icon,el('span',arc.category.title),el('small',arc.done+' / '+arc.total));
+  head.onclick=event=>{if(!arc.quests.some(q=>q.id===selected)){event.preventDefault();onSelect(pickSelection({all:arc.quests},{tracked}));}};
+  group.append(head,el('p',arc.category.tagline,'mj-arc-tagline'),bar(arc.total?arc.done/arc.total*100:0,arc.category.title+' progress'));
+  if(arc.ready)group.append(el('small',arc.ready+' reward'+(arc.ready===1?'':'s')+' ready','mj-arc-ready'));
   const list=el('ol');
-  for(const q of orderChapters(arc.quests)){
+  for(const q of arc.quests){
    const item=el('li'),pick=button('',()=>onSelect(q.id));pick.className='mj-mission';pick.dataset.status=q.status;pick.setAttribute('aria-pressed',String(q.id===selected));
    pick.append(el('span',q.title),el('small',q.statusLabel));if(q.id===tracked&&q.status!=='done')pick.append(el('small','Tracked','mj-tracked'));
    item.append(pick);list.append(item);
   }
   group.append(list);nav.append(group);
-  }
  }
  layout.append(nav);
 

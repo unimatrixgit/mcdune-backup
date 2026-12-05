@@ -6,3 +6,12 @@
 
 .mj .mj-arcs{max-height:calc(100vh - 16rem);min-height:15rem;overflow-y:auto;overscroll-behavior:contain;padding-right:.35rem}
 @media(max-width:46rem){.mj .mj-arcs{max-height:42vh;min-height:10rem}.quest-category-hero{padding-right:5rem}}
+
+.mj .mj-arc>summary.quest-category-heading{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:.6rem;min-height:44px;padding:.55rem .65rem;margin:0;border-radius:.35rem}
+.mj .mj-arc[open]>summary{box-shadow:inset 0 0 0 1px #b6995c}
+.mj .mj-arc>progress{width:calc(100% - 1rem);height:.45rem;margin:.25rem .5rem}
+.mj-arc-tagline{font-size:.82rem;line-height:1.4;margin:.45rem .5rem;color:#c9b991}
+.mj-arc-ready{display:block;margin:.2rem .5rem;color:#e5c27b}
+.quest-arc-link{display:flex;align-items:center;gap:.65rem;min-height:52px;background-size:cover;background-position:right center;text-shadow:0 1px 3px #10231e;color:#fff4d8}
+.quest-arc-link img{width:28px;height:28px;image-rendering:pixelated}
+.quest-arc-link[aria-current=page]{outline:1px solid #d5b36c;outline-offset:-1px}

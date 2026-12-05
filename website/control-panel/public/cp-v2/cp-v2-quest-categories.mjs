@@ -162,6 +162,14 @@ export function groupBranches(rows){
  }
  return groups;
 }
+/** A themed arc can contain several legacy branches. Keep their IDs internal. */
+export function groupJournalArcs(arcs){
+ return groupBranches(arcs).map(({category,rows})=>{
+  const quests=orderChapters(rows.flatMap(row=>row.quests));
+  const done=quests.filter(quest=>quest.status==='done').length;
+  return {category,quests,done,total:quests.length,ready:quests.filter(quest=>quest.status==='ready'&&quest.canClaim).length,complete:done===quests.length};
+ });
+}
 /** Chapter order: prerequisites first, otherwise the server's own order. Stable and cycle-safe. */
 export function orderChapters(rows){
  const byId=new Map(rows.map(r=>[r.id,r])),placed=new Set(),out=[];

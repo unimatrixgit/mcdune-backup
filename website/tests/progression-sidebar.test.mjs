@@ -30,7 +30,7 @@ test('mission branches and directory persist through decisions/history and stay 
  const right=new Node(),left=new Node(),banner=new Node(),shell=new Node();right.parentElement=shell;right.querySelector=()=>banner;shell.querySelector=s=>s==='#sidebar'?left:right;
  globalThis.document={createElement:()=>new Node(),querySelector:()=>null};globalThis.location={hash:'#quests/quests'};globalThis.history={replaceState(){}};
  const host={closest:()=>({parentElement:shell})},requests=[],selected=[];
- const data=kind=>({state:'active',branches:[{id:kind,title:kind}],quests:[{branch:kind}],player:{}});
+ const data=kind=>{const branch=kind==='personal'?'a':'fremen';return {state:'active',branches:[{id:branch,title:kind==='personal'?'A':'Fremen'}],quests:[{branch}],player:{}};};
  let sidebar;
  try{
   sidebar=createProgressionSidebar(host,{onBranch:id=>selected.push(id),fetcher:async path=>{requests.push(path);return Response.json(path==='/api/progression/pol'?data('pol'):path==='/api/progression'?data('personal'):{});}});
@@ -38,8 +38,8 @@ test('mission branches and directory persist through decisions/history and stay 
   const directory=left.children.find(n=>n.attributes['aria-label']==='Mission branches');
   assert.equal(directory.hidden,false);assert.equal(banner.hidden,false);
   sidebar.setNavigation('personal','history');sidebar.showBranches(true);assert.equal(directory.hidden,false);
-  branchButtons(directory)[0].onclick();assert.deepEqual(selected,['personal']);
-  sidebar.setNavigation('pol','decisions');assert.equal(branchButtons(directory)[0].children[1].textContent,'pol');
+  branchButtons(directory)[0].onclick();assert.deepEqual(selected,['category:arrival']);
+  sidebar.setNavigation('pol','decisions');assert.equal(branchButtons(directory)[0].children[1].textContent,'Sons of the Sand');
   assert.equal(requests.filter(p=>p==='/api/progression').length,1);
  }finally{sidebar?.dispose();for(const [key,value]of Object.entries(before)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 });
