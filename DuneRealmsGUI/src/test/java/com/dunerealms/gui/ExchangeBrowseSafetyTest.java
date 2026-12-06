@@ -11,4 +11,26 @@ class ExchangeBrowseSafetyTest {
   assertSame(custom,ExchangeMenus.listingName(custom,"A different title",false));
   assertSame(custom,ExchangeMenus.listingName(custom,"A different title",true));
  }
+ @Test void onlyExactRelistReceiptConfirmsAndRetryKeepsOriginalTerms(){
+  var row=new JsonObject();
+  row.addProperty("priceMinor",120);
+  var purchase=new ExchangeMenus.Purchase(row,3,UUID.randomUUID()).resale(150);
+  assertSame(purchase,ExchangeMenus.resume(purchase.resale(180),purchase));
+  var receipt=new JsonObject();
+  receipt.addProperty("action","buy_resell");
+  receipt.addProperty("state","relisted");
+  receipt.addProperty("id",purchase.request().toString());
+  receipt.addProperty("resaleListingId","720");
+  receipt.addProperty("resalePriceMinor",150);
+  receipt.addProperty("quantity",3);
+  receipt.addProperty("totalMinor",360);
+  assertTrue(ExchangeMenus.resaleConfirmed(receipt,purchase));
+  receipt.addProperty("resalePriceMinor",180);
+  assertFalse(ExchangeMenus.resaleConfirmed(receipt,purchase));
+  receipt.addProperty("resalePriceMinor",150);
+  receipt.addProperty("state","delivery_pending");
+  assertFalse(ExchangeMenus.resaleConfirmed(receipt,purchase));
+  receipt.remove("resaleListingId");
+  assertFalse(ExchangeMenus.resaleConfirmed(receipt,purchase));
+ }
 }
