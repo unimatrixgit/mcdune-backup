@@ -814,9 +814,9 @@
   },
   "regionalSource": {
     "repository": "unimatrix/plugins",
-    "commit": "211668d40baa3ad54bdd83da8b36e210b31aa11c",
+    "commit": "f4f7e34902523e441d7b8b173244823ca2c0868b",
     "files": {
-      "network/content-assets/cookbook/regional-cooking.json": "b6cc7375051edeeeafa6ca8d4cbcd324543f0015f2ffc635b1db561a70e9023d"
+      "network/content-assets/cookbook/regional-cooking.json": "c6147f88425894b69a8b7990b0d84a77eb128833ecefddf601bcad96d290eed4"
     }
   }
 }

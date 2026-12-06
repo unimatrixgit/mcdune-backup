@@ -1051,6 +1051,10 @@
           "amount": 1
         },
         {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        },
+        {
           "id": "minecraft:sweet_berries",
           "amount": 1
         }
