@@ -21,6 +21,7 @@ public final class HydrationProfiles implements Listener {
  private final JavaPlugin plugin;
  private final SharedDatabase database;
  private final Map<UUID,BossBar> bars=new HashMap<>();
+ private final HydrationHud hud=new HydrationHud();
  private static HydrationProfiles active;
  private HydrationProfiles(JavaPlugin plugin,SharedDatabase database){this.plugin=plugin;this.database=database;}
 
@@ -48,7 +49,7 @@ public final class HydrationProfiles implements Listener {
   if(query.getConnection().getMetaData().getDatabaseProductName().equalsIgnoreCase("PostgreSQL"))query.setObject(10,player.getUniqueId());
   else query.setString(10,player.getUniqueId().toString());
  }
- public static void forget(Player player){values.remove(player.getUniqueId());if(active!=null)active.hide(player.getUniqueId());}
+ public static void forget(Player player){values.remove(player.getUniqueId());if(active!=null){active.hud.forget(player);active.hide(player.getUniqueId());}}
  public static void start(JavaPlugin plugin){
   try{
    Object db=plugin.getClass().getMethod("sharedDatabase").invoke(plugin);
@@ -60,7 +61,7 @@ public final class HydrationProfiles implements Listener {
    plugin.getLogger().info("Shared thirst active; Arrakis 2/min, other planets 1/min; Lobby and Builder exempt");
   }catch(ReflectiveOperationException e){throw new IllegalStateException("Shared hydration API unavailable",e);}
  }
- public static void close(){if(active!=null){active.bars.values().forEach(BossBar::removeAll);active.bars.clear();active=null;}values.clear();}
+ public static void close(){if(active!=null){for(Player player:Bukkit.getOnlinePlayers())active.hud.hide(player);active.hud.close();active.bars.values().forEach(BossBar::removeAll);active.bars.clear();active=null;}values.clear();}
  static String realm(String name){for(String p:PLANETS)if(name.equals(p)||name.equals(p+"_nether")||name.equals(p+"_the_end"))return p;return "";}
  static double decay(String realm){return realm.equals("arrakis")?2.0/60:1.0/60;}
  private boolean eligible(Player player){
@@ -73,8 +74,9 @@ public final class HydrationProfiles implements Listener {
  private void hide(UUID id){BossBar old=bars.remove(id);if(old!=null)old.removeAll();}
  private void tick(){
   for(Player player:Bukkit.getOnlinePlayers()){
-   UUID id=player.getUniqueId();if(!eligible(player)){hide(id);continue;}
+   UUID id=player.getUniqueId();if(!eligible(player)){hud.hide(player);hide(id);continue;}
    double value=Math.max(0,values.get(id)-decay(realm(player.getWorld().getName())));values.put(id,value);
+   if(hud.show(player,value)){hide(id);continue;}
    BossBar bar=bars.computeIfAbsent(id,key->{BossBar b=Bukkit.createBossBar("Thirst",BarColor.BLUE,BarStyle.SEGMENTED_10);b.addPlayer(player);return b;});
    bar.setProgress(value/100);bar.setTitle("Hydration "+(int)Math.ceil(value)+" / 100");bar.setColor(value<20?BarColor.RED:BarColor.BLUE);
   }
@@ -96,5 +98,5 @@ public final class HydrationProfiles implements Listener {
   if(amount<=0)return;
   Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled()&&eligible(player))values.computeIfPresent(player.getUniqueId(),(id,v)->Math.min(100,v+amount));});
  }
- @EventHandler public void quit(PlayerQuitEvent event){hide(event.getPlayer().getUniqueId());}
+ @EventHandler public void quit(PlayerQuitEvent event){hud.forget(event.getPlayer());hide(event.getPlayer().getUniqueId());}
 }
