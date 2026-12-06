@@ -41,7 +41,7 @@ final class RegionalCraftRemainders {
         toNative=item.getMethod("asNMSCopy",ItemStack.class);
     }
 
-    void install(NamespacedKey name) throws ReflectiveOperationException {
+    void install(NamespacedKey name, ItemStack result) throws ReflectiveOperationException {
         Object key=keyOf.invoke(null,recipeRegistry,name);
         Object originalHolder=((Optional<?>)lookup.invoke(manager,key)).orElseThrow();
         Object original=valueOf.invoke(originalHolder);
@@ -53,10 +53,23 @@ final class RegionalCraftRemainders {
                     @SuppressWarnings("unchecked") List<Object> remainder=(List<Object>)outcome;
                     Object input=args[0];
                     int slots=(Integer)size.invoke(input);
+                    int reusedBottles=filledGlass(result.getType())?result.getAmount():0;
+                    var sources=new Material[slots];
                     for(int i=0;i<slots;i++){
-                        if(!((ItemStack)toBukkit.invoke(null,remainder.get(i))).isEmpty())continue;
                         var source=(ItemStack)toBukkit.invoke(null,stackAt.invoke(input,i));
-                        Material container=container(source.getType());
+                        sources[i]=source.getType();
+                        if(sources[i]==Material.GLASS_BOTTLE&&reusedBottles>0)reusedBottles--;
+                    }
+                    for(int i=0;i<slots;i++){
+                        var nativeRemainder=(ItemStack)toBukkit.invoke(null,remainder.get(i));
+                        if(reusedBottles>0&&filledGlass(sources[i])
+                            &&(nativeRemainder.isEmpty()||nativeRemainder.getType()==Material.GLASS_BOTTLE)){
+                            remainder.set(i,toNative.invoke(null,new ItemStack(Material.AIR)));
+                            reusedBottles--;
+                            continue;
+                        }
+                        if(!nativeRemainder.isEmpty())continue;
+                        Material container=container(sources[i]);
                         if(container!=null)remainder.set(i,toNative.invoke(null,new ItemStack(container)));
                     }
                 }
@@ -69,6 +82,10 @@ final class RegionalCraftRemainders {
             add.invoke(manager,originalHolder);
             throw failure;
         }
+    }
+
+    static boolean filledGlass(Material material) {
+        return material==Material.POTION||material==Material.HONEY_BOTTLE;
     }
 
     static Material container(Material input) {

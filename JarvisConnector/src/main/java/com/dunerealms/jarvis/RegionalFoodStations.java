@@ -66,9 +66,10 @@ final class RegionalFoodStations implements Listener {
             if (productions.putIfAbsent(row.key(),row)!=null || Bukkit.getRecipe(row.key())!=null)
                 throw new IllegalStateException("Duplicate regional recipe "+row.key());
             if (!Bukkit.addRecipe(recipe(row))) throw new IllegalStateException("Could not register "+row.key());
-            if(row.station()==Station.CRAFTING && row.ingredients().stream().anyMatch(ingredient->RegionalCraftRemainders.container(ingredient.choice().getItemStack().getType())!=null)){
+            if(row.station()==Station.CRAFTING && (RegionalCraftRemainders.filledGlass(row.result().getType())
+                ||row.ingredients().stream().anyMatch(ingredient->RegionalCraftRemainders.container(ingredient.choice().getItemStack().getType())!=null))){
                 if(remainders==null)remainders=new RegionalCraftRemainders();
-                remainders.install(row.key());
+                remainders.install(row.key(),row.result());
             }
         }
         Bukkit.getPluginManager().registerEvents(this,plugin);

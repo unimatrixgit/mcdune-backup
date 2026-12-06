@@ -18,7 +18,7 @@ ROLES = {
         JARVIS + "RegionalFoodAcquisition", JARVIS + "RegionalFoodItem",
         JARVIS + "RegionalFoodStations", JARVIS + "NativeLeafDecay"), (CATALOG,)),
     "gui": ((GUI + "OrganisationMenus",), (GUI + "RegionalCookbook",), (CATALOG,)),
-    "arrakis": ((TERRAIN + "DuneTerrain$PlanetChunkGenerator",), (), ()),
+    "arrakis": ((TERRAIN + "DuneTerrain$PlanetChunkGenerator", TERRAIN + "SpiceDepositProvenance"), (), ()),
     "giedi": ((TERRAIN + "PlanetMobs", TERRAIN + "NativePlants"), (), ()),
     "kaitain": ((TERRAIN + "PlanetMobs",), (TERRAIN + "KaitainLivestock",), ()),
 }
