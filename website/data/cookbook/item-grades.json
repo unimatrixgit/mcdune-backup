@@ -266,6 +266,501 @@
       "equipmentMark": 5,
       "baseEquipmentMark": 4,
       "source": "spiceCookersAndRails"
+    },
+    "pork_mince": {
+      "material": "porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "natural_casings": {
+      "material": "string",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "raw_pork_sausages": {
+      "material": "porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "smoked_pork_sausages": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cured_pork_strips": {
+      "material": "porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "pork_jerky": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "bacon": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cured_ham": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "rendered_lard": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "pork_rinds": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "pork_burger": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "winter_root_salad": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "berry_tea": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sweet_berry_juice": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "berry_cordial": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_berry_wine": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "beef_mince": {
+      "material": "beef",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "roast_beef": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "beef_stock": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cream": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "butter": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cheese": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "garden_salad": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "beef_burger": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mooshroom_cuts": {
+      "material": "beef",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "mooshroom_milk": {
+      "material": "milk_bucket",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "mooshroom_steak": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "mycelium_culture": {
+      "material": "red_mushroom",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "mycelium_cheese": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "red_mushroom_broth": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "brown_mushroom_broth": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "mooshroom_burger": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "cultured_milk": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "milkshake": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mooshroom_milkshake": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "wheat_kvass": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cream_liqueur": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mooshroom_cream_liqueur": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "flour": {
+      "material": "sugar",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "baking_dough": {
+      "material": "clay_ball",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "burger_bun": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "raw_baguette": {
+      "material": "clay_ball",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "baguette": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "raw_croissant": {
+      "material": "clay_ball",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "butter_croissant": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "carrot_cake_mix": {
+      "material": "clay_ball",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "carrot_cake": {
+      "material": "pumpkin_pie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "berry_tart_mix": {
+      "material": "clay_ball",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "berry_tart": {
+      "material": "pumpkin_pie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "chocolate_cookie_mix": {
+      "material": "clay_ball",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "chocolate_cookies": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_garden_salad": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "vegetable_burger": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cocoa_powder": {
+      "material": "cocoa_beans",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cocoa_butter": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sea_salt": {
+      "material": "sugar",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "hazelnuts": {
+      "material": "cocoa_beans",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "dark_chocolate": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "milk_chocolate": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "white_chocolate": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "seashell_praline": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "hazelnut_praline": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caramel_praline": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cocoa_truffle": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "praline_box": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "hot_cocoa": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "chocolate_milk": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "wheat_ale": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_berry_wine": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "chocolate_liqueur": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "melange_seasoning": {
+      "material": "orange_dye",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sietch_curing_brine": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "jerboa_tallow": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "melange_cured_jerboa": {
+      "material": "cooked_rabbit",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "spice_roasted_chukka": {
+      "material": "cooked_chicken",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sietch_trail_ration": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "chukka_shawarma": {
+      "material": "cooked_chicken",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sietch_biscuit_dough": {
+      "material": "clay_ball",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sietch_travel_biscuit": {
+      "material": "cookie",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "melange_tea": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sietch_spice_cordial": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "spice_beer": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "melange_liqueur": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "hoglin_cuts": {
+      "material": "porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "rendered_hoglin_fat": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "furnace_roasted_hoglin": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "hoglin_burger": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrupted_biomass": {
+      "material": "rotten_flesh",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "refined_protein": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "nutrient_gel": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "factory_ration_brick": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "vat_protein_burger": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "industrial_protein_slab": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "nutrient_tonic": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "potato_wash": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "potato_vodka": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "refined_vodka": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "spice_vodka": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cocoa_vodka": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
     }
   },
   "additionalSources": {
@@ -315,6 +810,13 @@
           "sha256": "3c573a0831320ca23172f31dc4ee43656af4abab25dc50bf1e6915cf90423310"
         }
       }
+    }
+  },
+  "regionalSource": {
+    "repository": "unimatrix/plugins",
+    "commit": "211668d40baa3ad54bdd83da8b36e210b31aa11c",
+    "files": {
+      "JarvisConnector/src/main/resources/regional-cooking.json": "afe32291549de64242b45e515e9f11cf8bc7dec8ca4714a3d26e4232089da7b6"
     }
   }
 }

@@ -64,8 +64,8 @@ try {
     }));
 
     get('recipe-name').textContent = selected.output.name;
-    const station = { 'Crafting table': 'crafting_table', Furnace: 'furnace', Smoker: 'smoker', 'Brewing stand': 'brewing_stand' }[selected.station];
-    get('recipe-station').replaceChildren(icon({ material: station }), node('span', 'Use a ' + selected.station.toLowerCase() + '.'));
+    const station = { 'Crafting table': 'crafting_table', Furnace: 'furnace', Smoker: 'smoker', 'Brewing stand': 'brewing_stand', Harvest:'iron_sword', Milking:'bucket', Foraging:'oak_leaves' }[selected.station];
+    get('recipe-station').replaceChildren(icon({ material: station }), node('span', (selected.acquisition?'Source: ':'Use a ') + selected.station.toLowerCase() + '.'+(selected.worldName?' Production: '+selected.worldName+'.':'')));
     get('recipe-result').replaceChildren(icon(selected.output));
     get('recipe-result').setAttribute('aria-label', selected.output.name);
     const card = itemLoreCard({ ...selected.output, nativeMetadata: true });
@@ -108,6 +108,7 @@ try {
 
     const directions = crafting
       ? selected.shaped ? 'Arrange the ingredients exactly as shown.' : 'Place one ingredient in each occupied slot. The arrangement can vary.'
+      : selected.acquisition ? 'Gather this ingredient from its authentic regional source.'
       : selected.station === 'Brewing stand' ? 'Add the vial or potion below, place the spice above, and fuel the stand with blaze powder.'
       : 'Place the ingredient in the input slot and supply fuel.';
     get('recipe-directions').textContent = [directions, selected.notes].filter(Boolean).join(' ');
