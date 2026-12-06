@@ -38,7 +38,8 @@ export function createGameExchangeService(bank,{gameSchema,authority,resolveSell
    // Bank entries, stock, sales history and the native delivery receipt commit on
    // the same MySQL server. No cross-database compensation or wallet mirror.
    return bank.transaction(async tx=>{
-    const prior=await tx.first('SELECT * FROM '+deliveries+' WHERE id=? FOR UPDATE',[input.requestId]);
+    // Postbank may read and insert deliveries; only the native consumer updates them.
+    const prior=await tx.first('SELECT * FROM '+deliveries+' WHERE id=? FOR SHARE',[input.requestId]);
     if(prior){
      if(prior.buyer_uuid!==player||prior.buyer_account_id!==actor.id||String(prior.listing_id)!==input.listingId||Number(prior.quantity)!==input.amount||Number(prior.unit_minor)!==input.priceMinor)throw new BankError('This purchase reference was already used.',409);
      const paid=await tx.first('SELECT state,fingerprint FROM pb_orders WHERE id=?',[input.requestId]);

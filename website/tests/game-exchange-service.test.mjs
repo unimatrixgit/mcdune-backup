@@ -55,3 +55,22 @@ test('a checkout offer with a stale unit price or quantity moves no stock or fun
   assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_deliveries')).n,0);
  }finally{f.db.close();}
 });
+
+test('checkout replays through a read/insert-only native delivery grant',async()=>{
+ const f=await fixture();
+ try{
+  const query=f.db.query.bind(f.db),locks=[];
+  f.db.query=async(sql,args)=>{
+   if(/^SELECT .*dune_exchange_deliveries.* FOR (?:SHARE|UPDATE)$/.test(sql)){
+    if(sql.endsWith('FOR UPDATE'))throw Error('MySQL 1142: delivery update privilege required');
+    locks.push(sql);
+   }
+   return query(sql,args);
+  };
+  const input=f.input();
+  assert.equal((await f.service.buy(f.users[0],f.users[0].uuid,input)).state,'queued');
+  assert.equal((await f.service.buy(f.users[0],f.users[0].uuid,input)).replayed,true);
+  assert.equal(locks.length,2);
+  assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_deliveries')).n,1);
+ }finally{f.db.close();}
+});
