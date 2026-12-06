@@ -11,12 +11,12 @@ GUI_REPLACE = {f"{EXCHANGE}.class", f"{EXCHANGE}$Purchase.class"}
 GUI_ADD = {f"{EXCHANGE}$ListingCategory.class", f"{EXCHANGE}$ListingSort.class"}
 TOOLBAR = "com/dunerealms/menus/SuppliedDocument.class"
 GUI_BASELINES = {
-    "cc297181ebc26b1750a0cb1abc96f02c58c02d5b56ac5a016229933f84093475",
-    "54e32d06818cacf70437cc6bed99bee92eea7826ec95903018f4909fc0cb338d",
+    "fb54f8b5a08ed632eaf68bb2f685dcbc3b2ade0b746ea347ecd6c5b1323c6121",
+    "d1ceb0dd31729089e3156b23092421632dc2b744f7bf76d618bacd6180ca2fa7",
 }
 MENU_BASELINES = {
-    "cd5de929f70ee40c12b34a355f2f8c9f23c4cf0829d80713feef431a405c126d",
-    "70417e9b62cf3151c511b7cba7f78b173aea6c73e618b842860536462301ae93",
+    "4d8ac8aa7760d44882bbf8365b568dd9aff6907aa618bb54568f62bb76974977",
+    "022518913ab9b1de525df12b7f454ada64566a12a69fe444d05f5bc92b2962e6",
 }
 
 
