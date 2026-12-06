@@ -79,7 +79,7 @@ export function createGameExchangeService(bank,{gameSchema,authority,resolveSell
     else await tx.query('UPDATE '+listings+' SET quantity=quantity-? WHERE id=?',[input.amount,offer.id]);
     let resaleListingId=null;
     if(resell){
-     const added=await tx.query('INSERT INTO '+listings+'(seller,seller_name,origin,category,material,quantity,price,payload,display_name) VALUES(?,?,?,?,?,?,?,?,?)',[player,actor.username,offer.origin,row.category||'misc',offer.material,input.amount,(input.resalePriceMinor/100).toFixed(2),offer.payload,offer.title]);
+     const added=await tx.query('INSERT INTO '+listings+'(seller,seller_name,origin,category,material,quantity,price,payload,display_name) VALUES(?,?,?,?,?,?,?,?,?)',[player,actor.username,offer.origin,exchangeCategory(row),offer.material,input.amount,(input.resalePriceMinor/100).toFixed(2),offer.payload,offer.title]);
      resaleListingId=String(added.insertId);
      if(!/^[1-9]\d{0,17}$/.test(resaleListingId))throw new BankError('The resale listing could not be verified.',503);
      await tx.query('INSERT INTO pb_exchange_resales(purchase_id,buyer_account_id,buyer_uuid,listing_id,unit_minor,created_at) VALUES(?,?,?,?,?,?)',[order.id,actor.id,player,resaleListingId,input.resalePriceMinor,clock()]);

@@ -108,3 +108,12 @@ test('sort and category selection apply before pagination across scan batches us
   const page=await f.service.list(f.users[0],f.users[0].uuid,{sort:'oldest',page:1});assert.equal(page.listings[0].id,'13');assert.equal(page.total,140);
  }finally{f.db.close();}
 });
+
+test('a buyer resale becomes ordinary player stock and never inherits an official publisher category',async()=>{
+ const f=await fixture();try{
+  await f.db.query("UPDATE dunegameplay.dune_exchange_listings SET category='cms.item'");
+  const r=await f.service.buy(f.users[0],f.users[0].uuid,f.input({action:'buy_resell',resalePriceMinor:3000}));
+  assert.equal((await f.db.first('SELECT category FROM dunegameplay.dune_exchange_listings WHERE id=?',[r.resaleListingId])).category,'misc');
+  assert.equal((await f.service.buy(f.users[2],f.users[2].uuid,f.input({listingId:r.resaleListingId,priceMinor:3000}))).state,'queued');
+ }finally{f.db.close();}
+});
