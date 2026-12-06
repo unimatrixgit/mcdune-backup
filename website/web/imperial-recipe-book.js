@@ -1,8 +1,15 @@
 import { itemLoreCard } from './item-lore-view.mjs';
 const get = id => document.getElementById(id);
 const node = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const worldFilter = get('recipe-world');
+const recipeUrl = (recipe, world) => {
+  const params = new URLSearchParams();
+  if (recipe) params.set('recipe', recipe.id);
+  if (world) params.set('world', world);
+  return '?' + params;
+};
 const link = (recipe, name = recipe.output.name) =>
-  Object.assign(node('a', name), { href: '?recipe=' + encodeURIComponent(recipe.id) });
+  Object.assign(node('a', name), { href: recipeUrl(recipe, worldFilter.value) });
 
 try {
   const response = await fetch('/recipe-catalogue.json');
@@ -12,24 +19,38 @@ try {
   for (const recipe of recipes) {
     if (!items.has(recipe.output.id)) items.set(recipe.output.id, recipe);
   }
-  const indexRecipes = [...items.values()].sort((a, b) => a.output.name.localeCompare(b.output.name));
+  const worlds = new Map(recipes.filter(recipe => recipe.world && recipe.worldName)
+    .map(recipe => [recipe.world, recipe.worldName]));
+  for (const [id, label] of [...worlds].sort((a, b) => a[1].localeCompare(b[1]))) {
+    worldFilter.append(Object.assign(node('option', label), { value: id }));
+  }
   const search = get('recipe-search');
   let selected;
 
-  function renderIndex() {
+  function matchingRecipes() {
+    const world = worldFilter.value;
     const query = search.value.trim().toLowerCase();
+    const results = new Map();
+    for (const recipe of recipes) {
+      if ((!world || recipe.world === world) && recipe.output.name.toLowerCase().includes(query)
+        && !results.has(recipe.output.id)) results.set(recipe.output.id, recipe);
+    }
+    return [...results.values()].sort((a, b) => a.output.name.localeCompare(b.output.name));
+  }
+
+  function renderIndex() {
     const index = get('recipe-index');
     index.replaceChildren();
     let previous;
-    for (const recipe of indexRecipes.filter(entry => entry.output.name.toLowerCase().includes(query))) {
+    for (const recipe of matchingRecipes()) {
       const letter = recipe.output.name[0].toUpperCase();
       if (previous !== letter) index.append(node('h2', letter));
       previous = letter;
       const anchor = link(recipe);
-      if (recipe.output.id === selected.output.id) anchor.setAttribute('aria-current', 'page');
+      if (recipe.output.id === selected?.output.id) anchor.setAttribute('aria-current', 'page');
       index.append(anchor);
     }
-    if (!index.childElementCount) index.append(node('p', 'No recipes match your search.'));
+    if (!index.childElementCount) index.append(node('p', 'No recipes match these filters.'));
   }
 
   function label(item) {
@@ -46,9 +67,10 @@ try {
   }
 
   function render(id) {
-    selected = recipes.find(recipe => recipe.id === id) ?? indexRecipes[0];
-    if (!selected) throw Error('No recipes');
+    selected = recipes.find(recipe => recipe.id === id) ?? matchingRecipes()[0];
     renderIndex();
+    get('recipe').hidden = !selected;
+    if (!selected) return;
     const ingredients = new Map();
     for (const item of selected.inputs) {
       const row = ingredients.get(item.id) ?? { item, count: 0 };
@@ -120,19 +142,29 @@ try {
   }
 
   const recipeId = () => new URLSearchParams(location.search).get('recipe');
-  search.addEventListener('input', renderIndex);
+  function restoreLocation() {
+    const world = new URLSearchParams(location.search).get('world');
+    worldFilter.value = worlds.has(world) ? world : '';
+    render(recipeId());
+  }
+  search.addEventListener('input', () => selected ? renderIndex() : render(recipeId()));
+  worldFilter.addEventListener('change', () => {
+    const matches = matchingRecipes();
+    const target = matches.find(recipe => recipe.id === selected?.id) ?? matches[0];
+    history.pushState(null, '', recipeUrl(target, worldFilter.value));
+    render(target?.id);
+  });
   get('main').addEventListener('click', event => {
     const anchor = event.target.closest('a[href^="?recipe="]');
     if (!anchor || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     history.pushState(null, '', anchor.href);
-    render(recipeId());
+    restoreLocation();
     get('recipe-name').focus({ preventScroll: true });
   });
-  window.addEventListener('popstate', () => render(recipeId()));
-  render(recipeId());
+  window.addEventListener('popstate', restoreLocation);
+  restoreLocation();
   get('recipe-status').hidden = true;
-  get('recipe').hidden = false;
 } catch {
   get('recipe-status').textContent = 'The recipe catalogue could not be loaded. Refresh to try again.';
 }

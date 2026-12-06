@@ -3,7 +3,7 @@
 .handbook-intro h1{font-size:clamp(2rem,6vw,4rem);margin:0 0 .4em}.handbook-intro a,.manual-jump a,.recipe-notes a,.player-manual section a{color:#efd193}
 .recipe-layout{display:grid;grid-template-columns:minmax(175px,235px) minmax(0,1fr);gap:22px}
 .recipe-index{align-self:start;border:1px solid #8f753f;background:#102a23;border-radius:10px;padding:15px}
-.recipe-index label,.recipe-index input{display:block;width:100%;margin-bottom:9px}.recipe-index input{box-sizing:border-box;padding:9px;border:1px solid #ad9158;background:#091e19;color:#fff4d5;border-radius:5px}
+.recipe-index label,.recipe-index :is(input,select){display:block;width:100%;margin-bottom:9px}.recipe-index :is(input,select){box-sizing:border-box;padding:9px;border:1px solid #ad9158;background:#091e19;color:#fff4d5;border-radius:5px;min-width:0}
 .recipe-index h2{margin:16px 0 4px;font-size:1rem;color:#e8c479}.recipe-index a{display:block;padding:6px;color:#f5e7c4}.recipe-index a[aria-current]{background:#2a4738;border-radius:4px}
 .recipe-spread{display:grid;grid-template-columns:1fr 1fr;border:9px solid #473322;border-radius:14px;overflow:hidden;box-shadow:0 10px 18px #0005}
 .recipe-sheet{padding:clamp(16px,4vw,36px);background:linear-gradient(105deg,#ead9aa,#f5e7bd);color:#34251b;min-width:0}.recipe-sheet+.recipe-sheet{border-left:2px solid #b89b66;background:linear-gradient(90deg,#cfb783,#f5e7bd 15%)}
