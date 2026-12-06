@@ -18,6 +18,7 @@ tasks.jar { archiveFileName.set("DunerealmsGUI.jar") }
 sourceSets.main { java.srcDirs("../citizens-common/src/main/java", "../pack-session-common/src/main/java") }
 tasks.processResources {
     from(rootProject.file("../network/content-assets/cookbook/spice-crafting.json"))
+    from(rootProject.file("../network/content-assets/cookbook/regional-cooking.json"))
 }
 
 val mcguiRuntime = providers.gradleProperty("mcguiRuntime")

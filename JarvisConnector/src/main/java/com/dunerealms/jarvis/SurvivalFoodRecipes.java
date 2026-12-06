@@ -39,6 +39,8 @@ final class SurvivalFoodRecipes implements Listener {
     Bukkit.removeRecipe(key);if(!Bukkit.addRecipe(new SmokingRecipe(key,result,new RecipeChoice.ExactChoice(variants),.35f,100)))throw new IOException("Native smoker recipe rejected: "+id);
    }
    plugin.getLogger().info("Survival food smoker recipes registered; native fuel, hoppers and shift extraction retained.");
+   RegionalCooking.start(plugin,metadata,this);
+   new NativeLeafDecay(plugin);
    if(lobby){Bukkit.removeRecipe(VIALS);return;}
    var vials=nativeItem("jerboa_water_vial");metadata.stamp(vials);vials.setAmount(6);
    Bukkit.removeRecipe(VIALS);var imported=new ShapelessRecipe(VIALS,vials);imported.addIngredient(Material.WATER_BUCKET);if(!Bukkit.addRecipe(imported))throw new IOException("Imported water recipe rejected");

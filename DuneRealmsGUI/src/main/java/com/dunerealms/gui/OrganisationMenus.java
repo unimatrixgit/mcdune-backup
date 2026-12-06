@@ -44,8 +44,14 @@ final class OrganisationMenus implements Listener {
   });
  }
  void cookbook(Player player){
+  var catalogue=RegionalCookbook.get(plugin);
   var panel=panel(player,"Cookbook",false);
   panel.description=recipes.isEmpty()?"The spice recipes are temporarily unavailable.":"Spice cookers, fuel and rails";
+  int regionSlot=10;
+  for(String region:RegionalCookbook.REGION_ORDER){
+   if(!catalogue.available())break;
+   put(panel,regionSlot++,RegionalCookbook.REGIONS.get(region),RegionalCookbook.get(plugin).region(region).size()+" cooking recipes",Material.WRITABLE_BOOK,()->regionalCookbook(player,region,0));
+  }
   int slot=19;
   for(var recipe:recipes){
    int card=slot++;
@@ -64,6 +70,58 @@ final class OrganisationMenus implements Listener {
        .clickEvent(ClickEvent.openUrl("https://www.dunerealms.com/imperial-recipe-book.html")));
   });
   close(panel,player);show(player,panel);
+ }
+ private void regionalCookbook(Player player,String region,int page){
+  var panel=panel(player,"Cookbook · "+RegionalCookbook.REGIONS.get(region),false);
+  var entries=RegionalCookbook.get(plugin).region(region);
+  int perPage=18;
+  for(int index=page*perPage;index<Math.min(entries.size(),(page+1)*perPage);index++){
+   var recipe=entries.get(index);
+   int slot=9+index%perPage;
+   put(panel,slot,recipe.name(),recipe.grade()+" · "+RegionalCookbook.operation(recipe.station()),
+       recipe.material(),()->regionalRecipe(player,recipe,page));
+   applyRegionalIcon(panel,slot,recipe.model());
+  }
+  put(panel,45,"Back","Cookbook",Material.ARROW,()->cookbook(player));
+  if(page>0)put(panel,47,"Previous","Previous recipes",Material.ARROW,()->regionalCookbook(player,region,page-1));
+  if((page+1)*perPage<entries.size())put(panel,53,"Next","More recipes",Material.ARROW,()->regionalCookbook(player,region,page+1));
+  close(panel,player);show(player,panel);
+ }
+ private void regionalRecipe(Player player,RegionalCookbook.Entry recipe,int page){
+  var panel=panel(player,"Cookbook · "+recipe.name(),false);
+  String world=RegionalCookbook.REGIONS.get(recipe.region());
+  put(panel,4,RegionalCookbook.operation(recipe.station()),world,Material.CRAFTING_TABLE,null);
+  int index=0;
+  for(var input:recipe.inputs()){
+   var local=RegionalCookbook.get(plugin).entry(input.id());
+   var id=input.id().replaceFirst("^minecraft:","");
+   var material=local!=null?local.material():Material.matchMaterial(id);
+   if(material==null)material=switch(id){
+    case "spice"->Material.ORANGE_DYE;
+    case "spice_paste"->Material.SLIME_BALL;
+    case "spice_dough"->Material.WHEAT;
+    case "spice_bread"->Material.BREAD;
+    case "jerboa_cooked_meat"->Material.COOKED_RABBIT;
+    case "chukka_cooked_meat"->Material.COOKED_CHICKEN;
+    case "jerboa_raw_meat"->Material.RABBIT;
+    default->Material.PAPER;
+   };
+   int slot=10+index/3*9+index++%3;
+   String name=local!=null?local.name():id.equals("potion")?"Plain water bottle":id.replace('_',' ');
+   put(panel,slot,name,"Quantity: "+input.amount(),material,null);
+   if(local!=null)applyRegionalIcon(panel,slot,local.model());
+  }
+  put(panel,25,recipe.name(),recipe.grade()+"\n"+recipe.lore()+(recipe.effect().isBlank()?"":"\n"+recipe.effect()),
+      recipe.material(),null);
+  applyRegionalIcon(panel,25,recipe.model());
+  put(panel,45,"Back",world+" recipes",Material.ARROW,()->regionalCookbook(player,recipe.region(),page));
+  close(panel,player);player.openInventory(panel.inventory);
+  Bukkit.getScheduler().runTaskLater(plugin,panel.gate::expire,2400L);
+ }
+ private static void applyRegionalIcon(Panel panel,int slot,NamespacedKey model){
+  var icon=panel.inventory.getItem(slot);
+  icon.editMeta(meta->meta.setItemModel(model));
+  panel.inventory.setItem(slot,icon);
  }
  private void cookbookRecipe(Player player,CookbookCatalog.Recipe recipe){
   var panel=panel(player,"Cookbook · "+recipe.name(),false);

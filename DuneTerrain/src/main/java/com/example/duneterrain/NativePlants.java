@@ -14,6 +14,7 @@ public final class NativePlants implements Listener {
   if(!PLANTS.containsKey(world))return true;
   if((material.equals("MELON")||material.contains("MELON_STEM"))&&!world.equals("caladan"))return false;
   if((material.equals("PUMPKIN")||material.contains("PUMPKIN_STEM"))&&!world.equals("kaitain"))return false;
+  if(world.equals("giedi_prime")&&material.equals("POTATOES"))return true;
   if((world.equals("arrakis")||world.equals("giedi_prime"))&&CROPS.contains(material))return false;
   return !(material.endsWith("_SAPLING")||Set.of("MANGROVE_PROPAGULE","AZALEA","FLOWERING_AZALEA","BAMBOO","CRIMSON_FUNGUS","WARPED_FUNGUS").contains(material))||PLANTS.get(world).contains(material);
  }
