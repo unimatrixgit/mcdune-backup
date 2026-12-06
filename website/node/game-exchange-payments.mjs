@@ -29,7 +29,7 @@ export function createGameExchangePayments(bank,authority,{clock=Date.now}={}){
    if(row.fingerprint!==exchangeFingerprint(hold))throw new BankError('Exchange payment reference conflict.',409);
    return row.state;
   },
-  async canReceive(actor){if(!bank||!(await personal(bank,actor.id)).length)throw new BankError('An active personal payment account is required to sell.',409);},
+  async canReceive(actor,store=bank){if(!store||!(await personal(store,actor.id)).length)throw new BankError('An active personal payment account is required to sell.',409);},
   async preflight(actor,seller,amount){
    if(!bank)throw new BankError('The central bank is unavailable.',503);
    const context=await authority(actor),source=await personal(bank,actor.id),target=await personal(bank,seller.id);

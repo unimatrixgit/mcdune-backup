@@ -13,5 +13,5 @@ try{
  const ddl=await readFile(new URL('../integrations/game-exchange-schema.sql',import.meta.url),'utf8');
  process.stdout.write('USE `'+schema+'`;\n'+ddl+'\n');
  const account="'"+user[0]+"'@'"+user[1]+"'";
- for(const [table,rights]of [['dune_exchange_listings','SELECT,UPDATE,DELETE'],['dune_exchange_sales','SELECT,INSERT'],['dune_exchange_deliveries','SELECT,INSERT']])process.stdout.write('GRANT '+rights+' ON `'+schema+'`.`'+table+'` TO '+account+';\n');
+ for(const [table,rights]of [['dune_exchange_listings','SELECT,INSERT,UPDATE,DELETE'],['dune_exchange_sales','SELECT,INSERT'],['dune_exchange_deliveries','SELECT,INSERT']])process.stdout.write('GRANT '+rights+' ON `'+schema+'`.`'+table+'` TO '+account+';\n');
 }finally{await bank?.close();await pool.end();}

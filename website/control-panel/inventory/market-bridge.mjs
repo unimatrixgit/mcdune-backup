@@ -12,7 +12,8 @@ export function createMarketBridge({pool,readToken,db=null,hqSecret=''}){
   if(received.length!==expected.length||!timingSafeEqual(received,expected))return reply({error:'unauthorized'},401);
   if(url.search)return reply({error:'invalid_request'},400);
   try{
-   const result=await pool.query({text:'SELECT id::text AS id,material,payload,display_name AS "displayName",category,origin,seller_name AS seller,quantity,price::text AS price FROM dune_exchange_listings ORDER BY id DESC LIMIT 500',query_timeout:5000});
+   const result=await pool.query({text:'SELECT id::text AS id,material,payload,display_name AS "displayName",category,origin,seller_name AS seller,quantity,price::text AS price FROM dune_exchange_listings ORDER BY id DESC LIMIT 200001',query_timeout:5000});
+   if(result.rows.length>200000)return reply({error:'market_too_large'},503);
    return reply({listings:await visibleTradeListings(db,result.rows,{hqSecret})});
   }catch{return reply({error:'market_unavailable'},503);}
  };
