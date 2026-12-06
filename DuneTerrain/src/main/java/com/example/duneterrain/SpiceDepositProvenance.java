@@ -32,15 +32,20 @@ final class SpiceDepositProvenance extends BlockPopulator {
  void capture(WorldInfo world,int cx,int cz,Collection<Position> positions,ChunkGenerator.ChunkData data){
   if(world.getUID()==null||pending.size()>=4096)return; // Fail closed; never grow an unbounded generation cache.
   Set<Position> actual=new HashSet<>();
-  for(Position p:positions)if(data.getType(p.x(),p.y(),p.z())==Material.SUSPICIOUS_SAND)actual.add(new Position(cx*16+p.x(),p.y(),cz*16+p.z()));
+  for(Position p:positions)if(hostSand(data.getType(p.x(),p.y(),p.z())))actual.add(new Position(cx*16+p.x(),p.y(),cz*16+p.z()));
   if(!actual.isEmpty())pending.put(new ChunkKey(world.getUID(),cx,cz),Set.copyOf(actual));
  }
  @Override public void populate(WorldInfo world,Random random,int cx,int cz,LimitedRegion region){
   Set<Position> positions=pending.remove(new ChunkKey(world.getUID(),cx,cz));if(positions==null)return;
-  for(Position p:positions)if(region.isInRegion(p.x(),p.y(),p.z())&&region.getType(p.x(),p.y(),p.z())==Material.SUSPICIOUS_SAND){
-   BlockState state=region.getBlockState(p.x(),p.y(),p.z());mark(state);
+  for(Position p:positions)if(region.isInRegion(p.x(),p.y(),p.z())){
+   Material host=region.getType(p.x(),p.y(),p.z());
+   if(!hostSand(host))continue;
+   // Materialize the block entity only after native carving and structure population.
+   region.setType(p.x(),p.y(),p.z(),Material.SUSPICIOUS_SAND);
+   if(!mark(region.getBlockState(p.x(),p.y(),p.z())))region.setType(p.x(),p.y(),p.z(),host);
   }
  }
+ static boolean hostSand(Material type){return type==Material.SAND||type==Material.RED_SAND;}
  static boolean mark(BlockState state){
   if(state.getType()!=Material.SUSPICIOUS_SAND||!(state instanceof BrushableBlock tile)||tile.getLootTable()!=null||tile.getItem()!=null&&!tile.getItem().isEmpty())return false;
   tile.getPersistentDataContainer().set(KEY,PersistentDataType.BYTE,(byte)1);return tile.update(true,false);

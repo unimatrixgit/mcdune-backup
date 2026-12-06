@@ -11,13 +11,15 @@ import static org.mockito.Mockito.*;
 class SpiceDepositProvenanceTest {
  @Test void onlyRecordedGeneratorCoordinatesAreMarkedAndPopulationConsumesPendingState(){
   var provenance=new SpiceDepositProvenance();WorldInfo world=mock(WorldInfo.class);when(world.getUID()).thenReturn(UUID.randomUUID());
-  var data=mock(ChunkGenerator.ChunkData.class);when(data.getType(1,70,2)).thenReturn(Material.SUSPICIOUS_SAND);when(data.getType(3,70,4)).thenReturn(Material.SAND);
+  var data=mock(ChunkGenerator.ChunkData.class);when(data.getType(1,70,2)).thenReturn(Material.SAND);when(data.getType(3,70,4)).thenReturn(Material.SAND);
   provenance.capture(world,-1,2,List.of(new SpiceDepositProvenance.Position(1,70,2),new SpiceDepositProvenance.Position(3,70,4)),data);
-  LimitedRegion region=mock(LimitedRegion.class);when(region.isInRegion(-15,70,34)).thenReturn(true);when(region.getType(-15,70,34)).thenReturn(Material.SUSPICIOUS_SAND);
+  LimitedRegion region=mock(LimitedRegion.class);when(region.isInRegion(-15,70,34)).thenReturn(true);when(region.isInRegion(-13,70,36)).thenReturn(true);when(region.getType(-15,70,34)).thenReturn(Material.SAND);when(region.getType(-13,70,36)).thenReturn(Material.AIR);
   BrushableBlock tile=mock(BrushableBlock.class);when(tile.getType()).thenReturn(Material.SUSPICIOUS_SAND);var pdc=mock(PersistentDataContainer.class);when(tile.getPersistentDataContainer()).thenReturn(pdc);
-  when(region.getBlockState(-15,70,34)).thenReturn(tile);
+  when(region.getBlockState(-15,70,34)).thenReturn(tile);when(tile.update(true,false)).thenReturn(true);
   provenance.populate(world,new Random(1),-1,2,region);provenance.populate(world,new Random(1),-1,2,region);
   verify(pdc,times(1)).set(SpiceDepositProvenance.KEY,PersistentDataType.BYTE,(byte)1);verify(tile).update(true,false);
+  verify(region).setType(-15,70,34,Material.SUSPICIOUS_SAND);
+  verify(region,never()).setType(-13,70,36,Material.SUSPICIOUS_SAND);
   verify(region,never()).getBlockState(-13,70,36);verify(region,times(1)).getBlockState(anyInt(),anyInt(),anyInt());
  }
  @Test void playerPlacedOrOldUnmarkedSandAndCompressedDisksAreNotAuthentic(){
