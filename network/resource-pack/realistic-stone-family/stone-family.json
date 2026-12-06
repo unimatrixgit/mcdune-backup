@@ -11,6 +11,7 @@
     "deepslate-source.png": "19d0aa51683af0b4f8b118d0b243812e669086f636d4897d0194901a034cfc45",
     "red_sandstone-source.png": "afde44c5c192be1b75958b3ca224cd7b93c6ba685814d65d95ac50629f351c47",
     "sandstone-source.png": "1809f2302e75588ec8dfbf9eed56b1497cd36a53b8306c8160f873165c0bfd4e",
+    "stone-matte-concrete-source.png": "ed3f9ebbd047bbe50182b67970f3c45fc818a843a10dd9fba09cd392dd1bcd4a",
     "stone-source.png": "053f95e0f40862df1cf4c3481c5500cfc967c13f7c8ef418bcd756be2f3e8b96",
     "tuff-source.png": "2a4afb4241821194df152b00a7c1058b258c56755cab75213beef402cd7b6788",
     "coal-deposit.png": "64e0d01f93e59bcb8f19f6d83231eef08bcc5e51c2752728af4618c5666597d1",
@@ -515,9 +516,9 @@
       ]
     },
     "assets/minecraft/textures/block/stone.png": {
-      "sha256": "8cdf7fba4e7752e0cc7cb6c418fbfeffd03db18c15bd445f0c62f413f0932c02",
+      "sha256": "7b137ffe5074b7e9ce137cc1a435f157f82dcbbe902c5a491227ee67f9a9845b",
       "inputs": [
-        "stone-source.png"
+        "stone-matte-concrete-source.png"
       ]
     },
     "assets/minecraft/textures/block/stone_bricks.png": {
