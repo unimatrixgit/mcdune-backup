@@ -46,6 +46,7 @@ jobs:
               "jarvis": "JarvisConnector/build/libs/jarvistranslator.jar",
               "gui": "DuneRealmsGUI/build/libs/DunerealmsGUI.jar",
               **dict.fromkeys(("arrakis", "giedi", "kaitain"), "DuneTerrain/build/libs/DuneRealms-Terrain.jar"),
+              "arrakis-core": "DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar",
           }
           for role in ROLES:
               archive = read_archive(Path(modules[role]).read_bytes())

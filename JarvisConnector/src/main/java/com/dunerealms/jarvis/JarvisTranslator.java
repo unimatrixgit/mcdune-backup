@@ -14,6 +14,10 @@ import org.bukkit.event.server.BroadcastMessageEvent;
 
 /** Shared central API and server-owned native action translation. Never grants player permissions. */
 public final class JarvisTranslator extends JavaPlugin implements Listener {
+    public void withConfirmedSpiceHarvest(org.bukkit.event.block.BlockBreakEvent original,Runnable reward){
+        if(questObservations==null)reward.run();
+        else questObservations.confirmedSpiceHarvest(original,reward);
+    }
     public int hydrationRestoration(org.bukkit.inventory.ItemStack item){
         return RegionalCooking.hydrationRestoration(item);
     }

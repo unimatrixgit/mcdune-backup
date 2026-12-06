@@ -13,7 +13,7 @@ GUI = "com/dunerealms/gui/"
 TERRAIN = "com/example/duneterrain/"
 CATALOG = "regional-cooking.json"
 ROLES = {
-    "jarvis": ((JARVIS + "JarvisTranslator", JARVIS + "SurvivalFoodRecipes"), (
+    "jarvis": ((JARVIS + "JarvisTranslator", JARVIS + "SurvivalFoodRecipes", JARVIS + "QuestObservations"), (
         JARVIS + "RegionalCooking", JARVIS + "RegionalCraftRemainders",
         JARVIS + "RegionalFoodAcquisition", JARVIS + "RegionalFoodItem",
         JARVIS + "RegionalFoodStations", JARVIS + "NativeLeafDecay"), (CATALOG,)),
@@ -21,6 +21,7 @@ ROLES = {
     "arrakis": ((TERRAIN + "DuneTerrain$PlanetChunkGenerator", TERRAIN + "SpiceDepositProvenance"), (), ()),
     "giedi": ((TERRAIN + "PlanetMobs", TERRAIN + "NativePlants"), (), ()),
     "kaitain": ((TERRAIN + "PlanetMobs",), (TERRAIN + "KaitainLivestock",), ()),
+    "arrakis-core": (("com/example/dunerealms/DuneCore",), (), ()),
 }
 
 def slice_donor(archive, role):

@@ -127,6 +127,13 @@ final class QuestObservations implements Listener,AutoCloseable {
   if(e.isCancelled()||harvest.drops().isEmpty())return;
   Bukkit.getScheduler().runTask(plugin,()->{if(e.getBlock().getType()==Material.SUSPICIOUS_SAND)return;for(var proof:harvest.drops()){if(!captured.offer(proof))warning();var flight=proof.deepCopy();flight.addProperty("kind","flight_spice");flight.addProperty("dimension","NORMAL");flight.addProperty("eventId",UUID.nameUUIDFromBytes(("flight:"+proof.get("eventId").getAsString()).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString());if(!captured.offer(flight))warning();}});
  }
+ void confirmedSpiceHarvest(BlockBreakEvent original,Runnable reward){
+  if(Bukkit.isPrimaryThread()&&server.equals("arrakis")&&eligible(original.getPlayer())
+      &&!original.isCancelled()&&original.getBlock().getType().isAir()){
+   harvests.push(new Harvest(original,new ArrayList<>()));
+   try{reward.run();}finally{finishHarvest(original);}
+  }else reward.run();
+ }
  private void sample(Player p){
   UUID id=p.getUniqueId();long now=System.nanoTime();
   if(!eligible(p)){since.remove(id);movement.remove(id);return;}

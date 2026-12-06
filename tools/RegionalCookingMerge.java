@@ -16,7 +16,8 @@ class RegionalCookingMerge implements Opcodes {
         var donor=parse(new ClassReader(Files.readAllBytes(Path.of(args[1]))));
         if(!old.name.equals(donor.name))throw new IllegalArgumentException("Class mismatch");
         switch(old.name){
-            case JARVIS+"JarvisTranslator" -> copy(old,donor,"hydrationRestoration");
+            case JARVIS+"JarvisTranslator" -> copy(old,donor,"hydrationRestoration","withConfirmedSpiceHarvest");
+            case JARVIS+"QuestObservations" -> copy(old,donor,"confirmedSpiceHarvest");
             case JARVIS+"SurvivalFoodRecipes" -> addRegionalStartup(old);
             case "com/dunerealms/gui/OrganisationMenus" -> copy(old,donor,
                 "cookbook","regionalCookbook","regionalRecipe","applyRegionalIcon");
@@ -29,11 +30,36 @@ class RegionalCookingMerge implements Opcodes {
             case TERRAIN+"DuneTerrain$PlanetChunkGenerator" -> copy(old,donor,
                 "placeOasisTree","generateNoise","placeSpiceDeposits","placeRandomSpicePatch");
             case TERRAIN+"SpiceDepositProvenance" -> copy(old,donor,"capture","populate","hostSand");
+            case "com/example/dunerealms/DuneCore" -> {
+                addPendingSpice(old,donor);
+                copy(old,donor,"onSpice","arrakisSpice","resyncDeniedSpice","finishSpiceHarvest",
+                    "harvestWithEvidence","dropConfirmedSpice");
+            }
             default -> throw new IllegalArgumentException("Unexpected target "+old.name);
         }
         var writer=new ClassWriter(reader,0);
         old.accept(writer);
         Files.write(Path.of(args[2]),writer.toByteArray());
+    }
+    private static void addPendingSpice(ClassNode owner,ClassNode donor){
+        String field="pendingSpiceHarvests",desc="Ljava/util/Map;";
+        var source=donor.fields.stream().filter(f->f.name.equals(field)&&f.desc.equals(desc)
+            &&(f.access&ACC_STATIC)!=0).findFirst().orElseThrow();
+        if(owner.fields.stream().anyMatch(f->f.name.equals(field)))throw new IllegalArgumentException("Spice state already installed");
+        owner.fields.add(source);
+        var init=owner.methods.stream().filter(m->m.name.equals("<clinit>")).findFirst().orElseGet(()->{
+            var method=new MethodNode(ACC_STATIC,"<clinit>","()V",null,null);
+            method.instructions.add(new InsnNode(RETURN));
+            owner.methods.add(method);
+            return method;
+        });
+        var hook=new InsnList();
+        hook.add(new TypeInsnNode(NEW,"java/util/HashMap"));
+        hook.add(new InsnNode(DUP));
+        hook.add(new MethodInsnNode(INVOKESPECIAL,"java/util/HashMap","<init>","()V",false));
+        hook.add(new FieldInsnNode(PUTSTATIC,owner.name,field,desc));
+        init.instructions.insert(hook);
+        init.maxStack=Math.max(init.maxStack,2);
     }
     private static void addRegionalStartup(ClassNode owner){
         var method=unique(owner,"loaded");
@@ -86,7 +112,9 @@ class RegionalCookingMerge implements Opcodes {
         for (String name : names) {
             var method = unique(donor, name);
             var prior = old.methods.stream().filter(m -> m.name.equals(name) && m.desc.equals(method.desc)).findFirst();
-            if (prior.isEmpty() && !Set.of("hydrationRestoration", "regionalCookbook", "regionalRecipe", "applyRegionalIcon", "hostSand").contains(name)) {
+            if (prior.isEmpty() && !Set.of("hydrationRestoration", "withConfirmedSpiceHarvest", "confirmedSpiceHarvest",
+                "regionalCookbook", "regionalRecipe", "applyRegionalIcon", "hostSand", "arrakisSpice",
+                "resyncDeniedSpice", "finishSpiceHarvest", "harvestWithEvidence", "dropConfirmedSpice").contains(name)) {
                 throw new IllegalArgumentException("Missing retained method " + name);
             }
             prior.ifPresent(old.methods::remove);
