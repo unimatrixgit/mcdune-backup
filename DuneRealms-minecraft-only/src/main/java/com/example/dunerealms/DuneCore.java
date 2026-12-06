@@ -170,6 +170,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         Bukkit.getScheduler().runTaskTimer(this, this::spawnSandworms, 200L, 200L);
                 Bukkit.getScheduler().runTaskTimer(this, this::spawnSpiceRaiders, 200L, 200L);
         getLogger().info("DuneCore enabled. Gameplay, faction travel, Arrakis threats, and spice raiders ready.");
+        HydrationProfiles.start(this);
     }
     @Override public void onDisable() {
         OrdosCold.close(this);
@@ -182,6 +183,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
             catch (Exception ex) { getLogger().severe("Shared shutdown save failed for " + p.getName() + ": " + ex.getMessage()); }
             sharedDatabase.close();
         } else if (data != null && dataFile != null) savePlayers();
+        HydrationProfiles.close();
     }
     private void savePlayers() {
         if (sharedDatabase != null) {

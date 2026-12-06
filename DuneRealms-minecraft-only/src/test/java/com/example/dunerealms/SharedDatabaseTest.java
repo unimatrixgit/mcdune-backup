@@ -31,10 +31,23 @@ class SharedDatabaseTest {
     @BeforeEach void prepare() throws Exception {
         Connection schema = mock(Connection.class);
         when(schema.createStatement()).thenReturn(mock(Statement.class));
+        PreparedStatement hydrationSchema=mock(PreparedStatement.class);
+        ResultSet hydrationColumns=mock(ResultSet.class);
+        ResultSetMetaData hydrationMeta=mock(ResultSetMetaData.class);
+        when(schema.prepareStatement(anyString())).thenReturn(hydrationSchema);
+        when(hydrationSchema.executeQuery()).thenReturn(hydrationColumns);
+        when(hydrationColumns.getMetaData()).thenReturn(hydrationMeta);
+        when(hydrationMeta.getColumnCount()).thenReturn(1);
+        when(hydrationMeta.getColumnName(1)).thenReturn("hydration");
+        when(schema.createStatement().executeQuery(anyString())).thenReturn(hydrationColumns);
         owner = mock(Connection.class);
+        DatabaseMetaData ownerMeta=mock(DatabaseMetaData.class);
+        when(ownerMeta.getDatabaseProductName()).thenReturn("PostgreSQL");
+        when(owner.getMetaData()).thenReturn(ownerMeta);
         lock = mock(PreparedStatement.class);
         row = mock(PreparedStatement.class);
         update = mock(PreparedStatement.class);
+        when(update.getConnection()).thenReturn(owner);
         lockResult = mock(ResultSet.class);
         profile = mock(ResultSet.class);
         when(owner.prepareStatement(anyString())).thenAnswer(call -> {
@@ -49,10 +62,11 @@ class SharedDatabaseTest {
         when(row.executeQuery()).thenReturn(profile);
         when(profile.next()).thenReturn(true);
         when(profile.getString("faction")).thenReturn("fremen");
+        when(profile.getDouble("hydration")).thenReturn(100.0);
         when(update.executeUpdate()).thenReturn(1);
         driver = mock(Driver.class);
         when(driver.acceptsURL("jdbc:dune-test:profiles")).thenReturn(true);
-        when(driver.connect(eq("jdbc:dune-test:profiles"), any())).thenReturn(schema, owner);
+        when(driver.connect(eq("jdbc:dune-test:profiles"), any())).thenReturn(schema, schema, owner);
         DriverManager.registerDriver(driver);
         JavaPlugin plugin = mock(JavaPlugin.class);
         YamlConfiguration config = new YamlConfiguration();
@@ -76,7 +90,25 @@ class SharedDatabaseTest {
 
     @AfterEach void cleanup() throws Exception {
         db.close();
+        HydrationProfiles.close();
         DriverManager.deregisterDriver(driver);
+    }
+
+    @Test void hydrationIsLoadedAndSavedInsideTheOriginalOwnedAtomicCheckpoint() throws Exception {
+        when(profile.getDouble("hydration")).thenReturn(37.25);
+        db.loadPlayer(player,factions);
+        db.savePlayer(player,factions);
+        verify(update).setDouble(9,37.25);
+        verify(update).setObject(10,id);
+        verify(owner).prepareStatement(contains("hydration=? WHERE uuid=?"));
+        verify(driver,times(3)).connect(eq("jdbc:dune-test:profiles"),any());
+    }
+
+    @Test void invalidHydrationRefusesProfileBeforeOpeningOrApplyingInventory() throws Exception {
+        when(profile.getDouble("hydration")).thenReturn(Double.NaN);
+        assertThrows(SQLException.class,()->db.loadPlayer(player,factions));
+        verify(owner,never()).prepareStatement("UPDATE dune_players SET session_open=TRUE WHERE uuid=?");
+        verify(inventory,never()).setContents(any());
     }
 
     @Test void builderCheckpointRejectsCreativeWritesAndRestoresCommittedInventory() throws Exception {
@@ -160,13 +192,13 @@ class SharedDatabaseTest {
         verify(update).setBoolean(7, false);
         verify(owner).close();
         assertFalse(db.isLoaded(id));
-        verify(driver, times(2)).connect(anyString(), any()); // Schema + one owned connection only.
+        verify(driver, times(3)).connect(anyString(), any()); // Schema + hydration schema + one owned connection only.
     }
 
     @Test void duplicateLoadOnSameBackendCannotOverwriteSession() throws Exception {
         db.loadPlayer(player, factions);
         assertThrows(SQLException.class, () -> db.loadPlayer(player, factions));
-        verify(driver, times(2)).connect(anyString(), any());
+        verify(driver, times(3)).connect(anyString(), any());
         verify(owner, never()).close();
     }
 

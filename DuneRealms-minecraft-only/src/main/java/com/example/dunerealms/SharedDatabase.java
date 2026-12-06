@@ -49,6 +49,7 @@ public final class SharedDatabase implements AutoCloseable {
             s.executeUpdate("CREATE TABLE IF NOT EXISTS dune_bounties (target UUID PRIMARY KEY, world TEXT NOT NULL, reward INTEGER NOT NULL, claimed BOOLEAN NOT NULL DEFAULT FALSE, hunter UUID)");
             c.commit();
         }
+        HydrationProfiles.initialize(this);
     }
 
     public Connection connect() throws SQLException {
@@ -90,12 +91,13 @@ public final class SharedDatabase implements AutoCloseable {
             Integer level, total, slot;
             Float progress;
             try (PreparedStatement q = c.prepareStatement(
-                    "SELECT faction,inventory,experience_level,experience_progress,total_experience,held_slot,session_open FROM dune_players WHERE uuid=?")) {
+                    "SELECT faction,inventory,experience_level,experience_progress,total_experience,held_slot,session_open,hydration FROM dune_players WHERE uuid=?")) {
                 q.setObject(1, id);
                 try (ResultSet r = q.executeQuery()) {
                     if (!r.next()) throw new SQLException("Missing network profile");
                     if (r.getBoolean("session_open"))
                         throw new SQLException("Unclean previous session; administrator recovery required");
+                    HydrationProfiles.load(p,r);
                     faction = r.getString("faction");
                     String blob = r.getString("inventory");
                     if (blob != null && !blob.isBlank()) inventory = decode(blob);
@@ -225,6 +227,7 @@ public final class SharedDatabase implements AutoCloseable {
             writePlayer(p, factions, true);
         } finally {
             forgetBuilderProfile(p);
+            HydrationProfiles.forget(p);
             Connection c = sessions.remove(p.getUniqueId());
             if (c != null) c.close();
         }
@@ -236,7 +239,7 @@ public final class SharedDatabase implements AutoCloseable {
         // Never reconnect here: a replacement connection would not own the session lock.
         String inventory = encode(p.getInventory().getContents());
         try (PreparedStatement q = c.prepareStatement(
-                "UPDATE dune_players SET faction=?,inventory=?,experience_level=?,experience_progress=?,total_experience=?,held_slot=?,session_open=?,inventory_view=?::jsonb,inventory_updated_at=CURRENT_TIMESTAMP WHERE uuid=?")) {
+                "UPDATE dune_players SET faction=?,inventory=?,experience_level=?,experience_progress=?,total_experience=?,held_slot=?,session_open=?,inventory_view=?::jsonb,inventory_updated_at=CURRENT_TIMESTAMP,hydration=? WHERE uuid=?")) {
             q.setString(1, factions.getOrDefault(p.getUniqueId(), ""));
             q.setString(2, inventory);
             q.setInt(3, p.getLevel());
@@ -246,6 +249,7 @@ public final class SharedDatabase implements AutoCloseable {
             q.setBoolean(7, !release);
             q.setString(8, InventoryWebSnapshot.capture(p));
             q.setObject(9, p.getUniqueId());
+            HydrationProfiles.bind(q,p);
             if (q.executeUpdate() != 1) throw new SQLException("Network profile disappeared during save");
         } catch (SQLException ex) {
             try {
