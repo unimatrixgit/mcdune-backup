@@ -73,8 +73,7 @@ jobs:
           }))
           PY
           cp tools/{RegionalCookingMerge.java,plugin_regional_cooking.py,plugin_golden_path.py,plugin_wild_update.py,HydrationMerge.java,plugin_hydration.py,cooking_beta_artwork.py} cooking-beta/
-          printf '%s
-' "$GITHUB_SHA" > cooking-beta/SOURCE_COMMIT
+          echo "$GITHUB_SHA" > cooking-beta/SOURCE_COMMIT
           (cd cooking-beta && sha256sum -- *.zip *.py *.java *.class SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
