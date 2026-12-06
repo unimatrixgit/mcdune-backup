@@ -33,6 +33,7 @@ jobs:
           gradle --no-daemon -p DuneTerrain test jar
           gradle --no-daemon -p DuneRealms-minecraft-only test jar
           PYTHONPATH=tools python3 -m unittest discover -s tools -p test_cooking_beta_artwork.py
+          PYTHONPATH=tools python3 -m unittest discover -s tools -p test_cooking_bedrock.py
           mkdir cooking-beta
           PYTHONPATH=tools python3 - <<'PY'
           import json
@@ -73,9 +74,10 @@ jobs:
               "data/minecraft/worldgen/biome/" + name + ".json": (biomes / (name + ".json")).read_bytes() for name in names
           }))
           PY
-          cp tools/{RegionalCookingMerge.java,plugin_regional_cooking.py,plugin_golden_path.py,plugin_wild_update.py,HydrationMerge.java,plugin_hydration.py,cooking_beta_artwork.py} cooking-beta/
+          PYTHONPATH=tools python3 tools/build_cooking_bedrock.py . cooking-beta
+          cp tools/{RegionalCookingMerge.java,plugin_regional_cooking.py,plugin_golden_path.py,plugin_wild_update.py,HydrationMerge.java,plugin_hydration.py,cooking_beta_artwork.py,build_cooking_bedrock.py} cooking-beta/
           echo "$GITHUB_SHA" > cooking-beta/SOURCE_COMMIT
-          (cd cooking-beta && sha256sum -- *.zip *.py *.java *.class SOURCE_COMMIT > SHA256SUMS)
+          (cd cooking-beta && sha256sum -- *.zip *.py *.java *.class *.mcpack *.json SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
           name: DuneRealms-Cooking-Beta
