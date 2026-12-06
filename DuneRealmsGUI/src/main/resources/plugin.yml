@@ -5,6 +5,10 @@ api-version: '1.21.8'
 depend: [JarvisTranslator]
 softdepend: [Citizens, MCGUI, DecentHolograms, DuneLobby, DuneCore, DuneEss, DuneNPC, Vault, floodgate, ViaVersion]
 commands:
+  sortmk:
+    description: Sort your inventory by Mark (MK) then quality
+    usage: /sortmk [asc]
+    aliases: [sortmark]
   rosterkey:
     description: Accept a team war roster invitation
     usage: /rosterkey <code>

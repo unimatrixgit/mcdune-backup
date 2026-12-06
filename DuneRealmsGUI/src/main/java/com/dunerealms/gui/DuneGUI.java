@@ -80,7 +80,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   if("server".equals(centralSettings.getString("delivery")))new CentralItemModels(this);
 
   sidebar=new PersonalSidebar(this);nameplates=new PublicNameplates(this);
-  for(String command:List.of("start","spice","sellall","exchange","house","mentat","drgui","drscoreboard","guildtravel","clan","company","polgui"))Objects.requireNonNull(getCommand(command)).setExecutor(this);
+  for(String command:List.of("sortmk","start","spice","sellall","exchange","house","mentat","drgui","drscoreboard","guildtravel","clan","company","polgui"))Objects.requireNonNull(getCommand(command)).setExecutor(this);
   try{guild=new ExistingGuildService(p->spice.open(p),(p,world)->openGuild(p,world),p->exchange.open(p),p->quests.open(p),p->organisations.console(p),p->{if(!sidebar.enabled(p))sidebar.toggle(p);refreshSidebar(p);p.sendMessage("Your central bank balance appears in your personal scoreboard.");});getLogger().info("Spacing Guild lobby entry connected to current House keys and twenty-minute boarding windows.");}catch(RuntimeException unavailable){getLogger().warning("Spacing Guild travel consumer unavailable; no journeys can be booked.");}
   getServer().getPluginManager().registerEvents(this,this);
   departure=Bukkit.createBossBar("Spacing Guild · next Imperial departure",BarColor.YELLOW,BarStyle.SOLID);
@@ -93,6 +93,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
  }
  @Override public void onDisable(){if(modernMenus!=null)modernMenus.close();if(nameplates!=null)nameplates.close();if(exchange!=null)exchange.close();if(itemPreviews!=null)itemPreviews.close();if(quests!=null)quests.close();requests.clear();records.clear();bookings.clear();boarding.clear();if(guild!=null)guild.close();GuiSession.clear();if(sidebar!=null)sidebar.clear();for(var controller:detached.values())try{controller.restore();}catch(ReflectiveOperationException ignored){}detached.clear();if(departure!=null)departure.removeAll();for(Player p:Bukkit.getOnlinePlayers())if(p.getOpenInventory().getTopInventory().getHolder() instanceof Screen)p.closeInventory();}
  private boolean lobby(Player p){return p.getWorld().getName().equals("guild_lobby");}
+ private final Map<UUID,Long> sortCooldown=new HashMap<>();
  @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
   if(sender instanceof Player player&&ExchangeEntryPoint.matches(command.getName(),args)){exchange.open(player);return true;}
   if(sender instanceof Player supplied&&SuppliedMenus.command(supplied,command.getName(),args))return true;
@@ -105,6 +106,14 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length==0){organisations.console(player);return true;}
   if(sender instanceof Player player&&command.getName().equals("drgui")&&args.length==1&&args[0].equalsIgnoreCase("item")){giveCodex(player,true);return true;}
   if(sender instanceof Player member&&List.of("clan","company","polgui").contains(command.getName())){organisations.open(member,command.getName().equals("clan")?"clans":command.getName().equals("company")?"companies":"offices");return true;}
+  if(sender instanceof Player sorter&&command.getName().equals("sortmk")){
+   long now=System.currentTimeMillis();Long last=sortCooldown.get(sorter.getUniqueId());
+   if(last!=null&&now-last<2000){sorter.sendMessage("Wait a moment before sorting again.");return true;}
+   sortCooldown.put(sorter.getUniqueId(),now);
+   int moved=InventorySort.sort(sorter,!(args.length==1&&args[0].equalsIgnoreCase("asc")));
+   sorter.sendMessage(moved<0?"Sort cancelled: your items were not changed.":moved==0?"Your inventory is already sorted by MK and quality.":"Sorted by MK and quality: "+moved+" stacks moved.");
+   return true;
+  }
   if(!(sender instanceof Player p))return true;
   if(command.getName().equals("rosterkey")){if(args.length!=1)p.sendMessage("Use /rosterkey <team invite code>");else warMenus.accept(p,args[0]);return true;}
   if(command.getName().equals("warmuster")){warMenus.open(p);return true;}
