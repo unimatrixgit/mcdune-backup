@@ -14,6 +14,9 @@ import org.bukkit.event.server.BroadcastMessageEvent;
 
 /** Shared central API and server-owned native action translation. Never grants player permissions. */
 public final class JarvisTranslator extends JavaPlugin implements Listener {
+    public int hydrationRestoration(org.bukkit.inventory.ItemStack item){
+        return RegionalCooking.hydrationRestoration(item);
+    }
     private SharedGameApi api;
     private NativeActions actions;
     private NativeKeys nativeKeys;

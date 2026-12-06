@@ -19,6 +19,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionType;
 
 final class RegionalCooking {
+    private static volatile Map<String,Drink> hydratingDrinks=Map.of();
     private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","harvest","forage","milk");
     private static final Map<String,Material> LEGACY=Map.of(
         "spice",Material.ORANGE_DYE,"spice_paste",Material.SLIME_BALL,"spice_dough",Material.WHEAT,
@@ -31,6 +32,7 @@ final class RegionalCooking {
     record Product(String id, String world, Material material, String model, String station,
                    int mark, int amount, String lore, RegionalFoodItem.Serving serving, List<Input> inputs) {}
     record Input(String id, int amount) {}
+    private record Drink(ItemStack prototype,int restoration) {}
 
     static void start(Plugin plugin,ItemMetadataOverlay metadata,SurvivalFoodRecipes engine) throws ReflectiveOperationException {
         var cooking=new RegionalCooking(plugin,metadata,engine);
@@ -38,7 +40,23 @@ final class RegionalCooking {
             plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName());
         new RegionalFoodStations(plugin,server,cooking.recipes());
         new RegionalFoodAcquisition(plugin,cooking);
+        var drinks=new LinkedHashMap<String,Drink>();
+        for(Product product:cooking.products.values()){
+            var serving=product.serving();
+            if(serving!=null&&serving.drink()&&serving.hydration()>0&&serving.intoxicationChance()==0)
+                drinks.put(product.id(),new Drink(cooking.item(product.id()),serving.hydration()));
+        }
+        hydratingDrinks=Map.copyOf(drinks);
         plugin.getLogger().info("Regional Cooking & Baking recipes and products ready");
+    }
+
+    static int hydrationRestoration(ItemStack item){
+        if(item==null||item.getAmount()<1||!item.hasItemMeta())return 0;
+        String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID,
+            org.bukkit.persistence.PersistentDataType.STRING);
+        if(id==null)return 0;
+        Drink drink=hydratingDrinks.get(id);
+        return drink!=null&&drink.prototype().isSimilar(item)?drink.restoration():0;
     }
 
     private RegionalCooking(Plugin plugin,ItemMetadataOverlay metadata,SurvivalFoodRecipes engine) throws ReflectiveOperationException {
