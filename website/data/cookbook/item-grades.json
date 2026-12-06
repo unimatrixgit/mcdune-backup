@@ -816,7 +816,7 @@
     "repository": "unimatrix/plugins",
     "commit": "211668d40baa3ad54bdd83da8b36e210b31aa11c",
     "files": {
-      "JarvisConnector/src/main/resources/regional-cooking.json": "afe32291549de64242b45e515e9f11cf8bc7dec8ca4714a3d26e4232089da7b6"
+      "network/content-assets/cookbook/regional-cooking.json": "b6cc7375051edeeeafa6ca8d4cbcd324543f0015f2ffc635b1db561a70e9023d"
     }
   }
 }
