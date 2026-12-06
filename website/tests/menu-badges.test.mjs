@@ -34,7 +34,7 @@ test('release version is 4.1-only, shared publicly, audited and preserved by bad
  }finally{db.close();}
 });
 
-test('Beta defaults to 1.0.3.0 and does not inherit an unstaged Alpha override',async()=>{const db=fixture();try{await db.prepare('INSERT INTO website_settings(setting_key,setting_value,updated_at) VALUES(?,?,?)').bind('main_menu_badges',JSON.stringify({releaseVersion:'1.0.1.3'}),1).run();const data=await readMenuBadges(db);assert.equal(data.stage,'beta');assert.equal(data.releaseVersion,'1.0.3.0');}finally{db.close();}});
+test('Beta defaults to the current release and does not inherit an unstaged Alpha override',async()=>{const db=fixture();try{await db.prepare('INSERT INTO website_settings(setting_key,setting_value,updated_at) VALUES(?,?,?)').bind('main_menu_badges',JSON.stringify({releaseVersion:'1.0.1.3'}),1).run();const data=await readMenuBadges(db);assert.equal(data.stage,'beta');assert.equal(data.releaseVersion,RELEASE.version);}finally{db.close();}});
 
 test('both header scripts use a validated stage and four-part release version',async()=>{
  const api='/api/menu-badges',badge={};
@@ -50,7 +50,7 @@ test('both header scripts use a validated stage and four-part release version',a
  assert.deepEqual(paths,[api,'/release.json']);
  assert.equal(badge.textContent,'Alpha 1.0.1.2');
  await updateReleaseBadge(badge,api,RELEASE,async()=>Response.json({stage:'alpha',releaseVersion:'1.0.1',version:'1.0.1'}));
- assert.equal(badge.textContent,'Beta 1.0.3.0');
+ assert.equal(badge.textContent,'Beta '+RELEASE.version);
 });
 
 test('homepage Trade fallback and shared menu point Equipment and kits to the same route',()=>{
