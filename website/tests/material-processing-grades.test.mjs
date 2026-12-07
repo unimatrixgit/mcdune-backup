@@ -11,6 +11,7 @@ test('ordinary ores and refined/compressed stock keep availability-based quality
 
 test('rare ore specimens and scarce wood retain useful differences without escalating common building blocks',()=>{
  assert(grades.DEEPSLATE_COAL_ORE.equipmentMark>grades.COAL.equipmentMark);
+ for(const name of ['IRON','COPPER','GOLD','DIAMOND'])assert.deepEqual(grades['DEEPSLATE_'+name+'_ORE'],grades[name+'_ORE']);
  for(const suffix of ['LOG','PLANKS','STAIRS','SLAB','FENCE','DOOR'])assert(grades['MANGROVE_'+suffix].equipmentMark>grades['OAK_'+suffix].equipmentMark);
  for(const name of ['STONE','COBBLESTONE','DEEPSLATE','GRANITE','DIORITE','ANDESITE','STONE_BRICKS'])assert.equal(grades[name].quality,'common',name);
  assert.equal(grades.OAK_LOG.quality,'common');assert.equal(grades.MANGROVE_LOG.quality,'uncommon');assert.equal(grades.PALE_OAK_LOG.quality,'rare');

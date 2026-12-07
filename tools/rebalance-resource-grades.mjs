@@ -13,7 +13,7 @@ for(const [base,mark] of Object.entries({COAL:2,RAW_COPPER:2,RAW_IRON:2,RAW_GOLD
 const stones={STONE:1,COBBLESTONE:1,DEEPSLATE:1,COBBLED_DEEPSLATE:1,GRANITE:1,DIORITE:1,ANDESITE:1,TUFF:1,CALCITE:2,DRIPSTONE_BLOCK:1,BASALT:1,BLACKSTONE:2,NETHERRACK:1,END_STONE:4,SANDSTONE:2,RED_SANDSTONE:2,OBSIDIAN:3,CRYING_OBSIDIAN:5};
 for(const [base,mark] of Object.entries(stones)){
  grade(base,mark);
- for(const name of Object.keys(grades))if(name===base||name.startsWith(base+'_')||name===('POLISHED_'+base)||name.startsWith('POLISHED_'+base+'_')||name===('SMOOTH_'+base)||name.startsWith('SMOOTH_'+base+'_')||name===('CHISELED_'+base)||name.startsWith('CHISELED_'+base+'_'))grade(name,Math.min(14,mark+(name===base?0:1)));
+ for(const name of Object.keys(grades))if(!name.endsWith('_ORE')&&(name===base||name.startsWith(base+'_')||name===('POLISHED_'+base)||name.startsWith('POLISHED_'+base+'_')||name===('SMOOTH_'+base)||name.startsWith('SMOOTH_'+base+'_')||name===('CHISELED_'+base)||name.startsWith('CHISELED_'+base+'_')))grade(name,Math.min(14,mark+(name===base?0:1)));
 }
 const woods={OAK:1,BIRCH:1,SPRUCE:1,JUNGLE:2,ACACIA:2,DARK_OAK:2,CHERRY:3,MANGROVE:4,PALE_OAK:6,CRIMSON:3,WARPED:3,BAMBOO:1};
 for(const name of ['STONE_BRICKS','CRACKED_STONE_BRICKS','MOSSY_STONE_BRICKS','CHISELED_STONE_BRICKS','STONE_BRICK_STAIRS','STONE_BRICK_SLAB','STONE_BRICK_WALL','DEEPSLATE_BRICKS','DEEPSLATE_TILES','POLISHED_GRANITE','POLISHED_DIORITE','POLISHED_ANDESITE','POLISHED_BASALT'])grade(name,2);

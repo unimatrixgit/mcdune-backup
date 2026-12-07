@@ -37,8 +37,8 @@ export const MATERIAL_ITEM_GRADES=Object.freeze({
     "itemClass": "resource"
   },
   "DEEPSLATE_COAL_ORE": {
-    "quality": "common",
-    "equipmentMark": 2,
+    "quality": "uncommon",
+    "equipmentMark": 5,
     "itemClass": "resource"
   },
   "COPPER_ORE": {
@@ -48,7 +48,7 @@ export const MATERIAL_ITEM_GRADES=Object.freeze({
   },
   "DEEPSLATE_COPPER_ORE": {
     "quality": "common",
-    "equipmentMark": 2,
+    "equipmentMark": 1,
     "itemClass": "resource"
   },
   "IRON_ORE": {
@@ -77,8 +77,8 @@ export const MATERIAL_ITEM_GRADES=Object.freeze({
     "itemClass": "resource"
   },
   "DEEPSLATE_LAPIS_ORE": {
-    "quality": "common",
-    "equipmentMark": 2,
+    "quality": "uncommon",
+    "equipmentMark": 4,
     "itemClass": "resource"
   },
   "GOLD_ORE": {
@@ -87,8 +87,8 @@ export const MATERIAL_ITEM_GRADES=Object.freeze({
     "itemClass": "resource"
   },
   "DEEPSLATE_GOLD_ORE": {
-    "quality": "common",
-    "equipmentMark": 2,
+    "quality": "uncommon",
+    "equipmentMark": 4,
     "itemClass": "resource"
   },
   "DIAMOND_ORE": {
@@ -97,8 +97,8 @@ export const MATERIAL_ITEM_GRADES=Object.freeze({
     "itemClass": "resource"
   },
   "DEEPSLATE_DIAMOND_ORE": {
-    "quality": "common",
-    "equipmentMark": 2,
+    "quality": "rare",
+    "equipmentMark": 7,
     "itemClass": "resource"
   },
   "EMERALD_ORE": {
@@ -107,8 +107,8 @@ export const MATERIAL_ITEM_GRADES=Object.freeze({
     "itemClass": "resource"
   },
   "DEEPSLATE_EMERALD_ORE": {
-    "quality": "common",
-    "equipmentMark": 2,
+    "quality": "rare",
+    "equipmentMark": 8,
     "itemClass": "resource"
   },
   "NETHER_QUARTZ_ORE": {
