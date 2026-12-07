@@ -104,3 +104,14 @@ website:
 # Worm damage boxes follow the visible body. 1.0 = original size, 2.0 = double. Applies to worms spawned after a restart.
 worm:
   hitbox-scale: 1.35
+
+# Spice harvesters (Fremen, House: Arrakis only; Sardaukar: Salusa Secundus only, never Arrakis) and refineries.
+harvester:
+  arrakis-world: arrakis
+  salusa-world: salusa_secundus   # Spice Light is worth 25% of Melange, so Sardaukar work runs 4x faster there
+  area-radius: 12
+  max-wear: 600                   # deposits mined before a harvester wears out
+  auto-repeat: true               # go back out after unloading
+machines:
+  worm-attraction: 1.0            # multiplier on the chance machine noise reaches a worm (Fremen are quiet, House loud)
+  worm-range: 96

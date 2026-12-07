@@ -89,6 +89,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     String factionOf(UUID id) { return selected.getOrDefault(id, ""); }
     private WormEcology wormEcology;
     private Thumper thumper;
+    private Machines machines;
     private DiscordWebFeed discordWebFeed;
     void websiteNews(String message) { if (discordWebFeed != null) discordWebFeed.news(message); }
     Map<String, Object> websiteExchangeSnapshot() {
@@ -169,6 +170,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         sandwormMobs = new SandwormMobs(this, wormKey);
         wormEcology = new WormEcology(this, sandwormMobs);
         thumper = new Thumper(this, sandwormMobs);
+        machines = new Machines(this, sandwormMobs);
         World loadedArrakis = Bukkit.getWorld("arrakis");
         if (loadedArrakis != null) for (Entity entity : loadedArrakis.getEntities())
             if (isWorm(entity)) announceArrakisEvent("sandworm", entity.getLocation(), "worm:" + entity.getUniqueId());
@@ -179,6 +181,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     }
     @Override public void onDisable() {
         OrdosCold.close(this);
+        if (machines != null) machines.close();
         if (thumper != null) thumper.close();
         if (wormEcology != null) wormEcology.close();
         if (sandwormMobs != null) sandwormMobs.close();
@@ -550,6 +553,14 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
             } else sender.sendMessage("Run this command in-game.");
             return true;
         }
+        if (args.length > 0 && List.of("harvester", "refinery", "harvesterwand").contains(args[0].toLowerCase(Locale.ROOT))) {
+            if (!sender.hasPermission("dune.admin") || !(sender instanceof Player player)) { sender.sendMessage("Admins only, in-game."); return true; }
+            if (args[0].equalsIgnoreCase("harvesterwand")) { player.getInventory().addItem(machines.wandItem()); return true; }
+            MachineRules.Type type = args.length > 1 ? MachineRules.Type.parse(args[1]) : null;
+            if (type == null) { sender.sendMessage("Usage: /dune " + args[0] + " <fremen|house|sardaukar>"); return true; }
+            player.getInventory().addItem(args[0].equalsIgnoreCase("harvester") ? machines.harvesterItem(type) : machines.refineryItem(type));
+            return true;
+        }
         if (args.length > 0 && args[0].equalsIgnoreCase("summon")) {
             summonSandworm(sender, args);
             return true;
@@ -674,7 +685,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         if (args.length == 1) {
             List<String> commands = new ArrayList<>(List.of("help", "choose", "elytra", "kit", "politics", "trust", "water",
                 "menu", "gui", "menuitem", "exchange", "serverjobs", "job", "smuggle", "bounty"));
-            if (sender.hasPermission("dune.admin")) commands.addAll(List.of("guireload", "guildnpc", "givespice", "summon", "admin", "adminitem"));
+            if (sender.hasPermission("dune.admin")) commands.addAll(List.of("guireload", "guildnpc", "givespice", "summon", "admin", "adminitem", "harvester", "refinery", "harvesterwand"));
             return matching(commands, args[0]);
         }
 
@@ -949,6 +960,11 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         // cannot split its stack metadata. Mining provenance stays in CoreProtect.
         return spiceDrop(miner,amount);
     }
+    /** Raw Melange as sold on the exchange; same item a deposit drops. */
+    ItemStack melange(int amount) { return spiceDrop(null, amount); }
+    ItemStack coreItem(Material material, String name, String id, int amount) { return custom(material, name, id).asQuantity(amount); }
+    ItemStack refinedMelange(int amount) { return custom(Material.ORANGE_DYE, "Refined Melange", "refined_spice").asQuantity(amount); }
+    boolean isMelange(ItemStack item) { return is(item, "spice"); }
     boolean isWorm(Entity entity) {
         return entity.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE);
     }
