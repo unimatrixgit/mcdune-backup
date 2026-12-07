@@ -2,7 +2,7 @@ name: Native Regional Crop Growth
 on:
   workflow_dispatch:
   push:
-    branches: ['feat/tall-grape-vines-20261207']
+    branches: ['feat/regional-crop-trellises-20261207']
 jobs:
   crops:
     runs-on: dune-ci

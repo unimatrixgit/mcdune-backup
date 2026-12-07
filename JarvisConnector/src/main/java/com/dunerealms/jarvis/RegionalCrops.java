@@ -1,5 +1,6 @@
 package com.dunerealms.jarvis;
 
+import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +19,9 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.MultipleFacing;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.Cancellable;
@@ -59,8 +63,14 @@ final class RegionalCrops implements Listener {
     private record Pos(UUID world, int x, int y, int z) {
         static Pos at(Block b) { return new Pos(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ()); }
     }
-    private record Skin(ItemDisplay display, int age, String crop, float height) {}
+    private record Skin(ItemDisplay display, BlockDisplay support, int age, String crop, float height) {
+        void remove() {
+            display.remove();
+            if (support != null) support.remove();
+        }
+    }
 
+    private final BlockData hiddenCrop = Material.STRUCTURE_VOID.createBlockData();
     private final Plugin plugin;
     private final RegionalCooking cooking;
     private final Map<Pos,Skin> skins = new HashMap<>();
@@ -236,17 +246,17 @@ final class RegionalCrops implements Listener {
         refreshTallCropBelow(event.getBlock(), event);
     }
 
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.MONITOR)
     public void breakBlock(BlockBreakEvent event) {
         var at=event.getBlock();
         refreshTallCropBelow(at, event);
-        if(marked(at)!=null)Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled())render(at);});
+        if (marked(at) != null) Bukkit.getScheduler().runTask(plugin, () -> render(at));
     }
 
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void physics(BlockPhysicsEvent event) {
         var at=event.getBlock();
-        if(marked(at)!=null)Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled())render(at);});
+        if (marked(at) != null) Bukkit.getScheduler().runTask(plugin, () -> render(at));
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void grow(BlockGrowEvent event) {
@@ -292,6 +302,22 @@ final class RegionalCrops implements Listener {
         }
     }
 
+    @EventHandler
+    public void viewChunk(PlayerChunkLoadEvent event) {
+        Chunk chunk = event.getChunk();
+        if (!world(chunk.getWorld())) return;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            var player = event.getPlayer();
+            if (!player.isOnline() || player.getWorld() != chunk.getWorld() || !chunk.isLoaded()
+                || !chunk.getWorld().getPlayersSeeingChunk(chunk).contains(player)) return;
+            forEachCrop(chunk, at -> {
+                String id = marked(at);
+                if (id != null && cropBlock(id, at.getType()))
+                    player.sendBlockChange(at.getLocation(), hiddenCrop);
+            });
+        });
+    }
+
     @EventHandler public void load(ChunkLoadEvent event) {
         if (world(event.getWorld())) queued.addLast(event.getChunk());
     }
@@ -304,7 +330,7 @@ final class RegionalCrops implements Listener {
             var entry=iterator.next();
             var pos=entry.getKey();
             if (pos.world().equals(event.getWorld().getUID()) && pos.x()>>4==chunk.getX() && pos.z()>>4==chunk.getZ()) {
-                entry.getValue().display().remove();
+                entry.getValue().remove();
                 iterator.remove();
             }
         }
@@ -314,16 +340,20 @@ final class RegionalCrops implements Listener {
         for(int i=0;i<2&&!queued.isEmpty();i++) {
             var chunk=queued.removeFirst();
             if (!chunk.isLoaded()) continue;
-            for (NamespacedKey key : chunk.getPersistentDataContainer().getKeys()) {
-                if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)) continue;
-                String[] fields=key.getKey().substring(PREFIX.length()).split("_");
-                if(fields.length!=3)continue;
-                try {
-                    int x=Integer.parseInt(fields[0]),y=Integer.parseInt(fields[1]),z=Integer.parseInt(fields[2]);
-                    if(x>=0&&x<16&&z>=0&&z<16&&y>=chunk.getWorld().getMinHeight()&&y<chunk.getWorld().getMaxHeight())
-                        render(chunk.getBlock(x,y,z));
-                } catch(NumberFormatException ignored) { }
-            }
+            forEachCrop(chunk, this::render);
+        }
+    }
+
+    private void forEachCrop(Chunk chunk, java.util.function.Consumer<Block> action) {
+        for (NamespacedKey key : chunk.getPersistentDataContainer().getKeys()) {
+            if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)) continue;
+            String[] fields=key.getKey().substring(PREFIX.length()).split("_");
+            if(fields.length!=3)continue;
+            try {
+                int x=Integer.parseInt(fields[0]),y=Integer.parseInt(fields[1]),z=Integer.parseInt(fields[2]);
+                if(x>=0&&x<16&&z>=0&&z<16&&y>=chunk.getWorld().getMinHeight()&&y<chunk.getWorld().getMaxHeight())
+                    action.accept(chunk.getBlock(x,y,z));
+            } catch(NumberFormatException ignored) { }
         }
     }
 
@@ -333,17 +363,18 @@ final class RegionalCrops implements Listener {
         String id=marked(at);
         var old=skins.get(position);
         if(id==null||!cropBlock(id,at.getType())||!(at.getBlockData() instanceof Ageable age)){
-            if(old!=null){old.display().remove();skins.remove(position);}
+            if(old!=null){old.remove();skins.remove(position);showCarrier(at, at.getBlockData());}
             if(id!=null)at.getChunk().getPersistentDataContainer().remove(key(at));
             return;
         }
         int stage = age.getAge() * 3 / age.getMaximumAge();
+        showCarrier(at, hiddenCrop);
         float height = tallCrop(id) && hasUpperClearance(at) ? 2 : 1;
         if(old!=null&&old.age()==stage&&old.crop().equals(id)&&old.height()==height&&old.display().isValid())return;
-        if(old!=null)old.display().remove();
+        if(old!=null)old.remove();
         var stack=new ItemStack(Material.WHEAT_SEEDS);
         stack.editMeta(meta->meta.setItemModel(new NamespacedKey("dunerealms","crops/"+id+"_"+stage)));
-        double y = height == 2 ? at.getY() + 1.0 : at.getY();
+        double y = at.getY() + height * .5;
         var location=new Location(at.getWorld(),at.getX()+.5,y,at.getZ()+.5);
         var display=at.getWorld().spawn(location,ItemDisplay.class,entity->{
             entity.setItemStack(stack);
@@ -352,6 +383,32 @@ final class RegionalCrops implements Listener {
             entity.setPersistent(false);
             entity.setViewRange(.6f);
         });
-        skins.put(position,new Skin(display,stage,id,height));
+        BlockDisplay support = height == 2 ? spawnSupport(at, id) : null;
+        skins.put(position,new Skin(display,support,stage,id,height));
+    }
+
+    private void showCarrier(Block at, BlockData visual) {
+        for (var player : at.getWorld().getPlayersSeeingChunk(at.getChunk()))
+            player.sendBlockChange(at.getLocation(), visual);
+    }
+
+    private BlockDisplay spawnSupport(Block root, String id) {
+        BlockData wood;
+        if ("tomato".equals(id)) {
+            wood = Material.SCAFFOLDING.createBlockData();
+        } else {
+            var trellis = (MultipleFacing) Material.SPRUCE_FENCE.createBlockData();
+            trellis.setFace(BlockFace.EAST, true);
+            trellis.setFace(BlockFace.WEST, true);
+            wood = trellis;
+        }
+        Location origin = root.getLocation().add(0, 0, "tomato".equals(id) ? 0 : .35);
+        return root.getWorld().spawn(origin, BlockDisplay.class, display -> {
+            display.setBlock(wood);
+            display.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
+                new Vector3f(1, 2, "tomato".equals(id) ? 1 : .3f), new Quaternionf()));
+            display.setPersistent(false);
+            display.setViewRange(.6f);
+        });
     }
 }
