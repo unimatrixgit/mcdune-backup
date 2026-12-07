@@ -17,6 +17,23 @@ class HydrationReserveTest {
   assertArrayEquals(new double[]{100,20},HydrationProfiles.refill(100,20,35,false));
   assertArrayEquals(new double[]{35,0},HydrationProfiles.refill(0,0,35,true));
  }
+ @Test void freshRawFoodsRestoreWaterWithoutSharingTheirCarrierWithCustomItems(){
+  var food=mock(org.bukkit.inventory.ItemStack.class);
+  when(food.getType()).thenReturn(org.bukkit.Material.MELON_SLICE);
+  assertEquals(12,HydrationProfiles.rawFoodRestoration(food));
+  when(food.getType()).thenReturn(org.bukkit.Material.CARROT);
+  assertEquals(3,HydrationProfiles.rawFoodRestoration(food));
+  when(food.getType()).thenReturn(org.bukkit.Material.POISONOUS_POTATO);
+  assertEquals(0,HydrationProfiles.rawFoodRestoration(food));
+  when(food.getType()).thenReturn(org.bukkit.Material.SWEET_BERRIES);
+  var meta=mock(org.bukkit.inventory.meta.ItemMeta.class);
+  var tags=mock(org.bukkit.persistence.PersistentDataContainer.class);
+  when(food.hasItemMeta()).thenReturn(true);
+  when(food.getItemMeta()).thenReturn(meta);
+  when(meta.getPersistentDataContainer()).thenReturn(tags);
+  when(tags.has(new org.bukkit.NamespacedKey("dunerealms","regional_food"))).thenReturn(true);
+  assertEquals(0,HydrationProfiles.rawFoodRestoration(food));
+ }
  @Test void reserveDrainsBeforeVisibleThirstAndRetainsPlanetRates(){
   assertArrayEquals(new double[]{100,29},HydrationProfiles.drain(100,30,1));
   assertArrayEquals(new double[]{99.85,0},HydrationProfiles.drain(100,.1,.25),1e-8);

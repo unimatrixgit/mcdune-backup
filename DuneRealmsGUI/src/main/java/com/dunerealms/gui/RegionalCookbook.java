@@ -24,6 +24,7 @@ final class RegionalCookbook {
                  String grade,String lore,List<Ingredient> inputs,String effect){}
     private final Map<String,Entry> entries;
     private final Map<String,List<String>> productionWorlds;
+    private final Map<String,Integer> rawHydration;
 
     private static final Map<JavaPlugin,RegionalCookbook> CATALOGUES=new java.util.WeakHashMap<>();
     static RegionalCookbook get(JavaPlugin plugin){return CATALOGUES.computeIfAbsent(plugin,RegionalCookbook::load);}
@@ -87,19 +88,23 @@ final class RegionalCookbook {
                 if(mainRoute)entries.set(entries.indexOf(product),entry);else entries.add(entry);
                 productionWorlds.put(entry.id(),List.copyOf(worlds));
             }
-            return new RegionalCookbook(entries,productionWorlds);
+            var rawHydration=new java.util.HashMap<String,Integer>();
+            var raw=document.getAsJsonObject("thirst").getAsJsonObject("rawFoodRestore");
+            if(raw!=null)raw.entrySet().forEach(food->rawHydration.put(food.getKey(),food.getValue().getAsInt()));
+            return new RegionalCookbook(entries,productionWorlds,rawHydration);
         }catch(Exception failure){
             plugin.getLogger().warning("Regional Cookbook unavailable: "+failure.getClass().getSimpleName());
             return new RegionalCookbook(List.of());
         }
     }
 
-    private RegionalCookbook(List<Entry> rows){this(rows,Map.of());}
-    private RegionalCookbook(List<Entry> rows,Map<String,List<String>> worlds){
+    private RegionalCookbook(List<Entry> rows){this(rows,Map.of(),Map.of());}
+    private RegionalCookbook(List<Entry> rows,Map<String,List<String>> worlds,Map<String,Integer> raw){
         entries=rows.stream().collect(Collectors.toMap(Entry::id,row->row,(a,b)->{
             throw new IllegalArgumentException("Duplicate recipe "+a.id());
         },java.util.LinkedHashMap::new));
         productionWorlds=Map.copyOf(worlds);
+        rawHydration=Map.copyOf(raw);
     }
 
     boolean available(){return !entries.isEmpty();}
@@ -109,6 +114,7 @@ final class RegionalCookbook {
         return entry.id().equals("cheese")||entry.id().equals("fermenter_cheese")
             ||entry.station().equals("ager")||entry.id().equals("cheese_ager")||entry.id().endsWith("_curd");
     }
+    int rawHydration(String id){return rawHydration.getOrDefault(id,0);}
     Entry entry(String id){return entries.get(id);}
     static String operation(String station){
         return switch(station){

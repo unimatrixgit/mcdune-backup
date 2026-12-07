@@ -106,9 +106,30 @@ public final class HydrationProfiles implements Listener {
   return !meta.getPersistentDataContainer().has(new NamespacedKey("executableitems","ei-id"),PersistentDataType.STRING)
     &&!meta.getPersistentDataContainer().has(new NamespacedKey("dunerealms","item"),PersistentDataType.STRING);
  }
+ static int rawFoodRestoration(ItemStack item){
+  if(item==null)return 0;
+  if(item.hasItemMeta()){
+   var tags=item.getItemMeta().getPersistentDataContainer();
+   if(tags.has(new NamespacedKey("executableitems","ei-id"))
+      ||tags.has(new NamespacedKey("dunerealms","item"))||tags.has(new NamespacedKey("dunerealms","regional_food"))
+      ||tags.has(new NamespacedKey("dunerealms","preview_only")))return 0;
+  }
+  return switch(item.getType()){
+   case POTATO,SWEET_BERRIES,GLOW_BERRIES->2;
+   case CARROT,BEETROOT,APPLE->3;
+   case MELON_SLICE->12;
+   default->0;
+  };
+ }
+ private static boolean customDrink(ItemStack item){
+  var consumable=item.getData(io.papermc.paper.datacomponent.DataComponentTypes.CONSUMABLE);
+  return consumable!=null&&consumable.animation()==io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation.DRINK;
+ }
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void consume(PlayerItemConsumeEvent event){
   Player player=event.getPlayer();if(!eligible(player))return;
-  ItemStack item=event.getItem();boolean custom=!plainWater(item);int amount=custom?restoration(item):35;
+  ItemStack item=event.getItem();boolean water=plainWater(item);int raw=rawFoodRestoration(item);
+  int amount=water?35:raw>0?raw:restoration(item);
+  boolean custom=!water&&raw==0&&customDrink(item);
   if(amount<=0)return;
   Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled()&&eligible(player)){UUID id=player.getUniqueId();double[] balance=refill(values.get(id),reserves.get(id),amount,custom);values.put(id,balance[0]);reserves.put(id,balance[1]);}});
  }

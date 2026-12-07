@@ -20,7 +20,16 @@
     },
     "plainWaterRestore": 35,
     "offlineDecay": false,
-    "damageAtZero": false
+    "damageAtZero": false,
+    "rawFoodRestore": {
+      "potato": 2,
+      "carrot": 3,
+      "beetroot": 3,
+      "apple": 3,
+      "melon_slice": 12,
+      "sweet_berries": 2,
+      "glow_berries": 2
+    }
   },
   "items": [
     {
@@ -5447,10 +5456,10 @@
       "material": "beetroot",
       "mark": 3,
       "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 2,
+      "hydration": 4,
       "model": "dunerealms:cooking/tomato",
       "icon": "tomato.png",
       "lore": [
@@ -5471,10 +5480,10 @@
       "material": "kelp",
       "mark": 3,
       "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
+      "kind": "produce",
+      "nutrition": 2,
+      "saturation": 2,
+      "hydration": 3,
       "model": "dunerealms:cooking/lettuce",
       "icon": "lettuce.png",
       "lore": [
@@ -5497,10 +5506,10 @@
       "material": "dried_kelp",
       "mark": 3,
       "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 2,
+      "hydration": 3,
       "model": "dunerealms:cooking/cabbage",
       "icon": "cabbage.png",
       "lore": [
@@ -6312,10 +6321,10 @@
       "amount": 1,
       "mark": 3,
       "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 2,
+      "hydration": 3,
       "icon": "white_grapes.png",
       "lore": [
         "Trellis fruit for the regional wine cellars."
@@ -6337,10 +6346,10 @@
       "amount": 1,
       "mark": 3,
       "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 2,
+      "hydration": 3,
       "icon": "red_grapes.png",
       "lore": [
         "Trellis fruit for the regional wine cellars."

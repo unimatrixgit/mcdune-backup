@@ -114,7 +114,8 @@ final class OrganisationMenus implements Listener {
    };
    int slot=10+index/3*9+index++%3;
    String name=local!=null?local.name():id.equals("potion")?"Plain water bottle":id.replace('_',' ');
-   put(panel,slot,name,"Quantity: "+input.amount(),material,null);
+   int hydration=input.id().startsWith("minecraft:")?RegionalCookbook.get(plugin).rawHydration(id):0;
+   put(panel,slot,name,"Quantity: "+input.amount()+(hydration>0?" · Raw hydration +"+hydration:""),material,null);
    if(local!=null)applyRegionalIcon(panel,slot,local.model());
   }
   put(panel,25,recipe.name(),recipe.grade()+"\n"+recipe.lore()+(recipe.effect().isBlank()?"":"\n"+recipe.effect()),
