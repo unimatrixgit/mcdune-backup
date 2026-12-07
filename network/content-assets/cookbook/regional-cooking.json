@@ -6028,6 +6028,266 @@
       "lore": [
         "Prepared curds ready for the Cold-Aged Mycelium aging tray."
       ]
+    },
+    {
+      "id": "beet_pulp",
+      "name": "Beet Pulp",
+      "material": "beetroot",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_pulp",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:beetroot",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "beet_pulp.png",
+      "lore": [
+        "Break the roots down before pressing or refining."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "beetroot_juice",
+      "name": "Beetroot Juice",
+      "material": "honey_bottle",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beetroot_juice",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beet_pulp",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 3,
+      "saturation": 3,
+      "hydration": 32,
+      "icon": "beetroot_juice.png",
+      "lore": [
+        "Estate kitchens bottle the deep red press."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "beet_sugar",
+      "name": "Beet Sugar",
+      "material": "sugar",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_sugar",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beet_pulp",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "beet_sugar.png",
+      "lore": [
+        "Pale beet crystals sweeten the winter stores."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "beet_syrup",
+      "name": "Beet Syrup",
+      "material": "honey_bottle",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_syrup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beetroot_juice",
+          "amount": 1
+        },
+        {
+          "id": "beet_sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 5,
+      "saturation": 5,
+      "hydration": 12,
+      "icon": "beet_syrup.png",
+      "lore": [
+        "A dark preserve for the lean season."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "white_beet_vodka",
+      "name": "White Beet Vodka",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/white_beet_vodka",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beet_sugar",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "white_beet_vodka.png",
+      "lore": [
+        "Cold cellars settle this spirit clear."
+      ],
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45
+      }
+    },
+    {
+      "id": "red_beet_vodka",
+      "name": "Red Beet Vodka",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/red_beet_vodka",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beetroot_juice",
+          "amount": 1
+        },
+        {
+          "id": "beet_sugar",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "red_beet_vodka.png",
+      "lore": [
+        "The red press holds its color in the cold."
+      ],
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45
+      }
+    },
+    {
+      "id": "romulan_ale",
+      "name": "Romulan Ale",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/romulan_ale",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_beet_vodka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:lapis_lazuli",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "romulan_ale.png",
+      "lore": [
+        "Ordos bottles its most striking blue."
+      ],
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45
+      }
+    },
+    {
+      "id": "saurian_brandy",
+      "name": "Saurian Brandy",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/saurian_brandy",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_beet_vodka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:green_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "saurian_brandy.png",
+      "lore": [
+        "Corrino turns a northern spirit green."
+      ],
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45
+      }
     }
   ],
   "additionalRecipes": [
