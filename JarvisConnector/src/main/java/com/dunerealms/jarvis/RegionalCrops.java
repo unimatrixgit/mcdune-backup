@@ -337,14 +337,6 @@ final class RegionalCrops implements Listener {
             if(id!=null)at.getChunk().getPersistentDataContainer().remove(key(at));
             return;
         }
-        // Convert only a crop recorded by the regional planter, keeping its growth stage.
-        if (at.getType() == Material.BEETROOTS) {
-            var replacement = (Ageable) growthBlock(id).createBlockData();
-            int previousStage = age.getAge();
-            replacement.setAge((previousStage * replacement.getMaximumAge() + 2) / 3);
-            at.setBlockData(replacement, false);
-            age = replacement;
-        }
         int stage = age.getAge() * 3 / age.getMaximumAge();
         float height = tallCrop(id) && hasUpperClearance(at) ? 2 : 1;
         if(old!=null&&old.age()==stage&&old.crop().equals(id)&&old.height()==height&&old.display().isValid())return;
