@@ -46,10 +46,13 @@ final class RegionalCrops implements Listener {
     private static final Map<String, Set<String>> WORLDS = Map.of(
         "tomato", Set.of("caladan","kaitain"),
         "lettuce", Set.of("caladan","kaitain","sigma_draconis_iv","giedi_prime"),
-        "cabbage", Set.of("sigma_draconis_iv"));
+        "cabbage", Set.of("sigma_draconis_iv"),
+        "white_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
+        "red_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"));
     static Set<String> origins(String id) { return WORLDS.getOrDefault(id, Set.of()); }
     private static final Map<String, Material> CARRIERS = Map.of(
-        "tomato", Material.BEETROOT, "lettuce", Material.KELP, "cabbage", Material.DRIED_KELP);
+        "tomato", Material.BEETROOT, "lettuce", Material.KELP, "cabbage", Material.DRIED_KELP,
+        "white_grapes", Material.GLOW_BERRIES, "red_grapes", Material.SWEET_BERRIES);
     private record Pos(UUID world, int x, int y, int z) {
         static Pos at(Block b) { return new Pos(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ()); }
     }

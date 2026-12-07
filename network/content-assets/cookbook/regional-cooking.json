@@ -6292,6 +6292,1198 @@
         "chance": 0.35,
         "nauseaSeconds": 45
       }
+    },
+    {
+      "id": "white_grapes",
+      "name": "White Grapes",
+      "material": "glow_berries",
+      "world": "caladan",
+      "model": "dunerealms:cooking/white_grapes",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "white_grapes.png",
+      "lore": [
+        "Trellis fruit for the regional wine cellars."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "red_grapes",
+      "name": "Red Grapes",
+      "material": "sweet_berries",
+      "world": "caladan",
+      "model": "dunerealms:cooking/red_grapes",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "red_grapes.png",
+      "lore": [
+        "Trellis fruit for the regional wine cellars."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "wine_aging_barrel",
+      "name": "Wine Aging Barrel",
+      "material": "furnace",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_aging_barrel",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:barrel",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:furnace",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_aging_barrel.png",
+      "lore": [
+        "A steady chamber for the cellar's vintages."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_table_wine_must",
+      "name": "Ordos Table Wine Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "ordos_table_wine",
+      "name": "Ordos Table Wine",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "ordos_table_wine.png",
+      "lore": [
+        "Ordos cellars age Ordos Table Wine in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "ordos_riesling_must",
+      "name": "Riesling Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "ordos_riesling",
+      "name": "Riesling",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_riesling",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_riesling_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "ordos_riesling.png",
+      "lore": [
+        "Ordos cellars age Riesling in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "ordos_gewurztraminer_must",
+      "name": "Gewürztraminer Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "ordos_gewurztraminer",
+      "name": "Gewürztraminer",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_gewurztraminer",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_gewurztraminer_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "ordos_gewurztraminer.png",
+      "lore": [
+        "Ordos cellars age Gewürztraminer in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "ordos_spatburgunder_must",
+      "name": "Spätburgunder Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "ordos_spatburgunder",
+      "name": "Spätburgunder",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_spatburgunder",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_spatburgunder_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "ordos_spatburgunder.png",
+      "lore": [
+        "Ordos cellars age Spätburgunder in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "ordos_eiswein_must",
+      "name": "Eiswein Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 4
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "ordos_eiswein",
+      "name": "Eiswein",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_eiswein",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_eiswein_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "ordos_eiswein.png",
+      "lore": [
+        "Ordos cellars age Eiswein in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "ordos_cremant_d_alsace_must",
+      "name": "Crémant d’Alsace Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 5
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "ordos_cremant_d_alsace",
+      "name": "Crémant d’Alsace",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_cremant_d_alsace",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "ordos_cremant_d_alsace.png",
+      "lore": [
+        "Ordos cellars age Crémant d’Alsace in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "caladan_table_wine_must",
+      "name": "Caladan Table Wine Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "caladan_table_wine",
+      "name": "Caladan Table Wine",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "caladan_table_wine.png",
+      "lore": [
+        "Caladan cellars age Caladan Table Wine in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "caladan_chardonnay_must",
+      "name": "Chardonnay Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "caladan_chardonnay",
+      "name": "Chardonnay",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chardonnay",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_chardonnay_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "caladan_chardonnay.png",
+      "lore": [
+        "Caladan cellars age Chardonnay in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "caladan_pinot_noir_must",
+      "name": "Pinot Noir Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "caladan_pinot_noir",
+      "name": "Pinot Noir",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_pinot_noir",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_pinot_noir_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "caladan_pinot_noir.png",
+      "lore": [
+        "Caladan cellars age Pinot Noir in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "caladan_sauvignon_blanc_must",
+      "name": "Sauvignon Blanc Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "caladan_sauvignon_blanc",
+      "name": "Sauvignon Blanc",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_sauvignon_blanc",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_sauvignon_blanc_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "caladan_sauvignon_blanc.png",
+      "lore": [
+        "Caladan cellars age Sauvignon Blanc in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "caladan_chateau_picard_must",
+      "name": "Château Picard Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 4
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "caladan_chateau_picard",
+      "name": "Château Picard",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chateau_picard",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_chateau_picard_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "caladan_chateau_picard.png",
+      "lore": [
+        "Caladan cellars age Château Picard in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "caladan_champagne_must",
+      "name": "Champagne Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 4
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "caladan_champagne",
+      "name": "Champagne",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_champagne",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "caladan_champagne.png",
+      "lore": [
+        "Caladan cellars age Champagne in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "corrino_table_wine_must",
+      "name": "Corrino Table Wine Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "corrino_table_wine",
+      "name": "Corrino Table Wine",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "corrino_table_wine.png",
+      "lore": [
+        "Corrino cellars age Corrino Table Wine in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "corrino_chianti_must",
+      "name": "Chianti Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "corrino_chianti",
+      "name": "Chianti",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_chianti",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_chianti_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "corrino_chianti.png",
+      "lore": [
+        "Corrino cellars age Chianti in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "corrino_barolo_must",
+      "name": "Barolo Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 4
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "corrino_barolo",
+      "name": "Barolo",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_barolo",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_barolo_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "corrino_barolo.png",
+      "lore": [
+        "Corrino cellars age Barolo in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "corrino_valpolicella_must",
+      "name": "Valpolicella Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 5
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "corrino_valpolicella",
+      "name": "Valpolicella",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_valpolicella",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_valpolicella_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "corrino_valpolicella.png",
+      "lore": [
+        "Corrino cellars age Valpolicella in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "corrino_pinot_grigio_must",
+      "name": "Pinot Grigio Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "corrino_pinot_grigio",
+      "name": "Pinot Grigio",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_pinot_grigio",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_pinot_grigio_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "corrino_pinot_grigio.png",
+      "lore": [
+        "Corrino cellars age Pinot Grigio in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
+    },
+    {
+      "id": "corrino_cava_must",
+      "name": "Cava Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "corrino_cava",
+      "name": "Cava",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_cava",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_cava_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "corrino_cava.png",
+      "lore": [
+        "Corrino cellars age Cava in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      }
     }
   ],
   "additionalRecipes": [
@@ -6603,6 +7795,330 @@
       "amount": 1,
       "cookTicks": 400,
       "machine": "fermenter"
+    },
+    {
+      "id": "age_ordos_table_wine",
+      "name": "Age Ordos Table Wine",
+      "output": "ordos_table_wine",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_riesling",
+      "name": "Age Riesling",
+      "output": "ordos_riesling",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_riesling_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1320,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_gewurztraminer",
+      "name": "Age Gewürztraminer",
+      "output": "ordos_gewurztraminer",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_gewurztraminer_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1440,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_spatburgunder",
+      "name": "Age Spätburgunder",
+      "output": "ordos_spatburgunder",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_spatburgunder_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1560,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_eiswein",
+      "name": "Age Eiswein",
+      "output": "ordos_eiswein",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_eiswein_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1680,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_cremant_d_alsace",
+      "name": "Age Crémant d’Alsace",
+      "output": "ordos_cremant_d_alsace",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1800,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_table_wine",
+      "name": "Age Caladan Table Wine",
+      "output": "caladan_table_wine",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_chardonnay",
+      "name": "Age Chardonnay",
+      "output": "caladan_chardonnay",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_chardonnay_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1320,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_pinot_noir",
+      "name": "Age Pinot Noir",
+      "output": "caladan_pinot_noir",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_pinot_noir_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1440,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_sauvignon_blanc",
+      "name": "Age Sauvignon Blanc",
+      "output": "caladan_sauvignon_blanc",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_sauvignon_blanc_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1560,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_chateau_picard",
+      "name": "Age Château Picard",
+      "output": "caladan_chateau_picard",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_chateau_picard_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1680,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_champagne",
+      "name": "Age Champagne",
+      "output": "caladan_champagne",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1800,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_table_wine",
+      "name": "Age Corrino Table Wine",
+      "output": "corrino_table_wine",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_chianti",
+      "name": "Age Chianti",
+      "output": "corrino_chianti",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_chianti_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1320,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_barolo",
+      "name": "Age Barolo",
+      "output": "corrino_barolo",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_barolo_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1440,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_valpolicella",
+      "name": "Age Valpolicella",
+      "output": "corrino_valpolicella",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_valpolicella_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1560,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_pinot_grigio",
+      "name": "Age Pinot Grigio",
+      "output": "corrino_pinot_grigio",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_pinot_grigio_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1680,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_cava",
+      "name": "Age Cava",
+      "output": "corrino_cava",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_cava_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1800,
+      "machine": "wine_aging_barrel"
     }
   ],
   "workshops": {
@@ -6618,6 +8134,11 @@
     ],
     "emptyBuckets": "Returned once by native cooking completion; lava fuel retains its normal bucket remainder.",
     "agerWorlds": [
+      "caladan",
+      "kaitain",
+      "sigma_draconis_iv"
+    ],
+    "wineAgerWorlds": [
       "caladan",
       "kaitain",
       "sigma_draconis_iv"

@@ -87,6 +87,7 @@ final class RegionalCooking {
         var material=Material.valueOf(text(row,"material").toUpperCase(Locale.ROOT));
         boolean validModel=model.equals("dunerealms:cooking/"+id)
             ||id.equals("salted_cabbage")&&kind.equals("resource")&&model.equals("dunerealms:cooking/cabbage")
+            ||id.endsWith("_must")&&kind.equals("resource")&&model.equals("dunerealms:cooking/wine_must")
             ||id.endsWith("_curd")&&kind.equals("resource")&&model.equals("dunerealms:cooking/aging_curds");
         if(!id.matches("[a-z_]+")||!STATIONS.contains(station)||!validModel
             ||mark<3||mark>14||!CraftingGrades.quality(mark).equals(text(row,"quality")))throw new IllegalArgumentException("Invalid product "+id);
