@@ -40,6 +40,8 @@ final class RegionalCooking {
             plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName());
         new RegionalFoodStations(plugin,server,cooking.recipes());
         new RegionalFoodAcquisition(plugin,cooking);
+        HazelnutPods.start(plugin,cooking,server);
+        SeaSaltHarvest.start(plugin,cooking,server);
         var drinks=new LinkedHashMap<String,Drink>();
         for(Product product:cooking.products.values()){
             var serving=product.serving();
@@ -126,6 +128,7 @@ final class RegionalCooking {
                     choice=new RecipeChoice.MaterialChoice(material);
                     id=null;
                 }else if(id.equals("hoglin_cuts"))choice=new RecipeChoice.ExactChoice(item(id,"giedi_prime_nether").asOne());
+                else if(id.equals("sea_salt"))choice=new RecipeChoice.ExactChoice(item(id).asOne(),item(id,"kaitain").asOne());
                 else if(products.containsKey(id))choice=new RecipeChoice.ExactChoice(item(id).asOne());
                 else if(LEGACY.containsKey(id))choice=new RecipeChoice.MaterialChoice(LEGACY.get(id));
                 else throw new IllegalArgumentException("Unknown ingredient "+id);

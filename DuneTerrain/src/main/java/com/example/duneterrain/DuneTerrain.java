@@ -297,6 +297,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
             getLogger().info("Upgraded default Arrakis rock formations to about 100 blocks across in new chunks.");
         }
         getServer().getPluginManager().registerEvents(this, this);
+        SeaSaltDeposits.start(this);
         PlanetMobs.start(this);StarterRepairDrops.start(this);TrailsBridge.start(this);if(getConfig().getString("server.planet","arrakis").equalsIgnoreCase("arrakis"))ArrakisEcology.start(this);
         getServer().getPluginManager().registerEvents(new DenseSpice(this), this);
         getServer().getPluginManager().registerEvents(new HarkonnenFortress(this), this);

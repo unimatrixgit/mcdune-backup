@@ -1677,18 +1677,9 @@
       "id": "sea_salt",
       "name": "Sea Salt",
       "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "minecraft:water_bucket",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:glass_bottle",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
+      "station": "harvest",
+      "inputs": [],
+      "amount": 9,
       "material": "sugar",
       "mark": 3,
       "quality": "uncommon",
