@@ -20,6 +20,7 @@ import org.bukkit.block.Chest;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -58,7 +59,7 @@ final class RegionalCrops implements Listener {
     private record Pos(UUID world, int x, int y, int z) {
         static Pos at(Block b) { return new Pos(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ()); }
     }
-    private record Skin(ItemDisplay display, int age, String crop) {}
+    private record Skin(ItemDisplay display, int age, String crop, float height) {}
 
     private final Plugin plugin;
     private final RegionalCooking cooking;
@@ -89,6 +90,14 @@ final class RegionalCrops implements Listener {
 
     private static NamespacedKey key(Block at) {
         return new NamespacedKey("dunerealms",PREFIX+(at.getX()&15)+"_"+at.getY()+"_"+(at.getZ()&15));
+    }
+
+    private static boolean tallCrop(String id) {
+        return "tomato".equals(id) || "white_grapes".equals(id) || "red_grapes".equals(id);
+    }
+
+    private static boolean hasUpperClearance(Block root) {
+        return root.getY()+1<root.getWorld().getMaxHeight() && root.getRelative(BlockFace.UP).getType().isAir();
     }
 
     private static boolean loaded(Block at) {
@@ -127,6 +136,10 @@ final class RegionalCrops implements Listener {
         if (actor.getGameMode()!=GameMode.SURVIVAL && actor.getGameMode()!=GameMode.CREATIVE) return;
         var at=soil.getRelative(BlockFace.UP);
         if (!loaded(at) || !at.getType().isAir()) return;
+        if (tallCrop(id) && !hasUpperClearance(at)) {
+            event.setCancelled(true);
+            return;
+        }
         var prior=at.getState();
         var cropData=Material.BEETROOTS.createBlockData();
         var tags=at.getChunk().getPersistentDataContainer();
@@ -138,7 +151,7 @@ final class RegionalCrops implements Listener {
         finally { customPlaces.remove(place); }
         var held=actor.getInventory().getItem(event.getHand());
         if (place.isCancelled() || !place.canBuild() || !id.equals(crop(held,soil.getWorld()))
-            || !at.getBlockData().equals(cropData) || soil.getType()!=Material.FARMLAND) {
+            || !at.getBlockData().equals(cropData) || soil.getType()!=Material.FARMLAND || (tallCrop(id) && !hasUpperClearance(at))) {
             tags.remove(key(at));
             if (at.getBlockData().equals(cropData)) prior.update(true,false);
             event.setCancelled(true);
@@ -184,9 +197,25 @@ final class RegionalCrops implements Listener {
             at.getChunk().getPersistentDataContainer().remove(key(at));
     }
 
+    private void refreshTallCropBelow(Block changed, Cancellable event) {
+        if (changed.getY() <= changed.getWorld().getMinHeight()) return;
+        Block root = changed.getRelative(BlockFace.DOWN);
+        if (tallCrop(marked(root))) {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!event.isCancelled()) render(root);
+            });
+        }
+    }
+
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void tallCropClearancePlace(BlockPlaceEvent event) {
+        refreshTallCropBelow(event.getBlock(), event);
+    }
+
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void breakBlock(BlockBreakEvent event) {
         var at=event.getBlock();
+        refreshTallCropBelow(at, event);
         if(marked(at)!=null)Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled())render(at);});
     }
 
@@ -285,19 +314,21 @@ final class RegionalCrops implements Listener {
             if(id!=null)at.getChunk().getPersistentDataContainer().remove(key(at));
             return;
         }
-        if(old!=null&&old.age()==age.getAge()&&old.crop().equals(id)&&old.display().isValid())return;
+        float height = tallCrop(id) && hasUpperClearance(at) ? 2 : 1;
+        if(old!=null&&old.age()==age.getAge()&&old.crop().equals(id)&&old.height()==height&&old.display().isValid())return;
         if(old!=null)old.display().remove();
         int stage=age.getAge();
         var stack=new ItemStack(Material.WHEAT_SEEDS);
         stack.editMeta(meta->meta.setItemModel(new NamespacedKey("dunerealms","crops/"+id+"_"+stage)));
-        var location=new Location(at.getWorld(),at.getX()+.5,at.getY(),at.getZ()+.5);
+        double y = height == 2 ? at.getY() + 1.0 : at.getY();
+        var location=new Location(at.getWorld(),at.getX()+.5,y,at.getZ()+.5);
         var display=at.getWorld().spawn(location,ItemDisplay.class,entity->{
             entity.setItemStack(stack);
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            entity.setTransformation(new Transformation(new Vector3f(),new Quaternionf(),new Vector3f(1,1,1),new Quaternionf()));
+            entity.setTransformation(new Transformation(new Vector3f(),new Quaternionf(),new Vector3f(1,height,1),new Quaternionf()));
             entity.setPersistent(false);
             entity.setViewRange(.6f);
         });
-        skins.put(position,new Skin(display,stage,id));
+        skins.put(position,new Skin(display,stage,id,height));
     }
 }
