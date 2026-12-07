@@ -44,7 +44,7 @@ final class WormTransport implements Listener,AutoCloseable {
  HappyGhast convert(Sniffer body,UUID owner){
   HappyGhast ghast=body.getWorld().spawn(body.getLocation(),HappyGhast.class,e->{e.setAdult();e.setAgeLock(true);e.setSilent(true);e.setRemoveWhenFarAway(false);e.getPersistentDataContainer().set(OWNER,PersistentDataType.STRING,owner.toString());e.getPersistentDataContainer().set(new NamespacedKey("dunerealms","tamed_from"),PersistentDataType.STRING,body.getUniqueId().toString());e.setCustomName(ChatColor.GOLD+"Tamed Shai-Hulud");e.setCustomNameVisible(true);e.getAttribute(Attribute.SCALE).setBaseValue(.5);e.getAttribute(Attribute.MAX_HEALTH).setBaseValue(250);e.setHealth(250);e.getEquipment().setItem(EquipmentSlot.BODY,new ItemStack(Material.BROWN_HARNESS));});
   if(ghast==null)return null;
-  try{restore(ghast);body.setHealth(0);if(body.isDead())return ghast;}
+  try{restore(ghast);body.getPersistentDataContainer().set(new NamespacedKey("dunerealms","tame_conversion"),PersistentDataType.BYTE,(byte)1);body.setHealth(0);if(body.isDead())return ghast;}
   catch(RuntimeException failure){Rig rig=rigs.remove(ghast.getUniqueId());if(rig!=null)rig.close();ghast.remove();throw failure;}
   Rig rig=rigs.remove(ghast.getUniqueId());if(rig!=null)rig.close();ghast.remove();return null;
  }

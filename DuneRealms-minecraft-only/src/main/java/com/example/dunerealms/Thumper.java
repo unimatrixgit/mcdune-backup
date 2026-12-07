@@ -17,7 +17,7 @@ import org.bukkit.persistence.PersistentDataType;
  * called from the deep desert. A worm that reaches it swallows it. It winds down on its own after a while.
  */
 final class Thumper implements Listener, AutoCloseable {
-    private static final class Active { final Location at; int thuds; long endsAt; Active(Location at, long endsAt) { this.at = at; this.endsAt = endsAt; } }
+    private static final class Active { final Location at; final UUID owner; int thuds; long endsAt; Active(Location at, long endsAt, UUID owner) { this.at = at; this.endsAt = endsAt; this.owner = owner; } }
     private final DuneCore plugin;
     private final SandwormMobs worms;
     private final NamespacedKey itemKey, recipeKey;
@@ -68,7 +68,7 @@ final class Thumper implements Listener, AutoCloseable {
             event.setCancelled(true); p.sendMessage(ChatColor.RED + "A thumper only works planted in the open sand of Arrakis."); return;
         }
         long seconds = plugin.getConfig().getLong("sandworms.thumper.seconds", 120);
-        active.put(b, new Active(b.getLocation().add(0.5, 0.5, 0.5), System.currentTimeMillis() + seconds * 1000L));
+        active.put(b, new Active(b.getLocation().add(0.5, 0.5, 0.5), System.currentTimeMillis() + seconds * 1000L, p.getUniqueId()));
         p.sendMessage(ChatColor.GOLD + "The thumper begins to beat. Get clear of the sand.");
     }
 
@@ -92,11 +92,12 @@ final class Thumper implements Listener, AutoCloseable {
             double range = cfg.getDouble("sandworms.thumper.lure-range", 160);
             if (worms.nearestWorm(a.at) <= 8) { worms.surfaceNear(a.at, 12); end(b, a, true); continue; }
             int coming = worms.lure(a.at, range);
-            if (coming == 0 && a.thuds == Math.max(1, cfg.getInt("sandworms.thumper.summon-after-thuds", 5))) callWorm(a.at);
+            if (coming == 0 && a.thuds == Math.max(1, cfg.getInt("sandworms.thumper.summon-after-thuds", 5))) callWorm(a);
         }
     }
 
-    private void callWorm(Location thumper) {
+    private void callWorm(Active a) {
+        Location thumper = a.at;
         World w = thumper.getWorld();
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
         for (int attempt = 0; attempt < 12; attempt++) {
@@ -105,7 +106,11 @@ final class Thumper implements Listener, AutoCloseable {
             if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
             int y = w.getHighestBlockYAt(x, z); Material m = w.getBlockAt(x, y, z).getType();
             if (m != Material.SAND && m != Material.RED_SAND) continue;
-            plugin.spawnSandworm(new Location(w, x + 0.5, y + 1, z + 0.5), null, 0L);
+            var worm = plugin.spawnSandworm(new Location(w, x + 0.5, y + 1, z + 0.5), null, 0L);
+            // Half of the time the Maker answers the thumper's call tamed, ready to be ridden by whoever planted it.
+            if (worm != null && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < plugin.getConfig().getDouble("sandworms.thumper.tame-chance", 0.5)
+                && worms.tame(worm, a.owner) && Bukkit.getPlayer(a.owner) != null)
+                Bukkit.getPlayer(a.owner).sendMessage(ChatColor.GOLD + "A Maker answers the thumper, and it is yours to ride.");
             return;
         }
     }

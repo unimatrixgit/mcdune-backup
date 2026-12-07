@@ -87,6 +87,9 @@ final class WormLifeCycle {
         Map.entry("projectile_land", 2), Map.entry("entity_damage", 5), Map.entry("note_block_play", 40),
         Map.entry("explode", 20), Map.entry("elytra_glide", 1), Map.entry("swim", 1));
 
+    /** Fremen walk out of rhythm: only this share of their vibrations reaches a worm. Everyone else is always heard. */
+    static boolean heard(boolean fremen, double fremenChance, double roll) { return !fremen || roll < fremenChance; }
+
     static int weight(String eventKey) { return VIBRATION.getOrDefault(eventKey, 0); }
 
     /** Rhythm score that builds with vibration and bleeds away over time, like the Warden's anger. */

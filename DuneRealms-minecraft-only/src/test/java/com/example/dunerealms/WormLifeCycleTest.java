@@ -70,6 +70,12 @@ class WormLifeCycleTest {
         assertEquals("..........", WormLifeCycle.healthBar(5, 0, 10));
     }
 
+    @Test void fremenAreAlmostNeverHeardAndEveryoneElseAlwaysIs() {
+        assertTrue(WormLifeCycle.heard(false, 0.0005, 0.99));
+        assertTrue(WormLifeCycle.heard(true, 0.0005, 0.0004));
+        assertFalse(WormLifeCycle.heard(true, 0.0005, 0.0006));
+    }
+
     @Test void impossibleTimingsAreRejected() {
         assertThrows(IllegalArgumentException.class, () -> new WormLifeCycle.Timing(1, 1, 10, 5));
         assertThrows(IllegalArgumentException.class, () -> new WormLifeCycle.Timing(0, 1, 1, 100));

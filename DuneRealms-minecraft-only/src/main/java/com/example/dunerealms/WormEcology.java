@@ -331,6 +331,8 @@ final class WormEcology implements Listener, AutoCloseable {
         if (!player.getWorld().getName().equals("arrakis") || player.getGameMode() == GameMode.SPECTATOR) return;
         // Only open sand carries the rhythm; rock and sneaking (which makes no vibration) keep a player safe.
         if (!sand(player.getLocation().clone().subtract(0, 0.5, 0).getBlock())) return;
+        if (!WormLifeCycle.heard("Fremen".equals(plugin.factionOf(player.getUniqueId())), cfg.getDouble("sandworms.vibration.fremen-chance", 0.0005),
+            java.util.concurrent.ThreadLocalRandom.current().nextDouble())) return;
         var meter = meters.computeIfAbsent(player.getUniqueId(), id -> new WormLifeCycle.VibrationMeter());
         double threshold = Math.max(10, cfg.getDouble("sandworms.vibration.threshold", 120));
         double score = meter.add(System.currentTimeMillis(), weight, cfg.getDouble("sandworms.vibration.decay-per-second", 2));

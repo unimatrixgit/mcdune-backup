@@ -212,6 +212,9 @@ final class SandwormMobs implements Listener, AutoCloseable {
         }
     }
 
+    /** Turns a wild worm into a tamed, rideable one owned by {@code owner} (same as the contaminated spice block). */
+    boolean tame(Sniffer body, UUID owner) { return transport.convert(body, owner) != null; }
+
     /** Sends worms within {@code range} blocks toward a thumper; returns how many are coming. */
     int lure(Location source, double range) {
         int coming = 0;

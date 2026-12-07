@@ -33,6 +33,7 @@ sandworms:
   thumper:
     seconds: 120              # how long a planted thumper beats before it winds down
     lure-range: 160           # worms within this many blocks head for it
+    tame-chance: 0.5          # chance that a worm called by a thumper arrives tamed and rideable for whoever planted it
     summon-after-thuds: 5     # if no worm is in range, one is called after this many thuds (2 s each)
   vibration:
     enabled: true
@@ -40,6 +41,7 @@ sandworms:
     decay-per-second: 2
     cooldown-seconds: 600
     range: 64
+    fremen-chance: 0.0005     # Fremen are light on their feet: 0.05% of their vibrations are heard by a worm
 
 # Hostile Fremen raiders appear around Arrakis players and are more common near
 # spice fields worth over this many Solaris at the base selling price.

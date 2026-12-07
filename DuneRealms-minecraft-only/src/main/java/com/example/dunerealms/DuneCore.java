@@ -86,6 +86,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     private ArrakisWater arrakisWater;
     private ArrakisAnnouncements announcements;
     private SandwormMobs sandwormMobs;
+    String factionOf(UUID id) { return selected.getOrDefault(id, ""); }
     private WormEcology wormEcology;
     private Thumper thumper;
     private DiscordWebFeed discordWebFeed;
@@ -1103,6 +1104,8 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     @EventHandler public void onWormDeath(EntityDeathEvent e) {
         if (isWorm(e.getEntity())) {
             e.getDrops().clear(); e.setDroppedExp(0);
+            // Taming converts the wild body into a rideable one; that is not a death, so no bloom.
+            if (e.getEntity().getPersistentDataContainer().has(new NamespacedKey("dunerealms", "tame_conversion"), PersistentDataType.BYTE)) return;
             generateWormSpiceField(e.getEntity().getLocation(), true, WormLifeCycle.spiceFactor(sandwormMobs.sizeOf(e.getEntity())));
         }
     }
