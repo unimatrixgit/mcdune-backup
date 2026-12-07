@@ -458,7 +458,7 @@ final class WormEcology implements Listener, AutoCloseable {
         if (score >= threshold / 2) worms.attract(player, cfg.getDouble("sandworms.vibration.range", 64));
         long now = System.currentTimeMillis();
         if (score < threshold || summoning.contains(player.getUniqueId()) || cooldown.getOrDefault(player.getUniqueId(), 0L) > now) return;
-        boolean nearby = player.getWorld().getNearbyEntities(player.getLocation(), 80, 48, 80).stream().anyMatch(plugin::isWorm);
+        boolean nearby = player.getWorld().getNearbyEntities(player.getLocation(), 80, 48, 80).stream().anyMatch(worms::isWorm);
         if (nearby) return;
         meter.reset();
         cooldown.put(player.getUniqueId(), now + Math.max(30, cfg.getLong("sandworms.vibration.cooldown-seconds", 600)) * 1000L);

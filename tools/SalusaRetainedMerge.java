@@ -3,6 +3,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.objectweb.asm.ConstantDynamic;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -23,20 +27,38 @@ class SalusaRetainedMerge {
         "SandwormModel", "WormHitboxes", "WormEcology", "WormLifeCycle", "WormTransport", "WormMakerModels",
         "MakerSkin", "MakerEcologyActions", "WormHabitat", "WormBloomPlacement", "Thumper");
 
+    private static final String CORE_CLASS = CORE + "DuneCore";
+    private static final Map<String, String> ARRAKIS_CALLS = Map.of(
+        "announceWormBloom", "(Lorg/bukkit/Location;)V",
+        "createMinedSpice", "(" + PLAYER + "ILorg/bukkit/Location;)" + STACK,
+        "generateWormSpiceField", "(Lorg/bukkit/Location;Z)V",
+        "harvestWithEvidence", "(Lorg/bukkit/event/block/BlockBreakEvent;Ljava/lang/Runnable;)V",
+        "spawnSandworm", "(Lorg/bukkit/Location;" + PLAYER + "J)Lorg/bukkit/entity/Sniffer;"
+    );
+    private static final Set<String> RETAINED_CALLS = Set.of(
+        "factionOf(" + PLAYER + ")" + STRING,
+        "getConfig()Lorg/bukkit/configuration/file/FileConfiguration;",
+        "getLifecycleManager()Lio/papermc/paper/plugin/lifecycle/event/LifecycleEventManager;",
+        "getLogger()Ljava/util/logging/Logger;"
+    );
+
     public static void main(String[] args) throws Exception {
         if (args.length != 4) throw new IllegalArgumentException("Expected mode, baseline, donor and output");
         String mode = args[0];
         var reader = new ClassReader(Files.readAllBytes(Path.of(args[1])));
-        var writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+        var writer = mode.equals("relocate") ? new ClassWriter(ClassWriter.COMPUTE_MAXS)
+            : new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
         if (mode.equals("relocate")) {
-            reader.accept(new ClassRemapper(writer, new Remapper(Opcodes.ASM9) {
+            ClassNode node = parse(reader);
+            specializeSalusa(node);
+            node.accept(new ClassRemapper(writer, new Remapper(Opcodes.ASM9) {
                 @Override public String map(String name) {
                     if (!name.startsWith(CORE)) return name;
                     String path = name.substring(CORE.length());
                     String family = path.split("\\$", 2)[0];
                     return FAMILIES.contains(family) ? CORE + "SalusaV2" + path : name;
                 }
-            }), 0);
+            }));
         } else {
             ClassNode target = parse(reader);
             switch (mode) {
@@ -50,6 +72,52 @@ class SalusaRetainedMerge {
             target.accept(writer);
         }
         Files.write(Path.of(args[3]), writer.toByteArray());
+    }
+
+    private static void specializeSalusa(ClassNode node) {
+        for (MethodNode method : node.methods) for (var instruction : method.instructions) {
+            if (instruction instanceof MethodInsnNode call && call.owner.equals(CORE_CLASS)) {
+                if (call.desc.equals(ARRAKIS_CALLS.get(call.name))) {
+                    require(call.getOpcode() == Opcodes.INVOKEVIRTUAL, "Unexpected Arrakis call opcode: " + call.name);
+                    call.owner = CORE + "SalusaWorms";
+                    call.name = "arrakisOnly$" + call.name;
+                    call.desc = trapDescriptor(call.desc);
+                    call.setOpcode(Opcodes.INVOKESTATIC);
+                } else require(RETAINED_CALLS.contains(call.name + call.desc), "Unexpected Kaitain Core call " + call.name + call.desc);
+            } else if (instruction instanceof FieldInsnNode field && field.owner.equals(CORE_CLASS)) {
+                throw new IllegalArgumentException("Unexpected retained Core field " + field.name);
+            } else if (instruction instanceof InvokeDynamicInsnNode dynamic) {
+                verifyConstant(dynamic.bsm);
+                for (Object argument : dynamic.bsmArgs) verifyConstant(argument);
+            } else if (instruction instanceof LdcInsnNode constant) verifyConstant(constant.cst);
+        }
+        if (!node.name.equals(CORE + "SalusaWorms")) return;
+        ARRAKIS_CALLS.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
+            String name = entry.getKey();
+            var trap = new MethodNode(Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, "arrakisOnly$" + name,
+                trapDescriptor(entry.getValue()), null, null);
+            trap.instructions.add(new TypeInsnNode(Opcodes.NEW, "java/lang/IllegalStateException"));
+            trap.instructions.add(new InsnNode(Opcodes.DUP));
+            trap.instructions.add(new LdcInsnNode("Arrakis-only method reached from Salusa: " + name));
+            trap.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/IllegalStateException", "<init>", "(" + STRING + ")V", false));
+            trap.instructions.add(new InsnNode(Opcodes.ATHROW));
+            node.methods.add(trap);
+        });
+    }
+
+    private static String trapDescriptor(String descriptor) {
+        return "(L" + CORE_CLASS + ";" + descriptor.substring(1);
+    }
+
+    private static void verifyConstant(Object value) {
+        if (value instanceof Handle handle && handle.getOwner().equals(CORE_CLASS)) {
+            require(handle.getTag() >= Opcodes.H_INVOKEVIRTUAL
+                && RETAINED_CALLS.contains(handle.getName() + handle.getDesc()), "Unexpected Kaitain Core handle " + handle.getName());
+        } else if (value instanceof ConstantDynamic dynamic) {
+            verifyConstant(dynamic.getBootstrapMethod());
+            for (int i = 0; i < dynamic.getBootstrapMethodArgumentCount(); i++)
+                verifyConstant(dynamic.getBootstrapMethodArgument(i));
+        }
     }
 
     private static void core(ClassNode target) {
