@@ -153,7 +153,8 @@ class SalusaRetainedMerge {
         if (newGenerator) {
             code.add(new TypeInsnNode(Opcodes.NEW, type));
             code.add(new InsnNode(Opcodes.DUP));
-            code.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, type, "<init>", "()V", false));
+            code.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            code.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, type, "<init>", "(L" + owner.name + ";)V", false));
         } else code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, type, "provider", "()" + result, false));
         code.add(new InsnNode(Opcodes.ARETURN));
         code.add(original);

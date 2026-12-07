@@ -259,7 +259,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
     }
 
     @Override public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
-        if (SalusaTerrain.requested(worldName, id)) return new SalusaTerrain();
+        if (SalusaTerrain.requested(worldName, id)) return new SalusaTerrain(this);
         String planet = id == null || id.isBlank()
             ? getConfig().getString("server.planet", "arrakis")
             : id;

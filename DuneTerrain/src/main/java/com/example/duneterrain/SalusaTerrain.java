@@ -2,6 +2,7 @@ package com.example.duneterrain;
 
 import java.util.List;
 import java.util.Random;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
@@ -19,13 +20,23 @@ final class SalusaTerrain extends ChunkGenerator implements Listener {
     static final String WORLD = "salusa_secundus";
     private static final Provider BIOMES = new Provider();
     private static final int LOW_WATER = 58;
+    private static final String KAITAIN_ORES = "planets.kaitain.";
+    private static final String LIMITS_PACK = "file/dunerealms-salusa-ore-limits.zip";
+    private final DuneTerrain plugin;
+    private final boolean nativeDecorations;
+
+    SalusaTerrain(DuneTerrain plugin) {
+        this.plugin = plugin;
+        var pack = Bukkit.getDatapackManager().getPack(LIMITS_PACK);
+        nativeDecorations = pack != null && pack.isEnabled();
+    }
 
     static boolean requested(String worldName, String id) {
         return WORLD.equals(worldName) && (id == null || id.isBlank() || WORLD.equals(id));
     }
 
     static void start(Plugin plugin) {
-        plugin.getServer().getPluginManager().registerEvents(new SalusaTerrain(), plugin);
+        plugin.getServer().getPluginManager().registerEvents(new SalusaTerrain((DuneTerrain)plugin), plugin);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -66,10 +77,13 @@ final class SalusaTerrain extends ChunkGenerator implements Listener {
             if (height < LOW_WATER)
                 chunk.setRegion(x, height + 1, z, x + 1, LOW_WATER + 1, z + 1, Material.WATER);
         }
+        OreHeights.place(plugin.getConfig().getConfigurationSection(KAITAIN_ORES + "ores"), chunk, random,
+            KAITAIN_ORES, "kaitain", world.getMinHeight(), world.getMaxHeight() - 1);
     }
 
     @Override public boolean shouldGenerateCaves(WorldInfo world, Random random, int x, int z) { return true; }
-    @Override public boolean shouldGenerateDecorations(WorldInfo world, Random random, int x, int z) { return true; }
+    // Disable the whole decoration pass if the pack has not filtered its parallel ore features.
+    @Override public boolean shouldGenerateDecorations(WorldInfo world, Random random, int x, int z) { return nativeDecorations; }
     @Override public boolean shouldGenerateMobs(WorldInfo world, Random random, int x, int z) { return true; }
     @Override public boolean shouldGenerateStructures(WorldInfo world, Random random, int x, int z) { return false; }
 
