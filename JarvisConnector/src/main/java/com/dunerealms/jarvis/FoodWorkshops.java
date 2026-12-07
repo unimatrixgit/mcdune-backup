@@ -86,7 +86,7 @@ final class FoodWorkshops implements Listener {
                 RecipeChoice choice;String identity=key;
                 if(key.startsWith("minecraft:")){choice=new RecipeChoice.MaterialChoice(Material.valueOf(key.substring(10).toUpperCase(Locale.ROOT)));identity=null;}
                 else if(portable(key))choice=new RecipeChoice.ExactChoice(variants(cooking,key));
-                else if(cooking.product(key)!=null)choice=new RecipeChoice.ExactChoice(cooking.item(key).asOne());
+                else if(cooking.product(key)!=null)choice=new RecipeChoice.ExactChoice(cooking.ingredientVariants(key));
                 else throw new IllegalArgumentException("Unknown workshop ingredient "+key);
                 for(int n=0;n<amount;n++)inputs.add(new RegionalFoodStations.Ingredient(choice,identity,null));
             }

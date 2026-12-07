@@ -32,7 +32,7 @@ final class RegionalCooking {
     record Product(String id, String world, Material material, String model, String station,
                    int mark, int amount, String lore, RegionalFoodItem.Serving serving, List<Input> inputs) {}
     record Input(String id, int amount) {}
-    private record Drink(ItemStack prototype,int restoration) {}
+    private record Drink(List<ItemStack> prototypes,int restoration) {}
 
     static void start(Plugin plugin,ItemMetadataOverlay metadata,SurvivalFoodRecipes engine) throws ReflectiveOperationException {
         var cooking=new RegionalCooking(plugin,metadata,engine);
@@ -50,7 +50,7 @@ final class RegionalCooking {
         for(Product product:cooking.products.values()){
             var serving=product.serving();
             if(serving!=null&&serving.hydration()>0)
-                drinks.put(product.id(),new Drink(cooking.item(product.id()),serving.hydration()));
+                drinks.put(product.id(),new Drink(cooking.ingredientVariants(product.id()),serving.hydration()));
         }
         hydratingDrinks=Map.copyOf(drinks);
         FoodRecipeGuard.start(plugin);
@@ -63,7 +63,7 @@ final class RegionalCooking {
             org.bukkit.persistence.PersistentDataType.STRING);
         if(id==null)return 0;
         Drink drink=hydratingDrinks.get(id);
-        return drink!=null&&drink.prototype().isSimilar(item)?drink.restoration():0;
+        return drink!=null&&drink.prototypes().stream().anyMatch(prototype->prototype.isSimilar(item))?drink.restoration():0;
     }
 
     private RegionalCooking(Plugin plugin,ItemMetadataOverlay metadata,SurvivalFoodRecipes engine) throws ReflectiveOperationException {
@@ -97,11 +97,17 @@ final class RegionalCooking {
             ||mark<3||mark>14||!CraftingGrades.quality(mark).equals(text(row,"quality")))throw new IllegalArgumentException("Invalid product "+id);
         var alcohol=row.getAsJsonObject("alcohol");
         int hydration=row.get("hydration").getAsInt();
-        if(alcohol!=null&&hydration>0){
-            String tier=row.has("cellarAgeTier")?text(row,"cellarAgeTier"):"";
-            int permitted=switch(tier){case "young"->5;case "cellared"->12;case "reserve"->22;default->0;};
-            if(!kind.equals("wine")||!station.equals("ager")||hydration!=permitted)
-                throw new IllegalArgumentException("Invalid cellar hydration: "+id);
+        if(alcohol!=null){
+            int strength=switch(kind){case "beer"->1;case "wine"->2;case "liqueur"->3;case "vodka"->4;default->0;};
+            int chance=switch(strength){case 1->10;case 2->20;case 3->25;case 4->35;default->0;};
+            if(strength==0||strength!=alcohol.get("strength").getAsInt()
+                ||chance!=Math.round(alcohol.get("chance").getAsFloat()*100)||hydration<1||hydration>22)
+                throw new IllegalArgumentException("Invalid alcoholic serving: "+id);
+            if(row.has("cellarAgeTier")){
+                int permitted=switch(text(row,"cellarAgeTier")){case "young"->5;case "cellared"->12;case "reserve"->22;default->0;};
+                if(!kind.equals("wine")||!station.equals("ager")||hydration!=permitted)
+                    throw new IllegalArgumentException("Invalid cellar hydration: "+id);
+            }
         }
         var serving=kind.equals("resource") ? null : new RegionalFoodItem.Serving(
             row.get("nutrition").getAsInt(),row.get("saturation").getAsFloat(),kind.equals("drink")||alcohol!=null,
@@ -126,6 +132,15 @@ final class RegionalCooking {
         ItemOrigin.created(result,origin);
         metadata.stamp(result);
         return result;
+    }
+
+    List<ItemStack> ingredientVariants(String id) {
+        ItemStack current=item(id).asOne();
+        var serving=product(id).serving();
+        if(serving==null||serving.intoxicationChance()==0)return List.of(current);
+        ItemStack older=current.clone();
+        older.editMeta(meta->meta.getPersistentDataContainer().remove(RegionalFoodItem.THIRST));
+        return List.of(current,older);
     }
 
     private List<RegionalFoodStations.Production> recipes() {
@@ -159,7 +174,7 @@ final class RegionalCooking {
                     choice=new RecipeChoice.ExactChoice(RegionalCrops.origins(crop).stream().sorted()
                         .map(place->item(crop,place).asOne()).toList());
                 }else if(FoodWorkshops.portable(id))choice=new RecipeChoice.ExactChoice(FoodWorkshops.variants(this,id));
-                else if(products.containsKey(id))choice=new RecipeChoice.ExactChoice(item(id).asOne());
+                else if(products.containsKey(id))choice=new RecipeChoice.ExactChoice(ingredientVariants(id));
                 else if(LEGACY.containsKey(id))choice=new RecipeChoice.MaterialChoice(LEGACY.get(id));
                 else throw new IllegalArgumentException("Unknown ingredient "+id);
                 for(int n=0;n<input.amount();n++)inputs.add(new RegionalFoodStations.Ingredient(choice,id,origin));

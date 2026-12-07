@@ -44,7 +44,7 @@ final class RegionalCookbook {
                 var lore=new ArrayList<String>();row.getAsJsonArray("lore").forEach(line->lore.add(line.getAsString()));
                 var alcohol=row.getAsJsonObject("alcohol");
                 String effect=alcohol==null?(row.get("hydration").getAsInt()>0?"Hydration +"+row.get("hydration").getAsInt():""):
-                    Math.round(alcohol.get("chance").getAsFloat()*100)+"% chance of nausea · "+alcohol.get("nauseaSeconds").getAsInt()+" s";
+                    "Hydration +"+row.get("hydration").getAsInt()+" / "+Math.round(alcohol.get("chance").getAsFloat()*100)+"% chance of nausea · "+alcohol.get("nauseaSeconds").getAsInt()+" s";
                 String id = row.get("id").getAsString();
                 var worlds=new ArrayList<String>();
                 if(row.has("productionWorlds"))row.getAsJsonArray("productionWorlds").forEach(world->worlds.add(world.getAsString()));

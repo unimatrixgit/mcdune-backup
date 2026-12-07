@@ -3,7 +3,7 @@
   "name": "Cooking & Baking Beta",
   "policy": "s1-item-metadata-v1",
   "production": "Listed exact overworld only; authenticated species harvest may occur in its native dimension.",
-  "consumption": "All servers; no alcohol effects or thirst decay in creative, spectator, Lobby or Builder. Only cellar-tier wines restore thirst among alcoholic drinks.",
+  "consumption": "All servers; no alcohol effects or thirst decay in creative, spectator, Lobby or Builder. Alcohol restores bounded thirst; stronger drinks have greater odds of drunkenness.",
   "waterIngredient": "minecraft:potion means genuine plain WATER only; never any arbitrary potion, blood or Water of Life.",
   "containers": "Native recipe/consumption remainder must return bucket/bottle/bowl exactly once; no manual duplicate grant.",
   "forage": "Hazelnuts: bounded 2% natural non-player-placed oak/birch leaf decay drop on Caladan only, honour cancellation.",
@@ -19,7 +19,6 @@
       "sigma_draconis_iv": 1
     },
     "plainWaterRestore": 35,
-    "alcoholRestore": 0,
     "offlineDecay": false,
     "damageAtZero": false
   },
@@ -493,12 +492,13 @@
       "kind": "wine",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 8,
       "model": "dunerealms:cooking/ordos_berry_wine",
       "icon": "ordos_berry_wine.png",
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "lore": [
         "An Ordos toast is measured carefully; so is the contract that follows."
@@ -1131,12 +1131,13 @@
       "kind": "beer",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 14,
       "model": "dunerealms:cooking/wheat_kvass",
       "icon": "wheat_kvass.png",
       "alcohol": {
         "chance": 0.1,
-        "nauseaSeconds": 20
+        "nauseaSeconds": 20,
+        "strength": 1
       },
       "lore": [
         "A modest grain drink for the workers behind the imperial spectacle."
@@ -1168,12 +1169,13 @@
       "kind": "liqueur",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 6,
       "model": "dunerealms:cooking/cream_liqueur",
       "icon": "cream_liqueur.png",
       "alcohol": {
         "chance": 0.25,
-        "nauseaSeconds": 40
+        "nauseaSeconds": 40,
+        "strength": 3
       },
       "lore": [
         "Silk on the tongue, with a strength the courtly cup does not announce."
@@ -1205,12 +1207,13 @@
       "kind": "liqueur",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 6,
       "model": "dunerealms:cooking/mooshroom_cream_liqueur",
       "icon": "mooshroom_cream_liqueur.png",
       "alcohol": {
         "chance": 0.25,
-        "nauseaSeconds": 40
+        "nauseaSeconds": 40,
+        "strength": 3
       },
       "lore": [
         "A rare dairy cordial for a feast whose guest list matters more than its menu."
@@ -2105,12 +2108,13 @@
       "kind": "beer",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 14,
       "model": "dunerealms:cooking/wheat_ale",
       "icon": "wheat_ale.png",
       "alcohol": {
         "chance": 0.1,
-        "nauseaSeconds": 20
+        "nauseaSeconds": 20,
+        "strength": 1
       },
       "lore": [
         "Rain-fed grain and a patient brewer make a toast to the green coast."
@@ -2142,12 +2146,13 @@
       "kind": "wine",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 8,
       "model": "dunerealms:cooking/caladan_berry_wine",
       "icon": "caladan_berry_wine.png",
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "lore": [
         "Summer fruit held in glass for the evening after the ships return."
@@ -2179,12 +2184,13 @@
       "kind": "liqueur",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 6,
       "model": "dunerealms:cooking/chocolate_liqueur",
       "icon": "chocolate_liqueur.png",
       "alcohol": {
         "chance": 0.25,
-        "nauseaSeconds": 40
+        "nauseaSeconds": 40,
+        "strength": 3
       },
       "lore": [
         "Caladan cocoa softens a spirit brought along the interworld trade lanes."
@@ -2543,12 +2549,13 @@
       "kind": "beer",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 14,
       "model": "dunerealms:cooking/spice_beer",
       "icon": "spice_beer.png",
       "alcohol": {
         "chance": 0.1,
-        "nauseaSeconds": 20
+        "nauseaSeconds": 20,
+        "strength": 1
       },
       "lore": [
         "Imported grain meets melange; the brewer spends water as carefully as spice."
@@ -2580,12 +2587,13 @@
       "kind": "liqueur",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 6,
       "model": "dunerealms:cooking/melange_liqueur",
       "icon": "melange_liqueur.png",
       "alcohol": {
         "chance": 0.25,
-        "nauseaSeconds": 40
+        "nauseaSeconds": 40,
+        "strength": 3
       },
       "lore": [
         "A desert cordial whose warmth should never be mistaken for shelter from the sun."
@@ -2964,12 +2972,13 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "model": "dunerealms:cooking/potato_vodka",
       "icon": "potato_vodka.png",
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "lore": [
         "A clear spirit drawn from the potato fields beneath an unforgiving sky."
@@ -2993,12 +3002,13 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "model": "dunerealms:cooking/refined_vodka",
       "icon": "refined_vodka.png",
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "lore": [
         "Another passage through the still leaves a cleaner face on a harsh-world spirit."
@@ -3026,12 +3036,13 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "model": "dunerealms:cooking/spice_vodka",
       "icon": "spice_vodka.png",
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "lore": [
         "Giedi's clear spirit carries an expensive trace of the desert trade."
@@ -3059,12 +3070,13 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "model": "dunerealms:cooking/cocoa_vodka",
       "icon": "cocoa_vodka.png",
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "lore": [
         "Caladan cocoa gives the industrial still a rare moment of softness."
@@ -6176,14 +6188,15 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "icon": "white_beet_vodka.png",
       "lore": [
         "Cold cellars settle this spirit clear."
       ],
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "productionWorlds": [
         "sigma_draconis_iv",
@@ -6209,14 +6222,15 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "icon": "red_beet_vodka.png",
       "lore": [
         "The red press holds its color in the cold."
       ],
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       }
     },
     {
@@ -6242,14 +6256,15 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "icon": "romulan_ale.png",
       "lore": [
         "Ordos bottles its most striking blue."
       ],
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       }
     },
     {
@@ -6275,14 +6290,15 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "icon": "saurian_brandy.png",
       "lore": [
         "Corrino turns a northern spirit green."
       ],
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       }
     },
     {
@@ -6428,7 +6444,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6491,7 +6508,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6554,7 +6572,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6617,7 +6636,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6680,7 +6700,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6743,7 +6764,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6802,7 +6824,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6865,7 +6888,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6928,7 +6952,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -6991,7 +7016,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7054,7 +7080,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7117,7 +7144,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7176,7 +7204,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7239,7 +7268,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7302,7 +7332,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7365,7 +7396,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7428,7 +7460,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7491,7 +7524,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "young"
     },
@@ -7598,7 +7632,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -7629,7 +7664,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -7660,7 +7696,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -7691,7 +7728,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -7722,7 +7760,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -7753,7 +7792,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -7784,7 +7824,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -7815,7 +7856,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -7846,7 +7888,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -7877,7 +7920,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -7966,7 +8010,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -7997,7 +8042,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8028,7 +8074,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8059,7 +8106,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8090,7 +8138,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8121,7 +8170,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8152,7 +8202,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8183,7 +8234,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8214,7 +8266,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8245,7 +8298,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8276,7 +8330,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8307,7 +8362,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8396,7 +8452,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8427,7 +8484,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8458,7 +8516,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8489,7 +8548,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8520,7 +8580,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8551,7 +8612,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8582,7 +8644,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8613,7 +8676,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8644,7 +8708,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8675,7 +8740,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8706,7 +8772,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8737,7 +8804,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },
@@ -8826,7 +8894,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "cellared"
     },
@@ -8857,7 +8926,8 @@
       ],
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "cellarAgeTier": "reserve"
     },

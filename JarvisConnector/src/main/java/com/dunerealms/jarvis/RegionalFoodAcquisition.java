@@ -108,6 +108,7 @@ final class RegionalFoodAcquisition implements Listener {
         if(id==null||!id.equals(data.get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING)))return;
         var row=cooking.product(id);
         if(row==null||row.serving()==null||row.serving().intoxicationChance()==0)return;
+        if(cooking.ingredientVariants(id).stream().noneMatch(prototype->prototype.isSimilar(event.getItem())))return;
         Player player=event.getPlayer();
         Bukkit.getScheduler().runTask(plugin,()->{
             if(!player.isOnline()||event.isCancelled()||!survivalWorld(player)
