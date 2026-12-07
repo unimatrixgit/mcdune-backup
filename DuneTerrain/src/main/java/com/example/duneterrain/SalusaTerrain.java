@@ -79,18 +79,32 @@ final class SalusaTerrain extends ChunkGenerator implements Listener {
     }
 
     @Override public java.util.List<org.bukkit.generator.BlockPopulator> getDefaultPopulators(World world) {
-        return java.util.List.of(new DryTerrain());
+        var allowed = java.util.EnumSet.noneOf(Material.class);
+        var ores = plugin.getConfig().getConfigurationSection(KAITAIN_ORES + "ores");
+        if (ores != null) for (String key : ores.getKeys(false)) {
+            Material type = Material.matchMaterial(key);
+            if (type != null && key.endsWith("_ORE") && ores.getInt(key, 0) > 0) {
+                allowed.add(type);
+                Material deep = Material.matchMaterial("DEEPSLATE_" + key);
+                if (deep != null) allowed.add(deep);
+            }
+        }
+        return java.util.List.of(new DryTerrain(allowed));
     }
 
     /** Final native population pass: no generated lakes, springs, aquifers or waterlogged blocks. */
     private static final class DryTerrain extends org.bukkit.generator.BlockPopulator {
+        private final java.util.Set<Material> allowedOres;
+        DryTerrain(java.util.Set<Material> allowedOres) { this.allowedOres = java.util.Set.copyOf(allowedOres); }
         @Override public void populate(WorldInfo world, Random random, int chunkX, int chunkZ,
                                        org.bukkit.generator.LimitedRegion region) {
             for (int x = chunkX << 4; x < (chunkX << 4) + 16; x++)
                 for (int z = chunkZ << 4; z < (chunkZ << 4) + 16; z++)
                     for (int y = world.getMinHeight(); y < world.getMaxHeight(); y++) {
                         Material type = region.getType(x, y, z);
-                        if (type == Material.WATER || type == Material.BUBBLE_COLUMN)
+                        if ((type.name().endsWith("_ORE") || type == Material.ANCIENT_DEBRIS) && !allowedOres.contains(type))
+                            region.setType(x, y, z, y < 0 ? Material.DEEPSLATE : Material.STONE);
+                        else if (type == Material.WATER || type == Material.BUBBLE_COLUMN)
                             region.setType(x, y, z, Material.AIR);
                         else if (type == Material.ICE || type == Material.FROSTED_ICE)
                             region.setType(x, y, z, Material.STONE);
