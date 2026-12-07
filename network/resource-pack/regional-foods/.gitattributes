@@ -1,0 +1,4 @@
+# Baked pack artifacts and their checksums must retain identical bytes on every OS.
+overlay/** -text
+art-contract.json -text
+manifest.json -text

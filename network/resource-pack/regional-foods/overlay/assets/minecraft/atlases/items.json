@@ -1,0 +1,74 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/cheese_ager_top",
+      "sprite": "dunerealms:block/regional/cheese_ager_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/cheese_ager_front",
+      "sprite": "dunerealms:block/regional/cheese_ager_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/cheese_ager_side",
+      "sprite": "dunerealms:block/regional/cheese_ager_side"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/wine_aging_barrel_top",
+      "sprite": "dunerealms:block/regional/wine_aging_barrel_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/wine_aging_barrel_front",
+      "sprite": "dunerealms:block/regional/wine_aging_barrel_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/wine_aging_barrel_side",
+      "sprite": "dunerealms:block/regional/wine_aging_barrel_side"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/champenoise_barrel_top",
+      "sprite": "dunerealms:block/regional/champenoise_barrel_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/champenoise_barrel_front",
+      "sprite": "dunerealms:block/regional/champenoise_barrel_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/champenoise_barrel_side",
+      "sprite": "dunerealms:block/regional/champenoise_barrel_side"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_door_bottom",
+      "sprite": "dunerealms:block/building/golden_door_bottom"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_door_top",
+      "sprite": "dunerealms:block/building/golden_door_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_trapdoor",
+      "sprite": "dunerealms:block/building/golden_trapdoor"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_bars",
+      "sprite": "dunerealms:block/building/golden_bars"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_bars_edge",
+      "sprite": "dunerealms:block/building/golden_bars_edge"
+    }
+  ]
+}
