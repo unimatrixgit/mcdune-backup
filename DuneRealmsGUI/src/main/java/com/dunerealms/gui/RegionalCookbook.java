@@ -105,6 +105,10 @@ final class RegionalCookbook {
     boolean available(){return !entries.isEmpty();}
     List<Entry> region(String region){return entries.values().stream().filter(entry->productionWorlds.getOrDefault(entry.id(),List.of(entry.region())).contains(region)||region.equals("kaitain")&&entry.id().equals("sea_salt"))
         .map(entry->entry.region().equals(region)?entry:new Entry(entry.id(),entry.name(),region,entry.station(),entry.material(),entry.model(),entry.grade(),entry.lore(),entry.inputs(),entry.effect())).toList();}
+    static boolean cheese(Entry entry){
+        return entry.id().equals("cheese")||entry.id().equals("fermenter_cheese")
+            ||entry.station().equals("ager")||entry.id().equals("cheese_ager")||entry.id().endsWith("_curd");
+    }
     Entry entry(String id){return entries.get(id);}
     static String operation(String station){
         return switch(station){

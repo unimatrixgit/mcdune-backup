@@ -52,6 +52,7 @@ final class ItemMetadataOverlay implements Listener {
  boolean stamp(ItemStack item){
   if(item==null||item.isEmpty()||!item.getType().isItem())return false;
   var meta=item.getItemMeta();if(meta==null)return false;var data=meta.getPersistentDataContainer();
+  if(RegionalCooking.plainWater(item))meta.setMaxStackSize(64);
   if(item.getType()==Material.BLAZE_ROD&&data.has(new NamespacedKey("dunecore","admin_rod"),PersistentDataType.BYTE)){item.setAmount(0);return true;}
   String engine=data.get(ENGINE_ID,PersistentDataType.STRING),legacy=data.get(LEGACY_ID,PersistentDataType.STRING);
   // Bind custom art to registered native definitions, never to every vanilla
@@ -217,6 +218,10 @@ final class ItemMetadataOverlay implements Listener {
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void spawned(ItemSpawnEvent e){var item=e.getEntity().getItemStack();if(stamp(item))e.getEntity().setItemStack(item);}
  @EventHandler(priority=EventPriority.MONITOR) public void loaded(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent e){
   if(e.getEntity() instanceof Item entity){var stack=entity.getItemStack();if(stack.getType()==Material.ORANGE_DYE&&"spice".equals(stack.getItemMeta().getPersistentDataContainer().get(LEGACY_ID,PersistentDataType.STRING))&&stamp(stack))entity.setItemStack(stack);}
+ }
+ @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+ public void filledBottle(org.bukkit.event.player.PlayerInteractEvent e){
+  if(e.getItem()!=null&&e.getItem().getType()==Material.GLASS_BOTTLE)later(e.getPlayer());
  }
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void pickup(EntityPickupItemEvent e){if(e.getEntity() instanceof Player p)later(p);}
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void moved(InventoryMoveItemEvent e){Bukkit.getScheduler().runTask(plugin,()->{inventory(e.getSource());inventory(e.getDestination());});}

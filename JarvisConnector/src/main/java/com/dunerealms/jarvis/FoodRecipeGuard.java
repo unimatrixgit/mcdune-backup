@@ -86,6 +86,18 @@ final class FoodRecipeGuard implements Listener {
   var inventory=event.getContents();
   // These 99 products are made by the catalogue's crafting/cooking/harvesting routes, never vanilla alchemy.
   for(int slot=0;slot<4;slot++)if(regionalFood(inventory.getItem(slot))){event.setCancelled(true);return;}
+  for(int slot=0;slot<3;slot++){
+   ItemStack input=inventory.getItem(slot);
+   if(!RegionalCooking.plainWater(input))continue;
+   if(input.getAmount()>1){event.setCancelled(true);return;}
+   if(slot>=event.getResults().size())continue;
+   ItemStack result=event.getResults().get(slot);
+   if(result!=null&&!result.isEmpty()&&!RegionalCooking.plainWater(result)){
+    var replacement=result.clone();
+    replacement.resetData(io.papermc.paper.datacomponent.DataComponentTypes.MAX_STACK_SIZE);
+    event.getResults().set(slot,replacement);
+   }
+  }
   ItemStack ingredient=inventory.getIngredient();
   if(protectedFood(ingredient)&&!ArrakisBrewing.spice(ingredient))event.setCancelled(true);
  }

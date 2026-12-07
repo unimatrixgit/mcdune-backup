@@ -72,22 +72,28 @@ final class OrganisationMenus implements Listener {
   close(panel,player);show(player,panel);
  }
  private void regionalCookbook(Player player,String region,int page){
-  var panel=panel(player,"Cookbook · "+RegionalCookbook.REGIONS.get(region),false);
+  regionalCookbook(player,region,page,false);
+ }
+ private void regionalCookbook(Player player,String region,int page,boolean cheeseOnly){
+  var panel=panel(player,(cheeseOnly?"Cheese · ":"Cookbook · ")+RegionalCookbook.REGIONS.get(region),false);
   var entries=RegionalCookbook.get(plugin).region(region);
+  if(cheeseOnly)entries=entries.stream().filter(RegionalCookbook::cheese).toList();
+  else if(entries.stream().anyMatch(RegionalCookbook::cheese))
+   put(panel,4,"Cheese","Cultures, curds and aging recipes",Material.HONEYCOMB,()->regionalCookbook(player,region,0,true));
   int perPage=18;
   for(int index=page*perPage;index<Math.min(entries.size(),(page+1)*perPage);index++){
    var recipe=entries.get(index);
    int slot=9+index%perPage;
    put(panel,slot,recipe.name(),recipe.grade()+" · "+RegionalCookbook.operation(recipe.station()),
-       recipe.material(),()->regionalRecipe(player,recipe,page));
+       recipe.material(),()->regionalRecipe(player,recipe,page,cheeseOnly));
    applyRegionalIcon(panel,slot,recipe.model());
   }
-  put(panel,45,"Back","Cookbook",Material.ARROW,()->cookbook(player));
-  if(page>0)put(panel,47,"Previous","Previous recipes",Material.ARROW,()->regionalCookbook(player,region,page-1));
-  if((page+1)*perPage<entries.size())put(panel,53,"Next","More recipes",Material.ARROW,()->regionalCookbook(player,region,page+1));
+  put(panel,45,"Back","Cookbook",Material.ARROW,()->{if(cheeseOnly)regionalCookbook(player,region,0);else cookbook(player);});
+  if(page>0)put(panel,47,"Previous","Previous recipes",Material.ARROW,()->regionalCookbook(player,region,page-1,cheeseOnly));
+  if((page+1)*perPage<entries.size())put(panel,53,"Next","More recipes",Material.ARROW,()->regionalCookbook(player,region,page+1,cheeseOnly));
   close(panel,player);show(player,panel);
  }
- private void regionalRecipe(Player player,RegionalCookbook.Entry recipe,int page){
+ private void regionalRecipe(Player player,RegionalCookbook.Entry recipe,int page,boolean cheeseOnly){
   var panel=panel(player,"Cookbook · "+recipe.name(),false);
   String world=RegionalCookbook.REGIONS.get(recipe.region());
   put(panel,4,RegionalCookbook.operation(recipe.station()),world,Material.CRAFTING_TABLE,null);
@@ -114,7 +120,7 @@ final class OrganisationMenus implements Listener {
   put(panel,25,recipe.name(),recipe.grade()+"\n"+recipe.lore()+(recipe.effect().isBlank()?"":"\n"+recipe.effect()),
       recipe.material(),null);
   applyRegionalIcon(panel,25,recipe.model());
-  put(panel,45,"Back",world+" recipes",Material.ARROW,()->regionalCookbook(player,recipe.region(),page));
+  put(panel,45,"Back",world+" recipes",Material.ARROW,()->regionalCookbook(player,recipe.region(),page,cheeseOnly));
   close(panel,player);player.openInventory(panel.inventory);
   Bukkit.getScheduler().runTaskLater(plugin,panel.gate::expire,2400L);
  }

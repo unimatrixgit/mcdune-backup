@@ -200,8 +200,11 @@ final class RegionalCooking {
     }
 
     static boolean plainWater(ItemStack item){
-        if(item.getType()!=Material.POTION||!(item.getItemMeta() instanceof PotionMeta potion))return false;
+        if(item==null||item.getType()!=Material.POTION||!(item.getItemMeta() instanceof PotionMeta potion))return false;
+        var tags=potion.getPersistentDataContainer();
         return potion.getBasePotionType()==PotionType.WATER&&potion.getCustomEffects().isEmpty()
-            && !potion.getPersistentDataContainer().has(RegionalFoodItem.ENGINE_ID);
+            &&!potion.hasItemModel()&&!potion.hasCustomName()
+            &&!tags.has(RegionalFoodItem.ENGINE_ID)&&!tags.has(RegionalFoodItem.FOOD_ID)
+            &&!tags.has(new NamespacedKey("dunerealms","item"))&&!tags.has(new NamespacedKey("dunerealms","preview_only"));
     }
 }
