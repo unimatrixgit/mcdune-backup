@@ -27,6 +27,7 @@ final class RegionalCooking {
         "chukka_cooked_meat",Material.COOKED_CHICKEN);
     private final Map<String,Product> products=new LinkedHashMap<>();
     private final Map<String,ItemStack> prototypes=new LinkedHashMap<>();
+    private final Map<String,ItemStack> originalPrototypes=new LinkedHashMap<>();
     private final ItemMetadataOverlay metadata;
 
     record Product(String id, String world, Material material, String model, String station,
@@ -77,7 +78,8 @@ final class RegionalCooking {
             if(products.putIfAbsent(row.id(),row)!=null)throw new IllegalArgumentException("Duplicate regional product "+row.id());
             ItemStack item=RegionalFoodItem.output(engine.nativeItem(row.id()),row.id(),row.material(),row.model(),row.world(),
                 row.mark(),row.amount(),row.lore(),row.serving(),metadata);
-            prototypes.put(row.id(),item);
+            originalPrototypes.put(row.id(),item);
+            prototypes.put(row.id(),RegionalFoodItem.styled(item,row.lore(),row.serving()));
         }
     }
 
@@ -127,7 +129,10 @@ final class RegionalCooking {
     Product product(String id){return products.get(id);}
     ItemStack item(String id){return prototypes.get(id).clone();}
     ItemStack item(String id,String origin){
-        var result=item(id);
+        return withOrigin(item(id),origin);
+    }
+
+    private ItemStack withOrigin(ItemStack result,String origin){
         result.editMeta(meta->meta.getPersistentDataContainer().remove(ItemOrigin.WORLD));
         ItemOrigin.created(result,origin);
         metadata.stamp(result);
@@ -135,12 +140,19 @@ final class RegionalCooking {
     }
 
     List<ItemStack> ingredientVariants(String id) {
-        ItemStack current=item(id).asOne();
+        return ingredientVariants(id,product(id).world());
+    }
+
+    List<ItemStack> ingredientVariants(String id,String origin) {
+        boolean local=product(id).world().equals(origin);
+        ItemStack current=local?item(id).asOne():item(id,origin).asOne();
+        ItemStack original=originalPrototypes.get(id).asOne();
+        if(!local)original=withOrigin(original,origin);
         var serving=product(id).serving();
-        if(serving==null||serving.intoxicationChance()==0)return List.of(current);
-        ItemStack older=current.clone();
+        if(serving==null||serving.intoxicationChance()==0)return List.of(current,original);
+        ItemStack older=original.clone();
         older.editMeta(meta->meta.getPersistentDataContainer().remove(RegionalFoodItem.THIRST));
-        return List.of(current,older);
+        return List.of(current,original,older);
     }
 
     private List<RegionalFoodStations.Production> recipes() {
@@ -164,15 +176,18 @@ final class RegionalCooking {
                     id=null;
                 }else if(id.equals("mooshroom_cuts")||id.equals("mooshroom_milk")){
                     origin=row.world().equals("sigma_draconis_iv")?"sigma_draconis_iv":"kaitain";
-                    choice=new RecipeChoice.ExactChoice(item(id,origin).asOne());
-                }else if(id.equals("hoglin_cuts"))choice=new RecipeChoice.ExactChoice(item(id,"giedi_prime_nether").asOne());
+                    choice=new RecipeChoice.ExactChoice(ingredientVariants(id,origin));
+                }else if(id.equals("hoglin_cuts"))choice=new RecipeChoice.ExactChoice(ingredientVariants(id,"giedi_prime_nether"));
                 else if(id.equals("white_beet_vodka"))choice=new RecipeChoice.ExactChoice(
-                    item(id,"sigma_draconis_iv").asOne(),item(id,"kaitain").asOne());
-                else if(id.equals("sea_salt"))choice=new RecipeChoice.ExactChoice(item(id).asOne(),item(id,"kaitain").asOne());
+                    java.util.stream.Stream.of("sigma_draconis_iv","kaitain")
+                        .flatMap(place->ingredientVariants("white_beet_vodka",place).stream()).toList());
+                else if(id.equals("sea_salt"))choice=new RecipeChoice.ExactChoice(
+                    java.util.stream.Stream.of("caladan","kaitain")
+                        .flatMap(place->ingredientVariants("sea_salt",place).stream()).toList());
                 else if(!RegionalCrops.origins(id).isEmpty()){
                     String crop=id;
                     choice=new RecipeChoice.ExactChoice(RegionalCrops.origins(crop).stream().sorted()
-                        .map(place->item(crop,place).asOne()).toList());
+                        .flatMap(place->ingredientVariants(crop,place).stream()).toList());
                 }else if(FoodWorkshops.portable(id))choice=new RecipeChoice.ExactChoice(FoodWorkshops.variants(this,id));
                 else if(products.containsKey(id))choice=new RecipeChoice.ExactChoice(ingredientVariants(id));
                 else if(LEGACY.containsKey(id))choice=new RecipeChoice.MaterialChoice(LEGACY.get(id));

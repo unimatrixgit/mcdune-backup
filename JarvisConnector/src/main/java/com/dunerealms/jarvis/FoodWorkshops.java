@@ -63,7 +63,7 @@ final class FoodWorkshops implements Listener {
     static boolean portable(String id){return DAIRY.contains(id)||id.equals("flour_sack");}
     static List<ItemStack> variants(RegionalCooking cooking,String id){
         var origins=DAIRY.contains(id)?List.of("kaitain","caladan"):WORLDS;
-        return origins.stream().map(origin->cooking.item(id,origin).asOne()).toList();
+        return origins.stream().flatMap(origin->cooking.ingredientVariants(id,origin).stream()).toList();
     }
     private static JsonObject catalogue(Plugin plugin){
         try(var stream=Objects.requireNonNull(plugin.getResource("regional-cooking.json"));
@@ -212,7 +212,7 @@ final class FoodWorkshops implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placing(BlockPlaceEvent event){
         var item=event.getItemInHand();String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING);
         if(!MACHINES.contains(id==null?"":id))return;
-        boolean authentic=WORLDS.stream().anyMatch(origin->cooking.item(id,origin).isSimilar(item));
+        boolean authentic=WORLDS.stream().flatMap(origin->cooking.ingredientVariants(id,origin).stream()).anyMatch(item::isSimilar);
         if(!authentic||!permitted(id,event.getBlock().getWorld())||event.getBlock().getType()!=(id.equals("cheese_ager")?Material.SMOKER:Material.FURNACE)
             ||!(event.getBlock().getState()instanceof Furnace)){
             event.setCancelled(true);event.getPlayer().sendMessage("This workshop cannot be placed here.");return;

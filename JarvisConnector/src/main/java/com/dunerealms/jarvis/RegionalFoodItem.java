@@ -36,6 +36,41 @@ final class RegionalFoodItem {
 
     private RegionalFoodItem() {}
 
+    static ItemStack styled(ItemStack original,String flavour,Serving serving){
+        var result=original.clone();
+        var plain=net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+        result.editMeta(meta->{
+            if(!meta.hasLore())return;
+            var lines=new ArrayList<Component>();
+            for(var line:meta.lore()){
+                String text=plain.serialize(line);
+                if(text.trim().equalsIgnoreCase("Made with ExecutableItems"))continue;
+                if(!text.equals(flavour)){lines.add(line);continue;}
+                var current=new StringBuilder();
+                for(String word:text.split("\\s+")){
+                    if(!current.isEmpty()&&current.length()+word.length()+1>38){
+                        lines.add(flavourLine(current.toString()));
+                        current.setLength(0);
+                    }
+                    if(!current.isEmpty())current.append(' ');
+                    current.append(word);
+                }
+                if(!current.isEmpty())lines.add(flavourLine(current.toString()));
+            }
+            meta.lore(lines);
+        });
+        if(serving!=null&&!serving.drink()&&serving.nutrition()>0){
+            result.setData(DataComponentTypes.FOOD,FoodProperties.food()
+                .nutrition(Math.min(20,serving.nutrition()+2)).saturation(Math.min(20,serving.saturation()+2))
+                .canAlwaysEat(serving.hydration()>0));
+        }
+        return result;
+    }
+
+    private static Component flavourLine(String text){
+        return Component.text(text,NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,false);
+    }
+
     static ItemStack output(ItemStack definition, String id, Material material, String model, String world,
                             int mark, int amount, String flavour, Serving serving, ItemMetadataOverlay metadata) {
         if (definition == null || definition.getType()!=material || mark < 1 || mark > 14
