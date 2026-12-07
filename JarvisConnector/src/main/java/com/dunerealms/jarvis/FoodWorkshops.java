@@ -142,8 +142,10 @@ final class FoodWorkshops implements Listener {
         if(!(event.getBlock().getState()instanceof Furnace furnace))return;
         var input=furnace.getInventory().getSmelting();String type=machine(event.getBlock());
         if(type!=null){
+            // The native furnace decides whether this material burns and for how long.
             if(matching(event.getBlock(),input)==null||!plain(event.getFuel())
-                ||!Set.of(Material.COAL,Material.LAVA_BUCKET).contains(event.getFuel().getType())||!finalizerReady)event.setCancelled(true);
+                ||event.getFuel().getItemMeta().getPersistentDataContainer().has(new NamespacedKey("dunerealms","item"))
+                ||!finalizerReady)event.setCancelled(true);
         }else if(input!=null&&(input.getType()==Material.HAY_BLOCK||input.getType()==Material.MILK_BUCKET)
             &&!machineRecipes.isEmpty())event.setCancelled(true);
     }
