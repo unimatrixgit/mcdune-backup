@@ -25,13 +25,14 @@ final class WormTransport implements Listener,AutoCloseable {
   void close(){for(var seat:seats){seat.eject();seat.remove();}hitboxes.close();model.removeNow();body.eject();if(body.isValid()){body.setAI(false);body.setInvisible(false);}}
  }
  private final java.util.function.Consumer<UUID> retireWild;
- WormTransport(Plugin plugin,NamespacedKey wild,NamespacedKey modelKey,java.util.function.Consumer<UUID> retireWild){this.retireWild=retireWild;this.plugin=plugin;this.wild=wild;this.modelKey=modelKey;Bukkit.getPluginManager().registerEvents(this,plugin);var world=Bukkit.getWorld("arrakis");if(world!=null)for(var entity:world.getEntities())if(entity instanceof HappyGhast ghast&&owned(ghast))restore(ghast);else if(entity.getPersistentDataContainer().has(SEAT,PersistentDataType.STRING))entity.remove();plugin.getLogger().info("Native worm transport active; half-size model, 16 riders and body damage routing");}
+ private final WormWorldProfile profile;
+ WormTransport(Plugin plugin,NamespacedKey wild,NamespacedKey modelKey,java.util.function.Consumer<UUID> retireWild,WormWorldProfile profile){this.profile=profile;this.retireWild=retireWild;this.plugin=plugin;this.wild=wild;this.modelKey=modelKey;Bukkit.getPluginManager().registerEvents(this,plugin);var world=profile.world();if(world!=null)for(var entity:world.getEntities())if(entity instanceof HappyGhast ghast&&owned(ghast))restore(ghast);else if(entity.getPersistentDataContainer().has(SEAT,PersistentDataType.STRING))entity.remove();plugin.getLogger().info("Native worm transport active; half-size model, 16 riders and body damage routing");}
  private static boolean owned(Entity e){return e.getPersistentDataContainer().has(OWNER,PersistentDataType.STRING);}
  private void restore(HappyGhast e){if(e.isValid()&&!rigs.containsKey(e.getUniqueId()))rigs.put(e.getUniqueId(),new Rig(e));}
  void tick(){
   for(var entry:new ArrayList<>(rigs.entrySet())){
    Rig rig=entry.getValue();HappyGhast body=rig.body;if(!body.isValid()||body.isDead()){rig.close();rigs.remove(entry.getKey());continue;}if(!body.isTicking())continue;
-   var at=body.getLocation();if(!body.getWorld().getName().equals("arrakis")){body.eject();continue;}
+   var at=body.getLocation();if(!profile.contains(body.getWorld())){body.eject();continue;}
    int x=at.getBlockX(),z=at.getBlockZ();if(body.getWorld().isChunkLoaded(x>>4,z>>4)){
     double ground=body.getWorld().getHighestBlockYAt(x,z)+1;
     if(Math.abs(at.getY()-ground)>.25){at.setY(ground);body.teleport(at,TeleportFlag.EntityState.RETAIN_PASSENGERS);}
@@ -58,13 +59,13 @@ final class WormTransport implements Listener,AutoCloseable {
   }
  }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void interact(PlayerInteractEntityEvent event){
-  Entity target=WormHitboxes.target(event.getRightClicked());if(target==null||!target.getWorld().getName().equals("arrakis"))return;Player player=event.getPlayer();ItemStack held=player.getInventory().getItem(event.getHand());
+  Entity target=WormHitboxes.target(event.getRightClicked());if(target==null||!profile.contains(target.getWorld()))return;Player player=event.getPlayer();ItemStack held=player.getInventory().getItem(event.getHand());
   String id=held.hasItemMeta()?held.getItemMeta().getPersistentDataContainer().get(EI,PersistentDataType.STRING):null;
   if(target instanceof Sniffer body&&target.getPersistentDataContainer().has(wild,PersistentDataType.BYTE)&&"contaminated_spice_block".equals(id)){
    event.setCancelled(true);if(actions.getOrDefault(player.getUniqueId(),-100)>player.getTicksLived()-5||body.isDead())return;actions.put(player.getUniqueId(),player.getTicksLived());
    HappyGhast ghast=convert(body,player.getUniqueId());
    if(ghast==null)return;
-   if(player.getGameMode()!=GameMode.CREATIVE){held.setAmount(held.getAmount()-1);player.getInventory().setItem(event.getHand(),held);}var translator=Bukkit.getPluginManager().getPlugin("JarvisTranslator");if(translator!=null&&translator.isEnabled())try{translator.getClass().getMethod("recordHusbandryActivity",Player.class,String.class,UUID.class,int.class).invoke(translator,player,"husbandry_large_worm",body.getUniqueId(),1);}catch(ReflectiveOperationException failure){translator.getLogger().warning("Large worm quest receipt unavailable");}player.sendMessage(ChatColor.GOLD+"Shai-Hulud is tamed. Right-click to board; up to 16 riders. The owner takes the harness.");return;
+   if(player.getGameMode()!=GameMode.CREATIVE){held.setAmount(held.getAmount()-1);player.getInventory().setItem(event.getHand(),held);}var translator=Bukkit.getPluginManager().getPlugin("JarvisTranslator");if(profile==WormWorldProfile.ARRAKIS&&translator!=null&&translator.isEnabled())try{translator.getClass().getMethod("recordHusbandryActivity",Player.class,String.class,UUID.class,int.class).invoke(translator,player,"husbandry_large_worm",body.getUniqueId(),1);}catch(ReflectiveOperationException failure){translator.getLogger().warning("Large worm quest receipt unavailable");}player.sendMessage(ChatColor.GOLD+"Shai-Hulud is tamed. Right-click to board; up to 16 riders. The owner takes the harness.");return;
   }
   if(!(target instanceof HappyGhast ghast)||!owned(ghast))return;event.setCancelled(true);if(event.getHand()!=EquipmentSlot.HAND||player.isInsideVehicle()||player.isSneaking())return;restore(ghast);Rig rig=rigs.get(ghast.getUniqueId());if(rig==null)return;
   if(rig.riders()>=MAX_RIDERS){player.sendMessage(ChatColor.RED+"All 16 worm seats are occupied.");return;}
@@ -75,8 +76,8 @@ final class WormTransport implements Listener,AutoCloseable {
  }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placement(BlockPlaceEvent e){var item=e.getItemInHand();if(item.hasItemMeta()&&"contaminated_spice_block".equals(item.getItemMeta().getPersistentDataContainer().get(EI,PersistentDataType.STRING)))e.setCancelled(true);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void suffocation(EntityDamageEvent e){if(owned(e.getEntity())&&e.getCause()==EntityDamageEvent.DamageCause.SUFFOCATION)e.setCancelled(true);}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void portal(EntityTeleportEvent e){if(owned(e.getEntity())&&e.getTo()!=null&&!e.getTo().getWorld().getName().equals("arrakis"))e.setCancelled(true);}
- @EventHandler public void load(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent e){if(e.getEntity() instanceof HappyGhast ghast&&owned(ghast))Bukkit.getScheduler().runTask(plugin,()->restore(ghast));}
- @EventHandler public void death(EntityDeathEvent e){if(owned(e.getEntity())){e.getDrops().clear();e.setDroppedExp(0);Rig rig=rigs.remove(e.getEntity().getUniqueId());if(rig!=null)rig.close();}}
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void portal(EntityTeleportEvent e){if(owned(e.getEntity())&&e.getTo()!=null&&profile.contains(e.getEntity().getWorld())&&!profile.contains(e.getTo().getWorld()))e.setCancelled(true);}
+ @EventHandler public void load(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent e){if(e.getEntity() instanceof HappyGhast ghast&&profile.contains(ghast.getWorld())&&owned(ghast))Bukkit.getScheduler().runTask(plugin,()->restore(ghast));}
+ @EventHandler public void death(EntityDeathEvent e){if(profile.contains(e.getEntity().getWorld())&&owned(e.getEntity())){e.getDrops().clear();e.setDroppedExp(0);Rig rig=rigs.remove(e.getEntity().getUniqueId());if(rig!=null)rig.close();}}
  @Override public void close(){HandlerList.unregisterAll(this);rigs.values().forEach(Rig::close);rigs.clear();actions.clear();}
 }

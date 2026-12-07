@@ -1,0 +1,111 @@
+package com.example.duneterrain;
+
+import java.util.List;
+import java.util.Random;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Biome;
+import org.bukkit.entity.AbstractVillager;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.generator.BiomeProvider;
+import org.bukkit.generator.ChunkGenerator;
+import org.bukkit.generator.WorldInfo;
+import org.bukkit.plugin.Plugin;
+
+final class SalusaTerrain extends ChunkGenerator implements Listener {
+    static final String WORLD = "salusa_secundus";
+    private static final Provider BIOMES = new Provider();
+    private static final int LOW_WATER = 58;
+
+    static boolean requested(String worldName, String id) {
+        return WORLD.equals(worldName) && (id == null || id.isBlank() || WORLD.equals(id));
+    }
+
+    static void start(Plugin plugin) {
+        plugin.getServer().getPluginManager().registerEvents(new SalusaTerrain(), plugin);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void noVillagers(CreatureSpawnEvent event) {
+        if (event.getEntity() instanceof AbstractVillager && event.getLocation().getWorld().getEnvironment() == World.Environment.NORMAL
+            && WORLD.equals(event.getLocation().getWorld().getName())) event.setCancelled(true);
+    }
+
+    @Override public BiomeProvider getDefaultBiomeProvider(WorldInfo world) {
+        return BIOMES;
+    }
+
+    static BiomeProvider provider() {
+        return BIOMES;
+    }
+
+    @Override public void generateNoise(WorldInfo world, Random random, int chunkX, int chunkZ, ChunkData chunk) {
+        int bottom = chunk.getMinHeight();
+        for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+            int worldX = (chunkX << 4) + x, worldZ = (chunkZ << 4) + z;
+            long seed = world.getSeed();
+            int height = Math.min(chunk.getMaxHeight() - 2, Math.max(bottom + 8, height(seed, worldX, worldZ)));
+            Biome biome = biome(seed, worldX, worldZ);
+            Material surface = switch (biome.getKey().getKey()) {
+                case "desert" -> Material.SAND;
+                case "badlands", "eroded_badlands" -> Material.RED_SAND;
+                case "snowy_slopes" -> Material.SNOW_BLOCK;
+                case "windswept_gravelly_hills" -> Material.GRAVEL;
+                default -> Material.STONE;
+            };
+            Material below = surface == Material.SAND ? Material.SANDSTONE
+                : surface == Material.RED_SAND ? Material.RED_SANDSTONE : Material.STONE;
+            chunk.setRegion(x, bottom, z, x + 1, bottom + 1, z + 1, Material.BEDROCK);
+            chunk.setRegion(x, bottom + 1, z, x + 1, Math.min(height - 3, 0), z + 1, Material.DEEPSLATE);
+            if (height > 3) chunk.setRegion(x, 0, z, x + 1, height - 3, z + 1, Material.STONE);
+            chunk.setRegion(x, height - 3, z, x + 1, height, z + 1, below);
+            chunk.setBlock(x, height, z, surface);
+            if (height < LOW_WATER)
+                chunk.setRegion(x, height + 1, z, x + 1, LOW_WATER + 1, z + 1, Material.WATER);
+        }
+    }
+
+    @Override public boolean shouldGenerateCaves(WorldInfo world, Random random, int x, int z) { return true; }
+    @Override public boolean shouldGenerateDecorations(WorldInfo world, Random random, int x, int z) { return true; }
+    @Override public boolean shouldGenerateMobs(WorldInfo world, Random random, int x, int z) { return true; }
+    @Override public boolean shouldGenerateStructures(WorldInfo world, Random random, int x, int z) { return false; }
+
+    private static double field(long seed, int x, int z, int span) {
+        return TemperateLandscape.noise(seed, x, z, span);
+    }
+
+    static int height(long seed, int x, int z) {
+        double massif = Math.max(0, field(seed ^ 0x5341524441554bL, x, z, 460));
+        double ridge = 1 - Math.abs(field(seed ^ 0x48831L, x, z, 120));
+        double basin = field(seed ^ 0x712eL, x, z, 520);
+        double erosion = field(seed ^ 0x1eb6L, x, z, 37);
+        return (int)Math.round(76 + 28 * basin + 105 * massif * massif + 18 * massif * ridge + 7 * erosion);
+    }
+
+    static Biome biome(long seed, int x, int z) {
+        int elevation = height(seed, x, z);
+        double dry = field(seed ^ 0x524f434bL, x, z, 240);
+        if (elevation >= 143) return Biome.JAGGED_PEAKS;
+        if (elevation >= 127) return dry < 0 ? Biome.SNOWY_SLOPES : Biome.STONY_PEAKS;
+        if (elevation >= 104) return Biome.WINDSWEPT_GRAVELLY_HILLS;
+        if (dry > .4) return Biome.ERODED_BADLANDS;
+        if (dry > -.05) return Biome.BADLANDS;
+        return Biome.DESERT;
+    }
+
+    private static final class Provider extends BiomeProvider {
+        @Override public Biome getBiome(WorldInfo world, int x, int y, int z) {
+            if (y < -16 && field(world.getSeed() ^ 0x5353414cL, x, z, 280) > .36) return Biome.DEEP_DARK;
+            if (y < 22 && field(world.getSeed() ^ 0x6563L, x, z, 160) < -.27) return Biome.DRIPSTONE_CAVES;
+            return biome(world.getSeed(), x, z);
+        }
+
+        @Override public List<Biome> getBiomes(WorldInfo world) {
+            return List.of(Biome.JAGGED_PEAKS, Biome.SNOWY_SLOPES, Biome.STONY_PEAKS, Biome.WINDSWEPT_GRAVELLY_HILLS,
+                Biome.ERODED_BADLANDS, Biome.BADLANDS, Biome.DESERT, Biome.DEEP_DARK, Biome.DRIPSTONE_CAVES);
+        }
+    }
+}

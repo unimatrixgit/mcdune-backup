@@ -15,6 +15,8 @@ import java.util.*;
  */
 final class SandwormMobs implements Listener, AutoCloseable {
     private final DuneCore plugin;
+    private final WormWorldProfile profile;
+    WormWorldProfile profile() { return profile; }
     private final NamespacedKey wormKey, bodyKey, brainKey, modelKey;
     private final Map<UUID, UUID> pairs = new HashMap<>(); // body -> brain
     private final Map<UUID, SandwormModel> models = new HashMap<>(); // body -> visible model
@@ -25,6 +27,11 @@ final class SandwormMobs implements Listener, AutoCloseable {
     private int ticks;
 
     SandwormMobs(DuneCore plugin, NamespacedKey wormKey) {
+        this(plugin, wormKey, WormWorldProfile.ARRAKIS);
+    }
+
+    SandwormMobs(DuneCore plugin, NamespacedKey wormKey, WormWorldProfile profile) {
+        this.profile = profile;
         this.plugin = plugin;
         this.wormKey = wormKey;
         bodyKey = new NamespacedKey(plugin, "sandworm_body");
@@ -33,13 +40,13 @@ final class SandwormMobs implements Listener, AutoCloseable {
         birthKey = new NamespacedKey(plugin, "sandworm_birth");
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
-        World world = Bukkit.getWorld("arrakis");
+        World world = profile.world();
         if (world != null) for (Entity entity : new ArrayList<>(world.getEntities())) {
             // Model parts are never saved, but a plugin reload can leave some behind; restored pairs get a fresh model.
             if (entity.getPersistentDataContainer().has(modelKey, PersistentDataType.BYTE)||entity.getPersistentDataContainer().has(WormHitboxes.TARGET,PersistentDataType.STRING)) entity.remove();
             else restore(entity);
         }
-        transport=new WormTransport(plugin,wormKey,modelKey,this::retire);
+        transport=new WormTransport(plugin,wormKey,modelKey,this::retire,profile);
     }
 
     @Override public void close() {
@@ -55,7 +62,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
     }
 
     private boolean displayModel() {
-        return "display".equalsIgnoreCase(plugin.getConfig().getString("sandworms.model", "display"));
+        return "display".equalsIgnoreCase(plugin.getConfig().getString(profile == WormWorldProfile.SALUSA ? "salusa.worm-model" : "sandworms.model", "display"));
     }
 
     /** Attaches the block-display model; if it cannot be built (or the sniffer model is configured) the Sniffer stays visible. */
@@ -85,7 +92,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
 
     /** Spawns a worm born at {@code birthMillis} (0 = a grown adult); its size, health and model follow its age. */
     Sniffer spawn(Location location, Player target, long birthMillis) {
-        if (location.getWorld() == null || !location.getWorld().getName().equals("arrakis")
+        if (!profile.contains(location.getWorld())
             || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) return null;
         long now = System.currentTimeMillis();
         long birth = birthMillis > 0 ? birthMillis : now - WormLifeCycle.adultAge(timing());
@@ -102,8 +109,12 @@ final class SandwormMobs implements Listener, AutoCloseable {
         } catch (RuntimeException ex) { if (body != null) { pairs.remove(body.getUniqueId()); fadeModel(body.getUniqueId()); body.remove(); } brain.remove(); throw ex; }
     }
 
+    boolean isWorm(Entity entity) {
+        return profile.contains(entity.getWorld()) && entity.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE);
+    }
+
     int count() {
-        World world = Bukkit.getWorld("arrakis");
+        World world = profile.world();
         if (world == null) return 0;
         return (int) world.getEntitiesByClass(Sniffer.class).stream().filter(e -> e.isValid() && !e.isDead()
             && e.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE)).count();
@@ -172,7 +183,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
     }
 
     private void restore(Entity entity) {
-        if (!entity.getWorld().getName().equalsIgnoreCase("arrakis")) return;
+        if (!profile.contains(entity.getWorld())) return;
         if (entity instanceof Husk legacy && legacy.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE)) {
             // Upgrade existing 1.0.4 sandworms without healing them or generating death rewards.
             Sniffer body = spawnBody(legacy.getLocation(), legacy.getHealth());
@@ -319,7 +330,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
                 pairs.remove(entry.getKey()); fadeModel(entry.getKey()); continue;
             }
             if (!body.isValid() || body.isDead() || !brain.isValid() || brain.isDead()) continue;
-            if (!brain.getWorld().getName().equalsIgnoreCase("arrakis")) {
+            if (!profile.contains(brain.getWorld())) {
                 brain.remove(); body.remove(); pairs.remove(entry.getKey()); fadeModel(entry.getKey()); continue;
             }
             body.teleport(brain.getLocation());
@@ -354,7 +365,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
     @EventHandler public void onBrainTarget(EntityTargetLivingEntityEvent event) {
         if (!event.getEntity().getPersistentDataContainer().has(bodyKey, PersistentDataType.STRING)) return;
         if (event.getTarget() != null && (!(event.getTarget() instanceof Player)
-            || !event.getTarget().getWorld().getName().equalsIgnoreCase("arrakis"))) event.setCancelled(true);
+            || !profile.contains(event.getTarget().getWorld()))) event.setCancelled(true);
     }
 
     @EventHandler public void onDeath(EntityDeathEvent event) {

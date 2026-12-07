@@ -36,7 +36,7 @@ final class MakerEcologyActions implements Listener, AutoCloseable {
 
     private boolean genuine(Frog maker) {
         Location at = maker.getLocation();
-        return maker.isValid() && !maker.isDead() && at.getWorld() != null && at.getWorld().getName().equals("arrakis")
+        return maker.isValid() && !maker.isDead() && worms.profile().contains(at.getWorld())
             && at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)
             && maker.getPersistentDataContainer().has(birth, PersistentDataType.LONG)
             && !maker.getPersistentDataContainer().has(drowned, PersistentDataType.BYTE);
@@ -47,14 +47,17 @@ final class MakerEcologyActions implements Listener, AutoCloseable {
         return WormLifeCycle.stage(worms.timing(), System.currentTimeMillis() - (born == null ? System.currentTimeMillis() : born));
     }
 
-    private static boolean prey(Entity entity) {
+    private boolean prey(Entity entity) {
         return entity instanceof LivingEntity living && living.isValid() && !living.isDead() && !living.hasMetadata("NPC")
             && !(living instanceof Tameable tameable && tameable.isTamed())
-            && (living.getPersistentDataContainer().has(JERBOA, PersistentDataType.BYTE) || living.getPersistentDataContainer().has(CHUKKA, PersistentDataType.BYTE));
+            && (worms.profile() == WormWorldProfile.SALUSA
+                ? living instanceof Rabbit && living.getCustomName() == null
+                : living.getPersistentDataContainer().has(JERBOA, PersistentDataType.BYTE)
+                    || living.getPersistentDataContainer().has(CHUKKA, PersistentDataType.BYTE));
     }
 
     private void tick() {
-        World world = Bukkit.getWorld("arrakis"); if (world == null) return;
+        World world = worms.profile().world(); if (world == null) return;
         if (++ticks % 10 == 0) for (Frog maker : world.getEntitiesByClass(Frog.class))
             if (genuine(maker) && queued.add(maker.getUniqueId())) queue.addLast(maker.getUniqueId());
         int budget = Math.min(32, queue.size());
@@ -101,7 +104,8 @@ final class MakerEcologyActions implements Listener, AutoCloseable {
         });
     }
 
-    private static boolean preyIdentity(LivingEntity victim) {
+    private boolean preyIdentity(LivingEntity victim) {
+        if (worms.profile() == WormWorldProfile.SALUSA) return victim instanceof Rabbit && victim.getCustomName() == null;
         return victim.getPersistentDataContainer().has(JERBOA, PersistentDataType.BYTE) || victim.getPersistentDataContainer().has(CHUKKA, PersistentDataType.BYTE);
     }
 
@@ -114,7 +118,7 @@ final class MakerEcologyActions implements Listener, AutoCloseable {
         meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "water_of_life"), PersistentDataType.BYTE, (byte) 1);
         // A named ritual item is not ordinary drinking water and must not restore hydration.
         meta.getPersistentDataContainer().set(new NamespacedKey("dunerealms", "item"), PersistentDataType.STRING, "water_of_life");
-        meta.getPersistentDataContainer().set(new NamespacedKey("dunerealms", "origin_world"), PersistentDataType.STRING, "arrakis");
+        meta.getPersistentDataContainer().set(new NamespacedKey("dunerealms", "origin_world"), PersistentDataType.STRING, worms.profile().worldName);
         item.setItemMeta(meta); return item;
     }
 

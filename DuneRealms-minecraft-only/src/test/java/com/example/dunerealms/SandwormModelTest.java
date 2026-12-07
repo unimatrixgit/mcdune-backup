@@ -38,7 +38,7 @@ class SandwormModelTest {
         YamlConfiguration config = new YamlConfiguration();
         if (model != null) config.set("sandworms.model", model);
         when(plugin.getConfig()).thenReturn(config);
-        World world = mock(World.class); when(world.getName()).thenReturn("arrakis");
+        World world = mock(World.class); when(world.getName()).thenReturn("arrakis"); when(world.getEnvironment()).thenReturn(World.Environment.NORMAL);
         when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         Location location = new Location(world, 12, 75, 34);
         Husk brain = mock(Husk.class); Sniffer body = mock(Sniffer.class); BlockDisplay display = mock(BlockDisplay.class);

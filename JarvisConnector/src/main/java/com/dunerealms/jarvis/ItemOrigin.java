@@ -10,6 +10,7 @@ final class ItemOrigin {
  private static String server;
  static void configure(String value){server=value;}
  static String label(String value){
+  if("salusa_secundus".equals(value))return "Salusa Secundus";
   if("jarvis-hq".equals(value))return "J.A.R.V.I.S. HQ";
   if("lobby_base".equals(value))return "Lobby";
   if("lobby_base_nether".equals(value))return "Lobby · Nether";

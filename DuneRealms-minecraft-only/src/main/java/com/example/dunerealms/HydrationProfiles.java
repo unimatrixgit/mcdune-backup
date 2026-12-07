@@ -62,7 +62,7 @@ public final class HydrationProfiles implements Listener {
   }catch(ReflectiveOperationException e){throw new IllegalStateException("Shared hydration API unavailable",e);}
  }
  public static void close(){if(active!=null){for(Player player:Bukkit.getOnlinePlayers())active.hud.hide(player);active.hud.close();active.bars.values().forEach(BossBar::removeAll);active.bars.clear();active=null;}values.clear();}
- static String realm(String name){for(String p:PLANETS)if(name.equals(p)||name.equals(p+"_nether")||name.equals(p+"_the_end"))return p;return "";}
+ static String realm(String name){if("salusa_secundus".equals(name))return name;for(String p:PLANETS)if(name.equals(p)||name.equals(p+"_nether")||name.equals(p+"_the_end"))return p;return "";}
  static double decay(String realm){return realm.equals("arrakis")?2.0/60:1.0/60;}
  private boolean eligible(Player player){
   if(!player.isOnline()||player.isDead()||!Set.of(GameMode.SURVIVAL,GameMode.ADVENTURE).contains(player.getGameMode())||realm(player.getWorld().getName()).isEmpty()||!database.isLoaded(player.getUniqueId())||!values.containsKey(player.getUniqueId()))return false;

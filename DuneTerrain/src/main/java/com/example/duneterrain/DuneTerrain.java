@@ -259,6 +259,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
     }
 
     @Override public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
+        if (SalusaTerrain.requested(worldName, id)) return new SalusaTerrain();
         String planet = id == null || id.isBlank()
             ? getConfig().getString("server.planet", "arrakis")
             : id;
@@ -275,6 +276,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
     }
 
     @Override public BiomeProvider getDefaultBiomeProvider(String worldName, String id) {
+        if (SalusaTerrain.requested(worldName, id)) return SalusaTerrain.provider();
         String planet = id == null || id.isBlank()
             ? getConfig().getString("server.planet", "arrakis")
             : id;
@@ -298,6 +300,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
         }
         getServer().getPluginManager().registerEvents(this, this);
         SeaSaltDeposits.start(this);
+        SalusaTerrain.start(this);
         PlanetMobs.start(this);StarterRepairDrops.start(this);TrailsBridge.start(this);if(getConfig().getString("server.planet","arrakis").equalsIgnoreCase("arrakis"))ArrakisEcology.start(this);
         getServer().getPluginManager().registerEvents(new DenseSpice(this), this);
         getServer().getPluginManager().registerEvents(new HarkonnenFortress(this), this);

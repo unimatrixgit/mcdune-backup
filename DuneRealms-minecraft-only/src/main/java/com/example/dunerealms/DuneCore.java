@@ -168,7 +168,8 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         announcements = new ArrakisAnnouncements(this);
         sandwormMobs = new SandwormMobs(this, wormKey);
         wormEcology = new WormEcology(this, sandwormMobs);
-        thumper = new Thumper(this, sandwormMobs);
+        if (Bukkit.getWorld("kaitain") == null) thumper = new Thumper(this, sandwormMobs);
+        SalusaWorms.startIfKaitain(this);
         World loadedArrakis = Bukkit.getWorld("arrakis");
         if (loadedArrakis != null) for (Entity entity : loadedArrakis.getEntities())
             if (isWorm(entity)) announceArrakisEvent("sandworm", entity.getLocation(), "worm:" + entity.getUniqueId());
@@ -179,6 +180,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     }
     @Override public void onDisable() {
         OrdosCold.close(this);
+        SalusaWorms.stop(this);
         Thumper.closeIfPresent(thumper);
         if (wormEcology != null) wormEcology.close();
         if (sandwormMobs != null) sandwormMobs.close();

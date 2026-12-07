@@ -31,8 +31,9 @@ class MakerEcologyActionsTest {
         final List<Runnable> scheduled=new ArrayList<>(); final MockedStatic<Bukkit> bukkit=mockStatic(Bukkit.class); final MakerEcologyActions actions;
         Rig() {
             when(plugin.getName()).thenReturn("DuneCore"); when(plugin.namespace()).thenReturn("dunecore");
+            when(worms.profile()).thenReturn(WormWorldProfile.ARRAKIS);
             when(worms.timing()).thenReturn(WormLifeCycle.Timing.defaults());
-            when(world.getName()).thenReturn("arrakis"); when(world.isChunkLoaded(anyInt(),anyInt())).thenReturn(true);
+            when(world.getName()).thenReturn("arrakis"); when(world.getEnvironment()).thenReturn(World.Environment.NORMAL); when(world.isChunkLoaded(anyInt(),anyInt())).thenReturn(true);
             when(maker.getLocation()).thenReturn(new Location(world,0,70,0)); when(maker.getWorld()).thenReturn(world);
             when(maker.isValid()).thenReturn(true); when(maker.getUniqueId()).thenReturn(UUID.randomUUID());
             var makerTags=tags(); when(maker.getPersistentDataContainer()).thenReturn(makerTags); maker.getPersistentDataContainer().set(birth,PersistentDataType.LONG,born);

@@ -38,7 +38,7 @@ final class Thumper implements Listener, AutoCloseable {
         recipe.setIngredient('N', Material.NOTE_BLOCK); recipe.setIngredient('R', Material.REDSTONE); recipe.setIngredient('P', Material.PISTON);
         Bukkit.addRecipe(recipe);
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        World world = Bukkit.getWorld("arrakis");
+        World world = worms.profile().world();
         if (world != null) for (Chunk chunk : world.getLoadedChunks()) restore(chunk);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::thud, 40L, 40L);
     }
@@ -68,8 +68,8 @@ final class Thumper implements Listener, AutoCloseable {
         if (!isThumper(event.getItemInHand())) return;
         Block b = event.getBlockPlaced(); Player p = event.getPlayer();
         Material under = b.getRelative(0, -1, 0).getType();
-        if (!b.getWorld().getName().equals("arrakis") || (under != Material.SAND && under != Material.RED_SAND)) {
-            event.setCancelled(true); p.sendMessage(ChatColor.RED + "A thumper only works planted in the open sand of Arrakis."); return;
+        if (!worms.profile().contains(b.getWorld()) || (under != Material.SAND && under != Material.RED_SAND)) {
+            event.setCancelled(true); p.sendMessage(ChatColor.RED + "A thumper only works planted in the open sand of " + (worms.profile() == WormWorldProfile.SALUSA ? "Salusa Secundus" : "Arrakis") + "."); return;
         }
     }
 
@@ -98,7 +98,7 @@ final class Thumper implements Listener, AutoCloseable {
     }
 
     @EventHandler public void loadChunk(ChunkLoadEvent event) {
-        if (event.getWorld().getName().equals("arrakis")) restore(event.getChunk());
+        if (worms.profile().contains(event.getWorld())) restore(event.getChunk());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -171,7 +171,8 @@ final class Thumper implements Listener, AutoCloseable {
             int y = w.getHighestBlockYAt(x, z); Material m = w.getBlockAt(x, y, z).getType();
             if (m != Material.SAND && m != Material.RED_SAND) continue;
             if (!WormHabitat.unclaimed(w, x, z, x, z)) continue;
-            var worm = plugin.spawnSandworm(new Location(w, x + 0.5, y + 1, z + 0.5), null, 0L);
+            Location spot = new Location(w, x + 0.5, y + 1, z + 0.5);
+            var worm = worms.profile() == WormWorldProfile.ARRAKIS ? plugin.spawnSandworm(spot, null, 0L) : worms.spawn(spot, null, 0L);
             if (worm == null) continue;
             // Half of the time the Maker answers the thumper's call tamed, ready to be ridden by whoever planted it.
             if (worm != null && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < plugin.getConfig().getDouble("sandworms.thumper.tame-chance", 0.5)

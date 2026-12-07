@@ -10,18 +10,20 @@ import org.bukkit.scheduler.BukkitTask;
 /** Bounded attached v2 skins around genuine hidden frog carriers. */
 final class WormMakerModels implements Listener, AutoCloseable {
     private final DuneCore plugin;
+    private final WormWorldProfile profile;
     private final NamespacedKey birthKey, partKey;
     private final Map<UUID, Entry> models = new HashMap<>();
     private final Deque<UUID> rotating = new ArrayDeque<>();
     private final BukkitTask task;
     private record Entry(Frog carrier, MakerSkin model) {}
 
-    WormMakerModels(DuneCore plugin, NamespacedKey birthKey) {
+    WormMakerModels(DuneCore plugin, NamespacedKey birthKey, WormWorldProfile profile) {
+        this.profile = profile;
         this.plugin = plugin; this.birthKey = birthKey;
         partKey = new NamespacedKey(plugin, "little_maker_model");
         Bukkit.getPluginManager().registerEvents(this, plugin);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 4L, 4L);
-        World world = Bukkit.getWorld("arrakis");
+        World world = profile.world();
         if (world != null) for (Entity entity : new ArrayList<>(world.getEntities())) {
             if (entity.getPersistentDataContainer().has(partKey, PersistentDataType.BYTE)) entity.remove();
         }
@@ -46,7 +48,7 @@ final class WormMakerModels implements Listener, AutoCloseable {
 
     private boolean eligible(Frog carrier) {
         Location at = carrier.getLocation();
-        if (!(carrier.isValid() && !carrier.isDead() && at.getWorld() != null && at.getWorld().getName().equals("arrakis")
+        if (!(carrier.isValid() && !carrier.isDead() && profile.contains(at.getWorld())
             && at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)
             && carrier.getPersistentDataContainer().has(birthKey, PersistentDataType.LONG))) return false;
         for (int dx : new int[]{-4,4}) for (int dz : new int[]{-4,4})

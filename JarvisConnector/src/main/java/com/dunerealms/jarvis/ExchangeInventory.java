@@ -56,19 +56,36 @@ final class ExchangeInventory {
   var data=item.getItemMeta().getPersistentDataContainer();String engine=data.get(new NamespacedKey("executableitems","ei-id"),PersistentDataType.STRING);
   return !data.has(new NamespacedKey("dunerealms","preview_only"))&&(engine==null||engine.equals("spice"))&&"spice".equals(data.get(new NamespacedKey("dunerealms","item"),PersistentDataType.STRING));
  }
+ private static boolean lightSpice(ItemStack item) {
+  if(item==null||item.isEmpty()||item.getType()!=Material.YELLOW_DYE||!item.hasItemMeta())return false;
+  var tags=item.getItemMeta().getPersistentDataContainer();
+  return !tags.has(new NamespacedKey("dunerealms","preview_only"))&&!tags.has(new NamespacedKey("executableitems","ei-id"))
+    &&"light_spice".equals(tags.get(new NamespacedKey("dunerealms","item"),PersistentDataType.STRING))
+    &&"salusa_secundus".equals(tags.get(new NamespacedKey("dunerealms","origin_world"),PersistentDataType.STRING))
+    &&Byte.valueOf((byte)1).equals(tags.get(new NamespacedKey("dunerealms","salusa_light_spice"),PersistentDataType.BYTE));
+ }
+ private static boolean lightWorld(Player player) {
+  return player.getWorld().getEnvironment()==World.Environment.NORMAL&&player.getWorld().getName().equals("salusa_secundus");
+ }
  static boolean saleSpice(ItemStack item,String channel){
+  if(channel.equals("light"))return lightSpice(item);
   if(channel.equals("guild"))return rawSpice(item);
   if(!channel.equals("smuggler")||item==null||item.getType()!=Material.ORANGE_DYE||!item.hasItemMeta())return false;
   var d=item.getItemMeta().getPersistentDataContainer();return !d.has(new NamespacedKey("dunerealms","preview_only"))&&"smuggled_spice".equals(d.get(new NamespacedKey("executableitems","ei-id"),PersistentDataType.STRING));
  }
- static int spiceUnits(ItemStack item,String channel){return saleSpice(item,channel)?1:SpiceBlocks.block(item,channel)?9:0;}
+ static int spiceUnits(ItemStack item,String channel){return saleSpice(item,channel)?1:!channel.equals("light")&&SpiceBlocks.block(item,channel)?9:0;}
  int spiceCount(Player p){return spiceCount(p,"guild");}
- int spiceCount(Player p,String channel){if(!Set.of("guild","smuggler").contains(channel))throw new IllegalArgumentException("Unknown spice buyer");return Arrays.stream(p.getInventory().getStorageContents()).mapToInt(i->i==null?0:i.getAmount()*spiceUnits(i,channel)).sum()+(p.getInventory().getItemInOffHand().getAmount()*spiceUnits(p.getInventory().getItemInOffHand(),channel));}
+ int spiceCount(Player p,String channel){if(!Set.of("guild","smuggler","light").contains(channel))throw new IllegalArgumentException("Unknown spice buyer");if(channel.equals("light")&&(!server.equals("kaitain")||!lightWorld(p)))throw new IllegalArgumentException("Sell Light Spice on Salusa Secundus.");return Arrays.stream(p.getInventory().getStorageContents()).mapToInt(i->i==null?0:i.getAmount()*spiceUnits(i,channel)).sum()+(p.getInventory().getItemInOffHand().getAmount()*spiceUnits(p.getInventory().getItemInOffHand(),channel));}
  void sellSpice(Player p,JsonObject permission)throws Exception{
-  if(!server.equals("arrakis")||p.getWorld().getEnvironment()!=World.Environment.NORMAL||!p.getWorld().getName().equals("arrakis"))throw new IllegalArgumentException("Sell spice on Arrakis.");
+  String channel=permission.get("channel").getAsString();
+  boolean light=channel.equals("light");
+  if(light?(!server.equals("kaitain")||!lightWorld(p))
+      :(!server.equals("arrakis")||p.getWorld().getEnvironment()!=World.Environment.NORMAL||!p.getWorld().getName().equals("arrakis")))
+   throw new IllegalArgumentException(light?"Sell Light Spice on Salusa Secundus.":"Sell spice on Arrakis.");
   UUID request=UUID.fromString(permission.get("requestId").getAsString());permit(p,permission,"prepare_spice",request);
-  String channel=permission.get("channel").getAsString(),fingerprint=permission.get("fingerprint").getAsString();int amount=permission.get("amount").getAsInt();
-  if(!Set.of("guild","smuggler").contains(channel)||amount<1||amount>21312||!fingerprint.equals(hash("spice-sale-v1\n"+p.getUniqueId()+"\n"+channel+"\n"+amount)))throw new IllegalArgumentException("Invalid spice sale authorisation.");
+  String fingerprint=permission.get("fingerprint").getAsString();int amount=permission.get("amount").getAsInt();
+  if(!Set.of("guild","smuggler","light").contains(channel)||amount<1||amount>(light?2368:21312)
+      ||!fingerprint.equals(hash("spice-sale-v1\n"+p.getUniqueId()+"\n"+channel+"\n"+amount)))throw new IllegalArgumentException("Invalid spice sale authorisation.");
   atomic(p,c->{if(previous(c,request,p.getUniqueId(),"spice-"+channel,fingerprint)!=null)return null;
    var storage=p.getInventory().getStorageContents();int needed=amount;
    for(int i=0;i<storage.length&&needed>0;i++){var item=storage[i];int unit=spiceUnits(item,channel);if(unit==0)continue;var next=item.clone();int take=Math.min(needed/unit,next.getAmount());next.setAmount(next.getAmount()-take);storage[i]=next.isEmpty()?null:next;needed-=take*unit;}
@@ -131,7 +148,7 @@ final class ExchangeInventory {
   });
  }
 
- List<UUID> spiceReceipts(Player p)throws Exception{return atomic(p,c->{var rows=new ArrayList<UUID>();try(var q=prepare(c,"SELECT id FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind IN ('spice-guild','spice-smuggler') ORDER BY created_at DESC LIMIT 64")){q.setString(1,p.getUniqueId().toString());try(var r=q.executeQuery()){while(r.next())rows.add(UUID.fromString(r.getString(1)));}}return rows;});}
+ List<UUID> spiceReceipts(Player p)throws Exception{return atomic(p,c->{var rows=new ArrayList<UUID>();try(var q=prepare(c,"SELECT id FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind IN ('spice-guild','spice-smuggler','spice-light') ORDER BY created_at DESC LIMIT 64")){q.setString(1,p.getUniqueId().toString());try(var r=q.executeQuery()){while(r.next())rows.add(UUID.fromString(r.getString(1)));}}return rows;});}
  private static void permit(Player player,JsonObject permit,String action,UUID request){
   if(permit==null||!permit.has("ok")||!permit.get("ok").getAsBoolean()||!permit.has("allowed")||!permit.get("allowed").getAsBoolean()||!action.equals(permit.get("action").getAsString())||!player.getUniqueId().toString().equals(permit.get("playerUuid").getAsString())||!request.toString().equals(permit.get("requestId").getAsString())||permit.get("expiresAt").getAsLong()<System.currentTimeMillis())throw new IllegalArgumentException("The Exchange authorisation expired. Reopen the menu.");
  }
