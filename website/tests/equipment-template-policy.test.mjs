@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {equipmentTemplate,EQUIPMENT_QUALITY_STYLES,qualityForMark,maximumEquipmentEnchantments,validateEquipmentEnchantments} from '../control-panel/public/equipment-template-policy.mjs';
-import {nativeKit} from '../../tools/generate-native-kit.mjs';
+import {nativeKit} from '../scripts/generate-native-kit.mjs';
 import {defaultKitEquipment} from '../control-panel/public/kit-design-model.mjs';
 
 test('fifteen normal marks follow the quality ladder with bounded profiles',()=>{

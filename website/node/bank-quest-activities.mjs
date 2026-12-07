@@ -33,3 +33,28 @@ export function createBankQuestActivities(central,bank,keys,{clock=Date.now}={})
   return {pendingMetrics:rows.length?[]:['shop-purchase']};
  };
 }
+
+const verifiedBankDeposits = `SELECT id,created_at FROM ria_cash_redemptions
+ WHERE owner_id=? AND player_uuid=? AND mode='bank' AND state='redeemed'
+ AND CAST(amount_minor AS DECIMAL(20,0))>0 AND created_at>=? AND created_at<?`;
+
+export function createBankDepositQuestActivity(central,bank,keys,{clock=Date.now}={}){
+ const producer={};
+ const events=createPersonalActivityEvents(central,keys,{clock,authorizeProducer:async(actor,p)=>{
+  if(actor!==producer||p.metric!=='bank-deposit'||p.quantity!==1||p.reference!=='bank-deposit:'+p.eventId)return false;
+  const rows=await bank.query(verifiedBankDeposits+' AND id=?',[p.accountId,p.minecraftUuid,p.occurredAt,p.occurredAt+1,p.eventId]);
+  return rows.length===1;
+ }});
+ return async function collect(actor,season){
+  const links=await central.query('SELECT minecraft_uuid FROM site_game_links WHERE user_id=?',[actor.id]);
+  if(links.length!==1)return {pendingMetrics:['bank-deposit']};
+  const minecraftUuid=links[0].minecraft_uuid.toLowerCase();
+  // This receipt and its Postbank credit are committed in the same transaction.
+  const rows=await bank.query(verifiedBankDeposits+' ORDER BY created_at,id LIMIT 1',[actor.id,minecraftUuid,Number(season.starts_at),clock()+1]);
+  const receipt=rows[0];
+  if(!receipt)return {pendingMetrics:['bank-deposit']};
+  await events.record(producer,{eventId:receipt.id,accountId:actor.id,minecraftUuid,seasonId:season.season_id,
+   metric:'bank-deposit',quantity:1,occurredAt:Number(receipt.created_at),reference:'bank-deposit:'+receipt.id});
+  return {pendingMetrics:[]};
+ };
+}

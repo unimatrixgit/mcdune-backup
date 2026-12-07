@@ -22,7 +22,7 @@ test('new linked player must meet the matching lobby Mentat and obtain the origi
   assert.equal((await state()).ready,false);assert.equal((await old()).ready,true);
   assert.equal((await intro('piter_de_vries')).status,409);const response=await intro('thufir_hawat');assert.equal(response.status,200,await response.clone().text());
   assert.equal((await state()).introduced,true);assert.equal((await state()).ready,false);
-  await runtime.collect(actor);let view=await runtime.quests.list(actor);assert.equal(view.quests.find(q=>q.id===HOUSE_PROLOGUE_IDS[0]).state,'claimed');assert.equal(view.quests.find(q=>q.id===HOUSE_PROLOGUE_IDS[1]).state,'not-started');
+  await runtime.collect(actor);let view=await runtime.quests.list(actor);assert.equal(view.quests.find(q=>q.id===HOUSE_PROLOGUE_IDS[0]).state,'claimed');assert.equal(view.quests.find(q=>q.id===HOUSE_PROLOGUE_IDS[1]).state,'active');assert.equal(view.quests.find(q=>q.id===HOUSE_PROLOGUE_IDS[1]).canClaim,false);
   const producer={},events=createStarterKitEvents(f.db,f.keys,{clock,authorizeProducer:async who=>who===producer});
   await events.record(producer,{eventId:randomUUID(),uuid,seasonId:'S01',kind:'acquired',occurredAt:now,kitInstanceId:randomUUID(),blueprintId:randomUUID(),blueprintVersion:1,faction:'atreides',snapshot:{name:'House starter',quality:'common',commerceKind:'faction_sale',color:'#336633',lore:['Original kit.'],equipment:defaultKitEquipment()},remainingDurabilityBps:5000});
   assert.equal((await state()).ready,true);await runtime.collect(actor);await runtime.collect(actor);view=await runtime.quests.list(actor);

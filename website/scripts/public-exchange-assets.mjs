@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import path from 'node:path';
 export const EXCHANGE_ASSETS=[
  ['cp-v2/cp-v2-exchange-design.mjs','codex-exchange.js'],['cp-v2/cp-v2-exchange-design.css','codex-exchange.css'],
- ['organisation-tabs.mjs','codex-tabs.js'],['organisation-tabs.css','codex-tabs.css'],['jarvis-brand.mjs','jarvis-brand.js'],
+ ['exchange-purchase-view.mjs','exchange-purchase-view.mjs'],['exchange-order.mjs','exchange-order.mjs'],['organisation-tabs.mjs','codex-tabs.js'],['organisation-tabs.css','codex-tabs.css'],['jarvis-brand.mjs','jarvis-brand.js'],
  ['cp-v2/cp-v2-exchange-cards.mjs','exchange-cards.js'],['cp-v2/cp-v2-exchange-cards.css','exchange-cards.css'],
  ...['item-lore-model.mjs','item-lore-view.mjs','item-lore.css','item-design-model.mjs','item-metadata-policy.mjs','tool-template-policy.mjs','equipment-template-policy.mjs','organisation-refit-policy.mjs','organisation-research-policy.mjs','mining-tool-policy.mjs','kit-design-model.mjs','starter-kit-policy.mjs'].map(name=>[name,name])
 ];

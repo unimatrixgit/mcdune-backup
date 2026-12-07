@@ -5,6 +5,8 @@ import {readFileSync} from 'node:fs';
 import {LocalD1} from './d1-adapter.mjs';
 import {createApplication} from '../node/server.mjs';
 import {mysqlSql} from '../node/mysql.mjs';
+import {scryptSync} from 'node:crypto';
+import {createAuth} from '../node/auth.mjs';
 const schema=REGISTRATION_PROFILE_SCHEMA+['0000_forums','0001_profiles_tickets'].map(n=>readFileSync(new URL('../drizzle/'+n+'.sql',import.meta.url),'utf8')).join('\n')+`
 CREATE TABLE IF NOT EXISTS site_age_declarations(user_id TEXT PRIMARY KEY,age_band TEXT,declared_at INTEGER);CREATE TABLE site_accounts(id TEXT PRIMARY KEY,username TEXT UNIQUE,display_name TEXT,password_salt TEXT,password_hash TEXT,role TEXT,created_at INTEGER);
 CREATE TABLE site_sessions(token_hash TEXT PRIMARY KEY,user_id TEXT,expires_at INTEGER);`;
@@ -34,4 +36,43 @@ test('External hosting rejects forged identity, protects sessions and keeps priv
 });
 test('MySQL profile upserts retain bound values',()=>{
  assert.equal(mysqlSql('INSERT INTO player_profiles(user_id) VALUES(?) ON CONFLICT(user_id) DO UPDATE SET display_name=excluded.display_name'),'INSERT INTO player_profiles(user_id) VALUES(?) ON DUPLICATE KEY UPDATE display_name=VALUES(display_name)');
+});
+
+test('existing nine-character passwords authenticate on both hosts without changing stored credentials',async()=>{
+ const db=new LocalD1(schema+`CREATE TABLE cp_ranks(rank_key TEXT PRIMARY KEY,label TEXT,rank_level INTEGER,kind TEXT,permissions_json TEXT,version INTEGER);`);
+ try{
+  const app=createApplication(db),account={username:'legacy_test',password:'A long registration password',ageBand:'18plus',bio:'An existing traveller of the desert.'};
+  assert.equal((await app(request('/api/auth/register','POST',account))).status,200);
+  const row=await db.prepare('SELECT * FROM site_accounts WHERE username=?').bind(account.username).first();
+  const existing='oldpass12';assert.equal(existing.length,9);
+  const hash=scryptSync(existing,row.password_salt,64).toString('hex');
+  await db.prepare('UPDATE site_accounts SET password_hash=? WHERE id=?').bind(hash,row.id).run();
+  for(const host of ['https://www.dunerealms.com','https://cp.dunerealms.com']){
+   const auth=createAuth(db,host),post=(path,data,cookie)=>auth(new Request(host+path,{method:'POST',headers:{Origin:host,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(data)}));
+   const signedIn=await post('/api/auth/login',{username:account.username,password:existing});assert.equal(signedIn.status,200);
+   const cookie=signedIn.headers.get('set-cookie').split(';')[0];assert.match(cookie,/^__Host-dune_session=/);
+   const session=await auth(new Request(host+'/api/auth/session',{headers:{Cookie:cookie}}));assert.equal((await session.json()).authenticated,true);
+   assert.equal((await post('/api/auth/login',{username:account.username,password:'wrongpass'})).status,401);
+   assert.equal((await post('/api/auth/login',{username:account.username,password:''})).status,400);
+   assert.equal((await post('/api/auth/login',{username:account.username,password:'x'.repeat(257)})).status,401);
+  }
+  const unchanged=await db.prepare('SELECT * FROM site_accounts WHERE id=?').bind(row.id).first();
+  assert.equal(unchanged.password_hash,hash);assert.equal(unchanged.password_salt,row.password_salt);assert.equal(unchanged.role,row.role);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM site_accounts').first()).n,1);
+ }finally{db.close();}
+});
+
+
+test('owner policy accepts short and long passwords for registration, login and changes',async()=>{
+ const db=new LocalD1(schema+`CREATE TABLE cp_ranks(rank_key TEXT PRIMARY KEY,label TEXT,rank_level INTEGER,kind TEXT,permissions_json TEXT,version INTEGER);`);try{
+  const auth=createAuth(db,origin),post=(path,data,cookie)=>auth(request(path,'POST',data,cookie?{Cookie:cookie}:{}));
+  for(const [i,password] of ['a','x'.repeat(300)].entries()){
+   const username='policy_test_'+i;
+   const created=await post('/api/auth/register',{username,password,ageBand:'18plus',bio:'A test traveller in the desert.'});assert.equal(created.status,200);
+   const cookie=created.headers.get('set-cookie').split(';')[0];
+   const changed=await post('/api/auth/password',{currentPassword:password,newPassword:password+'!'},cookie);assert.equal(changed.status,200);
+   assert.equal((await post('/api/auth/login',{username,password:password+'!'})).status,200);
+   assert.equal((await post('/api/auth/login',{username,password})).status,401);
+  }
+ }finally{db.close();}
 });

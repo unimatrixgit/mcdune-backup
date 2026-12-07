@@ -1,4 +1,6 @@
 import {gunzipSync} from 'node:zlib';
+import {createHmac,timingSafeEqual} from 'node:crypto';
+import {validateItemDesign,itemDesignTemplate} from '../control-panel/public/item-design-model.mjs';
 import {NATIVE_ITEM_GRADES} from '../control-panel/public/item-metadata-policy.mjs';
 import {tradeWorld} from '../control-panel/public/world-trade-policy.mjs';
 
@@ -47,7 +49,25 @@ export function minecraftItemOrigin(payload,expectedMaterial){
   return tradeWorld(item.components?.['minecraft:custom_data']?.PublicBukkitValues?.['dunerealms:origin_world']);
  }catch{return null;}
 }
-export function minecraftItemMetadata(payload,expectedMaterial){
+/** Read a centrally signed HQ design for display only; this never issues an item. */
+export function hqItemMetadata(payload,expectedMaterial,secret){
+ try{
+  if(typeof payload!=='string'||payload.length>65536||typeof secret!=='string'||secret.length<32)return {};
+  const match=/^HQ1\.([A-Za-z0-9+/]+={0,2})\.([a-f0-9]{64})$/.exec(payload);if(!match)return {};
+  const expected=createHmac('sha256',secret).update('HQ1.'+match[1]).digest();
+  if(!timingSafeEqual(expected,Buffer.from(match[2],'hex')))return {};
+  const bytes=Buffer.from(match[1],'base64');if(bytes.toString('base64')!==match[1])return {};
+  const definition=JSON.parse(bytes.toString('utf8')),design=validateItemDesign(definition.design),template=itemDesignTemplate(design.templateId);
+  const material=String(expectedMaterial).toLowerCase().replace(/^minecraft:/,'');
+  if(template.material!==material||definition.template?.material!==template.material)return {};
+  const result={nativeMetadata:true,displayName:design.name,quality:design.quality,equipmentMark:design.equipmentMark,
+   lore:design.lore.map(line=>line.text),enchantments:design.enchantments};
+  const season=/^dr_s(\d{1,4})_/.exec(design.templateId);if(season)result.season='S'+season[1];
+  return result;
+ }catch{return {};}
+}
+export function minecraftItemMetadata(payload,expectedMaterial,{hqSecret=''}={}){
+ if(typeof payload==='string'&&payload.startsWith('HQ1.'))return hqItemMetadata(payload,expectedMaterial,hqSecret);
  try{
   const item=decodeMinecraftPayload(payload),material=String(item.id||'').replace(/^minecraft:/,'').toLowerCase();
   if(!/^[a-z0-9_]{1,80}$/.test(material)||material!==String(expectedMaterial).toLowerCase())return {};
@@ -83,4 +103,4 @@ export function minecraftItemMetadata(payload,expectedMaterial){
  }catch{return {};}
 }
 
-export function publicMinecraftListing(row){const {payload,...listing}=row;return {...listing,...minecraftItemMetadata(payload,row.material)};}
+export function publicMinecraftListing(row,options){const {payload,...listing}=row;return {...listing,...minecraftItemMetadata(payload,row.material,options)};}

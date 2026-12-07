@@ -1,0 +1,3035 @@
+{
+  "schema": 1,
+  "name": "Cooking & Baking Beta",
+  "policy": "s1-item-metadata-v1",
+  "production": "Listed exact overworld only; authenticated species harvest may occur in its native dimension.",
+  "consumption": "All servers; no alcohol effects or thirst decay in creative, spectator, Lobby or Builder.",
+  "waterIngredient": "minecraft:potion means genuine plain WATER only; never any arbitrary potion, blood or Water of Life.",
+  "containers": "Native recipe/consumption remainder must return bucket/bottle/bowl exactly once; no manual duplicate grant.",
+  "forage": "Hazelnuts: bounded 2% natural non-player-placed oak/birch leaf decay drop on Caladan only, honour cancellation.",
+  "legacyRecipes": "Reuse existing Arrakis recipes and grades unchanged; no duplicate result or recipe IDs.",
+  "thirst": {
+    "maximum": 100,
+    "initial": 100,
+    "perMinute": {
+      "arrakis": 2,
+      "caladan": 1,
+      "kaitain": 1,
+      "giedi_prime": 1,
+      "sigma_draconis_iv": 1
+    },
+    "plainWaterRestore": 35,
+    "alcoholRestore": 0,
+    "offlineDecay": false,
+    "damageAtZero": false
+  },
+  "items": [
+    {
+      "id": "pork_mince",
+      "name": "Pork Mince",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:porkchop",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pork_mince",
+      "icon": "pork_mince.png",
+      "lore": [
+        "Ordos butchers weigh every cut; even supper must balance the ledger."
+      ]
+    },
+    {
+      "id": "natural_casings",
+      "name": "Natural Casings",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pork_mince",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:string",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "string",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/natural_casings",
+      "icon": "natural_casings.png",
+      "lore": [
+        "Patient hands turn the least prized cut into a winter provision."
+      ]
+    },
+    {
+      "id": "raw_pork_sausages",
+      "name": "Raw Pork Sausages",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pork_mince",
+          "amount": 1
+        },
+        {
+          "id": "natural_casings",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/raw_pork_sausages",
+      "icon": "raw_pork_sausages.png",
+      "lore": [
+        "Tied in pairs for the smokehouse, far from the bargaining hall."
+      ]
+    },
+    {
+      "id": "smoked_pork_sausages",
+      "name": "Smoked Pork Sausages",
+      "world": "sigma_draconis_iv",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "raw_pork_sausages",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/smoked_pork_sausages",
+      "icon": "smoked_pork_sausages.png",
+      "lore": [
+        "Smoke seals a traveller's supper against the long Ordos cold."
+      ]
+    },
+    {
+      "id": "cured_pork_strips",
+      "name": "Cured Pork Strips",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:porkchop",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cured_pork_strips",
+      "icon": "cured_pork_strips.png",
+      "lore": [
+        "Salt and patience buy a caravan another day beyond the storehouse."
+      ]
+    },
+    {
+      "id": "pork_jerky",
+      "name": "Pork Jerky",
+      "world": "sigma_draconis_iv",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "cured_pork_strips",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pork_jerky",
+      "icon": "pork_jerky.png",
+      "lore": [
+        "A hard ration for those whose next warm room is still a journey away."
+      ]
+    },
+    {
+      "id": "bacon",
+      "name": "Bacon",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_porkchop",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/bacon",
+      "icon": "bacon.png",
+      "lore": [
+        "The scent of a warm kitchen can purchase more loyalty than a speech."
+      ]
+    },
+    {
+      "id": "cured_ham",
+      "name": "Cured Ham",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_porkchop",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cured_ham",
+      "icon": "cured_ham.png",
+      "lore": [
+        "Hung through the cold months, then sliced as thin as a merchant's promise."
+      ]
+    },
+    {
+      "id": "rendered_lard",
+      "name": "Rendered Lard",
+      "world": "sigma_draconis_iv",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "pork_mince",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/rendered_lard",
+      "icon": "rendered_lard.png",
+      "lore": [
+        "Nothing useful is discarded where the winter keeps its own accounts."
+      ]
+    },
+    {
+      "id": "pork_rinds",
+      "name": "Pork Rinds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "bacon",
+          "amount": 1
+        },
+        {
+          "id": "rendered_lard",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pork_rinds",
+      "icon": "pork_rinds.png",
+      "lore": [
+        "A humble cut made crisp for the watch outside the counting house."
+      ]
+    },
+    {
+      "id": "pork_burger",
+      "name": "Pork Burger",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "smoked_pork_sausages",
+          "amount": 1
+        },
+        {
+          "id": "burger_bun",
+          "amount": 1
+        },
+        {
+          "id": "cheese",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pork_burger",
+      "icon": "pork_burger.png",
+      "lore": [
+        "Ordos pork meets bread and cheese brought along the Guild's shipping lanes."
+      ]
+    },
+    {
+      "id": "winter_root_salad",
+      "name": "Winter-root Salad",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:beetroot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/winter_root_salad",
+      "icon": "winter_root_salad.png",
+      "lore": [
+        "Roots kept beneath glass bring a little colour to the northern table."
+      ]
+    },
+    {
+      "id": "berry_tea",
+      "name": "Berry Tea",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/berry_tea",
+      "icon": "berry_tea.png",
+      "lore": [
+        "A warm cup for the hands that count cargo after the harbour lamps fade."
+      ]
+    },
+    {
+      "id": "sweet_berry_juice",
+      "name": "Sweet Berry Juice",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/sweet_berry_juice",
+      "icon": "sweet_berry_juice.png",
+      "lore": [
+        "The brief summer of Ordos, pressed and carried into the cold."
+      ]
+    },
+    {
+      "id": "berry_cordial",
+      "name": "Berry Cordial",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "sweet_berry_juice",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/berry_cordial",
+      "icon": "berry_cordial.png",
+      "lore": [
+        "A spoonful of sweetness reserved for a guest worth welcoming."
+      ]
+    },
+    {
+      "id": "ordos_berry_wine",
+      "name": "Ordos Berry Wine",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "berry_cordial",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_berry_wine",
+      "icon": "ordos_berry_wine.png",
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      },
+      "lore": [
+        "An Ordos toast is measured carefully; so is the contract that follows."
+      ]
+    },
+    {
+      "id": "beef_mince",
+      "name": "Beef Mince",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:beef",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/beef_mince",
+      "icon": "beef_mince.png",
+      "lore": [
+        "Prepared for the kitchens behind the ceremony of the imperial court."
+      ]
+    },
+    {
+      "id": "roast_beef",
+      "name": "Roast Beef",
+      "world": "kaitain",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "beef_mince",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/roast_beef",
+      "icon": "roast_beef.png",
+      "lore": [
+        "An estate dinner served while the Landsraad argues beyond the doors."
+      ]
+    },
+    {
+      "id": "beef_stock",
+      "name": "Beef Stock",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roast_beef",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/beef_stock",
+      "icon": "beef_stock.png",
+      "lore": [
+        "The palace table rests on the same patient thrift as any village hearth."
+      ]
+    },
+    {
+      "id": "cream",
+      "name": "Cream",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream",
+      "icon": "cream.png",
+      "lore": [
+        "Gathered from the herds that graze beyond Kaitain's formal avenues."
+      ]
+    },
+    {
+      "id": "butter",
+      "name": "Butter",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/butter",
+      "icon": "butter.png",
+      "lore": [
+        "A small luxury carried from the dairy to the imperial breakfast table."
+      ]
+    },
+    {
+      "id": "cheese",
+      "name": "Cheese",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cheese",
+      "icon": "cheese.png",
+      "lore": [
+        "Estate cellars keep their quiet work while dynasties keep their secrets."
+      ]
+    },
+    {
+      "id": "garden_salad",
+      "name": "Garden Salad",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:beetroot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:kelp",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/garden_salad",
+      "icon": "garden_salad.png",
+      "lore": [
+        "Fresh leaves and roots from the green estates beneath the imperial sky."
+      ]
+    },
+    {
+      "id": "beef_burger",
+      "name": "Beef Burger",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roast_beef",
+          "amount": 1
+        },
+        {
+          "id": "burger_bun",
+          "amount": 1
+        },
+        {
+          "id": "cheese",
+          "amount": 1
+        },
+        {
+          "id": "garden_salad",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/beef_burger",
+      "icon": "beef_burger.png",
+      "lore": [
+        "A courtly harvest made portable for a courier with no time for ceremony."
+      ]
+    },
+    {
+      "id": "mooshroom_cuts",
+      "name": "Mooshroom Cuts",
+      "world": "kaitain",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "beef",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mooshroom_cuts",
+      "icon": "mooshroom_cuts.png",
+      "lore": [
+        "A rare herd's provision, kept apart by the estate's careful stewards."
+      ]
+    },
+    {
+      "id": "mooshroom_milk",
+      "name": "Mooshroom Milk",
+      "world": "kaitain",
+      "station": "milk",
+      "inputs": [],
+      "amount": 1,
+      "material": "milk_bucket",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/mooshroom_milk",
+      "icon": "mooshroom_milk.png",
+      "lore": [
+        "An uncommon harvest from Kaitain's mushroom-crowned cattle."
+      ]
+    },
+    {
+      "id": "mooshroom_steak",
+      "name": "Mooshroom Steak",
+      "world": "kaitain",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "mooshroom_cuts",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mooshroom_steak",
+      "icon": "mooshroom_steak.png",
+      "lore": [
+        "A rare estate cut for a table where ordinary abundance no longer impresses."
+      ]
+    },
+    {
+      "id": "mycelium_culture",
+      "name": "Mycelium Culture",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "red_mushroom",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mycelium_culture",
+      "icon": "mycelium_culture.png",
+      "lore": [
+        "The dairy tends this living culture as carefully as a noble tends an alliance."
+      ]
+    },
+    {
+      "id": "mycelium_cheese",
+      "name": "Mycelium Cheese",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "mycelium_culture",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mycelium_cheese",
+      "icon": "mycelium_cheese.png",
+      "lore": [
+        "Earthy and patient, a rarity from the quiet corners of the imperial estates."
+      ]
+    },
+    {
+      "id": "red_mushroom_broth",
+      "name": "Red Mushroom Broth",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_steak",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/red_mushroom_broth",
+      "icon": "red_mushroom_broth.png",
+      "lore": [
+        "A red-capped harvest warms the servants who keep the great houses running."
+      ]
+    },
+    {
+      "id": "brown_mushroom_broth",
+      "name": "Brown Mushroom Broth",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_steak",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/brown_mushroom_broth",
+      "icon": "brown_mushroom_broth.png",
+      "lore": [
+        "An earthy broth from the estate kitchens, well away from courtly display."
+      ]
+    },
+    {
+      "id": "mooshroom_burger",
+      "name": "Mooshroom Burger",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_steak",
+          "amount": 1
+        },
+        {
+          "id": "burger_bun",
+          "amount": 1
+        },
+        {
+          "id": "mycelium_cheese",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mooshroom_burger",
+      "icon": "mooshroom_burger.png",
+      "lore": [
+        "A rare pastoral luxury wrapped for the road beyond the palace grounds."
+      ]
+    },
+    {
+      "id": "cultured_milk",
+      "name": "Cultured Milk",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/cultured_milk",
+      "icon": "cultured_milk.png",
+      "lore": [
+        "The dairy's patient work needs neither a herald nor an imperial seal."
+      ]
+    },
+    {
+      "id": "milkshake",
+      "name": "Milkshake",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cultured_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/milkshake",
+      "icon": "milkshake.png",
+      "lore": [
+        "A cool sweetness served after a long day beneath Kaitain's sun."
+      ]
+    },
+    {
+      "id": "mooshroom_milkshake",
+      "name": "Mooshroom Milkshake",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/mooshroom_milkshake",
+      "icon": "mooshroom_milkshake.png",
+      "lore": [
+        "A curious estate delicacy offered to guests who thought they had tasted everything."
+      ]
+    },
+    {
+      "id": "wheat_kvass",
+      "name": "Wheat Kvass",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "beer",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/wheat_kvass",
+      "icon": "wheat_kvass.png",
+      "alcohol": {
+        "chance": 0.1,
+        "nauseaSeconds": 20
+      },
+      "lore": [
+        "A modest grain drink for the workers behind the imperial spectacle."
+      ]
+    },
+    {
+      "id": "cream_liqueur",
+      "name": "Cream Liqueur",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "potato_vodka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "liqueur",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream_liqueur",
+      "icon": "cream_liqueur.png",
+      "alcohol": {
+        "chance": 0.25,
+        "nauseaSeconds": 40
+      },
+      "lore": [
+        "Silk on the tongue, with a strength the courtly cup does not announce."
+      ]
+    },
+    {
+      "id": "mooshroom_cream_liqueur",
+      "name": "Mooshroom Cream Liqueur",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "potato_vodka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "liqueur",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mooshroom_cream_liqueur",
+      "icon": "mooshroom_cream_liqueur.png",
+      "alcohol": {
+        "chance": 0.25,
+        "nauseaSeconds": 40
+      },
+      "lore": [
+        "A rare dairy cordial for a feast whose guest list matters more than its menu."
+      ]
+    },
+    {
+      "id": "flour",
+      "name": "Flour",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/flour",
+      "icon": "flour.png",
+      "lore": [
+        "Caladan's grain feeds households long before it fills a noble's storehouse."
+      ]
+    },
+    {
+      "id": "baking_dough",
+      "name": "Baking Dough",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "flour",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/baking_dough",
+      "icon": "baking_dough.png",
+      "lore": [
+        "Coastal grain and clean water, waiting for the baker's patient hands."
+      ]
+    },
+    {
+      "id": "burger_bun",
+      "name": "Burger Bun",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/burger_bun",
+      "icon": "burger_bun.png",
+      "lore": [
+        "Soft coastal bread made to carry the harvest of another world."
+      ]
+    },
+    {
+      "id": "raw_baguette",
+      "name": "Shaped Baguette Dough",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/raw_baguette",
+      "icon": "raw_baguette.png",
+      "lore": [
+        "A long fold of dough waiting beside the ovens of the green coast."
+      ]
+    },
+    {
+      "id": "baguette",
+      "name": "Baguette",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "raw_baguette",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/baguette",
+      "icon": "baguette.png",
+      "lore": [
+        "A crisp loaf broken at a table where rain is an ordinary blessing."
+      ]
+    },
+    {
+      "id": "raw_croissant",
+      "name": "Butter Croissant Dough",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/raw_croissant",
+      "icon": "raw_croissant.png",
+      "lore": [
+        "Layers folded patiently, with butter carried from Kaitain's dairies."
+      ]
+    },
+    {
+      "id": "butter_croissant",
+      "name": "Butter Croissant",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "raw_croissant",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/butter_croissant",
+      "icon": "butter_croissant.png",
+      "lore": [
+        "A quiet coastal luxury whose many layers reward a patient baker."
+      ]
+    },
+    {
+      "id": "carrot_cake_mix",
+      "name": "Carrot Cake Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "flour",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/carrot_cake_mix",
+      "icon": "carrot_cake_mix.png",
+      "lore": [
+        "A garden harvest stirred into batter beneath the coastal kitchen windows."
+      ]
+    },
+    {
+      "id": "carrot_cake",
+      "name": "Carrot Cake",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "carrot_cake_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/carrot_cake",
+      "icon": "carrot_cake.png",
+      "lore": [
+        "A generous slice from a world where a watered garden needs no miracle."
+      ]
+    },
+    {
+      "id": "berry_tart_mix",
+      "name": "Berry Tart Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/berry_tart_mix",
+      "icon": "berry_tart_mix.png",
+      "lore": [
+        "The summer harvest waits beneath a folded edge of Caladan dough."
+      ]
+    },
+    {
+      "id": "berry_tart",
+      "name": "Berry Tart",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "berry_tart_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/berry_tart",
+      "icon": "berry_tart.png",
+      "lore": [
+        "A bright coastal harvest held in a small, golden crust."
+      ]
+    },
+    {
+      "id": "chocolate_cookie_mix",
+      "name": "Chocolate Cookie Dough",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "flour",
+          "amount": 1
+        },
+        {
+          "id": "cocoa_powder",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/chocolate_cookie_mix",
+      "icon": "chocolate_cookie_mix.png",
+      "lore": [
+        "The baker folds jungle cocoa into the grain of the rain-fed fields."
+      ]
+    },
+    {
+      "id": "chocolate_cookies",
+      "name": "Chocolate Cookies",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "chocolate_cookie_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/chocolate_cookies",
+      "icon": "chocolate_cookies.png",
+      "lore": [
+        "Small comforts packed for a voyage that begins at Caladan's shore."
+      ]
+    },
+    {
+      "id": "caladan_garden_salad",
+      "name": "Caladan Garden Salad",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:beetroot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:kelp",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_garden_salad",
+      "icon": "caladan_garden_salad.png",
+      "lore": [
+        "A fresh harvest from the green world, precious for its simple abundance."
+      ]
+    },
+    {
+      "id": "vegetable_burger",
+      "name": "Vegetable Burger",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "burger_bun",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "caladan_garden_salad",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/vegetable_burger",
+      "icon": "vegetable_burger.png",
+      "lore": [
+        "Field and garden share a loaf from the coastal ovens."
+      ]
+    },
+    {
+      "id": "cocoa_powder",
+      "name": "Cocoa Powder",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cocoa_beans",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cocoa_beans",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cocoa_powder",
+      "icon": "cocoa_powder.png",
+      "lore": [
+        "Jungle cocoa, ground for the chocolatiers along Caladan's coast."
+      ]
+    },
+    {
+      "id": "cocoa_butter",
+      "name": "Cocoa Butter",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cocoa_beans",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cocoa_butter",
+      "icon": "cocoa_butter.png",
+      "lore": [
+        "The pale heart of the cocoa bean, saved for the chocolatier's finer work."
+      ]
+    },
+    {
+      "id": "sea_salt",
+      "name": "Sea Salt",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:water_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sea_salt",
+      "icon": "sea_salt.png",
+      "lore": [
+        "The coast leaves its white signature when the water has gone."
+      ]
+    },
+    {
+      "id": "hazelnuts",
+      "name": "Hazelnuts",
+      "world": "caladan",
+      "station": "forage",
+      "inputs": [],
+      "amount": 1,
+      "material": "cocoa_beans",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hazelnuts",
+      "icon": "hazelnuts.png",
+      "lore": [
+        "A woodland harvest gathered before the rain closes over the green coast."
+      ]
+    },
+    {
+      "id": "dark_chocolate",
+      "name": "Caladan Dark Chocolate",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cocoa_powder",
+          "amount": 1
+        },
+        {
+          "id": "cocoa_butter",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/dark_chocolate",
+      "icon": "dark_chocolate.png",
+      "lore": [
+        "Deep cocoa in a restrained coastal confection, with little need for ceremony."
+      ]
+    },
+    {
+      "id": "milk_chocolate",
+      "name": "Caladan Milk Chocolate",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "dark_chocolate",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/milk_chocolate",
+      "icon": "milk_chocolate.png",
+      "lore": [
+        "Jungle cocoa softened by cream from Kaitain's pastoral estates."
+      ]
+    },
+    {
+      "id": "white_chocolate",
+      "name": "Caladan White Chocolate",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cocoa_butter",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/white_chocolate",
+      "icon": "white_chocolate.png",
+      "lore": [
+        "A pale confection where cocoa butter carries the sweetness of the dairy."
+      ]
+    },
+    {
+      "id": "seashell_praline",
+      "name": "Caladan Seashell Praline",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "milk_chocolate",
+          "amount": 1
+        },
+        {
+          "id": "white_chocolate",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/seashell_praline",
+      "icon": "seashell_praline.png",
+      "lore": [
+        "A marbled shell that remembers the coast even on a voyage through the void."
+      ]
+    },
+    {
+      "id": "hazelnut_praline",
+      "name": "Hazelnut Praline",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "milk_chocolate",
+          "amount": 1
+        },
+        {
+          "id": "hazelnuts",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hazelnut_praline",
+      "icon": "hazelnut_praline.png",
+      "lore": [
+        "Woodland nut and jungle cocoa meet beneath a carefully moulded shell."
+      ]
+    },
+    {
+      "id": "caramel_praline",
+      "name": "Sea-salt Caramel Praline",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "dark_chocolate",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caramel_praline",
+      "icon": "caramel_praline.png",
+      "lore": [
+        "A little coastal salt keeps the caramel's sweetness in balance."
+      ]
+    },
+    {
+      "id": "cocoa_truffle",
+      "name": "Cocoa Truffle",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "dark_chocolate",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "cocoa_powder",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cocoa_truffle",
+      "icon": "cocoa_truffle.png",
+      "lore": [
+        "A soft cocoa centre beneath a dusting as dark as the sea after sunset."
+      ]
+    },
+    {
+      "id": "praline_box",
+      "name": "Caladan Praline Box",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "seashell_praline",
+          "amount": 1
+        },
+        {
+          "id": "hazelnut_praline",
+          "amount": 1
+        },
+        {
+          "id": "caramel_praline",
+          "amount": 1
+        },
+        {
+          "id": "cocoa_truffle",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/praline_box",
+      "icon": "praline_box.png",
+      "lore": [
+        "An assortment fit for a diplomatic visit, if it survives the journey unopened."
+      ]
+    },
+    {
+      "id": "hot_cocoa",
+      "name": "Hot Cocoa",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cocoa_powder",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/hot_cocoa",
+      "icon": "hot_cocoa.png",
+      "lore": [
+        "A warm cup for watching rain gather beyond the coastal windows."
+      ]
+    },
+    {
+      "id": "chocolate_milk",
+      "name": "Chocolate Milk",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "milk_chocolate",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/chocolate_milk",
+      "icon": "chocolate_milk.png",
+      "lore": [
+        "A gentle meeting of Caladan's jungle harvest and Kaitain's dairy trade."
+      ]
+    },
+    {
+      "id": "wheat_ale",
+      "name": "Caladan Wheat Ale",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "beer",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/wheat_ale",
+      "icon": "wheat_ale.png",
+      "alcohol": {
+        "chance": 0.1,
+        "nauseaSeconds": 20
+      },
+      "lore": [
+        "Rain-fed grain and a patient brewer make a toast to the green coast."
+      ]
+    },
+    {
+      "id": "caladan_berry_wine",
+      "name": "Caladan Berry Wine",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_berry_wine",
+      "icon": "caladan_berry_wine.png",
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30
+      },
+      "lore": [
+        "Summer fruit held in glass for the evening after the ships return."
+      ]
+    },
+    {
+      "id": "chocolate_liqueur",
+      "name": "Chocolate Liqueur",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "milk_chocolate",
+          "amount": 1
+        },
+        {
+          "id": "potato_vodka",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "liqueur",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/chocolate_liqueur",
+      "icon": "chocolate_liqueur.png",
+      "alcohol": {
+        "chance": 0.25,
+        "nauseaSeconds": 40
+      },
+      "lore": [
+        "Caladan cocoa softens a spirit brought along the interworld trade lanes."
+      ]
+    },
+    {
+      "id": "melange_seasoning",
+      "name": "Melange Seasoning",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "orange_dye",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/melange_seasoning",
+      "icon": "melange_seasoning.png",
+      "lore": [
+        "A careful measure of melange; even a feast must respect the spice."
+      ]
+    },
+    {
+      "id": "sietch_curing_brine",
+      "name": "Sietch Curing Brine",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_paste",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_curing_brine",
+      "icon": "sietch_curing_brine.png",
+      "lore": [
+        "Water is entrusted to this preparation, never treated as something without price."
+      ]
+    },
+    {
+      "id": "jerboa_tallow",
+      "name": "Jerboa Tallow",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_raw_meat",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/jerboa_tallow",
+      "icon": "jerboa_tallow.png",
+      "lore": [
+        "Rendered with sietch thrift; a small creature's gift is not squandered."
+      ]
+    },
+    {
+      "id": "melange_cured_jerboa",
+      "name": "Melange-cured Jerboa",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_rabbit",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/melange_cured_jerboa",
+      "icon": "melange_cured_jerboa.png",
+      "lore": [
+        "A desert provision prepared to endure the journey between sheltered places."
+      ]
+    },
+    {
+      "id": "spice_roasted_chukka",
+      "name": "Spice-roasted Chukka",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roasted_chukka",
+      "icon": "spice_roasted_chukka.png",
+      "lore": [
+        "The scent of melange rises from a meal shared beyond the reach of the open sand."
+      ]
+    },
+    {
+      "id": "sietch_trail_ration",
+      "name": "Sietch Trail Ration",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_bread",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:dried_kelp",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_trail_ration",
+      "icon": "sietch_trail_ration.png",
+      "lore": [
+        "A compact meal for a path where every carried mouthful must earn its place."
+      ]
+    },
+    {
+      "id": "chukka_shawarma",
+      "name": "Chukka Shawarma",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_bread",
+          "amount": 1
+        },
+        {
+          "id": "spice_roasted_chukka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/chukka_shawarma",
+      "icon": "chukka_shawarma.png",
+      "lore": [
+        "Desert meat and imported greens folded into the familiar warmth of spice bread."
+      ]
+    },
+    {
+      "id": "sietch_biscuit_dough",
+      "name": "Sietch Biscuit Dough",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_biscuit_dough",
+      "icon": "sietch_biscuit_dough.png",
+      "lore": [
+        "A small portion of the old spice dough, shaped for the traveller's pack."
+      ]
+    },
+    {
+      "id": "sietch_travel_biscuit",
+      "name": "Sietch Travel Biscuit",
+      "world": "arrakis",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "sietch_biscuit_dough",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_travel_biscuit",
+      "icon": "sietch_travel_biscuit.png",
+      "lore": [
+        "A dry, enduring bite for a journey measured in water and shade."
+      ]
+    },
+    {
+      "id": "melange_tea",
+      "name": "Melange Tea",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/melange_tea",
+      "icon": "melange_tea.png",
+      "lore": [
+        "A measured cup, shared with the courtesy due to water on Arrakis."
+      ]
+    },
+    {
+      "id": "sietch_spice_cordial",
+      "name": "Sietch Spice Cordial",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_paste",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/sietch_spice_cordial",
+      "icon": "sietch_spice_cordial.png",
+      "lore": [
+        "Sweetness and spice served sparingly, for no water here is merely a drink."
+      ]
+    },
+    {
+      "id": "spice_beer",
+      "name": "Spice Beer",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_paste",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "beer",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_beer",
+      "icon": "spice_beer.png",
+      "alcohol": {
+        "chance": 0.1,
+        "nauseaSeconds": 20
+      },
+      "lore": [
+        "Imported grain meets melange; the brewer spends water as carefully as spice."
+      ]
+    },
+    {
+      "id": "melange_liqueur",
+      "name": "Melange Liqueur",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "potato_vodka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "liqueur",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/melange_liqueur",
+      "icon": "melange_liqueur.png",
+      "alcohol": {
+        "chance": 0.25,
+        "nauseaSeconds": 40
+      },
+      "lore": [
+        "A desert cordial whose warmth should never be mistaken for shelter from the sun."
+      ]
+    },
+    {
+      "id": "hoglin_cuts",
+      "name": "Hoglin Cuts",
+      "world": "giedi_prime",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hoglin_cuts",
+      "icon": "hoglin_cuts.png",
+      "lore": [
+        "A dangerous harvest hauled from the red depths beneath Giedi Prime."
+      ]
+    },
+    {
+      "id": "rendered_hoglin_fat",
+      "name": "Rendered Hoglin Fat",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/rendered_hoglin_fat",
+      "icon": "rendered_hoglin_fat.png",
+      "lore": [
+        "Rendered beside the furnaces, where an industrial kitchen wastes no useful heat."
+      ]
+    },
+    {
+      "id": "furnace_roasted_hoglin",
+      "name": "Furnace-roasted Hoglin",
+      "world": "giedi_prime",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/furnace_roasted_hoglin",
+      "icon": "furnace_roasted_hoglin.png",
+      "lore": [
+        "A heavy cut cooked for the workers beneath the Harkonnen chimneys."
+      ]
+    },
+    {
+      "id": "hoglin_burger",
+      "name": "Hoglin Burger",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "furnace_roasted_hoglin",
+          "amount": 1
+        },
+        {
+          "id": "burger_bun",
+          "amount": 1
+        },
+        {
+          "id": "nutrient_gel",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hoglin_burger",
+      "icon": "hoglin_burger.png",
+      "lore": [
+        "A furnace-shift meal assembled from the harsh world's butcher trade."
+      ]
+    },
+    {
+      "id": "corrupted_biomass",
+      "name": "Corrupted Biomass Mash",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rotten_flesh",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "rotten_flesh",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_biomass",
+      "icon": "corrupted_biomass.png",
+      "lore": [
+        "Unpromising feedstock awaits the refining line; it is not yet a meal."
+      ]
+    },
+    {
+      "id": "refined_protein",
+      "name": "Refined Protein",
+      "world": "giedi_prime",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "corrupted_biomass",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "industrial",
+      "nutrition": 8,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/refined_protein",
+      "icon": "refined_protein.png",
+      "lore": [
+        "The refinery makes a ration where a gentler world would see only waste."
+      ]
+    },
+    {
+      "id": "nutrient_gel",
+      "name": "Nutrient Gel",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "refined_protein",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "industrial",
+      "nutrition": 8,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/nutrient_gel",
+      "icon": "nutrient_gel.png",
+      "lore": [
+        "A concentrated industrial food, portioned for the next shift beneath the smoke."
+      ]
+    },
+    {
+      "id": "factory_ration_brick",
+      "name": "Factory Ration Brick",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "refined_protein",
+          "amount": 1
+        },
+        {
+          "id": "flour",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "industrial",
+      "nutrition": 8,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/factory_ration_brick",
+      "icon": "factory_ration_brick.png",
+      "lore": [
+        "Dense, practical sustenance for a worker whose bell has already sounded."
+      ]
+    },
+    {
+      "id": "vat_protein_burger",
+      "name": "Vat-protein Burger",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "refined_protein",
+          "amount": 1
+        },
+        {
+          "id": "burger_bun",
+          "amount": 1
+        },
+        {
+          "id": "nutrient_gel",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "industrial",
+      "nutrition": 8,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/vat_protein_burger",
+      "icon": "vat_protein_burger.png",
+      "lore": [
+        "The vat's harvest enters a coastal bun; commerce bridges unlikely kitchens."
+      ]
+    },
+    {
+      "id": "industrial_protein_slab",
+      "name": "Industrial Protein Slab",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "refined_protein",
+          "amount": 2
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "industrial",
+      "nutrition": 8,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/industrial_protein_slab",
+      "icon": "industrial_protein_slab.png",
+      "lore": [
+        "A heavy ration pressed for long labour beneath the furnace glow."
+      ]
+    },
+    {
+      "id": "nutrient_tonic",
+      "name": "Nutrient Tonic",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "nutrient_gel",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/nutrient_tonic",
+      "icon": "nutrient_tonic.png",
+      "lore": [
+        "A measured bottle from the provisioning line, made for work rather than ceremony."
+      ]
+    },
+    {
+      "id": "potato_wash",
+      "name": "Potato Wash",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:potato",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/potato_wash",
+      "icon": "potato_wash.png",
+      "lore": [
+        "Harkveen's hardy crop begins its passage through the industrial still."
+      ]
+    },
+    {
+      "id": "potato_vodka",
+      "name": "Potato Vodka",
+      "world": "giedi_prime",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "potato_wash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/potato_vodka",
+      "icon": "potato_vodka.png",
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45
+      },
+      "lore": [
+        "A clear spirit drawn from the potato fields beneath an unforgiving sky."
+      ]
+    },
+    {
+      "id": "refined_vodka",
+      "name": "Refined Vodka",
+      "world": "giedi_prime",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "potato_vodka",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/refined_vodka",
+      "icon": "refined_vodka.png",
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45
+      },
+      "lore": [
+        "Another passage through the still leaves a cleaner face on a harsh-world spirit."
+      ]
+    },
+    {
+      "id": "spice_vodka",
+      "name": "Spice Vodka",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "refined_vodka",
+          "amount": 1
+        },
+        {
+          "id": "spice",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_vodka",
+      "icon": "spice_vodka.png",
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45
+      },
+      "lore": [
+        "Giedi's clear spirit carries an expensive trace of the desert trade."
+      ]
+    },
+    {
+      "id": "cocoa_vodka",
+      "name": "Cocoa Vodka",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "refined_vodka",
+          "amount": 1
+        },
+        {
+          "id": "cocoa_powder",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cocoa_vodka",
+      "icon": "cocoa_vodka.png",
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45
+      },
+      "lore": [
+        "Caladan cocoa gives the industrial still a rare moment of softness."
+      ]
+    }
+  ]
+}

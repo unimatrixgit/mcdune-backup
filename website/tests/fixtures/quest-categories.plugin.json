@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "note": "Presentation only. Groups existing quest branches into themed story arcs. Quest ids, rewards, prerequisites and progress are untouched. Branches not listed here appear under 'Other Work'.",
+  "categories": [
+    {"id":"arrival","title":"Arrival","tagline":"First steps beneath a foreign sun.","accent":"#d9b66a","icon":"quests/arrival","branches":["a"]},
+    {"id":"coin","title":"Coin of the Realm","tagline":"Solari, ledgers and honest weights.","accent":"#cfa24a","icon":"quests/coin","branches":["b"]},
+    {"id":"melange","title":"The Melange Path","tagline":"From raw sand to refined spice.","accent":"#e29a3f","icon":"quests/melange","branches":["c","spice-harvesting","spice-upgrading"]},
+    {"id":"deep-desert","title":"Deep Desert","tagline":"Walk where the worms walk.","accent":"#c98b54","icon":"quests/deep-desert","branches":["d","discoveries"]},
+    {"id":"place","title":"A Place in the Realm","tagline":"Earn a name, a trade and a seat at the table.","accent":"#bfa77a","icon":"quests/place","branches":["e","f","g"]},
+    {"id":"armoury","title":"The Armoury","tagline":"Stillsuits, steel and good design.","accent":"#a89572","icon":"quests/armoury","branches":["h","i","acquisitions"]},
+    {"id":"landsraad","title":"The Landsraad Game","tagline":"Four Houses. One game. No mercy.","accent":"#b9863f","icon":"quests/landsraad","branches":["atreides","harkonnen","corrino","ordos"]},
+    {"id":"sons","title":"Sons of the Sand","tagline":"Water discipline, worm-sign and tribe.","accent":"#d28b3c","icon":"quests/sons","branches":["fremen","fremen-husbandry"]},
+    {"id":"prophecy","title":"The Prophecy","tagline":"Faith, fear and the long game.","accent":"#d8c79a","icon":"quests/prophecy","branches":["faith-sisterhood","faith-church","bene"]},
+    {"id":"lanes","title":"Lanes and Shadows","tagline":"Guild lanes, smugglers' routes and hunted bounties.","accent":"#b07a4a","icon":"quests/lanes","branches":["guild","smugglers","bounty-jobs"]},
+    {"id":"contracts","title":"Contracts of the Realm","tagline":"Work for clan and company.","accent":"#c3a060","icon":"quests/contracts","branches":["clan","company"]},
+    {"id":"wings","title":"Wings across the Realms","tagline":"Five worlds. One elytra.","accent":"#e0c27c","icon":"quests/wings","branches":["elytra"]},
+    {"id":"campaign","title":"Campaign Banners","tagline":"Banners raised, ground held.","accent":"#b5653f","icon":"quests/campaign","branches":["war-service"]},
+    {"id":"golden-path","title":"The Golden Path","tagline":"Seek the son of Muad'Dib across every world.","accent":"#e0b04a","icon":"quests/golden-path","branches":["leto-search"]}
+  ]
+}

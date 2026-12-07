@@ -230,3 +230,11 @@ CREATE TABLE IF NOT EXISTS pb_organisation_quest_rewards (
  recipient_kind VARCHAR(16) NOT NULL, recipient_key VARCHAR(64) NOT NULL,
  basic_fallback INT NOT NULL, created_at BIGINT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- A resale consumes purchased stock directly, never a second physical delivery.
+CREATE TABLE IF NOT EXISTS pb_exchange_resales (
+ purchase_id CHAR(36) PRIMARY KEY, buyer_account_id CHAR(36) NOT NULL,
+ buyer_uuid CHAR(36) NOT NULL, listing_id BIGINT NOT NULL UNIQUE,
+ unit_minor BIGINT NOT NULL, created_at BIGINT NOT NULL,
+ FOREIGN KEY(purchase_id) REFERENCES pb_orders(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

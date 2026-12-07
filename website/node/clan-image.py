@@ -16,5 +16,9 @@ if min(image.size)<32 or max(image.size)>4096:
     raise ValueError('Invalid emblem dimensions')
 image.verify()
 image = Image.open(io.BytesIO(data)).convert('RGBA')
-image.thumbnail((512,512), Image.Resampling.LANCZOS)
-image.save(sys.stdout.buffer, 'WEBP', quality=90, method=6)
+png = len(sys.argv) == 2 and sys.argv[1] == 'png'
+image.thumbnail((128,128) if png else (512,512), Image.Resampling.LANCZOS)
+if png:
+    image.save(sys.stdout.buffer, 'PNG', optimize=True)
+else:
+    image.save(sys.stdout.buffer, 'WEBP', quality=90, method=6)

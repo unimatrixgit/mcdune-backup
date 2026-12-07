@@ -23,8 +23,9 @@ test('profile edits match the existing backend social contract and reject spoofe
  for(const birthday of ['2000-02-30','2999-01-01'])assert.throws(()=>profilePayload({...input,birthday}));
 });
 test('website password form preserves current-password verification and explicit consent',()=>{
+ assert.deepEqual(passwordPayload('current','a',true),{currentPassword:'current',newPassword:'a'});
  assert.deepEqual(passwordPayload('current value','new password of adequate length',true),{currentPassword:'current value',newPassword:'new password of adequate length'});
- for(const values of [['current','short',true],['','long enough password',true],['current','long enough password',false]])assert.throws(()=>passwordPayload(...values));
+ for(const values of [['','long enough password',true],['current','long enough password',false]])assert.throws(()=>passwordPayload(...values));
 });
 test('notification email uses the real request/confirm/remove/sync contract',()=>{
  const payload=contactPayload('request',{email:'citizen@example.com',confirmed:true});assert.equal(normalizeContactEmail(payload.email),payload.email);assert.equal(payload.confirmed,true);

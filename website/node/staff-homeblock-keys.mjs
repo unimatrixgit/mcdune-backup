@@ -16,7 +16,7 @@ export function createStaffHomeBlockKeys(db,keys,{authorizeStaff,clock=Date.now}
    const grant=await keys.issue({accountId:STAFF_OFFICE_ACCOUNT_ID,keyType:'staff-claim',scopeId:scope,authorize:async(tx,{keyId})=>{
     await allowed(actor,tx);const prior=await tx.first('SELECT fields_json,manifest_json FROM jarvis_generated_instructions WHERE request_id=?',[input.requestId]);if(prior){if(prior.fields_json!==JSON.stringify(fields)||JSON.parse(prior.manifest_json).actorId!==actor.id)fail('Staff Home Block reference conflict');return;}
     const row=await tx.first('SELECT * FROM site_claim_registry WHERE organisation_kind=? AND organisation_id=? FOR UPDATE',[input.kind,input.id]);if(!row||Number(row.revision)!==input.expectedRevision||!JSON.parse(row.snapshot_json).homeBlock)fail('Current Home Block revision required');
-    const manifest={actorId:actor.id,snapshotHash:hash(row.snapshot_json),previousHomeBlock:JSON.parse(row.snapshot_json).homeBlock};
+    const manifest={actorId:actor.id,snapshotHash:hash(row.snapshot_json),previousHomeBlock:JSON.parse(row.snapshot_json).homeBlock,previousSnapshot:JSON.parse(row.snapshot_json)};
     await tx.query("INSERT INTO jarvis_generated_instructions(key_id,request_id,account_id,action_id,template_version,fields_json,manifest_json,state,created_at) VALUES(?,?,?,?,1,?,?,'issued',?)",[keyId,input.requestId,actor.id,action,JSON.stringify(fields),JSON.stringify(manifest),clock()]);
    }});return {keyId:grant.id,created:grant.created};
   },
@@ -29,7 +29,7 @@ export function createStaffHomeBlockKeys(db,keys,{authorizeStaff,clock=Date.now}
     const locked=await tx.first('SELECT * FROM site_claim_registry WHERE organisation_kind=? AND organisation_id=? FOR UPDATE',[fields.kind,fields.id]);if(!locked||Number(locked.revision)!==fields.expectedRevision||hash(locked.snapshot_json)!==manifest.snapshotHash)fail('The Home Block changed; review the staff instruction');
     const snapshot=JSON.parse(locked.snapshot_json);snapshot.homeBlock=null;
     await tx.query('UPDATE site_claim_registry SET snapshot_json=?,revision=revision+1,updated_at=? WHERE organisation_kind=? AND organisation_id=?',[JSON.stringify(snapshot),clock(),fields.kind,fields.id]);
-    manifest.receipt={keyId,requestId,kind:fields.kind,id:fields.id,revision:fields.expectedRevision+1,actorId:actor.id,appliedAt:clock()};
+    manifest.receipt={keyId,requestId,kind:fields.kind,id:fields.id,revision:fields.expectedRevision+1,actorId:actor.id,appliedAt:clock(),releasedSnapshotHash:hash(JSON.stringify(snapshot))};
     await tx.query("UPDATE jarvis_generated_instructions SET state='applied',manifest_json=? WHERE key_id=?",[JSON.stringify(manifest),keyId]);
     await tx.query('INSERT INTO account_audit(id,actor_id,action,details,created_at) VALUES(?,?,?,?,?)',[randomUUID(),actor.id,'staff-homeblock-removed',JSON.stringify({...fields,keyId,requestId}),clock()]);
    }});

@@ -2,10 +2,10 @@ import {randomUUID} from 'node:crypto';
 import {identity} from './auth.mjs';import {accessFor} from './permissions.mjs';
 import {companyId,readCompanyDeed,companyDeedView} from './company-deeds.mjs';
 import {connectionReader} from './clan-deeds.mjs';
-import {membershipRequest,membershipReview,MembershipError,changed} from './membership-recruitment.mjs';
+import {membershipRequest,membershipReview,MembershipError,changed,companyMembership,companyAcceptanceStatements} from './membership-recruitment.mjs';
 import {JarvisError} from './jarvis-listings.mjs';
 export function createCompanyRecruitment(db,{origin='https://cp.dunerealms.com',authenticate=r=>identity(r,db),access=u=>accessFor(db,u),requestIntegration=null,clock=Date.now}={}){
- const membership=async(reader,userId)=>(await reader.prepare("SELECT c.id FROM corrino_companies c WHERE c.status='active' AND NOT EXISTS(SELECT 1 FROM site_company_institutions i WHERE i.company_id=c.id) AND (c.ceo_account_id=? OR EXISTS(SELECT 1 FROM site_company_members m WHERE m.company_id=c.id AND m.user_id=?)) LIMIT 1").bind(userId,userId).first());
+ const membership=companyMembership;
  return async request=>{
   const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store',Vary:'Cookie'}});
   if(request.method!=='POST')return reply({message:'Method not allowed.'},405);
@@ -38,11 +38,7 @@ export function createCompanyRecruitment(db,{origin='https://cp.dunerealms.com',
     await db.batch([lock(),guard,changed(db.prepare('DELETE FROM site_company_members WHERE company_id=? AND user_id=?').bind(record.id,target.id)),audit({target:target.username})]);
    }
    else{
-    await db.batch(await membershipReview({db,kind:'company',user,record,body,now,canReview,lock,audit,integration:requestIntegration,access,accept:async({target})=>[
-     {async run(connection){if(connection)await connection.execute('SELECT id FROM site_accounts WHERE id=? FOR UPDATE',[target.user_id]);const reader=connectionReader(db,connection),current=await readCompanyDeed(reader,record.id);if(current.memberCount>=current.memberLimit)throw new MembershipError('The company membership limit has been reached.');if(await membership(reader,target.user_id))throw new MembershipError('The applicant already belongs to a company.');return{meta:{changes:0}};}},
-     db.prepare('INSERT INTO site_company_members(company_id,user_id,joined_at) VALUES(?,?,?)').bind(record.id,target.user_id,now),
-     db.prepare("UPDATE site_company_requests SET status='withdrawn',updated_at=? WHERE user_id=? AND company_id<>? AND status='pending'").bind(now,target.user_id,record.id)
-    ]}));await requestIntegration?.afterReview?.().catch(()=>console.error('Company recruitment completion pending reconciliation'));
+    await db.batch(await membershipReview({db,kind:'company',user,record,body,now,canReview,lock,audit,integration:requestIntegration,access,accept:async({target})=>companyAcceptanceStatements({db,record,target,now})}));await requestIntegration?.afterReview?.().catch(()=>console.error('Company recruitment completion pending reconciliation'));
    }
    return reply({ok:true,companyId:record.id});
   }catch(error){if(error instanceof MembershipError||error instanceof JarvisError)return reply({message:error.message},error.status);return reply({message:'The company application could not be confirmed.'},error.status||503);}

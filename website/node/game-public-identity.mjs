@@ -9,7 +9,9 @@ const donorRanks=new Set(['vip','patron_caravan','patron_guild','patron_grand','
 const clean=value=>String(value||'').replace(/[&§%<>\x00-\x1f\x7f]/g,'').trim().slice(0,64);
 export function publicIdentity({ranks=[],roots=[],positions=[]}={}){
  const unique=kind=>[...new Map(roots.filter(r=>r.kind===kind&&!r.hidden).map(r=>[r.id,{name:clean(r.name),...(kind==='clan'?{tag:clean(r.tag).slice(0,6)}:{})}])).values()].filter(r=>r.name).slice(0,5);
- return {staff:currentStaffRanks(ranks),vip:ranks.some(r=>donorRanks.has(r)),positions:[...new Set(positions.map(clean).filter(Boolean))],clans:unique('clan'),companies:unique('company'),pols:unique('politics')};
+ const titles=[...new Set(positions.map(clean).filter(Boolean))];
+ const titleNames=new Set(titles.map(name=>name.toLowerCase()));
+ return {staff:currentStaffRanks(ranks),vip:ranks.some(r=>donorRanks.has(r)),positions:titles,clans:unique('clan'),companies:unique('company'),pols:unique('politics').filter(({name})=>!titleNames.has(name.toLowerCase()))};
 }
 // Public labels only. Deed relations are reused without changing rosters or authority.
 export async function readGamePublicIdentity(db,actor,{clock=Date.now}={}){
@@ -31,9 +33,15 @@ export async function readGamePublicIdentity(db,actor,{clock=Date.now}={}){
   const value=parent?await root(parent.parent_kind,parent.parent_id,seen):{kind,id,name:row.name,tag:row.tag};memo.set(key,value);return value;
  }
  const clans=await store.query('SELECT DISTINCT c.id FROM site_clans c JOIN site_clan_members m ON m.clan_id=c.id JOIN site_game_links l ON l.user_id=m.user_id AND l.minecraft_uuid=m.minecraft_uuid WHERE m.user_id=? AND c.active=1 ORDER BY c.id LIMIT 21',[actor.id]);
- const companies=await store.query("SELECT DISTINCT c.id FROM corrino_companies c LEFT JOIN site_company_members m ON m.company_id=c.id WHERE c.status IN ('active','converted-order') AND (m.user_id=? OR c.ceo_account_id=?) ORDER BY c.id LIMIT 21",[actor.id,actor.id]);
+ const companies=await store.query("SELECT id,name,status,direct_member FROM (SELECT c.id,c.name,c.status,c.ceo_account_id,EXISTS(SELECT 1 FROM site_company_members m WHERE m.company_id=c.id AND m.user_id=?) AS direct_member FROM corrino_companies c WHERE c.status IN ('active','converted-order')) AS companies WHERE direct_member=1 OR ceo_account_id=? ORDER BY id LIMIT 21",[actor.id,actor.id]);
  if(clans.length>20||companies.length>20)throw Error('Public membership registry requires review');
- for(const [kind,rows]of [['clan',clans],['company',companies]])for(const row of rows){const value=await root(kind,row.id);if(value)roots.push(value);}
+ for(const [kind,rows]of [['clan',clans],['company',companies]])for(const row of rows){
+  const value=await root(kind,row.id);
+  if(value)roots.push(value);
+  if(kind==='company'&&row.status==='active'&&Number(row.direct_member)===1&&value?.kind==='politics'&&!value.hidden){
+   roots.push({kind,id:row.id,name:row.name});
+  }
+ }
  for(const order of await store.query('SELECT DISTINCT o.parent_office FROM political_passive_orders o LEFT JOIN political_passive_order_members m ON m.order_id=o.id WHERE m.user_id=? OR o.leader_account_id=?',[actor.id,actor.id])){const value=await root('politics',order.parent_office);if(value)roots.push(value);}
  for(const office of PUBLIC_OFFICES){const holder=await currentOfficeController(store,office.key,clock());if(holder?.userId===actor.id){positions.push(office.name);const value=await root('politics',office.key);if(value)roots.push(value);}}
  const access=await accessFor(db,actor);return publicIdentity({ranks:access?.ranks||[],roots,positions});

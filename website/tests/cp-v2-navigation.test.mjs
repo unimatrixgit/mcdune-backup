@@ -26,3 +26,15 @@ test('personal bank appears once directly below correspondence with existing acc
 test('shop administration opens the native commerce login in a separate tab',()=>{
  const item=menu.workspaces.find(w=>w.id==='bureau').groups.flatMap(g=>g.items).find(i=>i.id==='shop-admin');assert.equal(item.href,'https://shop.dunerealms.com/admin/');assert.equal(item.target,'_blank');assert.ok(item.viewPermission);
 });
+
+test('the CP workspace switch names DuneForge consistently and keeps its existing route',()=>{
+ const start=source.indexOf('function renderComfortNavigation('),end=source.indexOf('\nif(parent',start);
+ assert(start>=0&&end>start);const calls=[],bar={children:[],replaceChildren(){this.children=[];},append(...children){this.children.push(...children);}};
+ const element=(tag,cls,text)=>({tag,cls,text,children:[],setAttribute(){},append(...children){this.children.push(...children);}});
+ const execute=workspaces=>{runInNewContext(source.slice(start,end)+';renderComfortNavigation("forge");',{
+  menu:{workspaces},document:{querySelector:selector=>selector==='.comfort-workspaces'?bar:null},el:element,go:id=>calls.push(id),
+ });return bar.children.filter(node=>node.tag==='button');};
+ const buttons=execute(menu.workspaces),forge=buttons.find(button=>button.text==='DuneForge');
+ assert(forge);assert(!buttons.some(button=>button.text==='Development'));forge.onclick();assert.deepEqual(calls,['forge']);
+ assert(!execute(menu.workspaces.filter(workspace=>workspace.id!=='forge')).some(button=>button.text==='DuneForge'));
+});

@@ -6,6 +6,12 @@ import {REGISTRY_ACTOR} from './postbank-registry.mjs';
 // Internal payroll operation. The caller supplies a freshly verified staff
 // recipient and runs this inside the payroll transaction, never a public route.
 export async function ensurePayrollCurrentAccount(tx,recipient,{now=Date.now(),makeId=randomUUID}={}){
+ return ensureBasicCurrentAccount(tx,recipient,{now,makeId,source:'payroll'});
+}
+// First-join provisioning shares the same zero-balance basic product. It never
+// bypasses an existing blocked current account or records player acceptance.
+export async function ensureBasicCurrentAccount(tx,recipient,{now=Date.now(),makeId=randomUUID,source}={}){
+ if(!['payroll','lobby'].includes(source))throw Error('A reviewed basic-account source is required.');
  if(!recipient?.id||!recipient.username)throw Error('A verified payroll recipient is required.');
  const id=entityId('person',recipient.id);
  await tx.query("INSERT INTO pb_entities(id,kind,external_key,display_name,active,created_at) VALUES(?,'person',?,?,1,?) ON DUPLICATE KEY UPDATE id=id",[id,recipient.id,recipient.username,now]);
@@ -27,11 +33,11 @@ export async function ensurePayrollCurrentAccount(tx,recipient,{now=Date.now(),m
   if(!client)throw Error('Personal client number could not be allocated.');
  }
  const packageId=makeId();
- await tx.query("INSERT INTO pb_packages(id,client_number,package_key,monthly_minor,terms_version,accepted_by,accepted_at,state) VALUES(?,?,'pb_start',0,'payroll-provisioned-basic-v1',?,?,'active')",[packageId,client.client_number,REGISTRY_ACTOR,now]);
+ await tx.query(`INSERT INTO pb_packages(id,client_number,package_key,monthly_minor,terms_version,accepted_by,accepted_at,state) VALUES(?,?,'pb_start',0,'${source}-provisioned-basic-v1',?,?,'active')`,[packageId,client.client_number,REGISTRY_ACTOR,now]);
  const result=await tx.query("INSERT INTO pb_accounts(client_number,package_id,type_code,display_name,balance_minor,reserved_minor,state,created_at) VALUES(?,?,'108',?,0,0,'active',?)",[client.client_number,packageId,recipient.username+' · Current',now]);
  const accountId=String(result.insertId);
  await tx.query('UPDATE pb_accounts SET account_number=? WHERE id=?',[bankNumber('108',Number(accountId)),accountId]);
  await tx.query('INSERT INTO pb_activations(entity_id,package_id) VALUES(?,?) ON DUPLICATE KEY UPDATE entity_id=entity_id',[id,packageId]);
- await tx.query("INSERT INTO pb_audit(id,actor_id,action,entity_id,details,created_at) VALUES(?,?,'payroll_account_provisioned',?,?,?)",[makeId(),REGISTRY_ACTOR,id,JSON.stringify({recipientId:recipient.id,accountId,packageKey:'pb_start',typeCode:'108',openingBalanceMinor:0}),now]);
+ await tx.query(`INSERT INTO pb_audit(id,actor_id,action,entity_id,details,created_at) VALUES(?,?,'${source}_account_provisioned',?,?,?)`,[makeId(),REGISTRY_ACTOR,id,JSON.stringify({recipientId:recipient.id,accountId,packageKey:'pb_start',typeCode:'108',openingBalanceMinor:0}),now]);
  return {accountId,created:true,entityId:id};
 }

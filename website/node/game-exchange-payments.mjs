@@ -29,7 +29,7 @@ export function createGameExchangePayments(bank,authority,{clock=Date.now}={}){
    if(row.fingerprint!==exchangeFingerprint(hold))throw new BankError('Exchange payment reference conflict.',409);
    return row.state;
   },
-  async canReceive(actor){if(!bank||!(await personal(bank,actor.id)).length)throw new BankError('An active personal payment account is required to sell.',409);},
+  async canReceive(actor,store=bank){if(!store||!(await personal(store,actor.id)).length)throw new BankError('An active personal payment account is required to sell.',409);},
   async preflight(actor,seller,amount){
    if(!bank)throw new BankError('The central bank is unavailable.',503);
    const context=await authority(actor),source=await personal(bank,actor.id),target=await personal(bank,seller.id);
@@ -39,18 +39,23 @@ export function createGameExchangePayments(bank,authority,{clock=Date.now}={}){
   async post(tx,actor,seller,hold,tax=null,incentive=null){
    if(!payments)throw new BankError('The central bank is unavailable.',503);
    const amount=BigInt(hold.unit_minor)*BigInt(hold.quantity),fingerprint=exchangeFingerprint(hold);
-    const candidates=await personal(tx,actor.id),recipients=await personal(tx,seller.id),taxMinor=tradeTaxMinor(amount,tax?.percent||0),houseId=taxMinor>0n?entityId('office','leader:'+tax.house):null;
+    const official=seller.treasurySystemKey==='sys_game_treasury';
+    if(seller.treasurySystemKey&&!official)throw new BankError('The official receiving account requires review.',409);
+    const treasury=official?await tx.first("SELECT * FROM pb_accounts WHERE system_key='sys_game_treasury'"):null;
+    if(official&&(!treasury||treasury.state!=='active'||String(treasury.id)!==seller.treasuryAccountId||treasury.account_number!==seller.treasuryAccountNumber))throw new BankError('The sealed In-game Bank Treasury destination requires review. No payment was taken.',503);
+    const candidates=await personal(tx,actor.id),recipients=official?[treasury]:await personal(tx,seller.id),taxMinor=tradeTaxMinor(amount,tax?.percent||0),houseId=taxMinor>0n?entityId('office','leader:'+tax.house):null;
     const houseCandidates=houseId?(await tx.query(accounts+' WHERE e.id=? AND a.system_key IS NULL ORDER BY a.id',[houseId])).filter(ordinaryPaymentAccount):[];
     if(houseId&&!houseCandidates.length)throw new BankError('The House levy account is unavailable. No payment was taken.',503);
-    for(const id of [...new Set([...candidates,...recipients,...houseCandidates].map(a=>a.entity_id))].sort())await tx.first('SELECT id FROM pb_entities WHERE id=? FOR UPDATE',[id]);
+    for(const id of [...new Set([...candidates,...recipients,...houseCandidates].map(a=>a.entity_id).filter(Boolean))].sort())await tx.first('SELECT id FROM pb_entities WHERE id=? FOR UPDATE',[id]);
     const previous=await tx.first('SELECT * FROM pb_orders WHERE id=? FOR UPDATE',[hold.id]);
     if(previous){if(previous.actor_id!==actor.id||previous.fingerprint!==fingerprint||previous.state!=='posted')throw new BankError('Exchange payment reference conflict.',409);return {replayed:true};}
     const ids=[...new Set([...candidates,...recipients,...houseCandidates].map(a=>String(a.id)))];
     if(!ids.length)throw new BankError('Active personal payment accounts are required.',409);
     const rows=await tx.query(accounts+' WHERE a.id IN ('+ids.map(()=>'?').join(',')+') ORDER BY a.id FOR UPDATE',ids);
+    if(official){const locked=await tx.first('SELECT * FROM pb_accounts WHERE id=? FOR UPDATE',[treasury.id]);if(!locked||locked.system_key!=='sys_game_treasury'||locked.state!=='active')throw new BankError('The official receiving account changed. No payment was taken.',409);rows.push(locked);}
     const context=await authority(actor,{bank:tx});
     const source=rows.find(a=>a.external_key===actor.id&&ordinaryPaymentAccount(a)&&canDebitAccount(context,a.entity_id,a.id)&&BigInt(a.balance_minor)-BigInt(a.reserved_minor)>=amount);
-    const target=rows.find(a=>a.external_key===seller.id&&ordinaryPaymentAccount(a)&&BigInt(a.balance_minor)+amount<=9223372036854775807n);
+    const target=rows.find(a=>(official?a.system_key==='sys_game_treasury'&&a.state==='active':a.external_key===seller.id&&ordinaryPaymentAccount(a))&&BigInt(a.balance_minor)+amount<=9223372036854775807n);
     if(!source||!target||String(source.id)===String(target.id))throw new BankError('Available funds or payment account authority changed.',409);
     const house=houseId?rows.find(a=>a.entity_id===houseId&&ordinaryPaymentAccount(a)&&BigInt(a.balance_minor)+taxMinor<=9223372036854775807n):null;
     if(houseId&&!house)throw new BankError('The House levy account changed. No payment was taken.',409);

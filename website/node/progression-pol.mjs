@@ -25,7 +25,7 @@ export function polQuestKeys(keys,{authorizeIssuer,definitions=POL_QUEST_DEFINIT
   const prior=await tx.first('SELECT key_id FROM jarvis_pol_quest_states WHERE account_id=? AND definition_id=? AND season_id=?',[input.accountId,definition.id,definition.season]);
   if(prior){const saved=await tx.first('SELECT issuer_key_id,issuer_name FROM jarvis_pol_quest_issuers WHERE quest_key_id=?',[prior.key_id]);if(saved?.issuer_key_id!==issuer.keyId||saved?.issuer_name!==issuer.username)throw Error('POL quest issuer changed; review required');}
   await input.authorize(polProgressionStore(tx),{...context,scopeId:unscoped(context.scopeId)});
-  if(definition.repeatable||definition.research){const config=await tx.first('SELECT definition_id FROM jarvis_pol_quest_config WHERE definition_id=? FOR UPDATE',[definition.id]);if(!config)await tx.query('INSERT INTO jarvis_pol_quest_config(definition_id,revision,xp,reward_json,updated_by,updated_at) VALUES(?,?,?,?,?,?)',[definition.id,1,definition.xp,definition.research?JSON.stringify({schema:'organisation-research-reward-v1',owner:{kind:definition.owner.kind,id:definition.owner.id},amountMinor:definition.amountMinor,personalXP:definition.personalXP}):definition.reward?JSON.stringify(definition.reward):null,issuer.id,Date.now()]);}
+  if(definition.repeatable||definition.research||definition.imperialRaid){const config=await tx.first('SELECT definition_id FROM jarvis_pol_quest_config WHERE definition_id=? FOR UPDATE',[definition.id]);if(!config)await tx.query('INSERT INTO jarvis_pol_quest_config(definition_id,revision,xp,reward_json,updated_by,updated_at) VALUES(?,?,?,?,?,?)',[definition.id,1,definition.xp,definition.research?JSON.stringify({schema:'organisation-research-reward-v1',owner:{kind:definition.owner.kind,id:definition.owner.id},amountMinor:definition.amountMinor,personalXP:definition.personalXP}):definition.reward?JSON.stringify(definition.reward):null,issuer.id,Date.now()]);}
   if(!prior)await tx.query('INSERT INTO jarvis_pol_quest_issuers(quest_key_id,issuer_key_id,issuer_name) VALUES(?,?,?)',[context.keyId,issuer.keyId,issuer.username]);
  }});},
  list:async id=>(await keys.list(id)).filter(k=>k.keyType==='quest'&&/^S\d{2,4}:POL_/.test(k.scopeId)).map(k=>({...k,scopeId:unscoped(k.scopeId)})),
@@ -46,11 +46,11 @@ export function polPolicyKeys(keys){return {
  list:async id=>(await keys.list(id)).filter(k=>k.keyType==='progression-policy'&&k.scopeId.startsWith('policy:POL:')),
  consume:async input=>{const own=(await keys.list(input.accountId)).find(k=>k.code===input.code&&k.keyType==='progression-policy'&&k.scopeId.startsWith('policy:POL:'));if(!own)throw Error('POL policy instrument unavailable');return keys.consume({...input,apply:(tx,c)=>input.apply(polProgressionStore(tx),c)});}
 };}
-export const ensurePOLProgressionPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:POL_XP_POLICY,definitions:POL_QUEST_DEFINITIONS.filter(d=>!d.faction&&!['bounty-jobs','spice-upgrading'].includes(d.branch)),rewardForDefinition:faithQuestInitialReward});
+export const ensurePOLProgressionPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:POL_XP_POLICY,definitions:POL_QUEST_DEFINITIONS.filter(d=>!d.faction&&!['bounty-jobs','spice-upgrading','leto-search'].includes(d.branch)),rewardForDefinition:faithQuestInitialReward});
 
 export const ensurePOLRepeatablePolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:2},definitions:repeatablePolicyDefinitions()});
 
-export const ensureElytraQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:4},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='elytra')});
+export const ensureElytraQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:4},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='elytra'&&d.id!=='POL-ELYTRA-MERGE')});
 
 export const ensureWarQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:5},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='war-service')});
 
@@ -59,3 +59,11 @@ export const ensureFaithQuestPolicy=(db,keys,options={})=>ensureProgressionPolic
 export const ensureFaunaQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:7},definitions:[...POL_QUEST_DEFINITIONS.filter(d=>d.faction==='fremen'),...repeatablePolicyDefinitions({faction:'fremen'})],rewardForDefinition:fremenInitialReward});
 export const ensureBountyQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:8},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='bounty-jobs')});
 export const ensureSpiceUpgradeQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:9},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='spice-upgrading')});
+
+export const ensureLetoQuestPolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{
+ ...options,policy:{...POL_XP_POLICY,version:11},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.branch==='leto-search'),
+ rewardForDefinition:d=>({schema:'pol-dm-reward-v1',amountMinor:d.amountMinor})
+});
+
+// Add the physical merge without replaying v4 or overwriting existing flight rewards.
+export const ensureElytraMergePolicy=(db,keys,options={})=>ensureProgressionPolicy(polProgressionStore(db),polPolicyKeys(keys),{...options,policy:{...POL_XP_POLICY,version:10},definitions:POL_QUEST_DEFINITIONS.filter(d=>d.id==='POL-ELYTRA-MERGE')});

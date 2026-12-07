@@ -1,0 +1,147 @@
+{
+  "items": {
+    "ender_chest": {
+      "id": "dunechest_ender_chest",
+      "name": "Ender Chest",
+      "material": "ender_chest",
+      "custom": true,
+      "icon": "/recipe-icons/dunechest_ender_chest.png",
+      "summary": "A custom chest with three colour pads. Matching frequencies share storage on the same planet; diamond toggles the supplied private mode."
+    },
+    "speed_hopper_1": {
+      "id": "dunechest_speed_hopper_1",
+      "name": "Ixian sorting devices MK 1",
+      "material": "hopper",
+      "custom": true,
+      "icon": "/recipe-icons/dunechest_speed_hopper_1.png",
+      "summary": "A faster hopper with an item filter. Open its settings with a Wrench or sneak-click with an empty hand."
+    },
+    "speed_hopper_2": {
+      "id": "dunechest_speed_hopper_2",
+      "name": "Ixian sorting devices MK 2",
+      "material": "hopper",
+      "custom": true,
+      "icon": "/recipe-icons/dunechest_speed_hopper_2.png",
+      "summary": "The second Ixian sorting device tier. Craft it with a genuine MK 1; an ordinary hopper does not satisfy the upgrade recipe."
+    },
+    "speed_hopper_3": {
+      "id": "dunechest_speed_hopper_3",
+      "name": "Ixian sorting devices MK 3",
+      "material": "hopper",
+      "custom": true,
+      "icon": "/recipe-icons/dunechest_speed_hopper_3.png",
+      "summary": "The third Ixian sorting device tier. Craft it with a genuine MK 2 and netherite ingots."
+    },
+    "auto_crafter": {
+      "id": "dunechest_auto_crafter",
+      "name": "Ixian Replicator MK XIV",
+      "material": "crafting_table",
+      "custom": true,
+      "summary": "A custom crafting block that takes ingredients from the container above and sends its result to the container below. Right-click to set its recipe."
+    },
+    "wrench": {
+      "id": "dunechest_wrench",
+      "name": "Wrench",
+      "material": "knowledge_book",
+      "custom": true,
+      "icon": "/recipe-icons/dunechest_wrench.png",
+      "summary": "Left-click a DuneChest, Ixian sorting device or Ixian Replicator to open its settings. Works on Java and Bedrock."
+    },
+    "dune_beacon": {
+      "id": "dunechest_dune_beacon",
+      "name": "Ixian Powercore MK XIV",
+      "material": "sea_lantern",
+      "custom": true,
+      "icon": "/recipe-icons/dunechest_dune_beacon.png",
+      "summary": "A beamless powercore with beacon effects. Build a beacon pyramid beneath it, then choose effects in its settings. It works indoors without open sky."
+    }
+  },
+  "recipes": [
+    {
+      "id": "ender_chest",
+      "pattern": [
+        "OEO",
+        "OBO",
+        "OOO"
+      ],
+      "ingredients": {
+        "O": "minecraft:obsidian",
+        "E": "minecraft:ender_eye",
+        "B": "minecraft:barrel"
+      }
+    },
+    {
+      "id": "speed_hopper_1",
+      "pattern": [
+        "GRG",
+        "RHR",
+        "GRG"
+      ],
+      "ingredients": {
+        "G": "minecraft:gold_ingot",
+        "R": "minecraft:redstone",
+        "H": "minecraft:hopper"
+      }
+    },
+    {
+      "id": "speed_hopper_2",
+      "pattern": [
+        "DRD",
+        "RIR",
+        "DRD"
+      ],
+      "ingredients": {
+        "D": "minecraft:diamond",
+        "R": "minecraft:redstone_block",
+        "I": "speed_hopper_1"
+      }
+    },
+    {
+      "id": "speed_hopper_3",
+      "pattern": [
+        "NRN",
+        "RIR",
+        "NRN"
+      ],
+      "ingredients": {
+        "N": "minecraft:netherite_ingot",
+        "R": "minecraft:redstone_block",
+        "I": "speed_hopper_2"
+      }
+    },
+    {
+      "id": "auto_crafter",
+      "pattern": [
+        "IRI",
+        "RTR",
+        "IDI"
+      ],
+      "ingredients": {
+        "I": "minecraft:iron_ingot",
+        "R": "minecraft:redstone",
+        "T": "minecraft:crafting_table",
+        "D": "minecraft:dropper"
+      }
+    },
+    {
+      "id": "wrench",
+      "pattern": [
+        "I I",
+        " I ",
+        " S "
+      ],
+      "ingredients": {
+        "I": "minecraft:iron_ingot",
+        "S": "minecraft:stick"
+      }
+    },
+    {
+      "id": "dune_beacon",
+      "shapeless": [
+        "minecraft:beacon",
+        "minecraft:ender_eye"
+      ],
+      "notes": "Available on all six servers, including Lobby. This recipe uses a vanilla beacon; it does not replace the vanilla beacon recipe."
+    }
+  ]
+}

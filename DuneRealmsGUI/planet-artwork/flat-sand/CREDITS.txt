@@ -1,4 +1,0 @@
-Flat sand source: Minetest Game / Luanti default_sand.png, contributors listed in LICENSE-Sand-Luanti.txt.
-https://github.com/luanti-org/minetest_game/tree/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default
-License: CC BY-SA 3.0. https://creativecommons.org/licenses/by-sa/3.0/
-DuneRealms modifications: low-contrast planet-specific palette, seven-percent darker spice sand, constant flat normal and rough specular maps. Tile layout and grain preserved.

@@ -24,7 +24,7 @@ export async function prepareKitsetGrant(db,{actorId,kitsetId,requestId,recipien
  return signKitsetDelivery(row,kit,{actorId:actors[0].id,kitsetId,requestId,serverKey,linked},settings,now);
 }
 export function signKitsetDelivery(row,kit,{actorId,kitsetId,requestId,serverKey,linked,action="items.kitset-grant"},settings,now){
- if(!["items.kitset-grant","items.kitset-purchase"].includes(action))throw Error("Unsupported delivery action");
+ if(!["items.kitset-grant","items.kitset-purchase","items.design-gift"].includes(action))throw Error("Unsupported delivery action");
  const items=kitsetDeliveryItems(kit);
  const grantFingerprint=hash(JSON.stringify({requestId,keyId:row.key_id,definitionHash:row.fingerprint,recipients:linked.map(r=>r.uuid)}));
  const data={action,requestId,serverKey,actorId,kitsetId,kitKeyId:row.key_id,kitRevision:Number(row.revision),kitName:kit.name,definitionHash:row.fingerprint,grantFingerprint,issuedAt:now,expiresAt:now+900000,recipients:linked,items};

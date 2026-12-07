@@ -2,20 +2,21 @@
 set -Eeuo pipefail
 BASE=/home/dunedeploy/ci-deploy
 REPO=/home/dunedeploy/web-deployment
+SOURCE_URL=https://www.dunerealms.com/git/unimatrix/web.git
 # Share the publication mutex; no cleanup command is part of a build.
 exec 9< /mnt/HC_Volume_107481500/dunegit/ci/promotion/safe-lock
 flock --shared --nonblock 9 || { echo 'Publication mutex busy; build deferred to systemd retry'; exit 75; }
 SHA=$(cat "$BASE/pending-commit")
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
 cd "$REPO"
-git fetch -q origin main
+git fetch -q "$SOURCE_URL" refs/heads/main
 MAIN=$(git rev-parse FETCH_HEAD)
 [[ "$SHA" == "$MAIN" ]] || { echo 'Not current main'; exit 1; }
 DEST="$BASE/artifacts/$SHA"
 TMP="$BASE/artifacts/.${SHA}.tmp.$$"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP"
-git archive "$SHA" website tools | tar -x -C "$TMP"
+git archive "$SHA" website tools .forgejo | tar -x -C "$TMP"
 cd "$TMP/website"
 corepack pnpm install --frozen-lockfile
 corepack pnpm build

@@ -1,3 +1,7 @@
 *.pdf binary
 *.png binary
 *.zip binary
+.forgejo/workflows/web-deploy.yml text eol=lf
+website/ops/dunerealms-ci-trigger text eol=lf
+website/ops/dunerealms-build-release text eol=lf
+website/ops/README.md text eol=lf

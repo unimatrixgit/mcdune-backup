@@ -1,6 +1,7 @@
 import {createWarCampaign,captureWarProvince,warCampaignReport} from './war-campaign-model.mjs';
 import {warPartyKey} from '../control-panel/public/war-exchange-policy.mjs';
 import {queueWarSettlement} from './war-settlement-jobs.mjs';
+import {randomUUID} from 'node:crypto';
 export const WAR_CAMPAIGN_SCHEMA=`CREATE TABLE IF NOT EXISTS jarvis_war_campaigns(id CHAR(36) PRIMARY KEY,snapshot_json MEDIUMTEXT NOT NULL,revision INTEGER NOT NULL,starts_at BIGINT NOT NULL,ends_at BIGINT NOT NULL,updated_at BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 const conflict=message=>{throw Object.assign(Error(message),{status:409});};
 
@@ -18,6 +19,15 @@ export async function prepareWarCampaign(tx,proposal,snapshot,now=Date.now(),{la
  for(const row of overlapping){const other=JSON.parse(row.snapshot_json);if(other.cancelledAt!=null||other.winnerSideId)continue;if(other.teams.some(t=>t.roster.some(p=>players.has(p.uuid)))||other.provinces.some(p=>homes.has(p.id)))conflict('A player or Home Block is already deployed in this calendar block.');}
  await tx.query('INSERT INTO jarvis_war_campaigns VALUES(?,?,?,?,?,?)',[campaign.id,JSON.stringify(campaign),campaign.revision,campaign.startsAt,campaign.endsAt,now]);
  return {campaign,replayed:false};
+}
+
+// One commit path for normal muster launch and a separately authorised automatic
+// raid escalation. Callers retain their original permission/calendar validation.
+export async function launchVerifiedWarCampaign(tx,proposal,snapshot,now,actorId,{automatic=false}={}){
+ const result=await prepareWarCampaign(tx,proposal,snapshot,now,{launch:true});
+ await tx.query('UPDATE jarvis_war_roster_keys SET closed_at=COALESCE(closed_at,?) WHERE war_id=?',[now,proposal.id]);
+ if(!result.replayed)await tx.query('INSERT INTO jarvis_war_history VALUES(?,?,?,?,?,?)',[randomUUID(),proposal.id,actorId,'launched',JSON.stringify({automatic,launchedAt:now,rosters:proposal.rosters,...(snapshot.raidEscalation?{raidEscalation:snapshot.raidEscalation}:{})}),now]);
+ return {warId:proposal.id,launchedAt:now,replayed:result.replayed};
 }
 
 export async function readWarCampaignReport(store,id,now=Date.now()){

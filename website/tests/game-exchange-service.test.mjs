@@ -41,3 +41,79 @@ test('embargo applies before pagination and purchase but preserves owner withdra
  for(let id=2;id<145;id++)await f.db.query('INSERT INTO dunegameplay.dune_exchange_listings VALUES(?,?,?,?,?,?,?,?,?,?)',[id,f.users[1].uuid,'Seller','arrakis','ores','DIAMOND',1,'1.00',originPayload('caladan'),'Diamond']);await f.db.query('UPDATE dunegameplay.dune_exchange_listings SET payload=NULL WHERE id IN (1,2,3,4,5,6,7,8,9,10,11,12,13)');const page=await f.service.list(f.users[0],f.users[0].uuid);assert.equal(page.listings.length,12);assert.equal(page.hasNext,true);assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{page:1})).listings.length,1);
  }finally{f.db.close();}
 });
+test('a checkout offer with a stale unit price or quantity moves no stock or funds',async()=>{
+ const f=await fixture();
+ try{
+  const quoted=f.input({amount:2});
+  await f.db.query("UPDATE dunegameplay.dune_exchange_listings SET price='22.01' WHERE id=1");
+  await assert.rejects(f.service.buy(f.users[0],f.users[0].uuid,quoted),/price or available quantity changed/);
+  await f.db.query("UPDATE dunegameplay.dune_exchange_listings SET price='21.01',quantity=1 WHERE id=1");
+  await assert.rejects(f.service.buy(f.users[0],f.users[0].uuid,quoted),/price or available quantity changed/);
+  assert.equal((await f.db.first('SELECT quantity FROM dunegameplay.dune_exchange_listings WHERE id=1')).quantity,1);
+  assert.equal((await f.db.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.account(0)])).balance_minor,10000);
+  assert.equal((await f.db.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.account(1)])).balance_minor,0);
+  assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_deliveries')).n,0);
+ }finally{f.db.close();}
+});
+
+test('checkout replays through a read/insert-only native delivery grant',async()=>{
+ const f=await fixture();
+ try{
+  const query=f.db.query.bind(f.db),locks=[];
+  f.db.query=async(sql,args)=>{
+   if(/^SELECT .*dune_exchange_deliveries.* FOR (?:SHARE|UPDATE)$/.test(sql)){
+    if(sql.endsWith('FOR UPDATE'))throw Error('MySQL 1142: delivery update privilege required');
+    locks.push(sql);
+   }
+   return query(sql,args);
+  };
+  const input=f.input();
+  assert.equal((await f.service.buy(f.users[0],f.users[0].uuid,input)).state,'queued');
+  assert.equal((await f.service.buy(f.users[0],f.users[0].uuid,input)).replayed,true);
+  assert.equal(locks.length,2);
+  assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_deliveries')).n,1);
+ }finally{f.db.close();}
+});
+
+
+test('buy and relist atomically retains exact payload, posts one payment and never queues a physical duplicate',async()=>{
+ const f=await fixture();try{
+  const payload=originPayload('caladan','diamond',{'dunerealms:quality':'rare','dunerealms:equipment_mark':'7'});await f.db.query('UPDATE dunegameplay.dune_exchange_listings SET payload=?',[payload]);
+  const input=f.input({action:'buy_resell',amount:2,resalePriceMinor:3000}),r=await f.service.buy(f.users[0],f.users[0].uuid,input);
+  assert.equal(r.state,'relisted');assert.equal(r.totalMinor,4202);assert.equal(r.resalePriceMinor,3000);
+  const row=await f.db.first('SELECT * FROM dunegameplay.dune_exchange_listings WHERE id=?',[r.resaleListingId]);assert.equal(row.seller,f.users[0].uuid);assert.equal(row.quantity,2);assert.equal(row.price,'30.00');assert.equal(row.payload,payload);assert.equal(row.origin,'arrakis');assert.equal(row.category,'ores');
+  assert.deepEqual((await f.service.pending(f.users[0],f.users[0].uuid)).pending,[]);
+  assert.equal((await f.db.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.account(0)])).balance_minor,5798);
+  const replay=await f.service.buy(f.users[0],f.users[0].uuid,input);assert.equal(replay.replayed,true);assert.equal(replay.resaleListingId,r.resaleListingId);assert.equal((await f.db.first('SELECT COUNT(*) n FROM pb_orders')).n,1);
+  await assert.rejects(f.service.buy(f.users[0],f.users[0].uuid,{...input,resalePriceMinor:3100}),/different action or resale price/);
+  await assert.rejects(f.service.buy(f.users[0],f.users[0].uuid,{...input,action:'buy'}),/different action or resale price/);
+  const purchased=await f.service.buy(f.users[2],f.users[2].uuid,f.input({listingId:r.resaleListingId,priceMinor:3000}));assert.equal(purchased.state,'queued');assert.equal((await f.db.first('SELECT payload FROM dunegameplay.dune_exchange_deliveries WHERE id=?',[purchased.id])).payload,payload);
+ }finally{f.db.close();}
+});
+test('resale failure rolls back the original debit, stock, resale listing and receipt; invalid markup changes nothing',async()=>{
+ const f=await fixture();try{
+  for(const resalePriceMinor of [2101,0,100000001,2101.5])await assert.rejects(f.service.buy(f.users[0],f.users[0].uuid,f.input({action:'buy_resell',resalePriceMinor})),/resale unit price/);
+  f.db.sqlite.exec("CREATE TRIGGER fail_resale BEFORE INSERT ON pb_exchange_resales BEGIN SELECT RAISE(ABORT,'resale journal failed');END");
+  await assert.rejects(f.service.buy(f.users[0],f.users[0].uuid,f.input({action:'buy_resell',resalePriceMinor:3000})),/resale journal failed/);
+  assert.equal((await f.db.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.account(0)])).balance_minor,10000);assert.equal((await f.db.first('SELECT COUNT(*) n FROM pb_orders')).n,0);assert.equal((await f.db.first('SELECT quantity FROM dunegameplay.dune_exchange_listings WHERE id=1')).quantity,3);assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_listings')).n,1);assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_deliveries')).n,0);
+ }finally{f.db.close();}
+});
+test('sort and category selection apply before pagination across scan batches using exact native grades',async()=>{
+ const f=await fixture();try{
+  for(let id=2;id<=140;id++)await f.db.query('INSERT INTO dunegameplay.dune_exchange_listings VALUES(?,?,?,?,?,?,?,?,?,?)',[id,f.users[1].uuid,'Seller','caladan','ores',id===2?'BREAD':'DIAMOND',1,String(id)+'.00',originPayload('caladan',id===2?'bread':'diamond',{'dunerealms:quality':id===3?'legendary':'rare','dunerealms:equipment_mark':id===4?'14':'7'}),'Item']);
+  assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{sort:'oldest'})).listings[0].id,'1');
+  assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{sort:'mk_desc'})).listings[0].id,'4');assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{sort:'rarity_desc'})).listings[0].id,'3');
+  assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{sort:'price_asc'})).listings[0].id,'2');
+  const food=await f.service.list(f.users[0],f.users[0].uuid,{category:'food'});assert.equal(food.listings.length,1);assert.equal(food.listings[0].id,'2');assert.equal(food.listings[0].itemCategory,'food');
+  const page=await f.service.list(f.users[0],f.users[0].uuid,{sort:'oldest',page:1});assert.equal(page.listings[0].id,'13');assert.equal(page.total,140);
+ }finally{f.db.close();}
+});
+
+test('a buyer resale becomes ordinary player stock and never inherits an official publisher category',async()=>{
+ const f=await fixture();try{
+  await f.db.query("UPDATE dunegameplay.dune_exchange_listings SET category='cms.item'");
+  const r=await f.service.buy(f.users[0],f.users[0].uuid,f.input({action:'buy_resell',resalePriceMinor:3000}));
+  assert.equal((await f.db.first('SELECT category FROM dunegameplay.dune_exchange_listings WHERE id=?',[r.resaleListingId])).category,'misc');
+  assert.equal((await f.service.buy(f.users[2],f.users[2].uuid,f.input({listingId:r.resaleListingId,priceMinor:3000}))).state,'queued');
+ }finally{f.db.close();}
+});

@@ -1,5 +1,28 @@
 # Migrated web deployment
 
+## Canonical website source after the repository split
+
+The trigger and staging builder fetch `refs/heads/main` explicitly from
+`https://www.dunerealms.com/git/unimatrix/web.git`. They do not trust the
+historical checkout's configured `origin`. The checkout is an object store for
+the approved commit: a divergent worktree HEAD must not be reset or copied live.
+Both scripts compare the requested commit with the freshly fetched canonical
+main before queueing or building it.
+
+The staging archive includes `website`, the documentation-only `tools` directory
+and the web-only `.forgejo` checks/workflows, so the same repository-policy tests
+run in CI and staging. No plugin source is included.
+
+The website build packages these two scripts in `dist/deployment`, with a
+manifest recording repository, source commit, byte sizes and SHA256 hashes.
+CI uploads the tested package as `DuneRealms-Website-Operations`. Any necessary
+bootstrap installation must use that exact built package, verify its manifest
+and expected tested commit, and install only the two existing script targets:
+`/usr/local/bin/dunerealms-ci-trigger` and
+`/usr/local/bin/dunerealms-build-release`. Record installed hashes and the CI
+reference. Do not install scripts from a dirty worktree or publish handwritten
+live fixes. Normal website publication remains main-only through CI.
+
 The production website is hosted at `91.107.196.242`. The Forgejo Actions
 workflow pins that host's SSH key and can trigger deployment only from `main`.
 Its deploy key is restricted to `/usr/local/bin/dunerealms-ci-trigger`, which

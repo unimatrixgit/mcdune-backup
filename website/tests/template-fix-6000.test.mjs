@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {sharedHomepageHeaderFallback,sharedHomepageHeaderScript,homepageHeaderTemplate} from '../scripts/homepage-header.mjs';
 import {SHARED_HEADER} from '../scripts/portal-navigation.mjs';
 import {MAIN_MENU_GROUPS} from '../scripts/main-menu.mjs';
+import {updateReleaseBadge} from '../scripts/release-branding.mjs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('Template Fix 6000 generates one shared header from the original homepage and retains PR602 menu destinations',()=>{
  const original=read('web/index.html'),runtime=sharedHomepageHeaderScript(original);
@@ -54,10 +55,41 @@ test('shared footer canonical markers prevent legacy observers re-appending cano
  assert.match(css,/footer\.dune-shared-footer nav\{display:flex!important/);
  assert.match(css,/html\.dune-embedded body\.dr-design footer\.dune-shared-footer/);
 });
-test('footer sponsors use the approved existing logos, version badge reads the authority, and native fallback avatars never force replacement',()=>{
- const chrome=read('scripts/site-chrome.mjs'),header=read('scripts/homepage-header.mjs'),runtime=read('web/realm-design.js'),support=read('scripts/osticket-presentation.css'),footer=read('scripts/shared-footer.css');
+test('the emitted shared header reads release authority and falls back to release.json',async()=>{
+ const runtime=sharedHomepageHeaderScript(read('web/index.html'));
+ const api='https://cp.dunerealms.com/api/menu-badges';
+ assert(runtime.includes(api));
+ assert.match(runtime,/update\(releaseBadge,releaseApi,release\)/);
+ assert(runtime.includes(updateReleaseBadge.toString()));
+
+ const built={stage:'alpha',version:'1.0.1.0'};
+ const release=JSON.parse(read('web/release.json'));
+ const badge={};
+ const requested=[];
+ const run=async responses=>{
+  requested.length=0;
+  await updateReleaseBadge(badge,api,built,async(url,options)=>{
+   requested.push(url);
+   assert.deepEqual(options,{cache:'no-store'});
+   return {ok:responses.has(url),json:async()=>responses.get(url)};
+  });
+ };
+
+ await run(new Map([[api,{stage:'beta',releaseVersion:'1.0.1.7'}]]));
+ assert.deepEqual(requested,[api]);
+ assert.equal(badge.textContent,'Beta 1.0.1.7');
+
+ await run(new Map([[api,{stage:'beta',releaseVersion:'1.0.1'}],['/release.json',release]]));
+ assert.deepEqual(requested,[api,'/release.json']);
+ assert.equal(badge.textContent,(release.stage==='beta'?'Beta':'Alpha')+' '+release.version);
+
+ await run(new Map());
+ assert.deepEqual(requested,[api,'/release.json']);
+ assert.equal(badge.textContent,'Alpha 1.0.1.0');
+});
+test('footer sponsors use the approved existing logos and native fallback avatars never force replacement',()=>{
+ const chrome=read('scripts/site-chrome.mjs'),runtime=read('web/realm-design.js'),support=read('scripts/osticket-presentation.css'),footer=read('scripts/shared-footer.css');
  assert.match(chrome,/corrino-group-v4\.png/);assert.match(chrome,/data:image\/svg\+xml;base64,/);
- assert.match(header,/\/api\/menu-badges/);assert.match(header,/\/release\.json/);assert.match(header,/releaseBadge\.textContent='Alpha '\+version/);
  assert.match(runtime,/\['mm','mp'\]\.includes\(fallback\)/);assert.match(runtime,/!u\.searchParams\.has\('forcedefault'\)/);assert.match(runtime,/support-avatar-default\.png/);
  assert.match(support,/\.thread-body \.attachments\{background:#17372c/);
  assert.match(footer,/\.dune-footer-sponsors\{flex-direction:row!important/);assert.match(footer,/a\.skip:not\(:focus-visible\)/);

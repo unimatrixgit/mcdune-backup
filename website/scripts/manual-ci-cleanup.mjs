@@ -1,5 +1,5 @@
 import {pathToFileURL} from 'node:url';
-const API='https://www.dunerealms.com/git/api/v1/repos/unimatrix/MC';
+const API='https://www.dunerealms.com/git/api/v1/repos/unimatrix/web';
 const LIVE='https://www.dunerealms.com/ci-build.json';
 const SHA=/^[a-f0-9]{40}$/;
 const terminal=new Set(['success','failure','cancelled','skipped']);

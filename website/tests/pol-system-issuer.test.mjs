@@ -16,7 +16,7 @@ test('POL issuance binds a current SYS-ID; only trusted observations permit clai
  await runtime.quests.observe(trusted,observation);await runtime.quests.claim(f.people.Member,{definitionId:d.id,revision:1,requestId:randomUUID()});
  assert.equal((await runtime.quests.list(f.people.Member)).profile.totalXP,d.xp);
  await f.db.query('UPDATE organisation_keys SET revoked_at=1 WHERE id=?',[issuer.keyId]);await assert.rejects(runtime.quests.start(f.people.Member,{definitionId:POL_QUEST_DEFINITIONS[1].id}),/review/);
- assert.equal((await f.db.query('SELECT * FROM jarvis_pol_quest_issuers')).length,1);
+ const bindings=await f.db.query('SELECT * FROM jarvis_pol_quest_issuers');assert.equal(bindings.length,2);assert.ok(bindings.every(row=>row.issuer_key_id===issuer.keyId));
  }finally{f.db.close();}
 });
 

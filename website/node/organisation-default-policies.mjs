@@ -1,7 +1,7 @@
 import {NODES} from './permissions.mjs';
 import {ORGANISATION} from './organisation-model.mjs';
 import {validatePolicyNodes} from './organisation-management.mjs';
-const staff=['web.menu.staffmanual','web.mail.internal.view'];
+const staff=['web.menu.staffmanual','web.mail.internal.view','dunestaff.fly','dunestaff.vanish','dunestaff.vanish.see'];
 const branchNodes={
  customer_support:['web.tickets.support','web.tickets.staff','web.menu.tickets','web.accounts.view','dune.tickets.staff','dune.staff.open','dune.staff.history'],
  sales_accounts:['web.tickets.sales','web.tickets.staff','web.menu.tickets','web.shop.support','web.accounts.view','web.bank.staff.view','web.bank.staff.clients'],

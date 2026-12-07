@@ -2,7 +2,7 @@ import {createCPV2Page,element as el} from './cp-v2-page-template.mjs';
 import {createUserAPI} from './cp-v2-user-api.mjs';
 
 export function passwordPayload(currentPassword,newPassword,confirmed){
- if(confirmed!==true||typeof currentPassword!=='string'||!currentPassword||currentPassword.length>256||typeof newPassword!=='string'||newPassword.length<12||newPassword.length>256)throw Error('Confirm the change and enter your current password and a new password of 12–256 characters.');
+ if(confirmed!==true||typeof currentPassword!=='string'||!currentPassword||typeof newPassword!=='string'||!newPassword)throw Error('Confirm the change and enter your current password and a new password.');
  return {currentPassword,newPassword};
 }
 export function contactPayload(action,{email='',code='',confirmed=false}={}){
@@ -14,12 +14,12 @@ export function contactPayload(action,{email='',code='',confirmed=false}={}){
 }
 
 export function mountSecurity(host,{fetcher=fetch}={}){
- let active=true,busy=false,uncertain=false;const controller=new AbortController(),{request}=createUserAPI(fetcher,controller.signal);
+ let active=true,busy=false,uncertain=false,authenticated=false,passwordBusy=false,passwordUncertain=false;const controller=new AbortController(),{request}=createUserAPI(fetcher,controller.signal);
  const passwordBox=el('section',undefined,'cp-v2-personal-box'),contactBox=el('section',undefined,'cp-v2-personal-box'),body=el('div');body.append(passwordBox,contactBox);
  const passwordForm=el('form'),passwordFields=el('fieldset');passwordFields.disabled=true;
  passwordBox.append(el('h4','Website password'),el('p','Changing your password signs out your other website sessions. Your mailbox password remains separate.'));
  function input(parent,title,type='text'){const label=el('label'),caption=el('span',title),field=el('input');field.type=type;if(type==='checkbox'){label.className='security-check';label.append(field,caption);}else label.append(caption,field);parent.append(label);return field;}
- const current=input(passwordFields,'Current website password','password'),fresh=input(passwordFields,'New password · at least 12 characters','password');current.autocomplete='current-password';fresh.autocomplete='new-password';current.required=fresh.required=true;current.maxLength=fresh.maxLength=256;fresh.minLength=12;
+ const current=input(passwordFields,'Current website password','password'),fresh=input(passwordFields,'New password','password');current.autocomplete='current-password';fresh.autocomplete='new-password';current.required=fresh.required=true;
  const passwordConsent=input(passwordFields,'I confirm changing my website password.','checkbox');passwordConsent.required=true;
  const passwordSave=el('button','Change password & sign out other sessions');passwordSave.type='submit';const passwordStatus=el('p');passwordStatus.setAttribute('role','status');passwordFields.append(passwordSave);passwordForm.append(passwordFields);passwordBox.append(passwordForm,passwordStatus);
  const mailStatus=el('p','Opening your notification settings…');mailStatus.setAttribute('role','status');const mailBody=el('div'),reload=el('button','Reload security settings');reload.type='button';
@@ -36,9 +36,9 @@ export function mountSecurity(host,{fetcher=fetch}={}){
  }
  void loadPaymentSecurity();
  const {root}=createCPV2Page({shellHost:host,title:'Account Security',description:'Protect your website account and manage verified support notifications.',artwork:'nav-account-v2.webp',tabs:[{id:'password',label:'Website password',content:passwordBox},{id:'notifications',label:'Notifications',content:contactBox},{id:'payment-security',label:'Payments & ATM',content:bankBox}]});host.replaceChildren(root);
- function controls(){passwordFields.disabled=busy||uncertain;reload.disabled=busy;for(const control of mailBody.querySelectorAll('button,input'))control.disabled=busy||uncertain;}
- async function load(){if(busy)return;busy=true;passwordFields.disabled=true;reload.disabled=true;mailBody.replaceChildren();
-  try{const session=await request('/api/auth/session');if(!session.authenticated)throw Error('Sign in to manage account security.');const data=await request('/api/account/email');if(!active)return;uncertain=false;
+ function controls(){passwordFields.disabled=!authenticated||passwordBusy||passwordUncertain;reload.disabled=busy;for(const control of mailBody.querySelectorAll('button,input'))control.disabled=busy||uncertain;}
+ async function load(){if(busy)return;busy=true;reload.disabled=true;mailBody.replaceChildren();
+  try{const session=await request('/api/auth/session');authenticated=!!session.authenticated;controls();if(!authenticated)throw Error('Sign in to manage account security.');passwordUncertain=false;controls();const data=await request('/api/account/email');if(!active)return;uncertain=false;
    mailStatus.textContent=data.verified?'Verified contact: '+data.email:data.pendingEmail?'Verification pending: '+data.pendingEmail:'No verified contact email. Read updates on the Support website.';
    const form=el('form'),fields=el('fieldset'),email=input(fields,'Email address','email');email.value=data.email||data.pendingEmail||'';email.autocomplete='email';email.maxLength=254;email.required=true;const consent=input(fields,'I confirm this change to my notification email.','checkbox');consent.required=true;
    const send=el('button','Send verification email'),remove=el('button','Remove contact email');send.type=remove.type='submit';remove.formNoValidate=true;remove.hidden=!data.email&&!data.pendingEmail;fields.append(send,remove);form.append(fields);mailBody.append(form);
@@ -49,6 +49,6 @@ export function mountSecurity(host,{fetcher=fetch}={}){
   finally{busy=false;if(active)controls();}
  }
  async function act(action,fields={}){if(busy||uncertain)return;let payload;try{payload=contactPayload(action,fields);}catch(error){mailStatus.textContent=error.message;return;}busy=true;controls();mailStatus.textContent='Updating notification settings…';try{const result=await request('/api/account/email',payload);if(!active)return;busy=false;await load();if(active)mailStatus.textContent=result.message||'Notification settings updated.';}catch(error){if(active){uncertain=!!error.uncertain;mailStatus.textContent=error.message+(uncertain?' Reload settings before retrying.':'');}}finally{busy=false;if(active)controls();}}
- passwordForm.onsubmit=async event=>{event.preventDefault();if(busy||uncertain)return;let payload;try{payload=passwordPayload(current.value,fresh.value,passwordConsent.checked);}catch(error){passwordStatus.textContent=error.message;return;}busy=true;controls();passwordStatus.textContent='Changing your website password…';try{const result=await request('/api/auth/password',payload);if(result.ok!==true)throw Object.assign(Error('The password change could not be confirmed.'),{uncertain:true});if(active){passwordForm.reset();passwordStatus.textContent='Password changed. Other website sessions have been signed out.';}}catch(error){if(active){uncertain=!!error.uncertain;passwordStatus.textContent=error.message+(uncertain?' Reload settings and check your login before retrying.':'');}}finally{current.value=fresh.value='';busy=false;if(active)controls();}};
+ passwordForm.onsubmit=async event=>{event.preventDefault();if(!authenticated||passwordBusy||passwordUncertain)return;let payload;try{payload=passwordPayload(current.value,fresh.value,passwordConsent.checked);}catch(error){passwordStatus.textContent=error.message;return;}passwordBusy=true;controls();passwordStatus.textContent='Changing your website password…';try{const result=await request('/api/auth/password',payload);if(result.ok!==true)throw Object.assign(Error('The password change could not be confirmed.'),{uncertain:true});if(active){passwordForm.reset();passwordStatus.textContent='Password changed. Other website sessions have been signed out.';}}catch(error){if(active){passwordUncertain=!!error.uncertain;passwordStatus.textContent=error.message+(passwordUncertain?' Reload settings and check your login before retrying.':'');}}finally{current.value=fresh.value='';passwordBusy=false;if(active)controls();}};
  reload.onclick=()=>void load();void load();return()=>{active=false;controller.abort();current.value=fresh.value='';root.remove();};
 }

@@ -7,7 +7,7 @@ const privileged=value=>{
  const node=value.startsWith('cp.')?'web.'+value.slice(3):value;
  return /^web\.(accounts\.|ranks\.|servers\.|luckperms\.|tickets\.|bank\.staff\.|payroll\.|posts\.(edit|publish)|items\.manage|bans\.|forum\.(moderate|admin)|git\.admin|community\.manage|quests\.manage)/.test(node)
   ||/^dune\.(admin|staff\.|moderation\.|ban\.|unban\.|items\.give|tickets\.staff)/.test(node)
-  ||node.startsWith('duneprotect.')||/^dunelobby\.(admin|build)$/.test(node)
+  ||node.startsWith('dunestaff.')||node.startsWith('duneprotect.')||/^dunelobby\.(admin|build)$/.test(node)
   ||/^web\.menu\.(?:administration|staffmanual|permissions|servers|luckperms|bans|forum|items|posts|tickets)$/.test(node)
   ||/^web\.(?:shop\.support|bank\.projects\.approve|mail\.staff\.)/.test(node);
 };

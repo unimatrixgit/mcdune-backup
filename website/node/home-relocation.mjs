@@ -53,7 +53,7 @@ export function createHomeRelocation(db,bank,keys,settings={},deps={}){
   if(institution)throw new BankError('Official homeworlds follow their office deed.',403);
   const linked=await r.first('SELECT minecraft_uuid FROM site_game_links WHERE user_id=?',[user.id]);if(!uuid(linked?.minecraft_uuid))throw new BankError('Link Minecraft before moving a Home Block.',403);
   const basic=!['original','royal'].includes(charter),funding={entityId:entityId(basic?'person':kind,basic?ownerId:id),types:basic?['102','108']:['105'],name:basic?'Owner’s personal accounts':name+' treasury'};
-  const wars=[...await createRebellionQuests(r,null,{clock}).nativeWars(),...(deps.extraWars?await deps.extraWars():[])];if(wars.some(w=>(w.active||w.reserved)&&(w.attackerId===id||w.defenderId===id)))throw new BankError('Home Blocks cannot move while a war is scheduled or active.',409);
+  const wars=[...await createRebellionQuests(r,null,{clock}).nativeWars(),...(deps.extraWars?await deps.extraWars(r,lock):[])],blocked=wars.find(w=>(w.active||w.reserved)&&(w.attackerId===id||w.defenderId===id));if(blocked)throw new BankError(blocked.kind==='imperial-raid'?'Home Blocks cannot move while a paid Imperial raid is pending or active.':'Home Blocks cannot move while a war is scheduled or active.',409);
   return{name,version,ownerId,worldKey,funding,uuid:linked.minecraft_uuid.toLowerCase()};
  }
  async function quoteIn(tx,user,input,lock=false){

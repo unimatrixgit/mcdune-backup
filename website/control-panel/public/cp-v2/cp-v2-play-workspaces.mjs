@@ -17,7 +17,7 @@ export function mountPlayWorkspace(host,workspace,id,options={}){
  if(workspace==='clan'&&id==='clan-campaigns')return mountWarPlanning(host,{kind:'clan',scopeId:options.accountId||null});
  if(workspace==='clan'&&id==='clan-war-exchange')return mountWarExchange(host,{kind:'clan',scopeId:options.accountId||null,fetcher:options.fetcher||fetch});
  if(workspace==='clan'&&id==='clan-decisions')return mountProgressionDesign(host,{context:'clan',organisation:options.accountId?{id:options.accountId}:null,initialView:'decisions'});
- if(workspace==='quests'||workspace==='clan'&&id==='clan-quests')return mountProgressionDesign(host,{organisation:workspace==='clan'&&options.accountId?{id:options.accountId}:null,context:workspace==='clan'?'clan':'personal',dashboard:workspace==='quests'&&id==='quest-dashboard'});
+ if(workspace==='quests'||workspace==='clan'&&id==='clan-quests')return mountProgressionDesign(host,{organisation:workspace==='clan'&&options.accountId?{id:options.accountId}:null,context:workspace==='clan'?'clan':'personal',dashboard:workspace==='quests'});
  if(workspace==='events'||workspace==='clan'&&id==='clan-events')return mountRealmEvents(host,{kind:workspace==='clan'?'clan':null,fetcher:options.fetcher||fetch});
  if(workspace==='clan'&&id==='clan-tailor')return mountKitsetBuilder(host,{fetcher:options.fetcher||fetch,ownerScope:{kind:'clan',id:options.accountId}});
  if(workspace==='clan'&&id==='clan-elections')return mountElectionDesign(host,{context:'clan'});
@@ -29,7 +29,6 @@ export function mountPlayWorkspace(host,workspace,id,options={}){
   const operations={'clan-shop':'clan-shops','clan-tailor':'clan-kits','clan-bank':'clan-bank'};
   if(operations[id])return mountNativeService(host,'clan-operations',{...options,singleHeading:true,initialTab:operations[id]});
  }
- if(workspace==='quests'&&id==='quests')return mountUserPage(host,'quests',options);
  if(workspace==='kits'&&id==='kits-exchange')return mountUserPage(host,'kits-exchange',options);
  const panel=el('section',undefined,'cp-play-placeholder');
  panel.append(el('h2',workspace==='events'?'Events & gatherings':id==='clan-quests'?'Clan expeditions':'Clan campaigns'),el('p',workspace==='events'?'The event calendar will appear here when events are published.':id==='clan-quests'?'Shared clan quests and expedition tracking are not available yet. Your personal assignments remain in the Quests workspace.':'Clan campaign management is not available yet. Your existing clan roster, tailor, shop and correspondence remain available in the side menus.'),el('strong','Coming later'));
