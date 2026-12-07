@@ -1,0 +1,41 @@
+name: Native Workshop Furnace Fuels
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/workshop-furnace-fuels-20261207']
+jobs:
+  workshops:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test and compile only JARVIS
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          mkdir workshop-fuels
+          python3 tools/plugin_food_workshops.py package fuel JarvisConnector/build/libs/jarvistranslator.jar workshop-fuels/fuel-donor.zip
+          cp tools/FoodWorkshopsMerge.java tools/plugin_food_workshops.py workshop-fuels/
+          git rev-parse HEAD > workshop-fuels/SOURCE_COMMIT
+          (cd workshop-fuels && sha256sum -- fuel-donor.zip FoodWorkshopsMerge.java plugin_food_workshops.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Workshop-Fuels
+          path: workshop-fuels/
+          if-no-files-found: error
