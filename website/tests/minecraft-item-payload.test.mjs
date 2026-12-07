@@ -1,9 +1,16 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync}from'node:fs';import {gzipSync}from'node:zlib';
-import {decodeMinecraftPayload,minecraftItemMetadata,minecraftText,publicMinecraftListing}from'../node/minecraft-item-payload.mjs';import{publicItemMetadata}from'../worker/public-item-metadata.mjs';import{itemLoreModel}from'../control-panel/public/item-lore-model.mjs';
+import {decodeMinecraftPayload,minecraftItemMetadata,minecraftItemOrigin,minecraftText,publicMinecraftListing}from'../node/minecraft-item-payload.mjs';import{publicItemMetadata}from'../worker/public-item-metadata.mjs';import{itemLoreModel}from'../control-panel/public/item-lore-model.mjs';
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/native-memorial-bone.json',import.meta.url)));
 function textTag(value){const data=Buffer.from(value),size=Buffer.alloc(2);size.writeUInt16BE(data.length);return Buffer.concat([size,data]);}
 function compound(value){return Buffer.concat([...Object.entries(value).map(([name,row])=>{const type=typeof row==='string'?8:10;return Buffer.concat([Buffer.from([type]),textTag(name),type===8?textTag(row):compound(row)]);}),Buffer.from([0])]);}
 function itemPayload(components,material='wooden_shovel'){return gzipSync(Buffer.concat([Buffer.from([10]),textTag(''),compound({id:'minecraft:'+material,components})])).toString('base64');}
+
+test('Salusa remains an exact native creation origin without changing the existing House decision catalogue',()=>{
+ const payload=itemPayload({'minecraft:custom_data':{PublicBukkitValues:{'dunerealms:origin_world':'salusa_secundus'}}},'stone');
+ assert.equal(minecraftItemOrigin(payload,'STONE'),'salusa_secundus');
+ assert.equal(publicItemMetadata({creationWorld:'salusa_secundus'}).creationWorld,'salusa_secundus');
+ assert.equal(minecraftItemOrigin(payload,'DIAMOND'),null);
+});
 
 test('existing ordinary resource listings show current availability grades while custom items retain their identity',()=>{
  const old={'dunerealms:quality':'rare','dunerealms:equipment_mark':'7','dunerealms:item_class':'resource'};

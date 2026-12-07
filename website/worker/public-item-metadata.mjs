@@ -11,7 +11,7 @@ export function publicItemMetadata(row){
  if(Array.isArray(row.stats))out.stats=row.stats.slice(0,12).filter(x=>x&&typeof x.label==='string'&&typeof x.value==='string').map(x=>({label:text(x.label,48),value:text(x.value,64)}));
  if(/^S[0-9]{1,4}$/.test(row.season||''))out.season=row.season;
  if(/^\/assets\/minecraft-items\/[a-z0-9_]+\.png$/.test(row.image||''))out.image=row.image;
- if(['arrakis','caladan','giedi_prime','kaitain','sigma_draconis_iv','lobby'].includes(row.creationWorld))out.creationWorld=row.creationWorld;
+ if(['arrakis','caladan','giedi_prime','kaitain','sigma_draconis_iv','salusa_secundus','lobby'].includes(row.creationWorld))out.creationWorld=row.creationWorld;
  if(Number.isInteger(row.levyPercent)&&row.levyPercent>=0&&row.levyPercent<=5)out.levyPercent=row.levyPercent;
  return out;
 }

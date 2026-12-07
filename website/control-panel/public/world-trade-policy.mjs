@@ -6,7 +6,7 @@ export const TRADE_WORLDS=Object.freeze([
  {id:'sigma_draconis_iv',house:'ordos',name:'Sigmadraken IV'}
 ].map(Object.freeze));
 const aliases={arrakduin:'arrakis',kaladam:'caladan','giedi-prime':'giedi_prime',giedermark:'giedi_prime',kaiterhof:'kaitain','sigma-draconis-iv':'sigma_draconis_iv','sigmadraken-iv':'sigma_draconis_iv',sigmadraken_iv:'sigma_draconis_iv',guild_lobby:'lobby'};
-export function tradeWorld(value){if(typeof value!=='string')return null;const id=aliases[value]||value;return id==='lobby'||TRADE_WORLDS.some(w=>w.id===id)?id:null;}
+export function tradeWorld(value){if(typeof value!=='string')return null;const id=aliases[value]||value;return id==='lobby'||id==='salusa_secundus'||TRADE_WORLDS.some(w=>w.id===id)?id:null;}
 export const TRADE_COOLDOWN_MS=7*86400000;
 export const EMBARGO_DURATION_MS=86400000;
 export const TRADE_DECISIONS=Object.freeze([
