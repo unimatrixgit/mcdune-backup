@@ -29,6 +29,7 @@ import org.bukkit.persistence.PersistentDataType;
  */
 final class WormEcology implements Listener, AutoCloseable {
     static final int MAKERS_SPICE_DROP = 8;
+    private static final NamespacedKey BOOTSTRAP = new NamespacedKey("dunerealms", "salusa_cycle_bootstrap");
     private final DuneCore plugin;
     private final SandwormMobs worms;
     private final NamespacedKey makerKey, spiceKey;
@@ -330,20 +331,42 @@ final class WormEcology implements Listener, AutoCloseable {
         bloom(at, fallen, 0, Math.min(256, target));
     }
 
+    String bootstrapStatus(World world) {
+        String completed = world.getPersistentDataContainer().get(BOOTSTRAP, PersistentDataType.STRING);
+        if (completed != null) return "complete (" + completed + ")";
+        if (blooms.stream().anyMatch(bloom -> bloom.bootstrap)) return "queued";
+        return "not started";
+    }
+
+    boolean bootstrap(Location center) {
+        World world = center.getWorld();
+        if (worms.profile() != WormWorldProfile.SALUSA || !worms.profile().contains(world)
+            || !lifecycleEnabled() || !blooms.isEmpty() || world.getPersistentDataContainer().has(BOOTSTRAP)) return false;
+        int target = Math.min(256, Math.max(1, plugin.getConfig().getInt("salusa.bloom-deposits", 96)));
+        enqueueBloom(center, false, 0, target, true);
+        return true;
+    }
+
     void bloom(Location center, boolean fallen, int price, int target) {
+        enqueueBloom(center, fallen, price, target, false);
+    }
+
+    private void enqueueBloom(Location center, boolean fallen, int price, int target, boolean bootstrap) {
         if (!worms.profile().contains(center.getWorld()) || blooms.size() >= 4) return;
-        Bloom bloom = new Bloom(center.clone(), fallen, price, Math.min(256000, Math.max(1, target)));
-        blooms.add(bloom); bloom.runTaskTimer(plugin, 1, 1);
+        Bloom bloom = new Bloom(center.clone(), fallen, price, Math.min(256000, Math.max(1, target)), bootstrap);
+        blooms.add(bloom);
+        bloom.runTaskTimer(plugin, 1, 1);
     }
 
     /** Bounded loaded-only surface edits; existing claims and structures are never replaced. */
     private final class Bloom extends org.bukkit.scheduler.BukkitRunnable {
         final Location center;
-        final boolean fallen;
+        final boolean fallen, bootstrap;
         final int price, target, radius;
         final Map<Long, Boolean> permitted = new HashMap<>();
         int dx, dz, placed;
-        Bloom(Location center, boolean fallen, int price, int target) {
+        Bloom(Location center, boolean fallen, int price, int target, boolean bootstrap) {
+            this.bootstrap = bootstrap;
             this.center = center; this.fallen = fallen; this.price = price; this.target = target;
             radius = Math.max(8, (int) Math.ceil(Math.sqrt(target / Math.PI)) + 5);
             dx = -radius; dz = -radius;
@@ -375,6 +398,11 @@ final class WormEcology implements Listener, AutoCloseable {
             if (worms.profile() == WormWorldProfile.ARRAKIS) plugin.announceWormBloom(center);
             if (fallen) w.strikeLightningEffect(center);
             int makers = releaseMakers(center);
+            if (bootstrap && makers == WormLifeCycle.MAKERS_PER_BLOOM) {
+                String result = "x=" + center.getBlockX() + ",z=" + center.getBlockZ() + ",deposits=" + placed + ",sandtrout=" + makers;
+                w.getPersistentDataContainer().set(BOOTSTRAP, PersistentDataType.STRING, result);
+                plugin.getLogger().info("Salusa native Light Spice cycle initialized: " + result);
+            }
             String message = (fallen ? "Shai-Hulud has fallen" : "A spice bloom has risen") + " at X " + center.getBlockX() + ", Z " + center.getBlockZ()
                 + ": " + placed + " spice deposits and " + makers + " sandtrout.";
             for (Player p : w.getPlayers()) p.sendMessage(ChatColor.GOLD + message);
