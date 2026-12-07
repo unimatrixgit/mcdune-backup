@@ -126,7 +126,7 @@ final class MachineDepositRecovery implements Listener, AutoCloseable {
                 var pos = claim.position();
                 if (pos.y() >= world.getMinHeight() && pos.y() < world.getMaxHeight()) {
                     var block = world.getBlockAt(pos.x(), pos.y(), pos.z());
-                    if (harvest.authentic(block, claim.origin()))
+                    if (harvest.authentic(block, claim.origin()) && claim.generation().equals(MachineDepositGeneration.read(block)))
                         block.setType(claim.origin().equals("arrakis") ? Material.SAND : Material.GRAVEL, false);
                 }
                 remaining--;

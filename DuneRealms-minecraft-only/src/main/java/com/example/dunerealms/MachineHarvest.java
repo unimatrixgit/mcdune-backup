@@ -12,7 +12,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 
 /** Reads authoritative native deposit identity and checks the real owner's mutation permission. */
 final class MachineHarvest {
-    record Deposit(Block block, BlockData expected, String origin) {
+    record Deposit(Block block, BlockData expected, String origin, String generation) {
         MachineLedger.Position position() {
             return new MachineLedger.Position(block.getWorld().getUID(), block.getX(), block.getY(), block.getZ());
         }
@@ -35,7 +35,8 @@ final class MachineHarvest {
         if (world.equals("arrakis")) {
             if (material != Material.SUSPICIOUS_SAND || !arrakisDeposit(block)) return null;
         } else if (material != Material.SUSPICIOUS_GRAVEL || !salusaDeposit(block)) return null;
-        return new Deposit(block, block.getBlockData().clone(), world);
+        String generation = MachineDepositGeneration.read(block);
+        return generation == null ? null : new Deposit(block, block.getBlockData().clone(), world, generation);
     }
 
     boolean confirm(Player owner, Deposit deposit) {
@@ -44,8 +45,8 @@ final class MachineHarvest {
             || !block.getBlockData().equals(deposit.expected())) return false;
         AutomationBreakEvent event = new AutomationBreakEvent(block, owner);
         Bukkit.getPluginManager().callEvent(event);
-        return !event.isCancelled() && block.getBlockData().equals(deposit.expected()) && emptyBrushable(block)
-            && (deposit.origin().equals("arrakis") ? arrakisDeposit(block) : salusaDeposit(block));
+        return !event.isCancelled() && block.getBlockData().equals(deposit.expected()) && deposit.generation().equals(MachineDepositGeneration.read(block))
+            && authentic(block, deposit.origin());
     }
 
     boolean authentic(Block block, String origin) {
@@ -64,6 +65,7 @@ final class MachineHarvest {
 
     private boolean arrakisDeposit(Block block) {
         if (core.isArrakisMachineBloom(block)) return true;
+        if (MachineDepositGeneration.matchesCorePosition(block)) return true;
         var terrain = Bukkit.getPluginManager().getPlugin("DuneTerrain");
         if (terrain == null || !terrain.isEnabled()) return false;
         try {

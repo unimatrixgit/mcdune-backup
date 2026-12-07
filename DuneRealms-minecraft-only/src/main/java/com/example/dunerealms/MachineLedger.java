@@ -14,7 +14,7 @@ final class MachineLedger {
 
     enum Kind { HARVESTER, REFINERY }
 
-    record ConfirmedClaim(Position position, String origin) {}
+    record ConfirmedClaim(Position position, String origin, String generation) {}
 
     record Position(UUID world, int x, int y, int z) {
         Position {
@@ -65,9 +65,9 @@ final class MachineLedger {
                 + "world_uuid CHAR(36) NOT NULL, block_x INT NOT NULL, block_y INT NOT NULL, block_z INT NOT NULL,"
                 + "chunk_x INT NOT NULL, chunk_z INT NOT NULL, machine_uuid CHAR(36) NOT NULL,"
                 + "actor_uuid CHAR(36) NOT NULL, native_origin VARCHAR(20) NOT NULL,"
-                + "yield_units INT NOT NULL, confirmed BIGINT NOT NULL,"
+                + "generation VARCHAR(36) NOT NULL, yield_units INT NOT NULL, confirmed BIGINT NOT NULL,"
                 + (postgres ? "" : "INDEX dune_machine_deposit_chunk_idx (world_uuid,chunk_x,chunk_z), ")
-                + "PRIMARY KEY (world_uuid,block_x,block_y,block_z))" + engine);
+                + "PRIMARY KEY (world_uuid,block_x,block_y,block_z,generation))" + engine);
             if (postgres) statement.executeUpdate("CREATE INDEX IF NOT EXISTS dune_machine_deposit_chunk_idx ON "
                 + DEPOSITS + " (world_uuid,chunk_x,chunk_z)");
         }
@@ -123,25 +123,26 @@ final class MachineLedger {
         }
     }
 
-    /** One automated withdrawal per native deposit coordinate, even after a crash or a machine move. */
-    static boolean claimDeposit(Connection connection, Stock stock, Position deposit, String nativeOrigin, int units,
+    /** One automated withdrawal per native deposit generation and coordinate, even after a crash or a machine move. */
+    static boolean claimDeposit(Connection connection, Stock stock, Position deposit, String nativeOrigin, String generation, int units,
                                 long happenedAt) throws SQLException {
         if (stock.kind() != Kind.HARVESTER || !stock.home().world().equals(deposit.world())
             || (!nativeOrigin.equals("arrakis") && !nativeOrigin.equals("salusa_secundus"))
             || !MachineRules.allowedIn(stock.type(), nativeOrigin, "arrakis", "salusa_secundus")
-            || units < 1 || units > 2 || happenedAt < 0) throw new IllegalArgumentException("Invalid native machine deposit");
+            || !MachineDepositGeneration.valid(generation) || units < 1 || units > 2 || happenedAt < 0) throw new IllegalArgumentException("Invalid native machine deposit");
         boolean postgres = postgres(connection);
-        String ignoreDuplicate = postgres ? " ON CONFLICT (world_uuid,block_x,block_y,block_z) DO NOTHING" : "";
+        String ignoreDuplicate = postgres ? " ON CONFLICT (world_uuid,block_x,block_y,block_z,generation) DO NOTHING" : "";
         try (var statement = prepare(connection, "INSERT INTO " + DEPOSITS
-                + " (world_uuid,block_x,block_y,block_z,chunk_x,chunk_z,machine_uuid,actor_uuid,native_origin,yield_units,confirmed) VALUES (?,?,?,?,?,?,?,?,?,?,?)" + ignoreDuplicate)) {
+                + " (world_uuid,block_x,block_y,block_z,chunk_x,chunk_z,machine_uuid,actor_uuid,native_origin,generation,yield_units,confirmed) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)" + ignoreDuplicate)) {
             bindPosition(statement, 1, deposit);
             statement.setInt(5, deposit.x() >> 4);
             statement.setInt(6, deposit.z() >> 4);
             statement.setString(7, stock.id().toString());
             statement.setString(8, stock.owner().toString());
             statement.setString(9, nativeOrigin);
-            statement.setInt(10, units);
-            statement.setLong(11, happenedAt);
+            statement.setString(10, generation);
+            statement.setInt(11, units);
+            statement.setLong(12, happenedAt);
             return statement.executeUpdate() == 1;
         } catch (SQLException failure) {
             if (!postgres && failure.getErrorCode() == 1062 && "23000".equals(failure.getSQLState())) return false;
@@ -152,7 +153,7 @@ final class MachineLedger {
     /** Read the journal on an isolated read connection, off the Bukkit thread. */
     static List<ConfirmedClaim> confirmedInChunk(Connection connection, UUID world, int chunkX, int chunkZ) throws SQLException {
         final int max = 4096;
-        try (var query = connection.prepareStatement("SELECT block_x,block_y,block_z,native_origin FROM " + DEPOSITS
+        try (var query = connection.prepareStatement("SELECT block_x,block_y,block_z,native_origin,generation FROM " + DEPOSITS
             + " WHERE world_uuid=? AND chunk_x=? AND chunk_z=?")) {
             query.setQueryTimeout(5);
             query.setMaxRows(max + 1);
@@ -169,7 +170,9 @@ final class MachineLedger {
                     String origin = rows.getString(4);
                     if (!origin.equals("arrakis") && !origin.equals("salusa_secundus"))
                         throw new SQLException("Machine deposit journal origin mismatch");
-                    claims.add(new ConfirmedClaim(position, origin));
+                    String generation = rows.getString(5);
+                    if (!MachineDepositGeneration.valid(generation)) throw new SQLException("Machine deposit generation is invalid");
+                    claims.add(new ConfirmedClaim(position, origin, generation));
                 }
                 return List.copyOf(claims);
             }

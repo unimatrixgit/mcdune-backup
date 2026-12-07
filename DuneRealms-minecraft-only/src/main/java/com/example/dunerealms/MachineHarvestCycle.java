@@ -40,7 +40,7 @@ final class MachineHarvestCycle {
                     var spec = MachineRules.harvester(type, deposit.origin().equals("salusa_secundus"));
                     var next = before.cargo().load(spec, spec.yield(), now);
                     if (next == null) return;
-                    if (!MachineLedger.claimDeposit(connection, before, deposit.position(), deposit.origin(), spec.yield(), now)) {
+                    if (!MachineLedger.claimDeposit(connection, before, deposit.position(), deposit.origin(), deposit.generation(), spec.yield(), now)) {
                         recovery.recheck(target);
                         return;
                     }
@@ -51,7 +51,8 @@ final class MachineHarvestCycle {
                 }
             });
             if (!credited[0]) return false;
-            if (!target.getBlockData().equals(deposit.expected()) || !harvest.authentic(target, deposit.origin())) {
+            if (!target.getBlockData().equals(deposit.expected()) || !harvest.authentic(target, deposit.origin())
+                || !deposit.generation().equals(MachineDepositGeneration.read(target))) {
                 recovery.recheck(target);
                 return true; // SQL is authoritative. Never grant the same claim again.
             }
