@@ -7,6 +7,7 @@ import org.objectweb.asm.tree.*;
 
 class RegionalHarvestMerge {
     private static final String JARVIS = "com/dunerealms/jarvis/RegionalCooking";
+    private static final String GUI = "com/dunerealms/gui/RegionalCookbook";
     private static final String TERRAIN = "com/example/duneterrain/DuneTerrain";
     private static final String PLUGIN = "Lorg/bukkit/plugin/Plugin;";
     private static final String START = "(" + PLUGIN + "Lcom/dunerealms/jarvis/ItemMetadataOverlay;"
@@ -47,6 +48,10 @@ class RegionalHarvestMerge {
             MethodNode replacement = method(donor, "recipes", "()Ljava/util/List;");
             if (old.access != replacement.access) throw new IllegalArgumentException("Recipe method contract changed");
             retained.methods.set(retained.methods.indexOf(old), replacement);
+        } else if (retained.name.equals(GUI)) {
+            replace(retained, donor, "load", "(Lorg/bukkit/plugin/java/JavaPlugin;)L" + GUI + ";");
+            replace(retained, donor, "operation", "(Ljava/lang/String;)Ljava/lang/String;");
+            replace(retained, donor, "lambda$region$3", "(Ljava/lang/String;L" + GUI + "$Entry;)Z");
         } else if (retained.name.equals(TERRAIN)) {
             MethodNode enable = method(retained, "onEnable", "()V");
             MethodInsnNode startMobs = uniqueCall(enable, "com/example/duneterrain/PlanetMobs", "start", "(" + PLUGIN + ")V");
@@ -61,6 +66,13 @@ class RegionalHarvestMerge {
         var writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
         retained.accept(writer);
         Files.write(Path.of(args[2]), writer.toByteArray());
+    }
+
+    private static void replace(ClassNode retained, ClassNode donor, String name, String descriptor) {
+        var before = method(retained, name, descriptor);
+        var after = method(donor, name, descriptor);
+        if (before.access != after.access) throw new IllegalArgumentException("Retained method contract changed: " + name);
+        retained.methods.set(retained.methods.indexOf(before), after);
     }
 
     private static MethodInsnNode uniqueCall(MethodNode method, String owner, String name, String descriptor) {

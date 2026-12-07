@@ -11,6 +11,7 @@ TERRAIN = "com/example/duneterrain/"
 CATALOGUE = "regional-cooking.json"
 SCOPES = {
     "jarvis": (JARVIS + "RegionalCooking.class", {JARVIS + "HazelnutPods.class", JARVIS + "SeaSaltHarvest.class"}, {CATALOGUE}),
+    "gui": ("com/dunerealms/gui/RegionalCookbook.class", set(), {CATALOGUE}),
     "terrain": (TERRAIN + "DuneTerrain.class", {TERRAIN + "SeaSaltDeposits.class"}, set()),
 }
 TAG_FILES = {"pack.mcmeta", "data/minecraft/tags/block/supports_cocoa.json"}

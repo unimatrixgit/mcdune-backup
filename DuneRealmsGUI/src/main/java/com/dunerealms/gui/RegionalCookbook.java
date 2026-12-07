@@ -43,7 +43,10 @@ final class RegionalCookbook {
                 var alcohol=row.getAsJsonObject("alcohol");
                 String effect=alcohol==null?(row.get("hydration").getAsInt()>0?"Hydration +"+row.get("hydration").getAsInt():""):
                     Math.round(alcohol.get("chance").getAsFloat()*100)+"% chance of nausea · "+alcohol.get("nauseaSeconds").getAsInt()+" s";
-                entries.add(new Entry(row.get("id").getAsString(),row.get("name").getAsString(),
+                String id = row.get("id").getAsString();
+                if (id.equals("sea_salt")) effect = "Mine a coastal salt deposit on Caladan or Kaitain: 9 salt.";
+                if (id.equals("hazelnuts")) effect = "Plant hazelnuts on oak logs on Caladan. Ripe pods yield 3.";
+                entries.add(new Entry(id,row.get("name").getAsString(),
                     row.get("world").getAsString(),row.get("station").getAsString(),
                     Material.valueOf(row.get("material").getAsString().toUpperCase(Locale.ROOT)),
                     NamespacedKey.fromString(row.get("model").getAsString()),
@@ -64,7 +67,7 @@ final class RegionalCookbook {
     }
 
     boolean available(){return !entries.isEmpty();}
-    List<Entry> region(String region){return entries.values().stream().filter(entry->entry.region().equals(region)).toList();}
+    List<Entry> region(String region){return entries.values().stream().filter(entry->entry.region().equals(region)||region.equals("kaitain")&&entry.id().equals("sea_salt")).toList();}
     Entry entry(String id){return entries.get(id);}
     static String operation(String station){
         return switch(station){
@@ -73,7 +76,7 @@ final class RegionalCookbook {
             case "furnace"->"Furnace";
             case "forage"->"Natural oak or birch leaf decay";
             case "milk"->"Milk an adult mooshroom";
-            case "harvest"->"Obtain from native livestock";
+            case "harvest"->"Harvest in its native region";
             default->throw new IllegalArgumentException("Unknown station "+station);
         };
     }
