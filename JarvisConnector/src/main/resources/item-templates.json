@@ -1653,43 +1653,43 @@
   },
   "materialGrades": {
     "COAL_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "DEEPSLATE_COAL_ORE": {
       "quality": "uncommon",
-      "equipmentMark": 3,
+      "equipmentMark": 5,
       "itemClass": "resource"
     },
     "COPPER_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "DEEPSLATE_COPPER_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "IRON_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 4,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "DEEPSLATE_IRON_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 4,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "REDSTONE_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "DEEPSLATE_REDSTONE_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "LAPIS_ORE": {
@@ -1704,117 +1704,117 @@
     },
     "GOLD_ORE": {
       "quality": "uncommon",
-      "equipmentMark": 5,
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "DEEPSLATE_GOLD_ORE": {
       "quality": "uncommon",
-      "equipmentMark": 5,
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "DIAMOND_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 5,
+      "quality": "rare",
+      "equipmentMark": 7,
       "itemClass": "resource"
     },
     "DEEPSLATE_DIAMOND_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 5,
+      "quality": "rare",
+      "equipmentMark": 7,
       "itemClass": "resource"
     },
     "EMERALD_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 5,
+      "quality": "rare",
+      "equipmentMark": 7,
       "itemClass": "resource"
     },
     "DEEPSLATE_EMERALD_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 5,
+      "quality": "rare",
+      "equipmentMark": 8,
       "itemClass": "resource"
     },
     "NETHER_QUARTZ_ORE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "NETHER_GOLD_ORE": {
       "quality": "uncommon",
-      "equipmentMark": 5,
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "RAW_COPPER": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "RAW_IRON": {
-      "quality": "uncommon",
-      "equipmentMark": 4,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "RAW_GOLD": {
       "quality": "uncommon",
-      "equipmentMark": 5,
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "STONE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "CHARCOAL": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "COPPER_INGOT": {
-      "quality": "rare",
-      "equipmentMark": 6,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "COAL": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "QUARTZ": {
-      "quality": "rare",
-      "equipmentMark": 6,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "REDSTONE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "IRON_INGOT": {
-      "quality": "rare",
-      "equipmentMark": 7,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "LAPIS_LAZULI": {
-      "quality": "rare",
-      "equipmentMark": 7,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "GOLD_INGOT": {
-      "quality": "rare",
-      "equipmentMark": 8,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "DIAMOND": {
       "quality": "rare",
-      "equipmentMark": 8,
+      "equipmentMark": 7,
       "itemClass": "resource"
     },
     "EMERALD": {
       "quality": "rare",
-      "equipmentMark": 8,
+      "equipmentMark": 7,
       "itemClass": "resource"
     },
     "ANCIENT_DEBRIS": {
       "quality": "very_rare",
-      "equipmentMark": 9,
+      "equipmentMark": 10,
       "itemClass": "resource"
     },
     "NETHERITE_SCRAP": {
@@ -1823,8 +1823,8 @@
       "itemClass": "resource"
     },
     "NETHERITE_INGOT": {
-      "quality": "legendary",
-      "equipmentMark": 14,
+      "quality": "very_rare",
+      "equipmentMark": 11,
       "itemClass": "resource"
     },
     "BLAST_FURNACE": {
@@ -1893,8 +1893,8 @@
       "itemClass": "resource"
     },
     "REDSTONE_BLOCK": {
-      "quality": "uncommon",
-      "equipmentMark": 4,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "REDSTONE_TORCH": {
@@ -2038,8 +2038,8 @@
       "itemClass": "resource"
     },
     "STONE_BUTTON": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "POLISHED_BLACKSTONE_BUTTON": {
@@ -2048,8 +2048,8 @@
       "itemClass": "resource"
     },
     "STONE_PRESSURE_PLATE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "POLISHED_BLACKSTONE_PRESSURE_PLATE": {
@@ -2084,77 +2084,77 @@
     },
     "OAK_BUTTON": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "OAK_PRESSURE_PLATE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "OAK_DOOR": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "OAK_TRAPDOOR": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "OAK_FENCE_GATE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_BUTTON": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_PRESSURE_PLATE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_DOOR": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_TRAPDOOR": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_FENCE_GATE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_BUTTON": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_PRESSURE_PLATE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_DOOR": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_TRAPDOOR": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_FENCE_GATE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "JUNGLE_BUTTON": {
@@ -2233,153 +2233,148 @@
       "itemClass": "resource"
     },
     "MANGROVE_BUTTON": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "MANGROVE_PRESSURE_PLATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "MANGROVE_DOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "MANGROVE_TRAPDOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "MANGROVE_FENCE_GATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "CHERRY_BUTTON": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CHERRY_PRESSURE_PLATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CHERRY_DOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CHERRY_TRAPDOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CHERRY_FENCE_GATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "PALE_OAK_BUTTON": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "PALE_OAK_PRESSURE_PLATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "PALE_OAK_DOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "PALE_OAK_TRAPDOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "PALE_OAK_FENCE_GATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "BAMBOO_BUTTON": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BAMBOO_PRESSURE_PLATE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BAMBOO_DOOR": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BAMBOO_TRAPDOOR": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
-      "itemClass": "resource"
-    },
-    "BAMBOO_FENCE_GATE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "CRIMSON_BUTTON": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CRIMSON_PRESSURE_PLATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CRIMSON_DOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CRIMSON_TRAPDOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CRIMSON_FENCE_GATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_BUTTON": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_PRESSURE_PLATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_DOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_TRAPDOOR": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_FENCE_GATE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "COPPER_DOOR": {
@@ -2539,17 +2534,17 @@
     },
     "COBBLESTONE": {
       "quality": "common",
-      "equipmentMark": 0,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "COBBLED_DEEPSLATE": {
       "quality": "common",
-      "equipmentMark": 0,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "NETHERRACK": {
       "quality": "common",
-      "equipmentMark": 0,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "ENCHANTED_GOLDEN_APPLE": {
@@ -2908,43 +2903,43 @@
       "itemClass": "resource"
     },
     "COPPER_BLOCK": {
-      "quality": "rare",
-      "equipmentMark": 7,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "IRON_BLOCK": {
-      "quality": "rare",
-      "equipmentMark": 8,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "GOLD_BLOCK": {
-      "quality": "very_rare",
-      "equipmentMark": 9,
+      "quality": "uncommon",
+      "equipmentMark": 5,
       "itemClass": "resource"
     },
     "NETHERITE_BLOCK": {
-      "quality": "legendary",
-      "equipmentMark": 14,
+      "quality": "very_rare",
+      "equipmentMark": 11,
       "itemClass": "resource"
     },
     "LAPIS_BLOCK": {
+      "quality": "uncommon",
+      "equipmentMark": 5,
+      "itemClass": "resource"
+    },
+    "EMERALD_BLOCK": {
       "quality": "rare",
       "equipmentMark": 8,
       "itemClass": "resource"
     },
-    "EMERALD_BLOCK": {
-      "quality": "very_rare",
-      "equipmentMark": 9,
-      "itemClass": "resource"
-    },
     "DIAMOND_BLOCK": {
-      "quality": "very_rare",
-      "equipmentMark": 9,
+      "quality": "rare",
+      "equipmentMark": 8,
       "itemClass": "resource"
     },
     "COAL_BLOCK": {
-      "quality": "uncommon",
-      "equipmentMark": 4,
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "BLAZE_POWDER": {
@@ -3044,77 +3039,77 @@
     },
     "OAK_PLANKS": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "OAK_STAIRS": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "OAK_SLAB": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "OAK_FENCE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "OAK_SIGN": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_PLANKS": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_STAIRS": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_SLAB": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_FENCE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "SPRUCE_SIGN": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_PLANKS": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_STAIRS": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_SLAB": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_FENCE": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "BIRCH_SIGN": {
       "quality": "common",
-      "equipmentMark": 2,
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
     "JUNGLE_PLANKS": {
@@ -3193,153 +3188,723 @@
       "itemClass": "resource"
     },
     "MANGROVE_PLANKS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "MANGROVE_STAIRS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "MANGROVE_SLAB": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "MANGROVE_FENCE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "MANGROVE_SIGN": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 4,
       "itemClass": "resource"
     },
     "CHERRY_PLANKS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CHERRY_STAIRS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CHERRY_SLAB": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CHERRY_FENCE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CHERRY_SIGN": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "PALE_OAK_PLANKS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "PALE_OAK_STAIRS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "PALE_OAK_SLAB": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "PALE_OAK_FENCE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "PALE_OAK_SIGN": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "rare",
+      "equipmentMark": 6,
       "itemClass": "resource"
     },
     "CRIMSON_PLANKS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CRIMSON_STAIRS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CRIMSON_SLAB": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CRIMSON_FENCE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "CRIMSON_SIGN": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_PLANKS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_STAIRS": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_SLAB": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_FENCE": {
-      "quality": "common",
-      "equipmentMark": 2,
+      "quality": "uncommon",
+      "equipmentMark": 3,
       "itemClass": "resource"
     },
     "WARPED_SIGN": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "BAMBOO_PLANKS": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_STAIRS": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_SLAB": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_SIGN": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "IRON_NUGGET": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "GOLD_NUGGET": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "RAW_COPPER_BLOCK": {
       "quality": "common",
       "equipmentMark": 2,
       "itemClass": "resource"
     },
-    "BAMBOO_PLANKS": {
+    "RAW_IRON_BLOCK": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "RAW_GOLD_BLOCK": {
+      "quality": "uncommon",
+      "equipmentMark": 5,
+      "itemClass": "resource"
+    },
+    "DEEPSLATE": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "GRANITE": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "DIORITE": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "ANDESITE": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "TUFF": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "CALCITE": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "DRIPSTONE_BLOCK": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BASALT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BLACKSTONE": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "END_STONE": {
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "resource"
+    },
+    "SANDSTONE": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "RED_SANDSTONE": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "OBSIDIAN": {
       "quality": "uncommon",
       "equipmentMark": 3,
       "itemClass": "resource"
     },
-    "BAMBOO_STAIRS": {
+    "CRYING_OBSIDIAN": {
+      "quality": "uncommon",
+      "equipmentMark": 5,
+      "itemClass": "resource"
+    },
+    "OAK_LOG": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "OAK_WOOD": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "OAK_HANGING_SIGN": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "OAK_BOAT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "OAK_CHEST_BOAT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "STRIPPED_OAK_LOG": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "STRIPPED_OAK_WOOD": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BIRCH_LOG": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BIRCH_WOOD": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BIRCH_HANGING_SIGN": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BIRCH_BOAT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BIRCH_CHEST_BOAT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "STRIPPED_BIRCH_LOG": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "STRIPPED_BIRCH_WOOD": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "SPRUCE_LOG": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "SPRUCE_WOOD": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "SPRUCE_HANGING_SIGN": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "SPRUCE_BOAT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "SPRUCE_CHEST_BOAT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "STRIPPED_SPRUCE_LOG": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "STRIPPED_SPRUCE_WOOD": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "JUNGLE_LOG": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "JUNGLE_WOOD": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "JUNGLE_HANGING_SIGN": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "JUNGLE_BOAT": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "JUNGLE_CHEST_BOAT": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STRIPPED_JUNGLE_LOG": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STRIPPED_JUNGLE_WOOD": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "ACACIA_LOG": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "ACACIA_WOOD": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "ACACIA_HANGING_SIGN": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "ACACIA_BOAT": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "ACACIA_CHEST_BOAT": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STRIPPED_ACACIA_LOG": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STRIPPED_ACACIA_WOOD": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "DARK_OAK_LOG": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "DARK_OAK_WOOD": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "DARK_OAK_HANGING_SIGN": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "DARK_OAK_BOAT": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "DARK_OAK_CHEST_BOAT": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STRIPPED_DARK_OAK_LOG": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STRIPPED_DARK_OAK_WOOD": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "CHERRY_LOG": {
       "quality": "uncommon",
       "equipmentMark": 3,
       "itemClass": "resource"
     },
-    "BAMBOO_SLAB": {
+    "CHERRY_WOOD": {
       "quality": "uncommon",
       "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "CHERRY_HANGING_SIGN": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "CHERRY_BOAT": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "CHERRY_CHEST_BOAT": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "STRIPPED_CHERRY_LOG": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "STRIPPED_CHERRY_WOOD": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "MANGROVE_LOG": {
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "resource"
+    },
+    "MANGROVE_WOOD": {
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "resource"
+    },
+    "MANGROVE_HANGING_SIGN": {
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "resource"
+    },
+    "MANGROVE_BOAT": {
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "resource"
+    },
+    "MANGROVE_CHEST_BOAT": {
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "resource"
+    },
+    "STRIPPED_MANGROVE_LOG": {
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "resource"
+    },
+    "STRIPPED_MANGROVE_WOOD": {
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "resource"
+    },
+    "PALE_OAK_LOG": {
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "resource"
+    },
+    "PALE_OAK_WOOD": {
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "resource"
+    },
+    "PALE_OAK_HANGING_SIGN": {
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "resource"
+    },
+    "PALE_OAK_BOAT": {
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "resource"
+    },
+    "PALE_OAK_CHEST_BOAT": {
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "resource"
+    },
+    "STRIPPED_PALE_OAK_LOG": {
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "resource"
+    },
+    "STRIPPED_PALE_OAK_WOOD": {
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "resource"
+    },
+    "CRIMSON_STEM": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "CRIMSON_HYPHAE": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "CRIMSON_HANGING_SIGN": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "STRIPPED_CRIMSON_STEM": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "STRIPPED_CRIMSON_HYPHAE": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "WARPED_STEM": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "WARPED_HYPHAE": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "WARPED_HANGING_SIGN": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "STRIPPED_WARPED_STEM": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "STRIPPED_WARPED_HYPHAE": {
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "BAMBOO_HANGING_SIGN": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_BLOCK": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "STRIPPED_BAMBOO_BLOCK": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_MOSAIC": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_MOSAIC_STAIRS": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_MOSAIC_SLAB": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_RAFT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "BAMBOO_CHEST_RAFT": {
+      "quality": "common",
+      "equipmentMark": 1,
+      "itemClass": "resource"
+    },
+    "STONE_BRICKS": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "CRACKED_STONE_BRICKS": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "MOSSY_STONE_BRICKS": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "CHISELED_STONE_BRICKS": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STONE_BRICK_STAIRS": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STONE_BRICK_SLAB": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "STONE_BRICK_WALL": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "DEEPSLATE_BRICKS": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "DEEPSLATE_TILES": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "POLISHED_GRANITE": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "POLISHED_DIORITE": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "POLISHED_ANDESITE": {
+      "quality": "common",
+      "equipmentMark": 2,
+      "itemClass": "resource"
+    },
+    "POLISHED_BASALT": {
+      "quality": "common",
+      "equipmentMark": 2,
       "itemClass": "resource"
     },
     "BAMBOO_FENCE": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     },
-    "BAMBOO_SIGN": {
-      "quality": "uncommon",
-      "equipmentMark": 3,
+    "BAMBOO_FENCE_GATE": {
+      "quality": "common",
+      "equipmentMark": 1,
       "itemClass": "resource"
     }
   }

@@ -8,36 +8,39 @@ class ItemMetadataPolicyTest {
   for(String rarity:new String[]{"COMMON","UNCOMMON","RARE","EPIC"}){var grade=p.nativeGrade(rarity);int mark=Integer.parseInt(grade.mark());assertTrue(mark>previous);previous=mark;assertFalse(grade.quality().equals("legendary")||grade.quality().equals("mythic")||grade.quality().equals("relic"));}
   assertEquals("common",p.nativeGrade("COMMON").quality());assertEquals("1",p.nativeGrade("COMMON").mark());
  }
- @Test void resourceProcessingHasMatchingMarks()throws Exception{
+ @Test void resourceAvailabilityKeepsOrdinaryMetalsCommon()throws Exception{
   var p=policy();
   String[] metals={"COPPER","IRON","GOLD"};
   for(int index=0;index<metals.length;index++){
-   var raw=new ItemMetadataPolicy.Grade("uncommon",String.valueOf(3+index),"resource");
+   int mark=new int[]{1,2,4}[index];var raw=new ItemMetadataPolicy.Grade(index<2?"common":"uncommon",String.valueOf(mark),"resource");
    for(String material:new String[]{"RAW_"+metals[index],metals[index]+"_ORE","DEEPSLATE_"+metals[index]+"_ORE"})assertEquals(raw,p.materialGrade(material));
-   assertEquals(new ItemMetadataPolicy.Grade("rare",String.valueOf(6+index),"resource"),p.materialGrade(metals[index]+"_INGOT"));
+   assertEquals(raw,p.materialGrade(metals[index]+"_INGOT"));
   }
-  for(String material:new String[]{"COAL","COAL_ORE","DEEPSLATE_COAL_ORE","CHARCOAL","STONE"})assertEquals(new ItemMetadataPolicy.Grade("uncommon","3","resource"),p.materialGrade(material));
-  assertEquals(new ItemMetadataPolicy.Grade("very_rare","9","resource"),p.materialGrade("ANCIENT_DEBRIS"));
+  for(String material:new String[]{"COAL","COAL_ORE","CHARCOAL","STONE"})assertEquals(new ItemMetadataPolicy.Grade("common","1","resource"),p.materialGrade(material));
+  assertEquals(new ItemMetadataPolicy.Grade("very_rare","10","resource"),p.materialGrade("ANCIENT_DEBRIS"));
   assertEquals(new ItemMetadataPolicy.Grade("very_rare","10","resource"),p.materialGrade("NETHERITE_SCRAP"));
-  assertEquals(new ItemMetadataPolicy.Grade("legendary","14","resource"),p.materialGrade("NETHERITE_INGOT"));
+  assertEquals(new ItemMetadataPolicy.Grade("very_rare","11","resource"),p.materialGrade("NETHERITE_INGOT"));
   assertNull(p.materialGrade("DIAMOND_SWORD"));assertEquals("3",p.materialGrade("BONE").mark());
  }
- @Test void compactedResourcesAdvanceOneMarkAndCrossQualityBoundaries()throws Exception{
+ @Test void compactedOrdinaryResourcesRemainCommonAndScarceResourcesStayHigher()throws Exception{
   var p=policy();
   String[][] pairs={{"COPPER_INGOT","COPPER_BLOCK"},{"IRON_INGOT","IRON_BLOCK"},{"GOLD_INGOT","GOLD_BLOCK"},{"LAPIS_LAZULI","LAPIS_BLOCK"},{"REDSTONE","REDSTONE_BLOCK"},{"EMERALD","EMERALD_BLOCK"},{"DIAMOND","DIAMOND_BLOCK"},{"COAL","COAL_BLOCK"},{"NETHERITE_INGOT","NETHERITE_BLOCK"}};
   String[] qualities={"common","uncommon","rare","very_rare","legendary"};
-  for(var pair:pairs){int mark=Math.min(14,Integer.parseInt(p.materialGrade(pair[0]).mark())+1);assertEquals(new ItemMetadataPolicy.Grade(qualities[mark/3],String.valueOf(mark),"resource"),p.materialGrade(pair[1]));}
+  for(var pair:pairs){int mark=Integer.parseInt(p.materialGrade(pair[1]).mark());assertTrue(mark>=Integer.parseInt(p.materialGrade(pair[0]).mark()));assertEquals(new ItemMetadataPolicy.Grade(qualities[mark/3],String.valueOf(mark),"resource"),p.materialGrade(pair[1]));}
+  assertEquals("common",p.materialGrade("IRON_BLOCK").quality());assertEquals("common",p.materialGrade("REDSTONE_BLOCK").quality());
   // A named pet memorial remains distinct from the ordinary skeleton drop.
   assertEquals("uncommon",p.materialGrade("BONE").quality());
  }
  @Test void workstationsAndRedstoneHaveTheirAssignedMarks()throws Exception{
   var p=policy();
   for(String material:new String[]{"BLAST_FURNACE","SMOKER","CARTOGRAPHY_TABLE","BREWING_STAND","COMPOSTER","BARREL","FLETCHING_TABLE","CAULDRON","LECTERN","STONECUTTER","LOOM","SMITHING_TABLE","GRINDSTONE"})assertEquals(new ItemMetadataPolicy.Grade("common","2","resource"),p.materialGrade(material));
-  for(String material:new String[]{"REDSTONE","REDSTONE_ORE","PISTON","HOPPER","RAIL","REPEATER","WAXED_OXIDIZED_COPPER_BULB"})assertEquals(new ItemMetadataPolicy.Grade("uncommon","3","resource"),p.materialGrade(material));
+  for(String material:new String[]{"PISTON","HOPPER","RAIL","REPEATER","WAXED_OXIDIZED_COPPER_BULB"})assertEquals(new ItemMetadataPolicy.Grade("uncommon","3","resource"),p.materialGrade(material));
+  for(String material:new String[]{"REDSTONE","REDSTONE_ORE"})assertEquals(new ItemMetadataPolicy.Grade("common","2","resource"),p.materialGrade(material));
  }
- @Test void vanillaExamplesCoverEveryMark()throws Exception{
-  var p=policy();String[] items={"DIRT",null,"STONECUTTER","REDSTONE","RAW_IRON","RAW_GOLD","COPPER_INGOT","IRON_INGOT","GOLD_INGOT","ANCIENT_DEBRIS","NETHERITE_SCRAP","ENCHANTED_GOLDEN_APPLE","NETHERITE_PICKAXE","NETHERITE_HELMET","NETHERITE_INGOT"};
-  for(int mark=0;mark<=14;mark++)assertEquals(String.valueOf(mark),mark==1?p.nativeGrade("COMMON").mark():p.materialGrade(items[mark]).mark());
+ @Test void resourceNamesAreRealMaterialsAndMangroveIsScarcerThanOak()throws Exception{
+  var p=policy();var rows=com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(getClass().getResourceAsStream("/item-templates.json"))).getAsJsonObject().getAsJsonObject("materialGrades");
+  for(String name:rows.keySet())assertNotNull(org.bukkit.Material.valueOf(name),name);
+  for(String suffix:new String[]{"LOG","PLANKS","STAIRS","SLAB","DOOR"})assertTrue(Integer.parseInt(p.materialGrade("MANGROVE_"+suffix).mark())>Integer.parseInt(p.materialGrade("OAK_"+suffix).mark()));
  }
  @Test void customIdentityRequiresTheMatchingNativeMaterial()throws Exception{
   var p=policy();assertEquals("uncommon",p.template("dr_imperial_codex","PAPER").quality());

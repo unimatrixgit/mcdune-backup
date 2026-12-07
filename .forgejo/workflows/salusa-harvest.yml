@@ -1,0 +1,74 @@
+name: Salusa and Coastal Harvest
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/salusa-harvest-20261207']
+jobs:
+  salusa:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build only the four changed plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          for module in DuneRealms-minecraft-only JarvisConnector DuneTerrain DuneRealmsGUI; do
+            gradle --no-daemon -p "$module" test jar
+          done
+          python3 -m unittest discover -s tools -p test_resource_grades.py -v
+          mkdir salusa-artifacts
+          python3 tools/plugin_salusa.py package core DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar salusa-artifacts/salusa-core-classes.zip
+          python3 tools/plugin_salusa.py package terrain DuneTerrain/build/libs/DuneRealms-Terrain.jar salusa-artifacts/salusa-terrain-classes.zip
+          python3 tools/plugin_salusa.py package jarvis JarvisConnector/build/libs/jarvistranslator.jar salusa-artifacts/salusa-jarvis-classes.zip
+          python3 tools/plugin_salusa.py package gui DuneRealmsGUI/build/libs/DunerealmsGUI.jar salusa-artifacts/salusa-gui-classes.zip
+          python3 tools/plugin_regional_harvest.py package terrain DuneTerrain/build/libs/DuneRealms-Terrain.jar salusa-artifacts/harvest-terrain-classes.zip
+          python3 tools/plugin_regional_harvest.py package jarvis JarvisConnector/build/libs/jarvistranslator.jar salusa-artifacts/harvest-jarvis-classes.zip
+          python3 tools/plugin_regional_harvest.py package gui DuneRealmsGUI/build/libs/DunerealmsGUI.jar salusa-artifacts/harvest-gui-classes.zip
+          python3 tools/plugin_regional_harvest.py datapack network/datapacks/caladan-hazelnut-pods salusa-artifacts/caladan-hazelnut-pods.zip
+          python3 -c 'import json;from pathlib import Path;p=Path("JarvisConnector/src/main/resources/item-templates.json");Path("salusa-artifacts/resource-material-grades.json").write_text(json.dumps(json.loads(p.read_text())["materialGrades"],indent=2)+"\n")'
+          cp tools/plugin_salusa.py tools/SalusaRetainedMerge.java tools/plugin_regional_harvest.py tools/RegionalHarvestMerge.java tools/apply_resource_grades.py tools/hazelnut_pod_artwork.py salusa-artifacts/
+          cp network/salusa/world-setup.json network/salusa/multiverse-vendors.json network/content-assets/cookbook/regional-cooking.json salusa-artifacts/
+      - name: Build additive Java and Bedrock art from the current immutable pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Network-fdbac679ed788bb939907021b86895e3214003cd.zip -o baseline-network.zip
+          python3 tools/hazelnut_pod_artwork.py baseline-network.zip network/resource-pack/hazelnut-pods/overlay salusa-artifacts
+      - name: Verify the two official compatible Multiverse downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,urllib.request
+          from pathlib import Path
+          out=Path('salusa-artifacts')
+          for row in json.loads((out/'multiverse-vendors.json').read_text()):
+              name=row['file']
+              if Path(name).name!=name or not name.endswith('.jar') or not row['url'].startswith('https://cdn.modrinth.com/'):raise ValueError('Unsafe vendor pin')
+              with urllib.request.urlopen(row['url'],timeout=60)as response:data=response.read()
+              if hashlib.sha512(data).hexdigest()!=row['sha512'] or hashlib.sha256(data).hexdigest()!=row['sha256']:raise ValueError('Vendor checksum differs')
+              (out/name).write_bytes(data)
+          PY
+          git rev-parse HEAD > salusa-artifacts/SOURCE_COMMIT
+          (cd salusa-artifacts && sha256sum -- *.zip *.mcpack *.json *.py *.java *.jar SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Salusa-Coastal-Harvest
+          path: salusa-artifacts/
+          if-no-files-found: error

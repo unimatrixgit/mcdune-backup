@@ -1,0 +1,18 @@
+[
+  {
+    "sha256": "792252b6bbcf17c94ab8385e595281c830d7a40c946aea1832d8a010702bb630",
+    "project": "multiverse-core",
+    "file": "multiverse-core-5.8.2.jar",
+    "url": "https://cdn.modrinth.com/data/3wmN97b8/versions/de7TbcZG/multiverse-core-5.8.2.jar",
+    "sha512": "1165c96755229583477d120485b49ddf731f44a97e17b99f955892e8e90d1f6b24d2e06bd15b6fc4240197c32970592a2af2febe31044afed949dc2d722d17a8",
+    "version": "5.8.2"
+  },
+  {
+    "sha256": "a4b3750970b5b710aa942baaff07a8fcef56802cf286b9dcda7e69dd904492cc",
+    "project": "multiverse-netherportals",
+    "file": "multiverse-netherportals-5.1.0.jar",
+    "url": "https://cdn.modrinth.com/data/vtawPsTo/versions/RRa80eDI/multiverse-netherportals-5.1.0.jar",
+    "sha512": "20a946c1b2a701fa7bb93318f68e698579985b587153824240c270e073a55012ea2ee37ce53306ca9bd38ba8dd96846d31b02946df1b973faa7d7f5004ab5238",
+    "version": "5.1.0"
+  }
+]
