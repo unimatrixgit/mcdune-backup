@@ -48,7 +48,10 @@ final class SpiceDepositProvenance extends BlockPopulator {
  static boolean hostSand(Material type){return type==Material.SAND||type==Material.RED_SAND;}
  static boolean mark(BlockState state){
   if(state.getType()!=Material.SUSPICIOUS_SAND||!(state instanceof BrushableBlock tile)||tile.getLootTable()!=null||tile.getItem()!=null&&!tile.getItem().isEmpty())return false;
-  tile.getPersistentDataContainer().set(KEY,PersistentDataType.BYTE,(byte)1);return tile.update(true,false);
+  tile.getPersistentDataContainer().set(KEY,PersistentDataType.BYTE,(byte)1);
+  // Each authoritative creation is a separate deposit, even when a later bloom reuses its coordinates.
+  tile.getPersistentDataContainer().set(new NamespacedKey("dunerealms","machine_deposit_generation"),PersistentDataType.STRING,UUID.randomUUID().toString());
+  return tile.update(true,false);
  }
  static boolean authentic(Block block){
   if(block.getType()!=Material.SUSPICIOUS_SAND||!(block.getState() instanceof BrushableBlock tile)||tile.getLootTable()!=null||tile.getItem()!=null&&!tile.getItem().isEmpty())return false;

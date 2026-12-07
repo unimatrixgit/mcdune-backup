@@ -9,6 +9,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class SpiceDepositProvenanceTest {
+ @Test void eachAuthoritativeCreationGetsANewGenerationButArchaeologyDoesNot(){
+  BrushableBlock tile=mock(BrushableBlock.class);when(tile.getType()).thenReturn(Material.SUSPICIOUS_SAND);when(tile.update(true,false)).thenReturn(true);
+  var pdc=mock(PersistentDataContainer.class);when(tile.getPersistentDataContainer()).thenReturn(pdc);
+  assertTrue(SpiceDepositProvenance.mark(tile));assertTrue(SpiceDepositProvenance.mark(tile));
+  var serials=org.mockito.ArgumentCaptor.forClass(String.class);
+  verify(pdc,times(2)).set(eq(new NamespacedKey("dunerealms","machine_deposit_generation")),eq(PersistentDataType.STRING),serials.capture());
+  var first=UUID.fromString(serials.getAllValues().get(0));var second=UUID.fromString(serials.getAllValues().get(1));assertNotEquals(first,second);
+  BrushableBlock archaeology=mock(BrushableBlock.class);when(archaeology.getType()).thenReturn(Material.SUSPICIOUS_SAND);
+  when(archaeology.getLootTable()).thenReturn(mock(org.bukkit.loot.LootTable.class));assertFalse(SpiceDepositProvenance.mark(archaeology));verify(archaeology,never()).getPersistentDataContainer();
+ }
  @Test void onlyRecordedGeneratorCoordinatesAreMarkedAndPopulationConsumesPendingState(){
   var provenance=new SpiceDepositProvenance();WorldInfo world=mock(WorldInfo.class);when(world.getUID()).thenReturn(UUID.randomUUID());
   var data=mock(ChunkGenerator.ChunkData.class);when(data.getType(1,70,2)).thenReturn(Material.SAND);when(data.getType(3,70,4)).thenReturn(Material.SAND);
