@@ -17,6 +17,12 @@ class RegionalWorkshopCookbookTest {
   assertFalse(book.region("kaitain").stream().anyMatch(row->row.id().equals("mill_flour_sack")));
   assertEquals(6,book.entry("flour_sack").inputs().getFirst().amount());
   assertTrue(book.entry("unpack_flour_sack").effect().contains("6 Flour"));
-  assertTrue(book.entry("fermenter_cheese").effect().contains("lava bucket"));
+  assertTrue(book.entry("fermenter_cheese").effect().contains("empty milk bucket"));
+  assertEquals("Champenoise Barrel",RegionalCookbook.operation(book.entry("caladan_champagne").station()));
+  assertTrue(book.entry("caladan_champagne_reserve").effect().contains("Hydration +22"));
+  assertTrue(book.entry("caladan_champagne_reserve").effect().contains("1800 seconds"));
+  assertTrue(book.entry("caladan_champagne_reserve").effect().contains("cherry wood"));
+  assertNull(book.entry("age_caladan_champagne_reserve"));
+  assertTrue(book.region("salusa_secundus").stream().anyMatch(row->row.id().equals("salusa_desert_rabbit_stew")));
  }
 }

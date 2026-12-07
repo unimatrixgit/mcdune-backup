@@ -15,8 +15,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 final class RegionalCookbook {
     static final Map<String,String> REGIONS=Map.of(
         "arrakis","Arrakis","caladan","Caladan","kaitain","Kaitain",
-        "giedi_prime","Giedi Prime","sigma_draconis_iv","Sigma Draconis IV");
-    static final List<String> REGION_ORDER=List.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv");
+        "giedi_prime","Giedi Prime","sigma_draconis_iv","Sigma Draconis IV","salusa_secundus","Salusa Secundus");
+    static final List<String> REGION_ORDER=List.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv","salusa_secundus");
     private static final List<String> ROMAN=List.of("0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV");
 
     record Ingredient(String id,int amount){}
@@ -50,11 +50,15 @@ final class RegionalCookbook {
                 if(row.has("productionWorlds"))row.getAsJsonArray("productionWorlds").forEach(world->worlds.add(world.getAsString()));
                 else worlds.add(row.get("world").getAsString());
                 productionWorlds.put(id,List.copyOf(worlds));
-                if(worlds.size()>1)effect=(effect.isBlank()?"":effect+" · ")+"Craftable on "+worlds.stream().map(REGIONS::get).collect(Collectors.joining(", "))+".";
+                if(worlds.size()>1)effect=(effect.isBlank()?"":effect+" · ")+"Available on "+worlds.stream().map(REGIONS::get).collect(Collectors.joining(", "))+".";
                 if(row.get("amount").getAsInt()>1)effect=(effect.isBlank()?"":effect+" · ")+"Yield: "+row.get("amount").getAsInt()+".";
                 if (id.equals("sea_salt")) effect = "Mine a coastal salt deposit on Caladan or Kaitain: 9 salt.";
-                if(id.equals("flour_mill"))effect+=" Works on Caladan. Fuel: coal or lava bucket.";
-                if(id.equals("fermenter"))effect+=" Works on Caladan and Kaitain. Fuel: coal or lava bucket.";
+                if(id.equals("flour_mill"))effect+=" Works on Caladan. Uses native furnace fuels.";
+                if(id.equals("fermenter"))effect+=" Uses native furnace fuels.";
+                if(row.get("station").getAsString().equals("crop"))effect+=" Plant its seeds on farmland.";
+                if(id.endsWith("_seeds"))effect+=" Also found in local structure chests.";
+                if(id.equals("cheese_ager"))effect+=" Uses native furnace fuels.";
+                if(id.equals("wine_aging_barrel")||id.equals("champenoise_barrel"))effect+=" Use burnable cherry wood.";
                 if (id.equals("hazelnuts")) effect = "Plant hazelnuts on oak logs on Caladan. Ripe pods yield 3.";
                 entries.add(new Entry(id,row.get("name").getAsString(),
                     row.get("world").getAsString(),row.get("station").getAsString(),
@@ -72,10 +76,16 @@ final class RegionalCookbook {
                 }
                 String id=row.get("id").getAsString(),station=row.get("station").getAsString();
                 String effect="Yield: "+row.get("amount").getAsInt()+" "+product.name()+". Available on "+worlds.stream().map(REGIONS::get).collect(Collectors.joining(", "))+".";
-                if(station.equals("mill")||station.equals("fermenter"))effect+=" Fuel: coal or lava bucket. "+(row.get("cookTicks").getAsInt()/20)+" seconds per batch.";
-                if(station.equals("fermenter"))effect+=" Collect the empty milk bucket from the input slot; lava fuel returns its bucket normally.";
-                entries.add(new Entry(id,row.get("name").getAsString(),worlds.getFirst(),station,product.material(),product.model(),product.grade(),product.lore(),List.copyOf(inputs),effect));
-                productionWorlds.put(id,List.copyOf(worlds));
+                if(row.has("cookTicks"))effect+=" "+(row.get("cookTicks").getAsInt()/20)+" seconds of active cooking.";
+                if(station.equals("wine_ager")||station.equals("sparkling_ager"))effect+=" Fuel: burnable cherry wood.";
+                else if(!station.equals("craft"))effect+=" Fuel: native furnace fuels.";
+                if(id.equals("fermenter_cheese"))effect+=" Collect the empty milk bucket from the input slot.";
+                boolean mainRoute=product.station().equals("ager")||product.station().equals("ferment");
+                if(mainRoute&&!product.effect().isBlank())effect=product.effect()+" "+effect;
+                var entry=new Entry(mainRoute?output:id,mainRoute?product.name():row.get("name").getAsString(),
+                    worlds.getFirst(),station,product.material(),product.model(),product.grade(),product.lore(),List.copyOf(inputs),effect);
+                if(mainRoute)entries.set(entries.indexOf(product),entry);else entries.add(entry);
+                productionWorlds.put(entry.id(),List.copyOf(worlds));
             }
             return new RegionalCookbook(entries,productionWorlds);
         }catch(Exception failure){
@@ -103,6 +113,10 @@ final class RegionalCookbook {
             case "furnace"->"Furnace";
             case "mill"->"Flour Mill";
             case "fermenter"->"Fermenter";
+            case "ager"->"Cheese Ager";
+            case "wine_ager"->"Wine Aging Barrel";
+            case "sparkling_ager"->"Champenoise Barrel";
+            case "crop"->"Plant on farmland";
             case "forage"->"Natural oak or birch leaf decay";
             case "milk"->"Milk an adult mooshroom";
             case "harvest"->"Harvest in its native region";
