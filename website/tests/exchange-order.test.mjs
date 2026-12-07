@@ -6,3 +6,9 @@ test('all eight orders use numeric grades, canonical rarity and unknown-last han
  assert.equal(orderExchange(rows,{sort:'newest'})[0].id,ids[0]);assert.equal(orderExchange(rows,{sort:'oldest'})[0].id,'1');assert.equal(orderExchange(rows,{sort:'mk_desc'})[0].id,'4');assert.equal(orderExchange(rows,{sort:'mk_asc'})[0].equipmentMark,2);assert.equal(orderExchange(rows,{sort:'rarity_asc'}).at(-1).id,'1');assert.deepEqual(rows.map(r=>r.id),ids);assert.throws(()=>compareExchange('price DESC; DELETE'));
  assert.equal(exchangeCategory({material:'BREAD',category:'farming'}),'food');assert.equal(exchangeCategory({material:'POTION',category:'misc'}),'drinks');assert.equal(exchangeCategory({material:'DIAMOND_SWORD',category:'misc'}),'equipment');
 });
+
+test('logs and planks use the separate Wood category',()=>{
+ assert.equal(exchangeCategory({material:'STRIPPED_CHERRY_LOG',category:'building'}),'wood');
+ assert.equal(exchangeCategory({material:'OAK_PLANKS',category:'building'}),'wood');
+ assert.equal(exchangeCategory({material:'OAK_DOOR',category:'building'}),'building');
+});
