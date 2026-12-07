@@ -67,3 +67,23 @@ test('sparkling wines use their native barrel and age without duplicate listings
  assert.equal(get('salusa_desert_rabbit_stew').world,'salusa_secundus');
  assert.deepEqual(get('white_beet_vodka').productionWorlds,['sigma_draconis_iv','kaitain']);
 });
+
+test('every recipe has a website category and alternate routes keep the same category',()=>{
+ const rows=recipeCatalogue(),get=id=>rows.find(r=>r.id===id);
+ for(const [id,category] of Object.entries({
+  brie:'cheese', caladan_champagne_reserve:'wine', white_beet_vodka:'wine',
+  beetroot_juice:'drinks', salusa_desert_rabbit_stew:'soups',
+  spaghetti_carbonara:'pasta', belgian_fries:'meals',
+  carrot_cake:'desserts', 'spice_bread-smoker':'baking',
+  tomato_seeds:'crops', flour_sack:'baking',
+  beet_sugar:'ingredients', beef_burger:'meat',
+  spice_boosted_potion:'spice', dunechest_auto_crafter:'workshops',
+ }))assert.equal(get(id)?.category,category,id);
+ const classified=new Map();
+ for(const row of rows){
+  assert.ok(row.category&&row.categoryLabel,row.id);
+  if(classified.has(row.output.id))assert.equal(classified.get(row.output.id),row.category,row.id);
+  classified.set(row.output.id,row.category);
+ }
+ assert.equal(new Set(rows.map(row=>row.category)).size,13);
+});

@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import {regionalCookbook} from './regional-cookbook.mjs';
+import {cookbookCategory} from './cookbook-categories.mjs';
 
 const source = new URL('../data/cookbook/crafting/', import.meta.url);
 const smoker = new URL('../data/cookbook/survival-food-recipes.json', import.meta.url);
@@ -174,7 +175,7 @@ export function recipeCatalogue() {
       if (ingredient.custom && existsSync(new URL(ingredient.id + '.png', ecologyIcons))) ingredient.icon = '/recipe-icons/' + ingredient.id + '.png';
     }
   }
-  return [...recipes,...regionalCookbook(recipes)];
+  return [...recipes.map(recipe=>cookbookCategory(recipe)),...regionalCookbook(recipes)];
 }
 
 export function recipeIcons(recipes) {

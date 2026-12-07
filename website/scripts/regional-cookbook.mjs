@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {cookbookCategory} from './cookbook-categories.mjs';
 
 export const cookingWorlds = Object.freeze({sigma_draconis_iv:'Ordos / Sigma Draconis IV',kaitain:'Kaitain',caladan:'Caladan',arrakis:'Arrakis',giedi_prime:'Harkveen / Giedi Prime',salusa_secundus:'Salusa Secundus'});
 const catalogueUrl = new URL('../data/cookbook/regional-cooking.json',import.meta.url);
@@ -60,10 +61,5 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    product.alcohol?'Each successful serving has a '+Math.round(product.alcohol.chance*100)+'% chance of temporary drunkenness for '+product.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
   return {id:primaryRoute?row.output:row.id,station:stations[row.station],inputs,output:item(row.output),amount:row.amount,shaped:false,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels:Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:false,notes};
  });
- return [...primary,...extra].map(recipe=>{
-  const product=byId.get(recipe.output.id);
-  const cheese=['cheese','cheese_ager'].includes(product.id)||product.id.endsWith('_curd')
-   ||product.inputs.some(input=>input.id===product.id+'_curd');
-  return cheese?{...recipe,category:'cheese'}:recipe;
- });
+ return [...primary,...extra].map(recipe=>cookbookCategory(recipe,byId.get(recipe.output.id)));
 }

@@ -25,6 +25,10 @@ try {
   for (const [id, label] of [...worlds].sort((a, b) => a[1].localeCompare(b[1]))) {
     worldFilter.append(Object.assign(node('option', label), { value: id }));
   }
+  const categories = new Map(recipes.filter(recipe => recipe.category && recipe.categoryLabel).map(recipe => [recipe.category, recipe.categoryLabel]));
+  for (const [id,label] of [...categories].sort((a,b) => a[1].localeCompare(b[1]))) {
+    categoryFilter.append(Object.assign(node('option',label),{value:id}));
+  }
   const search = get('recipe-search');
   let selected;
 
@@ -147,7 +151,8 @@ try {
   function restoreLocation() {
     const world = new URLSearchParams(location.search).get('world');
     worldFilter.value = worlds.has(world) ? world : '';
-    categoryFilter.value = new URLSearchParams(location.search).get('category')==='cheese'?'cheese':'';
+    const category = new URLSearchParams(location.search).get('category');
+    categoryFilter.value = categories.has(category) ? category : '';
     render(recipeId());
   }
   search.addEventListener('input', () => selected ? renderIndex() : render(recipeId()));
