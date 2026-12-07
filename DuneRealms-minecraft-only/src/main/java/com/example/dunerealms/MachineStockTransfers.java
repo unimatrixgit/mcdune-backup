@@ -65,6 +65,37 @@ final class MachineStockTransfers {
         });
     }
 
+    void deliverToRefinery(Player owner, MachineRoutes.Route route, MachineProtection protection) throws Exception {
+        UUID receiverId = route.refinery();
+        if (receiverId == null || route.machine().equals(receiverId)) return;
+        var world = owner.getWorld();
+        if (!MachineProtection.eligible(owner, world) || !world.getUID().equals(route.home().world())) return;
+        core.transactNetworkInventory(owner, connection -> {
+            try {
+                boolean sourceFirst = route.machine().compareTo(receiverId) < 0;
+                var first = MachineLedger.lock(connection, sourceFirst ? route.machine() : receiverId, owner.getUniqueId());
+                var second = MachineLedger.lock(connection, sourceFirst ? receiverId : route.machine(), owner.getUniqueId());
+                var source = sourceFirst ? first : second;
+                var receiver = sourceFirst ? second : first;
+                if (source == null || !source.home().equals(route.home()) || !MachineRoutes.compatible(source, receiver)
+                    || !MachineYardJournal.active(connection, source.id()) || !MachineYardJournal.active(connection, receiverId)) return;
+                var spec = MachineRules.harvester(source.type(), world.getName().equals("salusa_secundus"));
+                if (source.cargo().units() <= 0 || spec.capacity() - source.cargo().units() >= spec.yield()) return;
+                var recipient = receiver.home();
+                if (!world.isChunkLoaded(recipient.x() >> 4, recipient.z() >> 4)) return;
+                var home = world.getBlockAt(recipient.x(), recipient.y(), recipient.z());
+                if (!MachineHome.matches(home, receiver) || !protection.allowed(owner, home, MachineProtection.Edit.BREAK)) return;
+                var refinery = receiver.refinery();
+                int count = Math.min(source.cargo().units(), MachineRules.RefineryStock.CAPACITY - refinery.raw());
+                if (count < 1) return;
+                MachineLedger.write(connection, source, source.advance(source.cargo().unload(count)));
+                MachineLedger.write(connection, receiver, receiver.advance(new MachineRules.RefineryStock(
+                    refinery.raw() + count, refinery.refined(), refinery.water(), refinery.progress())));
+            } catch (SQLException failure) {
+                throw new IllegalStateException("Machine delivery could not be saved", failure);
+            }
+        });
+    }
     private void change(Player player, UUID machine, MachineLedger.Position home,
                         BiFunction<MachineLedger.Stock, List<ItemStack>, MachineLedger.Stock> operation) throws Exception {
         if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Machine access requires the server thread");

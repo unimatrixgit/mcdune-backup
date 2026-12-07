@@ -45,6 +45,7 @@ final class MachineController implements Listener, AutoCloseable {
     private final MachineStockTransfers transfers;
     private final Map<UUID, MachineRefineryWorker> refineries = new HashMap<>();
     private final Map<UUID, MachineLedger.Position> marks = new HashMap<>();
+    private final Map<UUID, UUID> deliveryMarks = new HashMap<>();
 
     static void startIfConfigured(DuneCore core) {
         if (!core.getConfig().getBoolean("spice-machines.enabled", false)) return;
@@ -93,8 +94,8 @@ final class MachineController implements Listener, AutoCloseable {
         this.deployment = new MachineDeployment(core, supplies, protection);
         this.yardWorker = new MachineYardWorker(core, protection, supplies);
         this.depositRecovery = new MachineDepositRecovery(core, harvest);
-        this.harvestWorker = new MachineHarvesterWorker(core, new MachineHarvestCycle(core, harvest, depositRecovery));
         this.transfers = new MachineStockTransfers(core);
+        this.harvestWorker = new MachineHarvesterWorker(core, new MachineHarvestCycle(core, harvest, depositRecovery), transfers, protection);
         Bukkit.getPluginManager().registerEvents(yardOwnership, core);
         Bukkit.getPluginManager().registerEvents(this, core);
         Bukkit.getWorlds().forEach(this::startWorld);
@@ -153,7 +154,7 @@ final class MachineController implements Listener, AutoCloseable {
                 transfers.loadRefinery(player, id, locateHome(player, id), Integer.parseInt(args[3]));
             }
             case "pause" -> {
-                updateRoute(player, id, null);
+                updateRoute(player, id, null, null);
                 harvestWorker.stop(id);
                 player.sendMessage("Harvester paused.");
             }
@@ -177,9 +178,16 @@ final class MachineController implements Listener, AutoCloseable {
                 if (!binding.owner().equals(owner.getUniqueId()) || !protection.allowed(owner, block, MachineProtection.Edit.BREAK))
                     throw new IllegalStateException("This machine belongs to another owner or is protected.");
                 if (wand) {
-                    var area = marks.remove(owner.getUniqueId());
+                    if (owner.isSneaking()) {
+                        deliveryMarks.put(owner.getUniqueId(), binding.machine());
+                        owner.sendMessage("Delivery home selected. Use the wand normally on your harvester home to dispatch.");
+                        return;
+                    }
+                    var area = marks.get(owner.getUniqueId());
                     if (area == null) throw new IllegalStateException("Use the wand on sand to choose a mining area first.");
-                    var route = updateRoute(owner, binding.machine(), area);
+                    var route = updateRoute(owner, binding.machine(), area, deliveryMarks.get(owner.getUniqueId()));
+                    marks.remove(owner.getUniqueId());
+                    deliveryMarks.remove(owner.getUniqueId());
                     harvestWorker.route(route);
                     owner.sendMessage("Harvester sent to the marked area.");
                 } else {
@@ -217,7 +225,7 @@ final class MachineController implements Listener, AutoCloseable {
         return home[0];
     }
 
-    private MachineRoutes.Route updateRoute(Player owner, UUID id, MachineLedger.Position area) throws Exception {
+    private MachineRoutes.Route updateRoute(Player owner, UUID id, MachineLedger.Position area, UUID refinery) throws Exception {
         var home = locateHome(owner, id);
         if (owner.getLocation().distanceSquared(owner.getWorld().getBlockAt(home.x(), home.y(), home.z()).getLocation()) > 36)
             throw new IllegalStateException("Stand next to your harvester home.");
@@ -227,7 +235,7 @@ final class MachineController implements Listener, AutoCloseable {
                 var row = MachineLedger.lock(connection, id, owner.getUniqueId());
                 if (row == null) throw new IllegalStateException("Harvester does not belong to you.");
                 if (area == null) MachineRoutes.remove(connection, id);
-                else result[0] = MachineRoutes.set(connection, row, area);
+                else result[0] = MachineRoutes.set(connection, row, area, refinery);
             } catch (SQLException failure) { throw new IllegalStateException("Could not save your machine route", failure); }
         });
         return result[0];
@@ -257,6 +265,7 @@ final class MachineController implements Listener, AutoCloseable {
     @EventHandler public void movedWorld(PlayerChangedWorldEvent event) { restoreRoutes(event.getPlayer()); }
     @EventHandler public void quit(PlayerQuitEvent event) {
         marks.remove(event.getPlayer().getUniqueId());
+        deliveryMarks.remove(event.getPlayer().getUniqueId());
         harvestWorker.pauseOwner(event.getPlayer().getUniqueId());
     }
 

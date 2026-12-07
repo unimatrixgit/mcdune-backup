@@ -20,20 +20,25 @@ final class MachineHarvesterWorker implements AutoCloseable {
         final MachineRoutes.Route route;
         int cursor;
         long nextTick;
+        long nextDelivery;
 
         Job(MachineRoutes.Route route) { this.route = route; }
     }
 
     private final DuneCore core;
     private final MachineHarvestCycle harvest;
+    private final MachineStockTransfers transfers;
+    private final MachineProtection protection;
     private final HashMap<UUID, Job> routes = new HashMap<>();
     private final ArrayDeque<UUID> queue = new ArrayDeque<>();
     private final BukkitTask ticker;
     private long tick;
 
-    MachineHarvesterWorker(DuneCore core, MachineHarvestCycle harvest) {
+    MachineHarvesterWorker(DuneCore core, MachineHarvestCycle harvest, MachineStockTransfers transfers, MachineProtection protection) {
         this.core = core;
         this.harvest = harvest;
+        this.transfers = transfers;
+        this.protection = protection;
         ticker = Bukkit.getScheduler().runTaskTimer(core, this::tick, 1, 1);
     }
 
@@ -77,6 +82,10 @@ final class MachineHarvesterWorker implements AutoCloseable {
         if (owner == null || !world.isChunkLoaded(route.home().x() >> 4, route.home().z() >> 4)) {
             job.nextTick = tick + 100;
             return;
+        }
+        if (route.refinery() != null && tick >= job.nextDelivery) {
+            job.nextDelivery = tick + 100;
+            transfers.deliverToRefinery(owner, route, protection);
         }
         var area = route.area();
         for (int column = 0; column < COLUMNS_PER_STEP; column++) {

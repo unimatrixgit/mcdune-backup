@@ -86,4 +86,24 @@ class MachineRulesTest {
         }
         assertArrayEquals(RefineryBlueprint.rotate(2, 20, 0), RefineryBlueprint.rotate(2, 20, 4));
     }
+    @Test void deliveryOnlyUsesAnOwnedNearbyRefineryOfTheSameSpiceFamily() {
+        var world = java.util.UUID.randomUUID();
+        var owner = java.util.UUID.randomUUID();
+        var minerHome = new MachineLedger.Position(world, 0, 70, 0);
+        var receiverHome = new MachineLedger.Position(world, 16, 70, 0);
+        var farHome = new MachineLedger.Position(world, 65, 70, 0);
+        var cargo = new MachineRules.Cargo(0, 0, new MachineRules.HourlyCap(0, 0));
+        var empty = new MachineRules.RefineryStock(0, 0, 0, 0);
+        var miner = new MachineLedger.Stock(java.util.UUID.randomUUID(), owner, MachineLedger.Kind.HARVESTER,
+            MachineRules.Type.HOUSE, minerHome, 0, cargo, empty);
+        var refinery = new MachineLedger.Stock(java.util.UUID.randomUUID(), owner, MachineLedger.Kind.REFINERY,
+            MachineRules.Type.FREMEN, receiverHome, 0, cargo, empty);
+        assertTrue(MachineRoutes.compatible(miner, refinery));
+        assertFalse(MachineRoutes.compatible(miner, new MachineLedger.Stock(refinery.id(), owner, refinery.kind(),
+            MachineRules.Type.SARDAUKAR, receiverHome, 0, cargo, empty)));
+        assertFalse(MachineRoutes.compatible(miner, new MachineLedger.Stock(refinery.id(), java.util.UUID.randomUUID(),
+            refinery.kind(), refinery.type(), receiverHome, 0, cargo, empty)));
+        assertFalse(MachineRoutes.compatible(miner, new MachineLedger.Stock(refinery.id(), owner, refinery.kind(),
+            refinery.type(), farHome, 0, cargo, empty)));
+    }
 }
