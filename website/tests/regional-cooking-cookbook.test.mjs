@@ -5,6 +5,12 @@ import {recipeCatalogue} from '../scripts/recipe-catalogue.mjs';
 import {regionalCookbook} from '../scripts/regional-cookbook.mjs';
 const data=JSON.parse(readFileSync(new URL('../data/cookbook/regional-cooking.json',import.meta.url)));
 
+test('salt is mined on both coastal worlds and hazelnut pods explain native planting and yield',()=>{
+ const recipes=recipeCatalogue(),salt=recipes.find(r=>r.id==='sea_salt'),nuts=recipes.find(r=>r.id==='hazelnuts');
+ assert.equal(salt.station,'Harvest');assert.equal(salt.amount,9);assert.deepEqual(salt.inputs,[]);assert.deepEqual(salt.productionWorlds,['caladan','kaitain']);assert.match(salt.notes,/old water-bucket recipe is removed/);
+ assert.match(nuts.notes,/oak logs/);assert.match(nuts.notes,/ripe pods yield 3/);
+});
+
 test('all 99 regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
  const recipes=recipeCatalogue(),regional=recipes.filter(r=>r.collection==='Cooking & Baking Beta');
  assert.equal(regional.length,99);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);

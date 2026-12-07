@@ -32,7 +32,7 @@ try {
     const query = search.value.trim().toLowerCase();
     const results = new Map();
     for (const recipe of recipes) {
-      if ((!world || recipe.world === world) && recipe.output.name.toLowerCase().includes(query)
+      if ((!world || (recipe.productionWorlds??[recipe.world]).includes(world)) && recipe.output.name.toLowerCase().includes(query)
         && !results.has(recipe.output.id)) results.set(recipe.output.id, recipe);
     }
     return [...results.values()].sort((a, b) => a.output.name.localeCompare(b.output.name));
