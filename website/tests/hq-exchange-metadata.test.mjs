@@ -17,7 +17,7 @@ function signed(definition={design,template},key=secret){
 
 test('signed HQ custom items retain their saved quality, MK, lore and enchantments',()=>{
  const metadata=minecraftItemMetadata(signed(),'NETHERITE_PICKAXE',{hqSecret:secret});
- assert.equal(metadata.displayName,design.name);assert.equal(metadata.quality,design.quality);assert.equal(metadata.equipmentMark,design.equipmentMark);
+ assert.equal(metadata.goodsFamily,"dunerealms");assert.equal(metadata.displayName,design.name);assert.equal(metadata.quality,design.quality);assert.equal(metadata.equipmentMark,design.equipmentMark);
  assert.deepEqual(metadata.lore,design.lore.map(line=>line.text));assert.deepEqual(metadata.enchantments,design.enchantments);
  assert.equal(itemLoreModel(metadata).markLabel,'MK XIV');assert.equal(metadata.season,'S1');
 });
@@ -37,7 +37,7 @@ test('HQ data survives the private bridge and public gateway without leaking its
  try{
   const response=await handleExchange(new Request('https://www.dunerealms.com/api/exchange/listings'),{EXCHANGE_LISTINGS_URL:'https://cp.dunerealms.com/internal/exchange/listings',EXCHANGE_READ_TOKEN:secret});
   assert.equal(response.status,200);const body=await response.json(),row=body.listings[0];
-  assert.equal(row.quality,design.quality);assert.equal(row.equipmentMark,14);assert.deepEqual(row.enchantments,design.enchantments);
+  assert.equal(row.goodsFamily,"dunerealms");assert.equal(row.quality,design.quality);assert.equal(row.equipmentMark,14);assert.deepEqual(row.enchantments,design.enchantments);
   assert.equal(row.payload,undefined);assert.equal(row.template,undefined);assert(!JSON.stringify(body).includes(secret));assert(!JSON.stringify(body).includes('HQ1.'));
  }finally{globalThis.fetch=previous;}
 });

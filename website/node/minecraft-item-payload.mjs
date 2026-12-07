@@ -72,7 +72,7 @@ export function hqItemMetadata(payload,expectedMaterial,secret){
   const definition=JSON.parse(bytes.toString('utf8')),design=validateItemDesign(definition.design),template=itemDesignTemplate(design.templateId);
   const material=String(expectedMaterial).toLowerCase().replace(/^minecraft:/,'');
   if(template.material!==material||definition.template?.material!==template.material)return {};
-  const result={nativeMetadata:true,displayName:design.name,quality:design.quality,equipmentMark:design.equipmentMark,
+  const result={nativeMetadata:true,goodsFamily:"dunerealms",displayName:design.name,quality:design.quality,equipmentMark:design.equipmentMark,
    lore:design.lore.map(line=>line.text),enchantments:design.enchantments};
   const season=/^dr_s(\d{1,4})_/.exec(design.templateId);if(season)result.season='S'+season[1];
   return result;
