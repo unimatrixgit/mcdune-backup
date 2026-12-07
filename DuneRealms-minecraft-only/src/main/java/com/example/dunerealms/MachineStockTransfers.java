@@ -71,7 +71,8 @@ final class MachineStockTransfers {
         core.transactNetworkInventory(player, connection -> {
             try {
                 var before = MachineLedger.lock(connection, machine, player.getUniqueId());
-                if (before == null || !before.home().equals(home)) throw new IllegalStateException("Machine is unavailable");
+                if (before == null || !before.home().equals(home) || !MachineYardJournal.active(connection, machine))
+                    throw new IllegalStateException("Machine is unavailable");
                 var world = player.getWorld();
                 if (!world.getUID().equals(home.world()) || !MachineProtection.eligible(player, world)
                     || !MachineRules.allowedIn(before.type(), world.getName(), "arrakis", "salusa_secundus")

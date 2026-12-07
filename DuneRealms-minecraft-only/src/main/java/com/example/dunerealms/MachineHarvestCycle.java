@@ -35,7 +35,7 @@ final class MachineHarvestCycle {
                 try {
                     var before = MachineLedger.lock(connection, machine, owner.getUniqueId());
                     if (before == null || before.kind() != MachineLedger.Kind.HARVESTER || before.type() != type
-                        || !before.home().equals(home)) return;
+                        || !before.home().equals(home) || !MachineYardJournal.active(connection, machine)) return;
                     long now = System.currentTimeMillis();
                     var spec = MachineRules.harvester(type, deposit.origin().equals("salusa_secundus"));
                     var next = before.cargo().load(spec, spec.yield(), now);

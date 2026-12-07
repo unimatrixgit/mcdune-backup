@@ -53,6 +53,15 @@ final class MachineYard {
         return Optional.of(List.copyOf(result));
     }
 
+    static Optional<Cell> homeBarrel(Player owner, Block foundation, MachineProtection protection) {
+        World world = foundation.getWorld();
+        if (!MachineProtection.eligible(owner, world) || !MachineProtection.loaded(foundation)
+            || foundation.getY() + 1 >= world.getMaxHeight() || !canReplace(foundation, 0)) return Optional.empty();
+        var barrel = foundation.getRelative(0, 1, 0);
+        if (!barrel.getType().isAir() || !protection.allowed(owner, barrel, MachineProtection.Edit.PLACE)) return Optional.empty();
+        return Optional.of(new Cell(barrel.getX(), barrel.getY(), barrel.getZ(),
+            barrel.getBlockData().clone(), Material.BARREL.createBlockData()));
+    }
     private static boolean canReplace(Block block, int layer) {
         Material current = block.getType();
         if (layer > 0) return current.isAir();
