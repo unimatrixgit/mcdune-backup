@@ -10,12 +10,14 @@ from zipfile import ZipFile, ZipInfo
 PREFIX = "com/example/dunerealms/"
 CORE = PREFIX + "DuneCore.class"
 SALUSA_DONOR = PREFIX + "SalusaWorms.class"
+VISUALS = {"MakerSkin", "WormMakerModels", "WormMakerModels$Entry"}
+DONORS = {CORE, SALUSA_DONOR} | {PREFIX + name + ".class" for name in VISUALS}
 PINS = {
     "arrakis": "1e9b3e889a19617a0a9abfa8156ca924b301ea0b52fb54c1ab0616cc0e097c2b",
     "kaitain": "d4443580e1bba287830c67b3e000bb44fa1bdfa6b6b56201be2b3d197de1c3ee",
 }
 NEW = {
-    "MachineController", "MachineDepositGeneration", "MachineDepositRecovery", "MachineDeployment",
+    "MakerCrawl", "MachineController", "MachineDepositGeneration", "MachineDepositRecovery", "MachineDeployment",
     "MachineHarvest", "MachineHarvestCycle", "MachineHarvesterWorker", "MachineHome", "MachineLedger",
     "MachineProtection", "MachineRefineryWorker", "MachineRoutes", "MachineRules", "MachineStockTransfers",
     "MachineRig", "MachineWormLinks", "MachineSupplies", "MachineYard", "MachineYardApply", "MachineYardJournal", "MachineYardOwnership",
@@ -45,7 +47,7 @@ def payload(entries):
 def package(source, output):
     with ZipFile(source) as compiled:
         original = names(compiled)
-        selected = payload(original) | {CORE, SALUSA_DONOR}
+        selected = payload(original) | DONORS
         if not selected <= original:
             raise ValueError("Missing intended Core donors")
         with ZipFile(output, "x") as capsule:
@@ -56,6 +58,10 @@ def package(source, output):
 def retained_classes(role):
     ecology = PREFIX + ("WormEcology" if role == "arrakis" else "SalusaV2WormEcology")
     mapping = {CORE: CORE, ecology + ".class": CORE, ecology + "$Bloom.class": CORE}
+    relocation = "" if role == "arrakis" else "SalusaV2"
+    for helper in VISUALS:
+        mapping[PREFIX + relocation + helper + ".class"] = PREFIX + helper + ".class"
+    mapping[PREFIX + relocation + "MakerEcologyActions.class"] = CORE
     if role == "kaitain":
         mapping[PREFIX + "SalusaV2SalusaWorms.class"] = SALUSA_DONOR
     return mapping
@@ -68,7 +74,7 @@ def assemble(role, donor_path, baseline, output, classpath):
         original = names(retained)
         incoming = names(donor)
         addition = payload(incoming)
-        if incoming != addition | {CORE, SALUSA_DONOR} or not addition.isdisjoint(original):
+        if incoming != addition | DONORS or not addition.isdisjoint(original):
             raise ValueError("Unexpected Core capsule payload or retained overlap")
         scope = retained_classes(role)
         if not set(scope) <= original:

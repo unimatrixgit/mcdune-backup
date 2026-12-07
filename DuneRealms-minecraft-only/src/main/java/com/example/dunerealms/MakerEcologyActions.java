@@ -83,7 +83,7 @@ final class MakerEcologyActions implements Listener, AutoCloseable {
             }
             if (target == null) continue;
             if (best <= 2.5) target.damage(phase == WormLifeCycle.Stage.LITTLE_MAKER ? 5 : 2, maker);
-            else maker.getPathfinder().moveTo(target, 1.3);
+            else MakerCrawl.hunt(maker, target);
         }
     }
 

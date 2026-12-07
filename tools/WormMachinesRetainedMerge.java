@@ -164,9 +164,53 @@ public final class WormMachinesRetainedMerge implements Opcodes {
         method.instructions.insertBefore(returns.getFirst(), hidden);
         return name + desc;
     }
+    private static String baseName(String name, boolean arrakis) {
+        return P + (arrakis ? name : "SalusaV2" + name);
+    }
+
+    private static boolean visual(String name, boolean arrakis) {
+        return Set.of(baseName("MakerSkin", arrakis), baseName("WormMakerModels", arrakis),
+            baseName("WormMakerModels$Entry", arrakis)).contains(name);
+    }
+
+    private static byte[] visualClass(ClassNode retained, ClassNode source, byte[] bytes, boolean arrakis) {
+        String unprefixed = retained.name.substring(P.length()).replaceFirst("^SalusaV2", "");
+        require(source.name.equals(P + unprefixed), "Wrong visual donor: " + source.name);
+        ClassNode replacement = source;
+        if (arrakis && unprefixed.equals("WormMakerModels")) {
+            int removed = replacement.methods.size();
+            replacement.methods.removeIf(method -> method.name.equals("<init>") && method.desc.contains("L" + P + "WormWorldProfile;"));
+            require(removed == replacement.methods.size() + 1, "Expected one unused Arrakis profile overload");
+        }
+        if (!arrakis) {
+            var remapped = new ClassNode();
+            var names = new HashMap<String, String>();
+            for (String id : Set.of("MakerSkin", "WormMakerModels", "WormMakerModels$Entry", "SandwormModel",
+                "WormLifeCycle", "WormLifeCycle$Stage", "WormWorldProfile"))
+                names.put(P + id, baseName(id, false));
+            new ClassReader(bytes).accept(new ClassRemapper(remapped, new SimpleRemapper(names)), 0);
+            replacement = remapped;
+        }
+        require(replacement.name.equals(retained.name), "Relocated visual name changed");
+        if (unprefixed.equals("MakerSkin")) {
+            exact(replacement, "<init>", "(Lorg/bukkit/entity/Entity;ZLorg/bukkit/NamespacedKey;)V");
+            exact(replacement, "isMaker", "()Z");
+            exact(replacement, "tick", "()Z");
+            exact(replacement, "remove", "()V");
+        } else if (unprefixed.equals("WormMakerModels")) {
+            String profile = arrakis ? "" : "L" + baseName("WormWorldProfile", false) + ";";
+            exact(replacement, "<init>", "(L" + CORE + ";Lorg/bukkit/NamespacedKey;" + profile + ")V");
+            exact(replacement, "show", "(Lorg/bukkit/entity/Frog;L" + baseName("WormLifeCycle$Stage", arrakis) + ";)V");
+            exact(replacement, "close", "()V");
+        }
+        var writer = new ClassWriter(0);
+        replacement.accept(writer);
+        return writer.toByteArray();
+    }
     private static byte[] merge(byte[] retained, byte[] donorBytes, boolean arrakis) {
         var node = read(retained);
         var donor = read(donorBytes);
+        if (visual(node.name, arrakis)) return visualClass(node, donor, donorBytes, arrakis);
         var original = new HashMap<String, byte[]>();
         for (var method : node.methods) original.put(method.name + method.desc, canonical(method));
         String nativeEcology = P + (arrakis ? "WormEcology" : "SalusaV2WormEcology");
