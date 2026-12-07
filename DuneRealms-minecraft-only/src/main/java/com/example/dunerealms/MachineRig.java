@@ -16,6 +16,7 @@ final class MachineRig implements AutoCloseable {
 
     private final List<Display> pieces = new ArrayList<>();
     private float representedFill = -1;
+    private Location lastLocation;
 
     MachineRig(Location home, MachineRules.Type type) {
         Material hull = switch (type) {
@@ -56,12 +57,16 @@ final class MachineRig implements AutoCloseable {
 
     void move(Location location, float fill) {
         float clamped = Math.max(0, Math.min(1, fill));
+        boolean moved = !location.equals(lastLocation);
+        boolean loadChanged = Math.abs(clamped - representedFill) >= .02f;
+        if (!moved && !loadChanged) return;
         for (var piece : pieces) {
             if (!piece.entity().isValid()) continue;
-            piece.entity().teleport(location);
-            if (piece.part().load() && Math.abs(clamped - representedFill) >= .02f) piece.entity().setTransformation(shape(piece.part(), clamped));
+            if (moved) piece.entity().teleport(location);
+            if (piece.part().load() && loadChanged) piece.entity().setTransformation(shape(piece.part(), clamped));
         }
-        if (Math.abs(clamped - representedFill) >= .02f) representedFill = clamped;
+        if (moved) lastLocation = location.clone();
+        if (loadChanged) representedFill = clamped;
     }
 
     private static Transformation shape(Part part, float fill) {
