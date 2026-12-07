@@ -106,8 +106,7 @@ final class WormEcology implements Listener, AutoCloseable {
         }
     }
     private Material makersSpiceMaterial() {
-        Material m = Material.matchMaterial(plugin.getConfig().getString("sandworms.blooms.makers-spice-block", "RAW_GOLD_BLOCK"));
-        return m != null && m.isBlock() && !m.isAir() && m != Material.SUSPICIOUS_SAND && m != Material.SUSPICIOUS_GRAVEL ? m : Material.RAW_GOLD_BLOCK;
+        return worms.profile() == WormWorldProfile.SALUSA ? Material.SUSPICIOUS_GRAVEL : Material.SUSPICIOUS_SAND;
     }
 
     // ---- spice bloom -> ten little makers ---------------------------------------------------------------------

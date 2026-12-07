@@ -77,7 +77,9 @@ final class WormMakerModels implements Listener, AutoCloseable {
     }
 
     @EventHandler public void removed(com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent event) {
-        detach(event.getEntity().getUniqueId());
+        UUID id = event.getEntity().getUniqueId();
+        if (models.containsKey(id) && plugin.isEnabled())
+            Bukkit.getScheduler().runTask(plugin, () -> detach(id));
     }
 
     @Override public void close() {

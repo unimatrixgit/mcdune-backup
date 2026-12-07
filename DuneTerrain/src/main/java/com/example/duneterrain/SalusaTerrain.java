@@ -19,7 +19,6 @@ import org.bukkit.plugin.Plugin;
 final class SalusaTerrain extends ChunkGenerator implements Listener {
     static final String WORLD = "salusa_secundus";
     private static final Provider BIOMES = new Provider();
-    private static final int LOW_WATER = 58;
     private static final String KAITAIN_ORES = "planets.kaitain.";
     private static final String LIMITS_PACK = "file/dunerealms-salusa-ore-limits.zip";
     private final DuneTerrain plugin;
@@ -74,11 +73,32 @@ final class SalusaTerrain extends ChunkGenerator implements Listener {
             if (height > 3) chunk.setRegion(x, 0, z, x + 1, height - 3, z + 1, Material.STONE);
             chunk.setRegion(x, height - 3, z, x + 1, height, z + 1, below);
             chunk.setBlock(x, height, z, surface);
-            if (height < LOW_WATER)
-                chunk.setRegion(x, height + 1, z, x + 1, LOW_WATER + 1, z + 1, Material.WATER);
         }
         OreHeights.place(plugin.getConfig().getConfigurationSection(KAITAIN_ORES + "ores"), chunk, random,
             KAITAIN_ORES, "kaitain", world.getMinHeight(), world.getMaxHeight() - 1);
+    }
+
+    @Override public java.util.List<org.bukkit.generator.BlockPopulator> getDefaultPopulators(World world) {
+        return java.util.List.of(new DryTerrain());
+    }
+
+    /** Final native population pass: no generated lakes, springs, aquifers or waterlogged blocks. */
+    private static final class DryTerrain extends org.bukkit.generator.BlockPopulator {
+        @Override public void populate(WorldInfo world, Random random, int chunkX, int chunkZ,
+                                       org.bukkit.generator.LimitedRegion region) {
+            for (int x = chunkX << 4; x < (chunkX << 4) + 16; x++)
+                for (int z = chunkZ << 4; z < (chunkZ << 4) + 16; z++)
+                    for (int y = world.getMinHeight(); y < world.getMaxHeight(); y++) {
+                        Material type = region.getType(x, y, z);
+                        if (type == Material.WATER || type == Material.BUBBLE_COLUMN)
+                            region.setType(x, y, z, Material.AIR);
+                        else if (type == Material.ICE || type == Material.FROSTED_ICE)
+                            region.setType(x, y, z, Material.STONE);
+                        else if (region.getBlockData(x, y, z) instanceof org.bukkit.block.data.Waterlogged wet && wet.isWaterlogged()) {
+                            wet.setWaterlogged(false); region.setBlockData(x, y, z, wet);
+                        }
+                    }
+        }
     }
 
     @Override public boolean shouldGenerateCaves(WorldInfo world, Random random, int x, int z) { return true; }

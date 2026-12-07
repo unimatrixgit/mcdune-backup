@@ -1,0 +1,45 @@
+name: Kaitain Salusa Portal and Dry Terrain Repair
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/kaitain-salusa-portals-20261207']
+jobs:
+  guard:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build only the three changed plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir salusa-repair-artifacts
+          for spec in 'jarvis JarvisConnector jarvistranslator.jar' 'terrain DuneTerrain DuneRealms-Terrain.jar' 'core DuneRealms-minecraft-only DuneRealms-Core.jar'; do
+            read -r kind module jar <<< "$spec"
+            gradle --no-daemon -p "$module" test jar
+            python3 tools/plugin_salusa_portals_dry.py package "$kind" "$module/build/libs/$jar" "salusa-repair-artifacts/$kind.zip"
+          done
+          cp tools/plugin_salusa_portals_dry.py tools/SalusaPortalDryMerge.java salusa-repair-artifacts/
+          git rev-parse HEAD > salusa-repair-artifacts/SOURCE_COMMIT
+          (cd salusa-repair-artifacts && sha256sum -- *.zip *.py *.java SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Salusa-Portal-Dry-Repair
+          path: salusa-repair-artifacts/
+          if-no-files-found: error
+
