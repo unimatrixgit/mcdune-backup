@@ -4728,7 +4728,7 @@
       "nutrition": 0,
       "saturation": 0,
       "hydration": 0,
-      "model": "dunerealms:cooking/cabbage",
+      "model": "dunerealms:cooking/salted_cabbage",
       "icon": "cabbage.png",
       "lore": [
         "Salt draws the brine while the Ordos cellar chills."
@@ -8945,7 +8945,7 @@
       "name": "White Beet Vodka Wash",
       "material": "potion",
       "world": "sigma_draconis_iv",
-      "model": "dunerealms:cooking/white_beet_vodka",
+      "model": "dunerealms:cooking/white_beet_vodka_wash",
       "station": "craft",
       "inputs": [
         {
@@ -8978,7 +8978,7 @@
       "name": "Red Beet Vodka Wash",
       "material": "potion",
       "world": "sigma_draconis_iv",
-      "model": "dunerealms:cooking/red_beet_vodka",
+      "model": "dunerealms:cooking/red_beet_vodka_wash",
       "station": "craft",
       "inputs": [
         {
