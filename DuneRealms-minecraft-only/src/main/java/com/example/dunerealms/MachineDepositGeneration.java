@@ -29,6 +29,10 @@ final class MachineDepositGeneration {
         return false;
     }
 
+    /** Equivalent call-site shape for a retained native producer that previously invoked Block.setType. */
+    static void placeRetained(Block block, Material type) {
+        if (!place(block, type)) throw new IllegalStateException("Could not write the native spice generation marker");
+    }
     /** Null is unavailable/corrupt, not legacy. The caller verifies the separate native origin marker. */
     static String read(Block block) {
         if (!(block.getState() instanceof BrushableBlock tile) || !empty(tile)) return null;

@@ -61,6 +61,22 @@ final class MachineYardJournal {
         }
     }
 
+    record Site(UUID id, String kind, Phase phase, int x, int y, int z) {}
+
+    static List<Site> forOwner(Connection connection, UUID owner, UUID world) throws SQLException {
+        try (var statement = prepare(connection, "SELECT s.id,s.kind,y.phase,s.home_x,s.home_y,s.home_z FROM " + TABLE
+            + " y JOIN dune_spice_machine_stock s ON s.id=y.machine_uuid WHERE s.actor_uuid=?"
+            + " AND s.world_uuid=? ORDER BY s.id LIMIT 32")) {
+            statement.setString(1, owner.toString());
+            statement.setString(2, world.toString());
+            try (var rows = statement.executeQuery()) {
+                var sites = new ArrayList<Site>();
+                while (rows.next()) sites.add(new Site(UUID.fromString(rows.getString(1)), rows.getString(2),
+                    Phase.valueOf(rows.getString(3)), rows.getInt(4), rows.getInt(5), rows.getInt(6)));
+                return List.copyOf(sites);
+            }
+        }
+    }
     static boolean active(Connection connection, UUID machine) throws SQLException {
         try (var statement = prepare(connection, "SELECT phase FROM " + TABLE + " WHERE machine_uuid=?")) {
             statement.setString(1, machine.toString());

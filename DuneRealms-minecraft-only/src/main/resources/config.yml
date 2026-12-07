@@ -105,3 +105,7 @@ website:
 # Worm damage boxes follow the visible body. 1.0 = original size, 2.0 = double. Applies to worms spawned after a restart.
 worm:
   hitbox-scale: 1.35
+
+# Optional on Arrakis and Kaitain. Uses the existing shared native-profile database.
+spice-machines:
+  enabled: false

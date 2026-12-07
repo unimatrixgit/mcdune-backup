@@ -181,8 +181,10 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
                 Bukkit.getScheduler().runTaskTimer(this, this::spawnSpiceRaiders, 200L, 200L);
         getLogger().info("DuneCore enabled. Gameplay, faction travel, Arrakis threats, and spice raiders ready.");
         HydrationProfiles.start(this);
+        MachineController.startIfConfigured(this);
     }
     @Override public void onDisable() {
+        MachineController.stop(this);
         OrdosCold.close(this);
         SalusaWorms.stop(this);
         Thumper.closeIfPresent(thumper);
@@ -547,6 +549,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         try{ess.getClass().getMethod("factionArrival",Player.class,String.class).invoke(ess,p,planet);}catch(ReflectiveOperationException ex){getLogger().warning("Faction arrival failed: "+ex.getMessage());}
     }
     @Override public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        if (MachineController.command(this, sender, args)) return true;
         if (args.length > 0 && (args[0].equalsIgnoreCase("admin") || args[0].equalsIgnoreCase("adminitem"))) {
             if (sender instanceof Player player) {
                 if (args[0].equalsIgnoreCase("adminitem")) {

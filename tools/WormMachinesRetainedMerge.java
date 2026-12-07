@@ -1,0 +1,177 @@
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.commons.ClassRemapper;
+import org.objectweb.asm.commons.SimpleRemapper;
+import org.objectweb.asm.tree.*;
+
+public final class WormMachinesRetainedMerge implements Opcodes {
+    private static final String P = "com/example/dunerealms/";
+    private static final String CORE = P + "DuneCore";
+    private static final String BLOCK = "org/bukkit/block/Block";
+    private static final String BLOCK_ARG = "(L" + BLOCK + ";)";
+    private static final String BREAK = "(Lorg/bukkit/event/block/BlockBreakEvent;)V";
+    private static final String CMD = "(Lorg/bukkit/command/CommandSender;Lorg/bukkit/command/Command;Ljava/lang/String;[Ljava/lang/String;)Z";
+    private static final String CORE_ARG = "(L" + CORE + ";)";
+    private static final String PROVIDER = "(L" + CORE + ";L" + BLOCK + ";)Z";
+    private static final Set<String> ADDITIONS = Set.of("isArrakisMachineBloom" + BLOCK_ARG + "Z", "machineDeposit" + PROVIDER);
+
+    private static void require(boolean passed, String reason) {
+        if (!passed) throw new IllegalArgumentException(reason);
+    }
+
+    private static ClassNode read(byte[] bytes) {
+        var node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        return node;
+    }
+
+    private static MethodNode exact(ClassNode node, String name, String descriptor) {
+        var matches = node.methods.stream().filter(m -> m.name.equals(name) && m.desc.equals(descriptor)).toList();
+        require(matches.size() == 1, "Missing or ambiguous method " + node.name + "." + name + descriptor);
+        return matches.getFirst();
+    }
+
+    private static byte[] canonical(MethodNode method) {
+        var node = new ClassNode();
+        node.version = V21;
+        node.access = ACC_PUBLIC;
+        node.name = "MethodImage";
+        node.superName = "java/lang/Object";
+        node.methods.add(method);
+        var writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
+    private static MethodInsnNode call(String owner, String name, String descriptor) {
+        return new MethodInsnNode(INVOKESTATIC, P + owner, name, descriptor, false);
+    }
+
+    private static MethodNode ignoreAutomation(ClassNode node, String name) {
+        var method = exact(node, name, BREAK);
+        var ordinary = new LabelNode();
+        var skip = new InsnList();
+        skip.add(new VarInsnNode(ALOAD, 1));
+        skip.add(new TypeInsnNode(INSTANCEOF, P + "MachineHarvest$AutomationBreakEvent"));
+        skip.add(new JumpInsnNode(IFEQ, ordinary));
+        skip.add(new InsnNode(RETURN));
+        skip.add(ordinary);
+        skip.add(new FrameNode(F_SAME, 0, null, 0, null));
+        method.instructions.insert(skip);
+        return method;
+    }
+
+    private static Set<String> core(ClassNode node, ClassNode donor, boolean arrakis) {
+        var enable = exact(node, "onEnable", "()V");
+        AbstractInsnNode terminal = enable.instructions.getLast();
+        while (terminal != null && terminal.getOpcode() < 0) terminal = terminal.getPrevious();
+        require(terminal != null && terminal.getOpcode() == RETURN, "Core does not end at normal enable return");
+        var start = new InsnList();
+        start.add(new VarInsnNode(ALOAD, 0));
+        start.add(call("MachineController", "startIfConfigured", CORE_ARG + "V"));
+        enable.instructions.insertBefore(terminal, start);
+
+        var disable = exact(node, "onDisable", "()V");
+        var stop = new InsnList();
+        stop.add(new VarInsnNode(ALOAD, 0));
+        stop.add(call("MachineController", "stop", CORE_ARG + "V"));
+        disable.instructions.insert(stop);
+
+        var cmd = exact(node, "onCommand", CMD);
+        var legacy = new LabelNode();
+        var dispatch = new InsnList();
+        dispatch.add(new VarInsnNode(ALOAD, 0));
+        dispatch.add(new VarInsnNode(ALOAD, 1));
+        dispatch.add(new VarInsnNode(ALOAD, 4));
+        dispatch.add(call("MachineController", "command", "(L" + CORE + ";Lorg/bukkit/command/CommandSender;[Ljava/lang/String;)Z"));
+        dispatch.add(new JumpInsnNode(IFEQ, legacy));
+        dispatch.add(new InsnNode(ICONST_1));
+        dispatch.add(new InsnNode(IRETURN));
+        dispatch.add(legacy);
+        dispatch.add(new FrameNode(F_SAME, 0, null, 0, null));
+        cmd.instructions.insert(dispatch);
+
+        String bloom = "isArrakisMachineBloom";
+        String desc = BLOCK_ARG + "Z";
+        require(node.methods.stream().noneMatch(m -> m.name.equals(bloom) && m.desc.equals(desc)), "Existing machine bloom hook");
+        if (arrakis) {
+            require(node.fields.stream().anyMatch(f -> f.name.equals("wormEcology") && f.desc.equals("L" + P + "WormEcology;")),
+                "Original Arrakis ecology field is missing");
+            node.methods.add(exact(donor, bloom, desc));
+        } else {
+            var fallback = new MethodNode(0, bloom, desc, null, null);
+            fallback.instructions.add(new InsnNode(ICONST_0));
+            fallback.instructions.add(new InsnNode(IRETURN));
+            node.methods.add(fallback);
+        }
+        ignoreAutomation(node, "onSpice");
+        return Set.of("onEnable()V", "onDisable()V", "onCommand" + CMD, "onSpice" + BREAK, bloom + desc);
+    }
+
+    private static void producer(MethodNode node, int expected) {
+        int replaced = 0;
+        for (var instruction : node.instructions.toArray()) {
+            if (!(instruction instanceof MethodInsnNode original) || original.getOpcode() != INVOKEINTERFACE
+                || !original.owner.equals(BLOCK) || !original.name.equals("setType") || !original.desc.equals("(Lorg/bukkit/Material;)V")) continue;
+            node.instructions.set(instruction, call("MachineDepositGeneration", "placeRetained", "(L" + BLOCK + ";Lorg/bukkit/Material;)V"));
+            replaced++;
+        }
+        require(replaced == expected, "Unexpected number of retained native spice producer sites: " + replaced);
+    }
+
+    private static byte[] merge(byte[] retained, byte[] donorBytes, boolean arrakis) {
+        var node = read(retained);
+        var donor = read(donorBytes);
+        var original = new HashMap<String, byte[]>();
+        for (var method : node.methods) original.put(method.name + method.desc, canonical(method));
+        String nativeEcology = P + (arrakis ? "WormEcology" : "SalusaV2WormEcology");
+        Set<String> touched;
+        if (node.name.equals(CORE)) {
+            require(donor.name.equals(CORE), "Wrong Core donor");
+            touched = core(node, donor, arrakis);
+        } else if (node.name.equals(nativeEcology)) {
+            producer(exact(node, "markMakersSpice", BLOCK_ARG + "V"), 1);
+            ignoreAutomation(node, "onMakersSpiceBreak");
+            touched = Set.of("markMakersSpice" + BLOCK_ARG + "V", "onMakersSpiceBreak" + BREAK);
+        } else if (node.name.equals(nativeEcology + "$Bloom")) {
+            producer(exact(node, "run", "()V"), arrakis ? 1 : 2);
+            touched = Set.of("run()V");
+        } else {
+            require(!arrakis && node.name.equals(P + "SalusaV2SalusaWorms") && donor.name.equals(P + "SalusaWorms"), "Wrong Salusa donor");
+            var adapted = new ClassNode();
+            new ClassReader(donorBytes).accept(new ClassRemapper(adapted, new SimpleRemapper(Map.of(
+                P + "SalusaWorms", P + "SalusaV2SalusaWorms", P + "WormEcology", P + "SalusaV2WormEcology"))), 0);
+            require(node.methods.stream().noneMatch(m -> m.name.equals("machineDeposit") && m.desc.equals(PROVIDER)), "Existing Salusa machine provider");
+            node.methods.add(exact(adapted, "machineDeposit", PROVIDER));
+            touched = Set.of("machineDeposit" + PROVIDER);
+        }
+
+        var writer = new ClassWriter(new ClassReader(retained), ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        byte[] output = writer.toByteArray();
+        var seen = new HashSet<String>();
+        for (var method : read(output).methods) {
+            String id = method.name + method.desc;
+            require(seen.add(id), "Duplicate method " + id);
+            if (!touched.contains(id)) require(Arrays.equals(original.get(id), canonical(method)), "Unrelated method changed: " + id);
+        }
+        var expected = new HashSet<>(original.keySet());
+        touched.stream().filter(ADDITIONS::contains).forEach(expected::add);
+        require(expected.equals(seen), "Unexpected method inventory change at " + node.name);
+        return output;
+    }
+
+    public static void main(String[] args) throws Exception {
+        require(args.length == 4 && Set.of("arrakis", "kaitain").contains(args[0]), "Usage: role before.class donor.class after.class");
+        Files.write(Path.of(args[3]), merge(Files.readAllBytes(Path.of(args[1])), Files.readAllBytes(Path.of(args[2])), args[0].equals("arrakis")));
+    }
+}

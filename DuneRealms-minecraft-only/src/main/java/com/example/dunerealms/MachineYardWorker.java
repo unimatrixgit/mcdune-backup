@@ -117,6 +117,7 @@ final class MachineYardWorker implements AutoCloseable {
                     if (job.retiring()) {
                         var crate = supplies.crate(current.kind(), current.type());
                         if (!owner.getInventory().addItem(crate).isEmpty()) throw new IllegalStateException("Free an inventory slot for the machine crate");
+                        MachineRoutes.remove(connection, id);
                         MachineYardJournal.remove(connection, plan);
                         MachineLedger.removeEmpty(connection, current);
                     } else {
