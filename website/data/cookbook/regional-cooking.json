@@ -606,6 +606,10 @@
       "icon": "cream.png",
       "lore": [
         "Gathered from the herds that graze beyond Kaitain's formal avenues."
+      ],
+      "productionWorlds": [
+        "kaitain",
+        "caladan"
       ]
     },
     {
@@ -635,6 +639,10 @@
       "icon": "butter.png",
       "lore": [
         "A small luxury carried from the dairy to the imperial breakfast table."
+      ],
+      "productionWorlds": [
+        "kaitain",
+        "caladan"
       ]
     },
     {
@@ -664,6 +672,10 @@
       "icon": "cheese.png",
       "lore": [
         "Estate cellars keep their quiet work while dynasties keep their secrets."
+      ],
+      "productionWorlds": [
+        "kaitain",
+        "caladan"
       ]
     },
     {
@@ -3021,6 +3033,200 @@
       "lore": [
         "Caladan cocoa gives the industrial still a rare moment of softness."
       ]
+    },
+    {
+      "world": "caladan",
+      "station": "craft",
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "id": "flour_sack",
+      "name": "Flour Sack",
+      "material": "paper",
+      "inputs": [
+        {
+          "id": "flour",
+          "amount": 6
+        }
+      ],
+      "model": "dunerealms:cooking/flour_sack",
+      "icon": "flour_sack.png",
+      "lore": [
+        "Six measures of Caladan's harvest, kept dry for the journey between worlds."
+      ]
+    },
+    {
+      "world": "caladan",
+      "station": "craft",
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "id": "flour_mill",
+      "name": "Flour Mill",
+      "material": "furnace",
+      "inputs": [
+        {
+          "id": "minecraft:furnace",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:grindstone",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:iron_ingot",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:oak_planks",
+          "amount": 2
+        }
+      ],
+      "model": "dunerealms:cooking/flour_mill",
+      "icon": "flour_mill.png",
+      "lore": [
+        "Stone and iron turn the green world's harvest into provisions for distant tables."
+      ]
+    },
+    {
+      "world": "caladan",
+      "station": "craft",
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "id": "fermenter",
+      "name": "Fermenter",
+      "material": "furnace",
+      "inputs": [
+        {
+          "id": "minecraft:furnace",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:barrel",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:glass",
+          "amount": 2
+        }
+      ],
+      "model": "dunerealms:cooking/fermenter",
+      "icon": "fermenter.png",
+      "lore": [
+        "A copper vessel keeps a patient warmth while fresh milk takes on a richer form."
+      ]
     }
-  ]
+  ],
+  "additionalRecipes": [
+    {
+      "id": "unpack_flour_sack",
+      "name": "Unpack Flour Sack",
+      "output": "flour",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "flour_sack",
+          "amount": 1
+        }
+      ],
+      "amount": 6
+    },
+    {
+      "id": "mill_flour_sack",
+      "name": "Mill Hay Bale",
+      "output": "flour_sack",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:hay_block",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "flour_mill"
+    },
+    {
+      "id": "fermenter_cheese",
+      "name": "Ferment Milk into Cheese",
+      "output": "cheese",
+      "worlds": [
+        "caladan",
+        "kaitain"
+      ],
+      "station": "fermenter",
+      "inputs": [
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 400,
+      "machine": "fermenter"
+    }
+  ],
+  "workshops": {
+    "fuel": [
+      "minecraft:coal",
+      "minecraft:lava_bucket"
+    ],
+    "flourPerSack": 6,
+    "millWorlds": [
+      "caladan"
+    ],
+    "fermenterWorlds": [
+      "caladan",
+      "kaitain"
+    ],
+    "emptyBuckets": "Returned once by native cooking completion; lava fuel retains its normal bucket remainder."
+  }
 }

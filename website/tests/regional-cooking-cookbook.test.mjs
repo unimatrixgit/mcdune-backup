@@ -11,10 +11,10 @@ test('salt is mined on both coastal worlds and hazelnut pods explain native plan
  assert.match(nuts.notes,/oak logs/);assert.match(nuts.notes,/ripe pods yield 3/);
 });
 
-test('all 99 regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
+test('all regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
  const recipes=recipeCatalogue(),regional=recipes.filter(r=>r.collection==='Cooking & Baking Beta');
- assert.equal(regional.length,99);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
- assert.equal(new Set(data.items.flatMap(r=>r.lore)).size,99);
+ assert.equal(regional.length,105);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ assert.equal(new Set(data.items.flatMap(r=>r.lore)).size,102);
  for(const spec of data.items){const r=regional.find(r=>r.id===spec.id);assert.ok(r);assert.equal(r.world,spec.world);assert.equal(r.output.equipmentMark,spec.mark);assert.equal(r.output.quality,spec.quality);assert.deepEqual(r.output.lore,spec.lore);assert.equal(r.output.icon,'/recipe-icons/'+spec.id+'.png');
   assert.equal(r.inputs.length,spec.inputs.reduce((n,i)=>n+i.amount,0));
   assert.match(r.notes,/every server/);assert.match(r.notes,/Production:/);
@@ -37,4 +37,18 @@ test('legacy Arrakis recipes are kept once while malformed or forged regional de
  assert.throws(alter(d=>d.items[0].mark=0),/production/);
  assert.throws(alter(d=>d.items[0].id='spice_bread'),/Duplicate/);
  assert.throws(alter(d=>d.items.find(i=>i.alcohol).hydration=30),/alcohol/);
+});
+
+test('dairy and powered workshops show exact recipes, regional operation and conserved containers',()=>{
+ const recipes=recipeCatalogue(),byId=id=>recipes.find(row=>row.id===id);
+ for(const id of ['cream','butter','cheese'])assert.deepEqual(byId(id).productionWorlds,['kaitain','caladan']);
+ assert.deepEqual(byId('flour_sack').inputs.map(i=>i.id),Array(6).fill('flour'));
+ assert.equal(byId('unpack_flour_sack').amount,6);assert.equal(byId('unpack_flour_sack').output.id,'flour');
+ assert.deepEqual(byId('mill_flour_sack').productionWorlds,['caladan']);
+ assert.deepEqual(byId('mill_flour_sack').inputs.map(i=>i.id),['hay_block']);
+ assert.match(byId('mill_flour_sack').notes,/coal or a lava bucket/);
+ assert.match(byId('fermenter_cheese').notes,/empty milk bucket from the input slot/);
+ assert.deepEqual(byId('fermenter_cheese').productionWorlds,['caladan','kaitain']);
+ assert.equal(byId('fermenter_cheese').inputs[0].id,'milk_bucket');
+ assert.equal(byId('flour_mill').inputs.length,6);assert.equal(byId('fermenter').inputs.length,6);
 });

@@ -19,8 +19,7 @@ try {
   for (const recipe of recipes) {
     if (!items.has(recipe.output.id)) items.set(recipe.output.id, recipe);
   }
-  const worlds = new Map(recipes.filter(recipe => recipe.world && recipe.worldName)
-    .map(recipe => [recipe.world, recipe.worldName]));
+  const worlds = new Map(recipes.flatMap(recipe => recipe.productionWorldLabels?Object.entries(recipe.productionWorldLabels):recipe.world&&recipe.worldName?[[recipe.world,recipe.worldName]]:[]));
   for (const [id, label] of [...worlds].sort((a, b) => a[1].localeCompare(b[1]))) {
     worldFilter.append(Object.assign(node('option', label), { value: id }));
   }
@@ -86,7 +85,7 @@ try {
     }));
 
     get('recipe-name').textContent = selected.output.name;
-    const station = { 'Crafting table': 'crafting_table', Furnace: 'furnace', Smoker: 'smoker', 'Brewing stand': 'brewing_stand', Harvest:'iron_sword', Milking:'bucket', Foraging:'oak_leaves' }[selected.station];
+    const station = { 'Crafting table': 'crafting_table', Furnace: 'furnace', Smoker: 'smoker', 'Brewing stand': 'brewing_stand', Harvest:'iron_sword', Milking:'bucket', Foraging:'oak_leaves', 'Flour Mill':'furnace', Fermenter:'furnace' }[selected.station];
     get('recipe-station').replaceChildren(icon({ material: station }), node('span', (selected.acquisition?'Source: ':'Use a ') + selected.station.toLowerCase() + '.'+(selected.worldName?' Production: '+selected.worldName+'.':'')));
     get('recipe-result').replaceChildren(icon(selected.output));
     get('recipe-result').setAttribute('aria-label', selected.output.name);
@@ -99,7 +98,7 @@ try {
     get('recipe-item-card').replaceChildren(card);
     get('recipe-output').textContent = (selected.possible ? 'Possible result' : 'Makes') + ' · ' + selected.amount + ' × ' + selected.output.name;
     const crafting = selected.station === 'Crafting table';
-    const cooking = selected.station === 'Furnace' || selected.station === 'Smoker';
+    const cooking = ['Furnace','Smoker','Flour Mill','Fermenter'].includes(selected.station);
     get('recipe-station-layout').classList.toggle('recipe-station--crafting', crafting);
     get('recipe-station-layout').classList.toggle('recipe-station--cooking', cooking);
     const slots = crafting ? selected.grid ?? Array.from({ length: 9 }, (_, index) => selected.inputs[index]) : selected.inputs;
@@ -134,7 +133,7 @@ try {
       : selected.station === 'Brewing stand' ? 'Add the vial or potion below, place the spice above, and fuel the stand with blaze powder.'
       : 'Place the ingredient in the input slot and supply fuel.';
     get('recipe-directions').textContent = [directions, selected.notes].filter(Boolean).join(' ');
-    get('recipe-variants').replaceChildren(...recipes.filter(entry => entry.output.id === selected.output.id && entry.id !== selected.id).map(variant => {
+    get('recipe-variants').replaceChildren(...recipes.filter(entry => entry.output.id === selected.output.id && entry.id !== selected.id && (!worldFilter.value || entry.productionWorlds?.includes(worldFilter.value))).map(variant => {
       const row = node('li', '');
       row.append(link(variant, variant.station + ' · ' + variant.inputs.map(item => item.name).join(', ')));
       return row;
