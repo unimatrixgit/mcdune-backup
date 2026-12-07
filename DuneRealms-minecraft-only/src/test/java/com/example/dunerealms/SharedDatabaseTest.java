@@ -96,16 +96,25 @@ class SharedDatabaseTest {
 
     @Test void hydrationIsLoadedAndSavedInsideTheOriginalOwnedAtomicCheckpoint() throws Exception {
         when(profile.getDouble("hydration")).thenReturn(37.25);
+        when(profile.getDouble("hydration_reserve")).thenReturn(12.5);
         db.loadPlayer(player,factions);
         db.savePlayer(player,factions);
         verify(update).setDouble(9,37.25);
-        verify(update).setObject(10,id);
-        verify(owner).prepareStatement(contains("hydration=? WHERE uuid=?"));
+        verify(update).setDouble(10,12.5);
+        verify(update).setObject(11,id);
+        verify(owner).prepareStatement(contains("hydration=?,hydration_reserve=? WHERE uuid=?"));
         verify(driver,times(3)).connect(eq("jdbc:dune-test:profiles"),any());
     }
 
     @Test void invalidHydrationRefusesProfileBeforeOpeningOrApplyingInventory() throws Exception {
         when(profile.getDouble("hydration")).thenReturn(Double.NaN);
+        assertThrows(SQLException.class,()->db.loadPlayer(player,factions));
+        verify(owner,never()).prepareStatement("UPDATE dune_players SET session_open=TRUE WHERE uuid=?");
+        verify(inventory,never()).setContents(any());
+    }
+
+    @Test void invalidHydrationReserveRefusesProfileBeforeOpeningOrApplyingInventory() throws Exception {
+        when(profile.getDouble("hydration_reserve")).thenReturn(101.0);
         assertThrows(SQLException.class,()->db.loadPlayer(player,factions));
         verify(owner,never()).prepareStatement("UPDATE dune_players SET session_open=TRUE WHERE uuid=?");
         verify(inventory,never()).setContents(any());

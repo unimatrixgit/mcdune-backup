@@ -1,0 +1,40 @@
+package com.example.dunerealms;
+import java.sql.*;
+import java.util.UUID;
+import org.bukkit.entity.Player;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class HydrationReserveTest {
+ @AfterEach void clear(){HydrationProfiles.close();}
+ @Test void customOverflowBecomesABoundedReserveWhileWaterDoesNot(){
+  assertArrayEquals(new double[]{100,30},HydrationProfiles.refill(100,0,30,true));
+  assertArrayEquals(new double[]{100,15},HydrationProfiles.refill(90,0,25,true));
+  assertArrayEquals(new double[]{100,100},HydrationProfiles.refill(100,95,20,true));
+  assertArrayEquals(new double[]{100,0},HydrationProfiles.refill(90,0,35,false));
+  assertArrayEquals(new double[]{100,20},HydrationProfiles.refill(100,20,35,false));
+  assertArrayEquals(new double[]{35,0},HydrationProfiles.refill(0,0,35,true));
+ }
+ @Test void reserveDrainsBeforeVisibleThirstAndRetainsPlanetRates(){
+  assertArrayEquals(new double[]{100,29},HydrationProfiles.drain(100,30,1));
+  assertArrayEquals(new double[]{99.85,0},HydrationProfiles.drain(100,.1,.25),1e-8);
+  assertArrayEquals(new double[]{0,0},HydrationProfiles.drain(.1,0,1));
+  assertEquals(2,HydrationProfiles.decay("arrakis")*60,1e-8);
+  assertEquals(1,HydrationProfiles.decay("caladan")*60,1e-8);
+ }
+ @Test void invalidBalancesCannotBecomeProfiles(){
+  assertThrows(IllegalArgumentException.class,()->HydrationProfiles.refill(100,Double.NaN,30,true));
+  assertThrows(IllegalArgumentException.class,()->HydrationProfiles.drain(100,101,.1));
+ }
+ @Test void bothValuesBindInTheSameNativeProfileWrite()throws Exception{
+  UUID id=UUID.randomUUID();Player player=mock(Player.class);when(player.getUniqueId()).thenReturn(id);
+  ResultSet row=mock(ResultSet.class);when(row.getDouble("hydration")).thenReturn(100d);when(row.getDouble("hydration_reserve")).thenReturn(35d);
+  HydrationProfiles.load(player,row);
+  var q=mock(PreparedStatement.class);var connection=mock(Connection.class);var metadata=mock(DatabaseMetaData.class);
+  when(q.getConnection()).thenReturn(connection);when(connection.getMetaData()).thenReturn(metadata);when(metadata.getDatabaseProductName()).thenReturn("MySQL");
+  HydrationProfiles.bind(q,player);verify(q).setDouble(9,100);verify(q).setDouble(10,35);verify(q).setString(11,id.toString());
+  HydrationProfiles.forget(player);assertThrows(SQLException.class,()->HydrationProfiles.bind(q,player));
+ }
+}

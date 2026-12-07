@@ -91,7 +91,7 @@ public final class SharedDatabase implements AutoCloseable {
             Integer level, total, slot;
             Float progress;
             try (PreparedStatement q = c.prepareStatement(
-                    "SELECT faction,inventory,experience_level,experience_progress,total_experience,held_slot,session_open,hydration FROM dune_players WHERE uuid=?")) {
+                    "SELECT faction,inventory,experience_level,experience_progress,total_experience,held_slot,session_open,hydration,hydration_reserve FROM dune_players WHERE uuid=?")) {
                 q.setObject(1, id);
                 try (ResultSet r = q.executeQuery()) {
                     if (!r.next()) throw new SQLException("Missing network profile");
@@ -239,7 +239,7 @@ public final class SharedDatabase implements AutoCloseable {
         // Never reconnect here: a replacement connection would not own the session lock.
         String inventory = encode(p.getInventory().getContents());
         try (PreparedStatement q = c.prepareStatement(
-                "UPDATE dune_players SET faction=?,inventory=?,experience_level=?,experience_progress=?,total_experience=?,held_slot=?,session_open=?,inventory_view=?::jsonb,inventory_updated_at=CURRENT_TIMESTAMP,hydration=? WHERE uuid=?")) {
+                "UPDATE dune_players SET faction=?,inventory=?,experience_level=?,experience_progress=?,total_experience=?,held_slot=?,session_open=?,inventory_view=?::jsonb,inventory_updated_at=CURRENT_TIMESTAMP,hydration=?,hydration_reserve=? WHERE uuid=?")) {
             q.setString(1, factions.getOrDefault(p.getUniqueId(), ""));
             q.setString(2, inventory);
             q.setInt(3, p.getLevel());
