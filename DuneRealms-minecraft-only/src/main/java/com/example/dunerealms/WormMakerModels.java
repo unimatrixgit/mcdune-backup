@@ -7,15 +7,14 @@ import org.bukkit.event.*;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 
-/** The adult worm's exact display model, scaled down around the native sandtrout carrier. */
+/** Bounded attached v2 skins around genuine hidden frog carriers. */
 final class WormMakerModels implements Listener, AutoCloseable {
-    static final double TROUT_SIZE = 0.06, MAKER_SIZE = 0.12;
     private final DuneCore plugin;
     private final NamespacedKey birthKey, partKey;
     private final Map<UUID, Entry> models = new HashMap<>();
     private final Deque<UUID> rotating = new ArrayDeque<>();
     private final BukkitTask task;
-    private record Entry(Armadillo carrier, SandwormModel model) {}
+    private record Entry(Frog carrier, MakerSkin model) {}
 
     WormMakerModels(DuneCore plugin, NamespacedKey birthKey) {
         this.plugin = plugin; this.birthKey = birthKey;
@@ -28,16 +27,15 @@ final class WormMakerModels implements Listener, AutoCloseable {
         }
     }
 
-    void show(Armadillo carrier, WormLifeCycle.Stage stage) {
+    void show(Frog carrier, WormLifeCycle.Stage stage) {
         if (!eligible(carrier)) return;
-        double scale = stage == WormLifeCycle.Stage.SANDTROUT ? TROUT_SIZE : MAKER_SIZE;
+        boolean grown = stage != WormLifeCycle.Stage.SANDTROUT;
         Entry previous = models.get(carrier.getUniqueId());
         carrier.setInvisible(true);
-        if (previous != null && previous.model().size() == scale) return;
-        if (previous != null) previous.model().removeNow();
-        Location at = carrier.getLocation();
+        if (previous != null && previous.model().isMaker() == grown) return;
+        if (previous != null) previous.model().remove();
         try {
-            SandwormModel model = new SandwormModel(at, at.clone().add(at.getDirection()), partKey, scale);
+            MakerSkin model = new MakerSkin(carrier, grown, partKey);
             models.put(carrier.getUniqueId(), new Entry(carrier, model));
             if (previous == null) rotating.addLast(carrier.getUniqueId());
         } catch (RuntimeException error) {
@@ -46,7 +44,7 @@ final class WormMakerModels implements Listener, AutoCloseable {
         }
     }
 
-    private boolean eligible(Armadillo carrier) {
+    private boolean eligible(Frog carrier) {
         Location at = carrier.getLocation();
         if (!(carrier.isValid() && !carrier.isDead() && at.getWorld() != null && at.getWorld().getName().equals("arrakis")
             && at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)
@@ -62,13 +60,13 @@ final class WormMakerModels implements Listener, AutoCloseable {
             UUID id = rotating.removeFirst(); Entry entry = models.get(id);
             if (entry == null) continue;
             if (!eligible(entry.carrier())) { detach(id); continue; }
-            entry.model().tick(entry.carrier().getLocation()); rotating.addLast(id);
+            if (entry.model().tick()) rotating.addLast(id); else detach(id);
         }
     }
 
     private void detach(UUID id) {
         Entry entry = models.remove(id); rotating.remove(id);
-        if (entry != null) entry.model().removeNow();
+        if (entry != null) entry.model().remove();
     }
 
     @EventHandler public void removed(com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent event) {
@@ -77,7 +75,7 @@ final class WormMakerModels implements Listener, AutoCloseable {
 
     @Override public void close() {
         HandlerList.unregisterAll(this); task.cancel();
-        for (Entry entry : models.values()) { entry.model().removeNow(); if (entry.carrier().isValid()) entry.carrier().setInvisible(false); }
+        for (Entry entry : models.values()) { entry.model().remove(); if (entry.carrier().isValid()) entry.carrier().setInvisible(false); }
         models.clear(); rotating.clear();
     }
 }

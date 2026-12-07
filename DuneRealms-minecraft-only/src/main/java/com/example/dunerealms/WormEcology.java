@@ -22,7 +22,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * The Arrakis life cycle around the worm: spice blooms release ten sandtrout (Armadillo bodies), sandtrout become
+ * The Arrakis life cycle around the worm: spice blooms release ten sandtrout (Frog bodies), sandtrout become
  * Little Makers, a surviving Little Maker hatches into a young worm and leaves maker's spice behind, and rhythmic
  * vibration on open sand calls a worm the way vibration calls the Warden. Spice therefore has three forms:
  * spice blocks, suspicious sand deposits and maker's spice (eight spice when broken).
@@ -33,6 +33,7 @@ final class WormEcology implements Listener, AutoCloseable {
     private final SandwormMobs worms;
     private final NamespacedKey makerKey, spiceKey;
     private final WormMakerModels makerModels;
+    private final MakerEcologyActions makerActions;
     private final Map<UUID, WormLifeCycle.VibrationMeter> meters = new HashMap<>();
     private final Map<UUID, Long> cooldown = new HashMap<>();
     private final Set<UUID> summoning = new HashSet<>();
@@ -46,10 +47,15 @@ final class WormEcology implements Listener, AutoCloseable {
         makerKey = new NamespacedKey(plugin, "little_maker_birth");
         spiceKey = new NamespacedKey(plugin, "makers_spice");
         makerModels = new WormMakerModels(plugin, makerKey);
+        makerActions = new MakerEcologyActions(plugin, worms, makerKey);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::growMakers, 200L, 200L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::restock, 6000L, 6000L));
         World world = arrakis();
-        if (world != null) for (Armadillo maker : world.getEntitiesByClass(Armadillo.class)) restoreMakerModel(maker);
+        if (world != null) {
+            for (Armadillo legacy : new ArrayList<>(world.getEntitiesByClass(Armadillo.class))) migrateLegacy(legacy);
+            for (Frog maker : world.getEntitiesByClass(Frog.class)) restoreMakerModel(maker);
+        }
     }
 
     static void closeIfPresent(WormEcology ecology) { if (ecology != null) ecology.close(); }
@@ -61,6 +67,7 @@ final class WormEcology implements Listener, AutoCloseable {
     @Override public void close() {
         HandlerList.unregisterAll(this);
         makerModels.close();
+        makerActions.close();
         tasks.forEach(org.bukkit.scheduler.BukkitTask::cancel);
         tasks.clear();
         delayed.values().forEach(org.bukkit.scheduler.BukkitTask::cancel); delayed.clear();
@@ -73,7 +80,30 @@ final class WormEcology implements Listener, AutoCloseable {
         Material m = b.getType();
         return m == Material.SAND || m == Material.RED_SAND || m == Material.SUSPICIOUS_SAND;
     }
-    private boolean isMaker(Entity e) { return e instanceof Armadillo && e.getPersistentDataContainer().has(makerKey, PersistentDataType.LONG); }
+    private boolean isMaker(Entity e) { return e instanceof Frog && e.getPersistentDataContainer().has(makerKey, PersistentDataType.LONG); }
+    private long youngCount(World world) {
+        return world.getLivingEntities().stream().filter(e -> (e instanceof Frog || e instanceof Armadillo)
+            && e.isValid() && !e.isDead() && e.getPersistentDataContainer().has(makerKey, PersistentDataType.LONG)).count();
+    }
+
+    private void migrateLegacy(Armadillo legacy) {
+        Long birth = legacy.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG);
+        if (birth == null || !legacy.isValid() || legacy.isDead() || !legacy.getWorld().getName().equals("arrakis")) return;
+        legacy.setInvisible(true);
+        Frog replacement = legacy.getWorld().spawn(legacy.getLocation(), Frog.class, frog -> {
+            frog.getPersistentDataContainer().set(makerKey, PersistentDataType.LONG, birth);
+            NamespacedKey survivor = new NamespacedKey(plugin, "maker_survivor");
+            Byte chosen = legacy.getPersistentDataContainer().get(survivor, PersistentDataType.BYTE);
+            if (chosen != null) frog.getPersistentDataContainer().set(survivor, PersistentDataType.BYTE, chosen);
+            frog.setRemoveWhenFarAway(false); frog.setCustomNameVisible(true); frog.setInvisible(true);
+        });
+        if (replacement != null && replacement.isValid() && !replacement.isDead()) {
+            double ratio = legacy.getHealth() / Math.max(1, legacy.getAttribute(Attribute.MAX_HEALTH).getValue());
+            double maximum = replacement.getAttribute(Attribute.MAX_HEALTH).getValue();
+            replacement.setHealth(Math.max(.01, Math.min(maximum, maximum * ratio)));
+            style(replacement, WormLifeCycle.stage(worms.timing(), System.currentTimeMillis() - birth)); legacy.remove();
+        }
+    }
     private Material makersSpiceMaterial() {
         Material m = Material.matchMaterial(plugin.getConfig().getString("sandworms.blooms.makers-spice-block", "RAW_GOLD_BLOCK"));
         return m != null && m.isBlock() && !m.isAir() && m != Material.SUSPICIOUS_SAND && m != Material.SUSPICIOUS_GRAVEL ? m : Material.RAW_GOLD_BLOCK;
@@ -87,7 +117,7 @@ final class WormEcology implements Listener, AutoCloseable {
         if (w == null || !w.getName().equals("arrakis")) return 0;
         if (!WormHabitat.unclaimed(w, center.getBlockX() - 6, center.getBlockZ() - 6, center.getBlockX() + 6, center.getBlockZ() + 6)) return 0;
         int cap = plugin.getConfig().getInt("sandworms.blooms.makers-max", 400);
-        long existing = w.getEntitiesByClass(Armadillo.class).stream().filter(this::isMaker).count();
+        long existing = youngCount(w);
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
         int spawned = 0;
         for (int i = 0; i < WormLifeCycle.MAKERS_PER_BLOOM && existing + spawned < cap; i++) {
@@ -95,7 +125,7 @@ final class WormEcology implements Listener, AutoCloseable {
             int x = center.getBlockX() + (int) Math.round(Math.cos(angle) * dist), z = center.getBlockZ() + (int) Math.round(Math.sin(angle) * dist);
             if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
             Location at = new Location(w, x + 0.5, w.getHighestBlockYAt(x, z) + 1, z + 0.5);
-            Armadillo maker = w.spawn(at, Armadillo.class, a -> {
+            Frog maker = w.spawn(at, Frog.class, a -> {
                 a.getPersistentDataContainer().set(makerKey, PersistentDataType.LONG, System.currentTimeMillis());
                 a.setRemoveWhenFarAway(false); a.setCustomNameVisible(true);
             });
@@ -108,32 +138,35 @@ final class WormEcology implements Listener, AutoCloseable {
         return spawned;
     }
 
-    private void style(Armadillo maker, WormLifeCycle.Stage stage) {
+    private void style(Frog maker, WormLifeCycle.Stage stage) {
         boolean trout = stage == WormLifeCycle.Stage.SANDTROUT;
         maker.setCustomName(ChatColor.GOLD + (trout ? "Sandtrout" : "Little Maker"));
         maker.setInvisible(true);
         var scale = maker.getAttribute(Attribute.SCALE);
-        if (scale != null) scale.setBaseValue(trout ? 0.35 : 0.8);
+        if (scale != null) scale.setBaseValue(trout ? 0.8 : 1.0);
         makerModels.show(maker, stage);
     }
 
-    private void restoreMakerModel(Armadillo maker) {
+    private void restoreMakerModel(Frog maker) {
         Long born = maker.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG);
         if (born != null && maker.isValid()) style(maker, WormLifeCycle.stage(worms.timing(), System.currentTimeMillis() - born));
     }
 
     @EventHandler public void makerLoaded(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent event) {
-        if (event.getEntity() instanceof Armadillo maker && isMaker(maker))
+        if (event.getEntity() instanceof Frog maker && isMaker(maker))
             Bukkit.getScheduler().runTask(plugin, () -> restoreMakerModel(maker));
+        else if (event.getEntity() instanceof Armadillo legacy && legacy.getPersistentDataContainer().has(makerKey, PersistentDataType.LONG))
+            Bukkit.getScheduler().runTask(plugin, () -> migrateLegacy(legacy));
     }
 
     private void growMakers() {
         World w = arrakis();
         if (w == null) return;
+        for (Armadillo legacy : new ArrayList<>(w.getEntitiesByClass(Armadillo.class))) migrateLegacy(legacy);
         var timing = worms.timing();
         double survival = plugin.getConfig().getDouble("sandworms.blooms.survival-chance", 0.2);
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
-        for (Armadillo maker : new ArrayList<>(w.getEntitiesByClass(Armadillo.class))) {
+        for (Frog maker : new ArrayList<>(w.getEntitiesByClass(Frog.class))) {
             Long born = maker.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG);
             if (born == null || !maker.isValid() || !w.isChunkLoaded(maker.getLocation().getBlockX() >> 4, maker.getLocation().getBlockZ() >> 4)) continue;
             long age = System.currentTimeMillis() - born;
@@ -237,9 +270,34 @@ final class WormEcology implements Listener, AutoCloseable {
 
     // ---- blooms ------------------------------------------------------------------------------------------------
 
+    /** Restock only a scarce loaded population; ordinary natural placements retain their rare world grid. */
+    private void restock() {
+        World world = arrakis();
+        if (world == null || world.getPlayers().isEmpty() || !blooms.isEmpty()
+            || !plugin.getConfig().getBoolean("sandworms.enabled", true)
+            || !plugin.getConfig().getBoolean("sandworms.blooms.restock-enabled", true)) return;
+        long adults = world.getEntitiesByClass(Sniffer.class).stream().filter(e -> e.isValid() && !e.isDead() && plugin.isWorm(e)).count();
+        double standing = adults + youngCount(world) / (double) WormLifeCycle.MAKERS_PER_BLOOM;
+        if (standing >= Math.max(1, plugin.getConfig().getInt("sandworms.blooms.population-target", 3))) return;
+        double chance = plugin.getConfig().getDouble("sandworms.blooms.natural-chance", 0.15);
+        if (!Double.isFinite(chance)) chance = 0.15;
+        chance = standing == 0 ? 1 : Math.max(0, Math.min(1, chance * 4));
+        Random random = java.util.concurrent.ThreadLocalRandom.current();
+        if (random.nextDouble() >= chance) return;
+        Player player = world.getPlayers().get(random.nextInt(world.getPlayers().size()));
+        for (int attempt = 0; attempt < 12; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2; int distance = 60 + random.nextInt(61);
+            int x = player.getLocation().getBlockX() + (int) (Math.cos(angle) * distance), z = player.getLocation().getBlockZ() + (int) (Math.sin(angle) * distance);
+            if (!world.isChunkLoaded(x >> 4, z >> 4) || !WormHabitat.unclaimed(world, x - 6, z - 6, x + 6, z + 6)) continue;
+            Block ground = world.getHighestBlockAt(x, z);
+            if (!world.getWorldBorder().isInside(ground.getLocation()) || (ground.getType() != Material.SAND && ground.getType() != Material.RED_SAND)) continue;
+            plugin.generateWormSpiceField(ground.getLocation().add(.5, 1, .5), false); return;
+        }
+    }
+
     void bloom(Location center, boolean fallen, int price, int target) {
         if (center.getWorld() == null || !center.getWorld().getName().equals("arrakis") || blooms.size() >= 4) return;
-        Bloom bloom = new Bloom(center.clone(), fallen, price, Math.min(100000, Math.max(1, target)));
+        Bloom bloom = new Bloom(center.clone(), fallen, price, Math.min(256000, Math.max(1, target)));
         blooms.add(bloom); bloom.runTaskTimer(plugin, 1, 1);
     }
 
@@ -325,6 +383,8 @@ final class WormEcology implements Listener, AutoCloseable {
             || (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE)) return;
         // Only open sand carries the rhythm; rock and sneaking (which makes no vibration) keep a player safe.
         if (!sand(player.getLocation().clone().subtract(0, 0.5, 0).getBlock())) return;
+        if (!WormLifeCycle.heard("Fremen".equals(plugin.factionOf(player.getUniqueId())), cfg.getDouble("sandworms.vibration.fremen-chance", 0.0005),
+            java.util.concurrent.ThreadLocalRandom.current().nextDouble())) return;
         var meter = meters.computeIfAbsent(player.getUniqueId(), id -> new WormLifeCycle.VibrationMeter());
         double threshold = Math.max(10, cfg.getDouble("sandworms.vibration.threshold", 120));
         double score = meter.add(System.currentTimeMillis(), weight, cfg.getDouble("sandworms.vibration.decay-per-second", 2));

@@ -87,6 +87,8 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     private ArrakisAnnouncements announcements;
     private SandwormMobs sandwormMobs;
     private WormEcology wormEcology;
+    private Thumper thumper;
+    String factionOf(UUID id) { return selected.getOrDefault(id, ""); }
     private DiscordWebFeed discordWebFeed;
     void websiteNews(String message) { if (discordWebFeed != null) discordWebFeed.news(message); }
     Map<String, Object> websiteExchangeSnapshot() {
@@ -166,6 +168,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         announcements = new ArrakisAnnouncements(this);
         sandwormMobs = new SandwormMobs(this, wormKey);
         wormEcology = new WormEcology(this, sandwormMobs);
+        thumper = new Thumper(this, sandwormMobs);
         World loadedArrakis = Bukkit.getWorld("arrakis");
         if (loadedArrakis != null) for (Entity entity : loadedArrakis.getEntities())
             if (isWorm(entity)) announceArrakisEvent("sandworm", entity.getLocation(), "worm:" + entity.getUniqueId());
@@ -176,6 +179,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     }
     @Override public void onDisable() {
         OrdosCold.close(this);
+        Thumper.closeIfPresent(thumper);
         if (wormEcology != null) wormEcology.close();
         if (sandwormMobs != null) sandwormMobs.close();
 
@@ -1101,14 +1105,19 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     @EventHandler public void onWormDeath(EntityDeathEvent e) {
         if (isWorm(e.getEntity())) {
             e.getDrops().clear(); e.setDroppedExp(0);
-            generateWormSpiceField(e.getEntity().getLocation(), true);
+            if (e.getEntity().getPersistentDataContainer().has(new NamespacedKey("dunerealms", "tame_conversion"), PersistentDataType.BYTE)) return;
+            generateWormSpiceField(e.getEntity().getLocation(), true, WormLifeCycle.spiceFactor(sandwormMobs.sizeOf(e.getEntity())));
         }
     }
     void generateWormSpiceField(Location center, boolean fallen) {
+        generateWormSpiceField(center, fallen, 1);
+    }
+    void generateWormSpiceField(Location center, boolean fallen, double yield) {
         World w = center.getWorld();
         if (w == null || !w.getName().equals("arrakis")) return;
         int price = spiceSellPrice();
-        int target = Math.max(1, (int)Math.ceil(100000.0 / price));
+        double factor = Double.isFinite(yield) ? Math.max(.05, Math.min(2.56, yield)) : 1;
+        int target = Math.max(1, (int)Math.ceil(100000.0 / price * factor));
         if (wormEcology != null) wormEcology.bloom(center, fallen, price, target);
     }
     void announceWormBloom(Location center) { announceArrakisEvent("spicebloom", center, "worm-bloom:" + UUID.randomUUID()); }

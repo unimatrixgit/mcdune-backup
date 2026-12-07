@@ -19,6 +19,7 @@ import org.bukkit.persistence.PersistentDataType;
  * called from the deep desert. A worm that reaches it swallows it. It winds down on its own after a while.
  */
 final class Thumper implements Listener, AutoCloseable {
+    static void closeIfPresent(Thumper thumper) { if (thumper != null) thumper.close(); }
     private static final class Active { final Location at; final UUID owner; int thuds; long endsAt; Active(Location at, long endsAt, UUID owner) { this.at = at; this.endsAt = endsAt; this.owner = owner; } }
     private final DuneCore plugin;
     private final SandwormMobs worms;
