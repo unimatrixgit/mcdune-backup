@@ -33,6 +33,11 @@ jobs:
           mkdir worm-lifecycle-artifacts
           python3 tools/plugin_worm_lifecycle.py package DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar worm-lifecycle-artifacts/worm-lifecycle-classes.zip
       - name: Build additive artwork against the exact published pack
+        # Use a complete Python toolchain rather than the runner's minimal Debian Python.
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Package additive artwork
         shell: bash
         run: |
           set -euo pipefail
