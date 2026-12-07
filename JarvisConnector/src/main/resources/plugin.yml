@@ -5,6 +5,9 @@ api-version: '1.21.8'
 description: Shared J.A.R.V.I.S. website API and native server action translator.
 softdepend: [Citizens, CoreProtect, SCore, ExecutableItems, ExecutableCrafting, DuneEss, ImageFrame, DecentHolograms, MedievalFactions, Towny, WorldGuard, DuneGroups]
 commands:
+  repairwingedstillsuit:
+    description: Restore heat protection to one receipt-verified equipped merged winged chestplate
+    usage: /repairwingedstillsuit <player UUID> <merge receipt UUID> <item digest>
   clanraid:
     description: Order an Imperial raid through the authorised clan bank
     usage: /clanraid order <clan> [--account <ID>] | pending | cancel-order | status | cancel

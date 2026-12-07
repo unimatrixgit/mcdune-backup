@@ -500,8 +500,23 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         player.getInventory().setArmorContents(current);
     }
     private boolean wearingStillsuit(Player p) {
-        for (ItemStack armor : p.getInventory().getArmorContents()) if (!is(armor, "stillsuit")) return false;
+        ItemStack[] armor=p.getInventory().getArmorContents();
+        if(armor.length!=4)return false;
+        for(int slot=0;slot<armor.length;slot++){
+            if(!is(armor[slot],"stillsuit")&&(slot!=2||!isRepairedWingedStillsuit(p,armor[slot]))) return false;
+        }
         return true;
+    }
+
+    private static boolean isRepairedWingedStillsuit(Player wearer,ItemStack item){
+        if(item==null||item.getAmount()!=1||!item.hasItemMeta())return false;
+        var meta=item.getItemMeta();
+        if(!meta.isGlider())return false;
+        var data=meta.getPersistentDataContainer();
+        if(data.has(new NamespacedKey("dunerealms","preview_only")))return false;
+        String receipt=data.get(new NamespacedKey("dunerealms","elytra_merge"),PersistentDataType.STRING);
+        return receipt!=null&&receipt.startsWith(wearer.getUniqueId()+":")
+            &&receipt.equals(data.get(new NamespacedKey("dunerealms","winged_stillsuit"),PersistentDataType.STRING));
     }
     private boolean emperorSanctioned(Player p,String planet) {
         return planet.equalsIgnoreCase("arrakis") && politics.isSpiceSteward(selected.getOrDefault(p.getUniqueId(),""));

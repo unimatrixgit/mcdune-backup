@@ -219,6 +219,32 @@ final class ExchangeInventory {
  private static Long previous(Connection c,UUID id,UUID actor,String kind,String fingerprint)throws SQLException{
   try(var q=prepare(c,"SELECT actor_uuid,kind,fingerprint,listing_id FROM dune_exchange_inventory_ops WHERE id=? FOR UPDATE")){q.setString(1,id.toString());try(var r=q.executeQuery()){if(!r.next())return null;if(!actor.toString().equals(r.getString("actor_uuid"))||!kind.equals(r.getString("kind"))||!fingerprint.equals(r.getString("fingerprint")))throw new IllegalArgumentException("This Exchange operation reference was already used.");return r.getLong("listing_id");}}
  }
+ private static final NamespacedKey MERGE_RECEIPT=new NamespacedKey("dunerealms","elytra_merge");
+ private static final NamespacedKey WINGED_STILLSUIT=new NamespacedKey("dunerealms","winged_stillsuit");
+
+ boolean restoreWingedStillsuit(Player player,UUID receipt,String digest)throws Exception{
+  return atomic(player,connection->{
+   ItemStack chest=player.getInventory().getChestplate();
+   if(chest==null||chest.getAmount()!=1||!chest.hasItemMeta())return false;
+   var meta=chest.getItemMeta();
+   var data=meta.getPersistentDataContainer();
+   String merge=data.get(MERGE_RECEIPT,PersistentDataType.STRING);
+   if(!meta.isGlider()||data.has(new NamespacedKey("dunerealms","preview_only"))||merge==null)return false;
+   var parts=merge.split(":",-1);
+   if(parts.length!=3||!parts[0].equals(player.getUniqueId().toString())||!parts[1].equals(receipt.toString()))return false;
+   int world=SERVERS.indexOf(parts[2]);
+   if(world<=0)return false;
+   String fingerprint=hash(player.getUniqueId()+"\nelytra-merge-v1\n"+parts[2]);
+   if(!Objects.equals(previous(connection,receipt,player.getUniqueId(),"flight-merged",fingerprint),(long)world))return false;
+   if(merge.equals(data.get(WINGED_STILLSUIT,PersistentDataType.STRING)))return true;
+   String actual=hash(Base64.getEncoder().encodeToString(chest.serializeAsBytes()));
+   if(!actual.equals(digest))return false;
+   var repaired=chest.clone();
+   if(!repaired.editMeta(repair->repair.getPersistentDataContainer().set(WINGED_STILLSUIT,PersistentDataType.STRING,merge)))return false;
+   player.getInventory().setChestplate(repaired);
+   return true;
+  });
+ }
  record MergedFlight(UUID id,String server,long occurredAt){}
  MergedFlight recordElytraMerge(Player player,UUID request,String origin)throws Exception{
   int originIndex=SERVERS.indexOf(origin);
