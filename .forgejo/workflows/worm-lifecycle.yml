@@ -32,20 +32,12 @@ jobs:
           gradle --no-daemon -p DuneRealmsGUI test jar
           mkdir worm-lifecycle-artifacts
           python3 tools/plugin_worm_lifecycle.py package DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar worm-lifecycle-artifacts/worm-lifecycle-classes.zip
-      - name: Build additive artwork against the exact published pack
-        # Use a complete Python toolchain rather than the runner's minimal Debian Python.
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Package additive artwork
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m venv worm-art-venv
-          worm-art-venv/bin/python -m pip install Pillow==11.3.0
-          worm-art-venv/bin/python network/resource-pack/central/generator/build_pack.py worm-generated-art
           curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Network-330721d0d7daa055f7144edda0634c6b37fabfce.zip -o worm-baseline.zip
-          python3 tools/worm_lifecycle_artwork.py worm-baseline.zip worm-generated-art worm-lifecycle-artifacts
+          python3 tools/worm_lifecycle_artwork.py worm-baseline.zip network/resource-pack/worm-lifecycle/overlay worm-lifecycle-artifacts
           cp tools/plugin_worm_lifecycle.py tools/WormLifeCycleCoreMerge.java tools/worm_lifecycle_artwork.py tools/plugin_wild_update.py worm-lifecycle-artifacts/
           git rev-parse HEAD > worm-lifecycle-artifacts/SOURCE_COMMIT
           (cd worm-lifecycle-artifacts && sha256sum -- *.zip *.mcpack *.json *.py *.java SOURCE_COMMIT > SHA256SUMS)
