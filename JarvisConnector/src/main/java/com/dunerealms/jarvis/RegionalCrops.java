@@ -16,6 +16,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.Chest;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemDisplay;
@@ -32,6 +33,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -65,7 +67,8 @@ final class RegionalCrops implements Listener {
     private final ArrayDeque<Chunk> queued = new ArrayDeque<>();
 
     static void start(Plugin plugin, RegionalCooking cooking) {
-        if (WORLDS.keySet().stream().allMatch(id -> cooking.product(id)!=null)) new RegionalCrops(plugin,cooking);
+        if (WORLDS.keySet().stream().allMatch(id -> cooking.product(id)!=null&&cooking.product(id+"_seeds")!=null))
+            new RegionalCrops(plugin,cooking);
     }
 
     private RegionalCrops(Plugin plugin, RegionalCooking cooking) {
@@ -102,9 +105,12 @@ final class RegionalCrops implements Listener {
         if (item==null || item.isEmpty() || !item.hasItemMeta()) return null;
         var data=item.getItemMeta().getPersistentDataContainer();
         if (data.has(PREVIEW)) return null;
-        String id=data.get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING);
+        String identity=data.get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING);
+        if(identity==null||!identity.equals(data.get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING))) return null;
+        boolean seed=identity.endsWith("_seeds");
+        String id=seed?identity.substring(0,identity.length()-6):identity;
         String origin=data.get(ItemOrigin.WORLD,PersistentDataType.STRING);
-        return allowed(id,world) && CARRIERS.get(id)==item.getType() && id.equals(data.get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING))
+        return allowed(id,world) && (seed?Material.WHEAT_SEEDS:CARRIERS.get(id))==item.getType()
             && WORLDS.get(id).contains(origin==null?"":origin)?id:null;
     }
 
@@ -143,6 +149,32 @@ final class RegionalCrops implements Listener {
         event.setCancelled(true);
         actor.swingHand(event.getHand());
         render(at);
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void blockNativeSeeds(BlockPlaceEvent event) {
+        if(customPlaces.contains(event)) return;
+        var item=event.getItemInHand();
+        if(item.getType()!=Material.WHEAT_SEEDS||!item.hasItemMeta()) return;
+        String identity=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING);
+        if(identity!=null&&identity.endsWith("_seeds")&&WORLDS.containsKey(identity.substring(0,identity.length()-6)))
+            event.setCancelled(true);
+    }
+
+    @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
+    public void loot(LootGenerateEvent event) {
+        if(event.isPlugin()||!(event.getInventoryHolder() instanceof Chest chest)||!chest.isPlaced()) return;
+        var key=event.getLootTable().getKey();
+        if(!Set.of("minecraft","dunerealms").contains(key.getNamespace())||!key.getKey().startsWith("chests/")) return;
+        var world=chest.getWorld();
+        if(!world(world)) return;
+        var options=WORLDS.keySet().stream().filter(id->allowed(id,world)).sorted().toList();
+        if(options.isEmpty()) return;
+        var roll=new java.util.Random(chest.getSeed()^world.getSeed()^(31L*chest.getX()+chest.getY())*31L^chest.getZ());
+        if(roll.nextInt(3)==0){
+            String seed=options.get(roll.nextInt(options.size()))+"_seeds";
+            event.getLoot().add(cooking.item(seed,world.getName()).asQuantity(1+roll.nextInt(3)));
+        }
     }
 
     @EventHandler(priority=EventPriority.LOWEST,ignoreCancelled=true)
@@ -203,7 +235,7 @@ final class RegionalCrops implements Listener {
         for (Item drop : event.getItems()) if (drop.getItemStack().getType()==Material.WHEAT_SEEDS) {
             var random=ThreadLocalRandom.current();
             if (ordos && random.nextBoolean()) drop.setItemStack(new ItemStack(Material.POTATO));
-            else drop.setItemStack(cooking.item(choices.get(random.nextInt(choices.size())),world.getName()).asOne());
+            else drop.setItemStack(cooking.item(choices.get(random.nextInt(choices.size()))+"_seeds",world.getName()).asOne());
             return;
         }
     }

@@ -8992,6 +8992,159 @@
       "lore": [
         "A beet wash prepared for cherry-fired distillation."
       ]
+    },
+    {
+      "id": "tomato_seeds",
+      "name": "Tomato Seeds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tomato",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tomato_seeds",
+      "icon": "tomato_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "lettuce_seeds",
+      "name": "Lettuce Seeds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "lettuce",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/lettuce_seeds",
+      "icon": "lettuce_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv",
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "cabbage_seeds",
+      "name": "Cabbage Seeds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cabbage",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cabbage_seeds",
+      "icon": "cabbage_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "white_grapes_seeds",
+      "name": "White Grape Seeds",
+      "material": "wheat_seeds",
+      "world": "caladan",
+      "model": "dunerealms:cooking/white_grapes_seeds",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "white_grapes_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "red_grapes_seeds",
+      "name": "Red Grape Seeds",
+      "material": "wheat_seeds",
+      "world": "caladan",
+      "model": "dunerealms:cooking/red_grapes_seeds",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "red_grapes_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
     }
   ],
   "additionalRecipes": [
