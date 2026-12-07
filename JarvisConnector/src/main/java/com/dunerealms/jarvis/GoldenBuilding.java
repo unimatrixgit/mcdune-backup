@@ -1,0 +1,256 @@
+package com.dunerealms.jarvis;
+
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Bisected;
+import org.bukkit.block.data.MultipleFacing;
+import org.bukkit.block.data.type.Door;
+import org.bukkit.block.data.type.TrapDoor;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.block.BlockMultiPlaceEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+final class GoldenBuilding implements Listener {
+    private static final String PREFIX="gold_building_";
+    private static final NamespacedKey ID=new NamespacedKey("dunerealms","gold_building_item");
+    private static final NamespacedKey PREVIEW=new NamespacedKey("dunerealms","preview_only");
+    private static final Map<Material,String> TYPES=Map.of(Material.IRON_DOOR,"golden_door",
+        Material.IRON_TRAPDOOR,"golden_trapdoor",Material.IRON_BARS,"golden_bars");
+    private record Pos(UUID world,int x,int y,int z) {
+        static Pos from(Block b){return new Pos(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ());}
+    }
+    private record Visual(String state,List<ItemDisplay> entities) {}
+
+    private final Map<Pos,Visual> visuals=new HashMap<>();
+    private final ArrayDeque<Pos> queue=new ArrayDeque<>();
+    private final ArrayDeque<Chunk> chunks=new ArrayDeque<>();
+
+    static void start(Plugin plugin){
+        var listener=new GoldenBuilding();
+        Bukkit.getPluginManager().registerEvents(listener,plugin);
+        for(var world:Bukkit.getWorlds()) for(var chunk:world.getLoadedChunks()) listener.chunks.addLast(chunk);
+        Bukkit.getScheduler().runTaskTimer(plugin,listener::tick,1,1);
+        recipe(Material.IRON_DOOR,3,"GG","GG","GG");
+        recipe(Material.IRON_TRAPDOOR,1,"GG","GG");
+        recipe(Material.IRON_BARS,16,"GGG","GGG");
+    }
+    private static void recipe(Material material,int count,String...shape){
+        var recipe=new ShapedRecipe(new NamespacedKey("dunerealms",TYPES.get(material)),item(material,count));
+        recipe.shape(shape).setIngredient('G',Material.GOLD_INGOT);
+        Bukkit.addRecipe(recipe);
+    }
+    private static ItemStack item(Material material,int count){
+        String id=TYPES.get(material);
+        var result=new ItemStack(material,count);
+        result.editMeta(meta->{
+            String name=switch(material){
+                case IRON_DOOR->"Golden Door";
+                case IRON_TRAPDOOR->"Golden Trapdoor";
+                default->"Golden Bars";
+            };
+            meta.displayName(net.kyori.adventure.text.Component.text(name,net.kyori.adventure.text.format.NamedTextColor.GOLD));
+            meta.setItemModel(new NamespacedKey("dunerealms","building/"+id));
+            meta.getPersistentDataContainer().set(ID,PersistentDataType.STRING,id);
+        });
+        return result;
+    }
+    private static NamespacedKey key(Block at){
+        return new NamespacedKey("dunerealms",PREFIX+(at.getX()&15)+"_"+at.getY()+"_"+(at.getZ()&15));
+    }
+    private static boolean marked(Block at){
+        return at.getWorld().isChunkLoaded(at.getX()>>4,at.getZ()>>4)
+            &&at.getChunk().getPersistentDataContainer().has(key(at),PersistentDataType.STRING);
+    }
+    private static boolean gold(Block at){
+        return TYPES.containsKey(at.getType())&&marked(at)&&TYPES.get(at.getType()).equals(
+            at.getChunk().getPersistentDataContainer().get(key(at),PersistentDataType.STRING));
+    }
+    private static boolean authentic(ItemStack source){
+        String id=TYPES.get(source.getType());
+        if(id==null||!source.hasItemMeta())return false;
+        var meta=source.getItemMeta();
+        return new NamespacedKey("dunerealms","building/"+id).equals(meta.getItemModel())
+            &&!meta.getPersistentDataContainer().has(PREVIEW)
+            &&id.equals(meta.getPersistentDataContainer().get(ID,PersistentDataType.STRING));
+    }
+
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void place(BlockPlaceEvent event){
+        var at=event.getBlockPlaced();
+        if(authentic(event.getItemInHand())&&at.getType()==event.getItemInHand().getType()&&event.canBuild()){
+            mark(at);
+            if(at.getBlockData() instanceof Door door&&door.getHalf()==Bisected.Half.BOTTOM){
+                var top=at.getRelative(BlockFace.UP);
+                if(top.getBlockData() instanceof Door above&&above.getHalf()==Bisected.Half.TOP)mark(top);
+            }
+        }else if(marked(at)){
+            clear(at);
+            if(event instanceof BlockMultiPlaceEvent multi)
+                for(var state:multi.getReplacedBlockStates()) if(marked(state.getBlock()))clear(state.getBlock());
+        }
+    }
+    private void mark(Block at){
+        at.getChunk().getPersistentDataContainer().set(key(at),PersistentDataType.STRING,TYPES.get(at.getType()));
+        ensure(at);
+    }
+    private void clear(Block at){
+        at.getChunk().getPersistentDataContainer().remove(key(at));
+        remove(Pos.from(at));
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void drops(BlockDropItemEvent event){
+        var at=event.getBlock();
+        var type=event.getBlockState().getType();
+        if(!TYPES.containsKey(type)||!marked(at))return;
+        if(!TYPES.get(type).equals(at.getChunk().getPersistentDataContainer().get(key(at),PersistentDataType.STRING)))return;
+        for(var drop:event.getItems()){
+            var old=drop.getItemStack();
+            if(old.getType()!=type)continue;
+            drop.setItemStack(item(type,old.getAmount()));
+            break;
+        }
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void piston(BlockPistonExtendEvent event){if(event.getBlocks().stream().anyMatch(GoldenBuilding::gold))event.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void piston(BlockPistonRetractEvent event){if(event.getBlocks().stream().anyMatch(GoldenBuilding::gold))event.setCancelled(true);}
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void trapdoor(PlayerInteractEvent event){
+        if(event.getAction()!=Action.RIGHT_CLICK_BLOCK||event.getHand()!=EquipmentSlot.HAND
+            ||event.useInteractedBlock()==Event.Result.DENY||event.getPlayer().getGameMode()==GameMode.SPECTATOR)return;
+        var at=event.getClickedBlock();
+        if(at==null||!gold(at)||!(at.getBlockData() instanceof TrapDoor state))return;
+        var player=event.getPlayer();
+        if(player.isSneaking()&&(!player.getInventory().getItemInMainHand().isEmpty()
+            ||!player.getInventory().getItemInOffHand().isEmpty()))return;
+        state.setOpen(!state.isOpen());
+        at.setBlockData(state,false);
+        at.getWorld().playSound(at.getLocation().add(.5,.5,.5),"minecraft:block.iron_trapdoor."+(state.isOpen()?"open":"close"),1,1);
+        event.setUseInteractedBlock(Event.Result.DENY);
+        event.setUseItemInHand(Event.Result.DENY);
+    }
+    @EventHandler public void load(ChunkLoadEvent event){chunks.addLast(event.getChunk());}
+    @EventHandler public void unload(ChunkUnloadEvent event){
+        var chunk=event.getChunk();
+        chunks.remove(chunk);
+        visuals.keySet().stream().filter(pos->pos.world().equals(event.getWorld().getUID())
+            &&pos.x()>>4==chunk.getX()&&pos.z()>>4==chunk.getZ()).toList().forEach(this::remove);
+    }
+    private void tick(){
+        for(int i=0;i<2&&!chunks.isEmpty();i++){
+            var chunk=chunks.removeFirst();
+            if(!chunk.isLoaded())continue;
+            for(var key:chunk.getPersistentDataContainer().getKeys()){
+                if(!key.getNamespace().equals("dunerealms")||!key.getKey().startsWith(PREFIX))continue;
+                var parts=key.getKey().substring(PREFIX.length()).split("_");
+                if(parts.length!=3)continue;
+                try{
+                    int x=Integer.parseInt(parts[0]), y=Integer.parseInt(parts[1]), z=Integer.parseInt(parts[2]);
+                    if(x>=0&&x<16&&z>=0&&z<16&&y>=chunk.getWorld().getMinHeight()&&y<chunk.getWorld().getMaxHeight())
+                        ensure(chunk.getBlock(x,y,z));
+                }catch(NumberFormatException ignored){}
+            }
+        }
+        for(int i=Math.min(32,queue.size());i>0;i--){
+            Pos pos=queue.removeFirst();
+            if(!visuals.containsKey(pos))continue;
+            var world=Bukkit.getWorld(pos.world());
+            if(world==null||!world.isChunkLoaded(pos.x()>>4,pos.z()>>4)){remove(pos);continue;}
+            var at=world.getBlockAt(pos.x(),pos.y(),pos.z());
+            if(!gold(at)){clear(at);continue;}
+            update(at);
+            queue.addLast(pos);
+        }
+    }
+    private void ensure(Block at){
+        if(!gold(at))return;
+        var pos=Pos.from(at);
+        if(!visuals.containsKey(pos)){
+            visuals.put(pos,new Visual("",List.of()));
+            queue.addLast(pos);
+        }
+        update(at);
+    }
+    private void remove(Pos pos){
+        Visual prior=visuals.remove(pos);
+        if(prior!=null)for(var entity:prior.entities())entity.remove();
+        queue.remove(pos);
+    }
+    private void update(Block at){
+        var pos=Pos.from(at);
+        var data=at.getBlockData();
+        String state=data.getAsString();
+        Visual prior=visuals.get(pos);
+        if(state.equals(prior.state())&&prior.entities().stream().allMatch(ItemDisplay::isValid))return;
+        for(var entity:prior.entities())entity.remove();
+        var displays=new java.util.ArrayList<ItemDisplay>();
+        if(data instanceof Door door){
+            displays.add(display(at,door.getHalf()==Bisected.Half.TOP?"golden_door_upper":"golden_door_lower",
+                panelRotation(at)));
+        }else if(data instanceof TrapDoor){
+            displays.add(display(at,"golden_trapdoor",panelRotation(at)));
+        }else if(data instanceof MultipleFacing bars){
+            displays.add(display(at,"golden_bars_post",new Quaternionf()));
+            for(var face:List.of(BlockFace.NORTH,BlockFace.EAST,BlockFace.SOUTH,BlockFace.WEST))
+                if(bars.hasFace(face))displays.add(display(at,"golden_bars_arm",new Quaternionf().rotateY(yaw(face))));
+        }
+        visuals.put(pos,new Visual(state,List.copyOf(displays)));
+    }
+    private static Quaternionf panelRotation(Block at){
+        var rotation=new Quaternionf();
+        var boxes=at.getCollisionShape().getBoundingBoxes();
+        if(boxes.size()!=1)return rotation;
+        var panel=boxes.iterator().next();
+        var center=panel.getCenter();
+        if(panel.getHeight()<.5)
+            return rotation.rotateX(center.getY()>.5?(float)Math.PI/2:-(float)Math.PI/2);
+        if(panel.getWidthX()<.5)
+            return rotation.rotateY(yaw(center.getX()>.5?BlockFace.EAST:BlockFace.WEST));
+        return rotation.rotateY(yaw(center.getZ()>.5?BlockFace.SOUTH:BlockFace.NORTH));
+    }
+    private static float yaw(BlockFace face){
+        return switch(face){case EAST->-(float)Math.PI/2;case SOUTH->(float)Math.PI;case WEST->(float)Math.PI/2;default->0;};
+    }
+    private static ItemDisplay display(Block at,String model,Quaternionf rotation){
+        var skin=new ItemStack(Material.PAPER);
+        skin.editMeta(meta->meta.setItemModel(new NamespacedKey("dunerealms","building/"+model)));
+        Location center=at.getLocation().add(.5,.5,.5);
+        return at.getWorld().spawn(center,ItemDisplay.class,entity->{
+            entity.setPersistent(false);
+            entity.setItemStack(skin);
+            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            entity.setTransformation(new Transformation(new Vector3f(),rotation,new Vector3f(1.002f),new Quaternionf()));
+            entity.setViewRange(1);
+        });
+    }
+}

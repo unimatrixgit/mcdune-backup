@@ -142,6 +142,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         new NetherAccess(this);
         new CraftedFlight(this);
 
+        GoldenBuilding.start(this);
         WorldDefaults.start(this);
         TerrainAuthority.start(this);
         serverKey=getConfig().getString("native.server-key",getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName().replace('_','-'));
