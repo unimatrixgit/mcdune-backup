@@ -40,7 +40,7 @@ def main():
   for col,name in enumerate([stem,stem+'_top','stripped_'+stem,'stripped_'+stem+'_top']):save(name,tile(sheet,col,row))
   save(s+'_planks',tile('planks',i%4,i//4))
  save('bamboo_mosaic',tile('planks',0,3))
- (OUT/'glass.png.mcmeta').write_text('{"texture":{"mipmap_strategy":"mean"}}\n')
+ (OUT/'glass.png.mcmeta').write_bytes(b'{"texture":{"mipmap_strategy":"mean"}}')
  files={str(p.relative_to(ROOT/'overlay')).replace('\\','/'):{'sha256':sha(p.read_bytes()),'bytes':p.stat().st_size}for p in sorted(OUT.iterdir())}
  assert sum(n.endswith('.png')for n in files)==161
  receipt={'size':256,'textureCount':161,'inputs':{p.name:sha(p.read_bytes())for p in sorted((ROOT/'sources').glob('*.png'))},'entries':files,'families':{'glassAndPanes':35,'wool':16,'concrete':16,'terracotta':17,'glazedTerracotta':16,'wood':61}}
