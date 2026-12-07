@@ -86,6 +86,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     private ArrakisWater arrakisWater;
     private ArrakisAnnouncements announcements;
     private SandwormMobs sandwormMobs;
+    private WormEcology wormEcology;
     private DiscordWebFeed discordWebFeed;
     void websiteNews(String message) { if (discordWebFeed != null) discordWebFeed.news(message); }
     Map<String, Object> websiteExchangeSnapshot() {
@@ -164,6 +165,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
 
         announcements = new ArrakisAnnouncements(this);
         sandwormMobs = new SandwormMobs(this, wormKey);
+        wormEcology = new WormEcology(this, sandwormMobs);
         World loadedArrakis = Bukkit.getWorld("arrakis");
         if (loadedArrakis != null) for (Entity entity : loadedArrakis.getEntities())
             if (isWorm(entity)) announceArrakisEvent("sandworm", entity.getLocation(), "worm:" + entity.getUniqueId());
@@ -174,6 +176,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     }
     @Override public void onDisable() {
         OrdosCold.close(this);
+        if (wormEcology != null) wormEcology.close();
         if (sandwormMobs != null) sandwormMobs.close();
 
         for (UUID playerId : new ArrayList<>(ordosCloakedArmor.keySet())) restoreOrdosArmor(playerId);
@@ -942,7 +945,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         // cannot split its stack metadata. Mining provenance stays in CoreProtect.
         return spiceDrop(miner,amount);
     }
-    private boolean isWorm(Entity entity) {
+    boolean isWorm(Entity entity) {
         return entity.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE);
     }
     @EventHandler public void onWormLoaded(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent event) {
@@ -960,7 +963,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         if (count >= max) return;
         Random random = java.util.concurrent.ThreadLocalRandom.current();
         for (Player player : world.getPlayers()) {
-            if (count >= max) break;
+            if (max > 0 && count >= max) break;
             boolean nearRichField = nearHighValueSpice(player);
             double chance = getConfig().getDouble(nearRichField ? "spice-raiders.chance-near-rich-field" : "spice-raiders.chance-per-player-check", 0.01);
             if (random.nextDouble() >= Math.max(0, Math.min(1, chance))) continue;
@@ -1021,7 +1024,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         if (now < getConfig().getLong("sandworms.next-spawn-at", 0L)) return;
         World world = Bukkit.getWorld("arrakis");
         if (world == null) return;
-        int max = Math.max(0, getConfig().getInt("sandworms.max-per-world", 12));
+        int max = Math.max(0, getConfig().getInt("sandworms.max-per-world", 0)); // 0 = no cap
         int count = (int) world.getEntitiesByClass(Sniffer.class).stream().filter(this::isWorm).count();
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
         for (Player player : world.getPlayers()) {
@@ -1045,9 +1048,11 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         }
     }
 
-    private Sniffer spawnSandworm(Location location, Player target) {
+    private Sniffer spawnSandworm(Location location, Player target) { return spawnSandworm(location, target, 0L); }
+
+    Sniffer spawnSandworm(Location location, Player target, long birthMillis) {
             World world = Objects.requireNonNull(location.getWorld());
-            Sniffer worm = sandwormMobs.spawn(location, target);
+            Sniffer worm = sandwormMobs.spawn(location, target, birthMillis);
             world.spawnParticle(Particle.CLOUD, location, 45, 2, 1, 2, 0.1);
             world.playSound(location, Sound.ENTITY_WARDEN_ROAR, 2f, 0.6f);
             announceArrakisEvent("sandworm", location, "worm:" + worm.getUniqueId());
@@ -1095,10 +1100,10 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     @EventHandler public void onWormDeath(EntityDeathEvent e) {
         if (isWorm(e.getEntity())) {
             e.getDrops().clear(); e.setDroppedExp(0);
-            generateWormSpiceField(e.getEntity().getLocation());
+            generateWormSpiceField(e.getEntity().getLocation(), true);
         }
     }
-    private void generateWormSpiceField(Location center) {
+    void generateWormSpiceField(Location center, boolean fallen) {
         World w = center.getWorld();
         if (w == null || !w.getName().equals("arrakis")) return;
         int price = spiceSellPrice();
@@ -1117,9 +1122,11 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
                     placed++;
                 }
             }
-        w.strikeLightningEffect(center);
+        if (fallen) w.strikeLightningEffect(center);
         if (placed > 0) announceArrakisEvent("spicebloom", center, "worm-bloom:" + UUID.randomUUID());
-        for (Player player : w.getPlayers()) player.sendMessage(ChatColor.GOLD + "Shai-Hulud has fallen at X " + center.getBlockX() + ", Y " + center.getBlockY() + ", Z " + center.getBlockZ() + "! " + placed + " spice deposits surfaced, worth up to " + (placed * price) + " Solaris at base yield.");
+        int makers = wormEcology == null ? 0 : wormEcology.releaseMakers(center);
+        if (!fallen) { for (Player player : w.getPlayers()) player.sendMessage(ChatColor.GOLD + "A spice bloom has risen at X " + center.getBlockX() + ", Z " + center.getBlockZ() + ": " + placed + " deposits and " + makers + " sandtrout."); return; }
+        for (Player player : w.getPlayers()) player.sendMessage(ChatColor.GOLD + "Shai-Hulud has fallen at X " + center.getBlockX() + ", Y " + center.getBlockY() + ", Z " + center.getBlockZ() + "! " + placed + " spice deposits surfaced, worth up to " + (placed * price) + " Solaris at base yield. " + makers + " sandtrout hatched from the bloom.");
     }
     @EventHandler public void onCombat(EntityDamageByEntityEvent e) {
         if (e.getDamager() instanceof Player p && selected.getOrDefault(p.getUniqueId(), "").equals("Harkonnen")) e.setDamage(e.getDamage() * 1.15);

@@ -73,6 +73,8 @@ extras = {
     "spice_smuggled": M.spice_crystal("#eaa656", "#8f4a1f", "#d9822f", smuggled=True),
     "spice_dense": M.spice_crystal("#f8c872", "#c05a1d", "#f0a640", dense=True),
     "spice_refined": M.spice_crystal("#fbe2a2", "#e0912f", "#f3c45e", dense=True),
+    "spice_refined_smuggled": M.spice_crystal("#fbe2a2", "#e0912f", "#f3c45e", smuggled=True, dense=True),
+    "spice_polluted_refined_smuggled": M.spice_crystal("#b9a98a", "#5b4a2e", "#7d8a4a", smuggled=True, dense=True),
     "water_vial": M.water_vial(),
     "smugglers_water_vial": M.water_vial("#6ee7d8", smuggled=True),
     "imperial_codex": M.imperial_codex(),

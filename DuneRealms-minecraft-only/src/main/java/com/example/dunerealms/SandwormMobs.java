@@ -21,6 +21,8 @@ final class SandwormMobs implements Listener, AutoCloseable {
     private final List<SandwormModel> fading = new ArrayList<>(); // models sinking after their worm ended
     private final Map<UUID,WormHitboxes> hitboxes=new HashMap<>();
     private final WormTransport transport;
+    private final NamespacedKey birthKey;
+    private int ticks;
 
     SandwormMobs(DuneCore plugin, NamespacedKey wormKey) {
         this.plugin = plugin;
@@ -28,6 +30,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
         bodyKey = new NamespacedKey(plugin, "sandworm_body");
         brainKey = new NamespacedKey(plugin, "sandworm_brain");
         modelKey = new NamespacedKey(plugin, "sandworm_model");
+        birthKey = new NamespacedKey(plugin, "sandworm_birth");
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
         World world = Bukkit.getWorld("arrakis");
@@ -64,7 +67,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
         LivingEntity target = brain.getTarget();
         Location away = target != null ? target.getLocation() : at.clone().add(at.getDirection());
         try {
-            SandwormModel model=new SandwormModel(at, away, modelKey);models.put(body.getUniqueId(),model);hitboxes.put(body.getUniqueId(),new WormHitboxes(plugin,body,model,1));
+            double size=sizeOf(body);SandwormModel model=new SandwormModel(at, away, modelKey,size);models.put(body.getUniqueId(),model);hitboxes.put(body.getUniqueId(),new WormHitboxes(plugin,body,model,size));
             body.setInvisible(true);
         } catch (RuntimeException ex) {
             body.setInvisible(false);
@@ -78,10 +81,13 @@ final class SandwormMobs implements Listener, AutoCloseable {
         if (model != null) { model.sink(); fading.add(model); }
     }
 
-    Sniffer spawn(Location location, Player target) {
+    Sniffer spawn(Location location, Player target) { return spawn(location, target, 0L); }
+
+    /** Spawns a worm born at {@code birthMillis} (0 = a grown adult); its size, health and model follow its age. */
+    Sniffer spawn(Location location, Player target, long birthMillis) {
         Husk brain = spawnBrain(location, target);
         try {
-            Sniffer body = spawnBody(location, plugin.getConfig().getDouble("sandworms.health", 500.0));
+            Sniffer body = spawnBody(location, -1.0, birthMillis);
             link(body, brain);
             return body;
         } catch (RuntimeException ex) { brain.remove(); throw ex; }
@@ -100,15 +106,21 @@ final class SandwormMobs implements Listener, AutoCloseable {
         });
     }
 
-    private Sniffer spawnBody(Location location, double health) {
+    private Sniffer spawnBody(Location location, double health) { return spawnBody(location, health, 0L); }
+
+    private Sniffer spawnBody(Location location, double health, long birthMillis) {
+        long birth = birthMillis > 0 ? birthMillis : System.currentTimeMillis() - WormLifeCycle.adultAge(timing());
+        double size = Math.max(WormLifeCycle.MIN_SIZE, WormLifeCycle.size(timing(), System.currentTimeMillis() - birth));
+        double maxHealth = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
         return location.getWorld().spawn(location, Sniffer.class, body -> {
             body.getPersistentDataContainer().set(wormKey, PersistentDataType.BYTE, (byte)1);
+            body.getPersistentDataContainer().set(birthKey, PersistentDataType.LONG, birth);
             body.setAdult(); body.setAI(false); body.setGravity(false); body.setCollidable(false);
             body.setSilent(true); body.setRemoveWhenFarAway(false);
             body.setCustomName(ChatColor.GOLD + "Shai-Hulud | Sandworm"); body.setCustomNameVisible(true);
-            body.getAttribute(Attribute.MAX_HEALTH).setBaseValue(plugin.getConfig().getDouble("sandworms.health", 500.0));
-            body.setHealth(Math.max(1.0, Math.min(health, body.getAttribute(Attribute.MAX_HEALTH).getValue())));
-            body.getAttribute(Attribute.SCALE).setBaseValue(plugin.getConfig().getDouble("sandworms.scale", 3.5));
+            body.getAttribute(Attribute.MAX_HEALTH).setBaseValue(maxHealth);
+            body.setHealth(health < 0 ? maxHealth : Math.max(1.0, Math.min(health, body.getAttribute(Attribute.MAX_HEALTH).getValue())));
+            body.getAttribute(Attribute.SCALE).setBaseValue(plugin.getConfig().getDouble("sandworms.scale", 3.5) * size);
         });
     }
 
@@ -156,7 +168,61 @@ final class SandwormMobs implements Listener, AutoCloseable {
         }
     }
 
+    WormLifeCycle.Timing timing() {
+        var c = plugin.getConfig();
+        try {
+            return WormLifeCycle.Timing.ofHours(c.getDouble("sandworms.life.sandtrout-hours", 1), c.getDouble("sandworms.life.little-maker-hours", 6),
+                c.getDouble("sandworms.life.growth-days", 14), c.getDouble("sandworms.life.lifespan-days", 60));
+        } catch (IllegalArgumentException ex) { return WormLifeCycle.Timing.defaults(); }
+    }
+
+    long ageOf(Entity body) {
+        Long birth = body.getPersistentDataContainer().get(birthKey, PersistentDataType.LONG);
+        return birth == null ? WormLifeCycle.adultAge(timing()) : Math.max(0L, System.currentTimeMillis() - birth);
+    }
+
+    double sizeOf(Entity body) {
+        double size = WormLifeCycle.size(timing(), ageOf(body));
+        return size <= 0 ? 1.0 : size;
+    }
+
+    /** Re-evaluates every worm's age: rebuilds the model when its size step changes, and ends worms that outlive their lifespan. */
+    private void growAll() {
+        for (var entry : new ArrayList<>(pairs.entrySet())) {
+            if (!(Bukkit.getEntity(entry.getKey()) instanceof Sniffer body) || !body.isValid() || body.isDead()) continue;
+            if (!(Bukkit.getEntity(entry.getValue()) instanceof Husk brain) || !brain.isValid()) continue;
+            var stage = WormLifeCycle.stage(timing(), ageOf(body));
+            if (stage == WormLifeCycle.Stage.EXPIRED) { body.setHealth(0.0); continue; }
+            body.setCustomName(ChatColor.GOLD + "Shai-Hulud | " + switch (stage) {
+                case JUVENILE -> "Young Worm"; case ANCIENT -> "Ancient Worm"; default -> "Sandworm"; });
+            double size = sizeOf(body);
+            SandwormModel model = models.get(body.getUniqueId());
+            if (model == null || Math.abs(model.size() - size) < 1e-9) continue;
+            double ratio = body.getHealth() / body.getAttribute(Attribute.MAX_HEALTH).getValue();
+            WormHitboxes oldBoxes = hitboxes.remove(body.getUniqueId());
+            if (oldBoxes != null) oldBoxes.close();
+            model.removeNow(); models.remove(body.getUniqueId());
+            double max = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
+            body.getAttribute(Attribute.MAX_HEALTH).setBaseValue(max);
+            body.setHealth(Math.max(1.0, Math.min(max, max * ratio)));
+            body.getAttribute(Attribute.SCALE).setBaseValue(plugin.getConfig().getDouble("sandworms.scale", 3.5) * size);
+            attachModel(body, brain);
+        }
+    }
+
+    /** A vibration was felt: worms on Arrakis within {@code range} turn toward the source. */
+    int attract(Player source, double range) {
+        int turned = 0;
+        for (UUID brainId : new ArrayList<>(pairs.values())) {
+            if (!(Bukkit.getEntity(brainId) instanceof Husk brain) || !brain.isValid() || brain.getWorld() != source.getWorld()) continue;
+            if (brain.getLocation().distanceSquared(source.getLocation()) > range * range) continue;
+            if (!(brain.getTarget() instanceof Player)) { brain.setTarget(source); turned++; }
+        }
+        return turned;
+    }
+
     private void tick() {
+        if (++ticks % 200 == 0) growAll();
         transport.tick();fading.removeIf(model -> !model.tick(null));
         for (var entry : new ArrayList<>(pairs.entrySet())) {
             Entity bodyEntity = Bukkit.getEntity(entry.getKey()), brainEntity = Bukkit.getEntity(entry.getValue());

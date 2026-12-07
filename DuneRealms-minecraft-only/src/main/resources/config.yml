@@ -10,9 +10,28 @@ sandworms:
   attack-damage: 8.0
   movement-speed: 0.33
   scale: 3.5
-  max-per-world: 3
+  # 0 = no cap on worms in the world (the per-player proximity check still applies).
+  max-per-world: 0
   spawn-chance: 0.35
   spawn-interval-seconds: 3600
+  # Life cycle: bloom -> 10 sandtrout -> Little Makers -> worm (grows from 25% to full size) -> dies as an ancient -> bloom.
+  life:
+    sandtrout-hours: 1
+    little-maker-hours: 6
+    growth-days: 14
+    lifespan-days: 60
+  blooms:
+    natural-chance: 0.15      # chance per 5 minutes that a bloom rises near a random Arrakis player
+    survival-chance: 0.1      # share of Little Makers that hatch into worms (the rest return to the sand)
+    makers-max: 400
+    makers-spice-block: RAW_GOLD_BLOCK   # byproduct block of a hatching; drops 8 spice
+  # Warden-style summon: rhythmic vibration on open sand builds a score; at the threshold a worm rises.
+  vibration:
+    enabled: true
+    threshold: 120
+    decay-per-second: 2
+    cooldown-seconds: 600
+    range: 64
 
 # Hostile Fremen raiders appear around Arrakis players and are more common near
 # spice fields worth over this many Solaris at the base selling price.
