@@ -139,6 +139,8 @@ final class RegionalCooking {
                     origin=row.world().equals("sigma_draconis_iv")?"sigma_draconis_iv":"kaitain";
                     choice=new RecipeChoice.ExactChoice(item(id,origin).asOne());
                 }else if(id.equals("hoglin_cuts"))choice=new RecipeChoice.ExactChoice(item(id,"giedi_prime_nether").asOne());
+                else if(id.equals("white_beet_vodka"))choice=new RecipeChoice.ExactChoice(
+                    item(id,"sigma_draconis_iv").asOne(),item(id,"kaitain").asOne());
                 else if(id.equals("sea_salt"))choice=new RecipeChoice.ExactChoice(item(id).asOne(),item(id,"kaitain").asOne());
                 else if(!RegionalCrops.origins(id).isEmpty()){
                     String crop=id;

@@ -6188,7 +6188,11 @@
       "alcohol": {
         "chance": 0.35,
         "nauseaSeconds": 45
-      }
+      },
+      "productionWorlds": [
+        "sigma_draconis_iv",
+        "kaitain"
+      ]
     },
     {
       "id": "red_beet_vodka",

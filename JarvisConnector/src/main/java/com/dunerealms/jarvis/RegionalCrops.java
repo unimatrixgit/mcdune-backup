@@ -195,9 +195,12 @@ final class RegionalCrops implements Listener {
         if (!world(world) || !Set.of(Material.SHORT_GRASS,Material.TALL_GRASS).contains(event.getBlockState().getType())
             || ThreadLocalRandom.current().nextInt(8)!=0) return;
         var choices=WORLDS.keySet().stream().filter(id->allowed(id,world)).sorted().toList();
+        boolean ordos=world.getName().equals("sigma_draconis_iv");
         if (choices.isEmpty()) return;
         for (Item drop : event.getItems()) if (drop.getItemStack().getType()==Material.WHEAT_SEEDS) {
-            drop.setItemStack(cooking.item(choices.get(ThreadLocalRandom.current().nextInt(choices.size())),world.getName()).asOne());
+            var random=ThreadLocalRandom.current();
+            if (ordos && random.nextBoolean()) drop.setItemStack(new ItemStack(Material.POTATO));
+            else drop.setItemStack(cooking.item(choices.get(random.nextInt(choices.size())),world.getName()).asOne());
             return;
         }
     }
