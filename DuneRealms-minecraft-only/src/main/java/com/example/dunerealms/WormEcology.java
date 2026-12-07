@@ -236,6 +236,7 @@ final class WormEcology implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMakersSpiceBreak(BlockBreakEvent event) {
+        if (event instanceof MachineHarvest.AutomationBreakEvent) return;
         if (event.isCancelled()) return;
         Block b = event.getBlock();
         if (!worms.profile().contains(b.getWorld()) || !isMakersSpice(b)) return;

@@ -54,6 +54,12 @@ final class SalusaWorms implements BasicCommand, Listener, AutoCloseable {
         if (current != null) current.close();
     }
 
+    static boolean machineDeposit(DuneCore plugin, org.bukkit.block.Block block) {
+        var controller = ACTIVE.get(plugin);
+        return controller != null && block.getType() == Material.SUSPICIOUS_GRAVEL
+            && controller.ecology.isMakersSpice(block);
+    }
+
     static ItemStack lightSpice(int amount) {
         ItemStack item = new ItemStack(Material.YELLOW_DYE, amount);
         item.editMeta(meta -> {

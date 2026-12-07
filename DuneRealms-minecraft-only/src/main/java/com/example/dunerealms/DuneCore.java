@@ -68,6 +68,10 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         String planet=getConfig().getString("network.local-planet", "arrakis").toLowerCase(java.util.Locale.ROOT).replace('-', '_');
         return sharedDatabase!=null && java.util.Set.of("arrakis","giedi_prime","kaitain","caladan","sigma_draconis_iv").contains(planet);
     }
+    boolean isArrakisMachineBloom(Block block) {
+        return wormEcology != null && block.getWorld().getName().equals("arrakis") && wormEcology.isMakersSpice(block);
+    }
+
     public void transactNetworkInventory(Player player, java.util.function.Consumer<java.sql.Connection> operation) throws Exception {
         if (!sharesPlayerInventory()) throw new java.sql.SQLException("Shared planetary profiles are required to trade");
         restoreOrdosArmor(player.getUniqueId());
@@ -821,6 +825,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
 
     @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
     public void onSpice(BlockBreakEvent event) {
+        if (event instanceof MachineHarvest.AutomationBreakEvent) return;
         if (event.isCancelled()) return;
         Block block=event.getBlock();
         if (!arrakisSpice(block) || event.getPlayer().getGameMode()==org.bukkit.GameMode.CREATIVE) return;
