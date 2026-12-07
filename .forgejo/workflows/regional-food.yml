@@ -39,6 +39,10 @@ jobs:
           cp network/content-assets/cookbook/regional-cooking.json regional-food/
           cp -r network/datapacks/kaitain-mushroom-fields regional-food/
           cp -r DuneRealmsGUI/executableitems/regional-cooking regional-food/
+          PYTHONPATH=tools python3 -m unittest tools/test_regional_art.py tools/test_regional_bedrock.py
+          cp tools/RegionalFoodRetainedMerge.java tools/plugin_regional_food.py tools/build_regional_art.py tools/build_regional_bedrock.py regional-food/
+          cp -r network/resource-pack/regional-foods regional-food/artwork
+          cp JarvisConnector/src/main/java/com/dunerealms/jarvis/RegionalFoodItem.java regional-food/
           git rev-parse HEAD > regional-food/SOURCE_COMMIT
           (cd regional-food && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
