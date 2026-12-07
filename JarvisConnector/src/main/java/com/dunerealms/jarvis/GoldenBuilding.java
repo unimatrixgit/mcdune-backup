@@ -42,6 +42,7 @@ import org.joml.Vector3f;
 
 final class GoldenBuilding implements Listener {
     private static final String PREFIX="gold_building_";
+    private static final NamespacedKey DISPLAY=new NamespacedKey("dunerealms","gold_building_display");
     private static final NamespacedKey ID=new NamespacedKey("dunerealms","gold_building_item");
     private static final NamespacedKey PREVIEW=new NamespacedKey("dunerealms","preview_only");
     private static final Map<Material,String> TYPES=Map.of(Material.IRON_DOOR,"golden_door",
@@ -159,6 +160,11 @@ final class GoldenBuilding implements Listener {
         event.setUseInteractedBlock(Event.Result.DENY);
         event.setUseItemInHand(Event.Result.DENY);
     }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void bedrockCarrier(io.papermc.paper.event.player.PlayerTrackEntityEvent event){
+        if(!event.getEntity().getPersistentDataContainer().has(DISPLAY))return;
+        if(FloodgateViewer.bedrock(event.getPlayer()))event.setCancelled(true);
+    }
     @EventHandler public void load(ChunkLoadEvent event){chunks.addLast(event.getChunk());}
     @EventHandler public void unload(ChunkUnloadEvent event){
         var chunk=event.getChunk();
@@ -247,6 +253,7 @@ final class GoldenBuilding implements Listener {
         Location center=at.getLocation().add(.5,.5,.5);
         return at.getWorld().spawn(center,ItemDisplay.class,entity->{
             entity.setPersistent(false);
+            entity.getPersistentDataContainer().set(DISPLAY,PersistentDataType.BYTE,(byte)1);
             entity.setItemStack(skin);
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             entity.setTransformation(new Transformation(new Vector3f(),rotation,new Vector3f(1.002f),new Quaternionf()));

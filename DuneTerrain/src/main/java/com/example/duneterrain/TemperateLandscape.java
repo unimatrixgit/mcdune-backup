@@ -52,6 +52,26 @@ public final class TemperateLandscape {
   return height>SEA+8&&height<120&&Math.hypot((double)x,z)>384
    && climate(seed^0x4b41495441494eL,x,z,980)>.63;
  }
+ private static Biome kaitainBiome(WorldInfo world,int x,int z,String planet){
+  if(!planet.equals("kaitain"))return null;
+  long seed=world.getSeed();int top=height(seed,x,z,planet);
+  return top>SEA+beachWidth(seed,x,z)&&kaitainMushrooms(seed,x,z,top)?Biome.MUSHROOM_FIELDS:null;
+ }
+ private static List<Biome> addKaitainBiome(List<Biome> biomes,String planet){
+  if(!planet.equals("kaitain")||biomes.contains(Biome.MUSHROOM_FIELDS))return biomes;
+  var result=new ArrayList<>(biomes);result.add(Biome.MUSHROOM_FIELDS);return List.copyOf(result);
+ }
+ private static void kaitainMushroomSurface(WorldInfo world,int chunkX,int chunkZ,ChunkData data,String planet){
+  if(!planet.equals("kaitain"))return;
+  long seed=world.getSeed();
+  for(int x=0;x<16;x++)for(int z=0;z<16;z++){
+   int wx=(chunkX<<4)+x,wz=(chunkZ<<4)+z,top=height(seed,wx,wz,planet);
+   if(top>SEA+beachWidth(seed,wx,wz)&&kaitainMushrooms(seed,wx,wz,top)){
+    data.setBlock(x,top,z,Material.MYCELIUM);
+    for(int y=top-3;y<top;y++)data.setBlock(x,y,z,Material.DIRT);
+   }
+  }
+ }
  public static Biome biome(WorldInfo world,int x,int y,int z,String planet){long seed=world.getSeed();int h=height(seed,x,z,planet);double region=climate(seed^321,x,z,420);
   if(planet.equals("sigma_draconis_iv")){if(y<35&&sulfurPocket(seed,x,y,z)&&sulfurBiome()!=null)return sulfurBiome();if(islandDistance(seed,x,z)<OrdosSulfurRange.MUSHROOM_FIELDS_RADIUS)return Biome.MUSHROOM_FIELDS;if(ordosBadlands(seed,x,z))return region>.2?Biome.ERODED_BADLANDS:Biome.BADLANDS;double cold=climate(seed^974,x,z,1200);if(h<SEA-14)return cold>.3?Biome.DEEP_COLD_OCEAN:Biome.DEEP_FROZEN_OCEAN;if(h<SEA-2)return h>SEA-8&&region>.2?Biome.FROZEN_RIVER:cold>.3?Biome.COLD_OCEAN:Biome.FROZEN_OCEAN;if(h<=SEA+2)return Biome.SNOWY_BEACH;if(h>155)return region>0?Biome.JAGGED_PEAKS:Biome.FROZEN_PEAKS;if(h>145)return region>.1?Biome.GROVE:Biome.SNOWY_SLOPES;if(cold<-.22)return frozenDesert();double forest=climate(seed^32171,x,z,1800);if(forest>.14)return Biome.OLD_GROWTH_SPRUCE_TAIGA;if(forest>.02)return Biome.OLD_GROWTH_PINE_TAIGA;if(forest>-.18)return Biome.SNOWY_TAIGA;if(region<-.4)return Biome.ICE_SPIKES;if(region>.3)return Biome.SNOWY_TAIGA;return h>105?(region>0?Biome.WINDSWEPT_HILLS:Biome.WINDSWEPT_GRAVELLY_HILLS):Biome.SNOWY_PLAINS;}
   if(planet.equals("giedi_prime")){region=climate(seed^321,x,z,1100);double zone=climate(seed^791,x,z,850);if(y< -16&&zone>.1)return Biome.DEEP_DARK;if(y<25&&zone<-.22)return Biome.DRIPSTONE_CAVES;if(h>140)return Biome.STONY_PEAKS;if(Math.abs(region)<.32&&zone<.25)return Biome.WINDSWEPT_GRAVELLY_HILLS;if(zone<-.4||region<-.55||region>.55)return Biome.WINDSWEPT_GRAVELLY_HILLS;if(zone>.25)return region>.1?Biome.ERODED_BADLANDS:region<-.1?Biome.WOODED_BADLANDS:Biome.BADLANDS;return Biome.PALE_GARDEN;}

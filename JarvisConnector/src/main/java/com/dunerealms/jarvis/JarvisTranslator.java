@@ -164,6 +164,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         LetoQuestRewards.register(this,api,exchangeInventory,serverKey);
         new FlightObservations(this,questObservations,serverKey);
         ElytraAnvil.register(this, exchangeInventory, questObservations, serverKey);
+        if(!serverKey.equals("lobby"))WingedStillsuitRepair.start(this,exchangeInventory);
         new HusbandryObservations(this,questObservations,serverKey);
         spiceRefiner=new SpiceRefiner(this,exchangeInventory,questObservations,serverKey);
         starterKit=new StarterKitFlow(this,exchangeInventory,itemPreview,questObservations,serverKey);

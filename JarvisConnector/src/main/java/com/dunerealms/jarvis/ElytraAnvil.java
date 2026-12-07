@@ -51,24 +51,6 @@ final class ElytraAnvil implements Listener {
         this.observations = observations;
         this.server = server;
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        if(plugin instanceof org.bukkit.plugin.java.JavaPlugin javaPlugin){
-            var command=javaPlugin.getCommand("repairwingedstillsuit");
-            if(command!=null)command.setExecutor((sender,ignored,label,args)->{
-                if(!(sender instanceof org.bukkit.command.ConsoleCommandSender))return true;
-                if(args.length!=3||!args[2].matches("[a-f0-9]{64}"))return false;
-                try{
-                    var player=Bukkit.getPlayer(UUID.fromString(args[0]));
-                    if(player!=null&&inventory.restoreWingedStillsuit(player,UUID.fromString(args[1]),args[2])){
-                        plugin.getLogger().info("Winged stillsuit repair verified for player "+player.getUniqueId()
-                            +" using merge receipt "+args[1]);
-                    }else sender.sendMessage("No matching equipped winged item was repaired.");
-                }catch(Exception failure){
-                    sender.sendMessage("The owned-inventory repair could not be completed.");
-                    plugin.getLogger().warning("Winged stillsuit repair rejected: "+failure.getClass().getSimpleName());
-                }
-                return true;
-            });
-        }
 
     }
 

@@ -52,11 +52,8 @@ final class ItemMetadataOverlay implements Listener {
  boolean stamp(ItemStack item){
   if(item==null||item.isEmpty()||!item.getType().isItem())return false;
   var meta=item.getItemMeta();if(meta==null)return false;var data=meta.getPersistentDataContainer();
+  RegionalStackRules.apply(item,meta);
   String engine=data.get(ENGINE_ID,PersistentDataType.STRING),legacy=data.get(LEGACY_ID,PersistentDataType.STRING);
-  if(RegionalCooking.plainWater(item))meta.setMaxStackSize(64);
-  if(item.getType()==Material.MILK_BUCKET&&!data.has(new NamespacedKey("dunerealms","preview_only"))
-      &&!data.has(LEGACY_ID)&&(engine==null||"mooshroom_milk".equals(engine)
-          &&"mooshroom_milk".equals(data.get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING))))meta.setMaxStackSize(64);
   if(item.getType()==Material.BLAZE_ROD&&data.has(new NamespacedKey("dunecore","admin_rod"),PersistentDataType.BYTE)){item.setAmount(0);return true;}
   // Bind custom art to registered native definitions, never to every vanilla
   // rabbit/potion. Apply during recipe stamping too so furnace outputs stack.
