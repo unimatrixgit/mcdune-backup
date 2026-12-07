@@ -24,7 +24,8 @@ final class WormTransport implements Listener,AutoCloseable {
   int riders(){return body.getPassengers().size()+seats.stream().mapToInt(s->s.getPassengers().size()).sum();}
   void close(){for(var seat:seats){seat.eject();seat.remove();}hitboxes.close();model.removeNow();body.eject();if(body.isValid()){body.setAI(false);body.setInvisible(false);}}
  }
- WormTransport(Plugin plugin,NamespacedKey wild,NamespacedKey modelKey){this.plugin=plugin;this.wild=wild;this.modelKey=modelKey;Bukkit.getPluginManager().registerEvents(this,plugin);var world=Bukkit.getWorld("arrakis");if(world!=null)for(var entity:world.getEntities())if(entity instanceof HappyGhast ghast&&owned(ghast))restore(ghast);else if(entity.getPersistentDataContainer().has(SEAT,PersistentDataType.STRING))entity.remove();plugin.getLogger().info("Native worm transport active; half-size model, 16 riders and body damage routing");}
+ private final java.util.function.Consumer<UUID> retireWild;
+ WormTransport(Plugin plugin,NamespacedKey wild,NamespacedKey modelKey,java.util.function.Consumer<UUID> retireWild){this.retireWild=retireWild;this.plugin=plugin;this.wild=wild;this.modelKey=modelKey;Bukkit.getPluginManager().registerEvents(this,plugin);var world=Bukkit.getWorld("arrakis");if(world!=null)for(var entity:world.getEntities())if(entity instanceof HappyGhast ghast&&owned(ghast))restore(ghast);else if(entity.getPersistentDataContainer().has(SEAT,PersistentDataType.STRING))entity.remove();plugin.getLogger().info("Native worm transport active; half-size model, 16 riders and body damage routing");}
  private static boolean owned(Entity e){return e.getPersistentDataContainer().has(OWNER,PersistentDataType.STRING);}
  private void restore(HappyGhast e){if(e.isValid()&&!rigs.containsKey(e.getUniqueId()))rigs.put(e.getUniqueId(),new Rig(e));}
  void tick(){
@@ -42,11 +43,19 @@ final class WormTransport implements Listener,AutoCloseable {
  }
  static Location seatPosition(List<Location> positions,int i){var at=positions.get(Math.min(positions.size()-1,1+i/2)).clone();double side=i%2==0?-.32:.32,yaw=Math.toRadians(at.getYaw());return at.add(Math.cos(yaw)*side,.7,Math.sin(yaw)*side);}
  HappyGhast convert(Sniffer body,UUID owner){
+  if (!body.isValid() || body.isDead() || !body.getPersistentDataContainer().has(wild,PersistentDataType.BYTE)) return null;
   HappyGhast ghast=body.getWorld().spawn(body.getLocation(),HappyGhast.class,e->{e.setAdult();e.setAgeLock(true);e.setSilent(true);e.setRemoveWhenFarAway(false);e.getPersistentDataContainer().set(OWNER,PersistentDataType.STRING,owner.toString());e.getPersistentDataContainer().set(new NamespacedKey("dunerealms","tamed_from"),PersistentDataType.STRING,body.getUniqueId().toString());e.setCustomName(ChatColor.GOLD+"Tamed Shai-Hulud");e.setCustomNameVisible(true);e.getAttribute(Attribute.SCALE).setBaseValue(.5);e.getAttribute(Attribute.MAX_HEALTH).setBaseValue(250);e.setHealth(250);e.getEquipment().setItem(EquipmentSlot.BODY,new ItemStack(Material.BROWN_HARNESS));});
-  if(ghast==null)return null;
-  try{restore(ghast);body.setHealth(0);if(body.isDead())return ghast;}
-  catch(RuntimeException failure){Rig rig=rigs.remove(ghast.getUniqueId());if(rig!=null)rig.close();ghast.remove();throw failure;}
-  Rig rig=rigs.remove(ghast.getUniqueId());if(rig!=null)rig.close();ghast.remove();return null;
+  if(ghast==null||!ghast.isValid()||ghast.isDead())return null;
+  try {
+   restore(ghast);
+   retireWild.accept(body.getUniqueId());
+   return ghast;
+  } catch(RuntimeException failure) {
+   Rig rig=rigs.remove(ghast.getUniqueId());
+   if(rig!=null)rig.close();
+   ghast.remove();
+   throw failure;
+  }
  }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void interact(PlayerInteractEntityEvent event){
   Entity target=WormHitboxes.target(event.getRightClicked());if(target==null||!target.getWorld().getName().equals("arrakis"))return;Player player=event.getPlayer();ItemStack held=player.getInventory().getItem(event.getHand());

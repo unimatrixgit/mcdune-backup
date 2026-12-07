@@ -16,7 +16,17 @@ import java.util.*;
  */
 final class SandwormModel {
     private static final int SEGMENTS = 14, RISE_TICKS = 25, SINK_TICKS = 30;
-    private static final double GAP = 1.45, HEAD_LIFT = 2.0, HEAD = 3.4;
+    private static final double HEAD_LIFT = 2.0, HEAD = 3.4, HEAD_DROP = 3.6;
+    /** Ring side lengths and their distances behind the head: each ring overlaps its neighbour so the body is one piece. */
+    private static final double[] RING = new double[SEGMENTS], OFFSET = new double[SEGMENTS];
+    static {
+        for (int i = 0; i < SEGMENTS; i++) RING[i] = 3.0 - 1.4 * i / (SEGMENTS - 1);
+        for (int i = 0; i < SEGMENTS; i++) OFFSET[i] = i == 0 ? HEAD / 2 + 0.5 : OFFSET[i - 1] + 0.62 * (RING[i - 1] + RING[i]) / 2;
+    }
+    static double[] ringSizes() { return RING.clone(); }
+    static double[] ringOffsets() { return OFFSET.clone(); }
+    private double burrow, burrowTarget;
+    private int surfaceTicks;
 
     private final World world;
     private final NamespacedKey partKey;
@@ -32,7 +42,7 @@ final class SandwormModel {
         this(start,awayFrom,partKey,1.0);
     }
     SandwormModel(Location start, Location awayFrom, NamespacedKey partKey,double size) {
-        if(!Double.isFinite(size)||size<=0||size>1)throw new IllegalArgumentException("Invalid worm model scale");
+        if(!Double.isFinite(size)||size<=0||size>2)throw new IllegalArgumentException("Invalid worm model scale");
         this.size=size;
         if(size<1)age=RISE_TICKS;
         this.world = start.getWorld();
@@ -43,7 +53,7 @@ final class SandwormModel {
         dx /= len; dz /= len;
         yaw = yawOf(-dx, -dz);
         // Lay the body out behind the head across the dunes, so the worm is whole from the first tick.
-        for (double d = 0; d <= (SEGMENTS * GAP + 4)*size; d += 0.5*size) {
+        for (double d = 0; d <= (OFFSET[SEGMENTS - 1] + 4)*size; d += 0.5*size) {
             int x = (int) Math.floor(start.getX() + dx * d), z = (int) Math.floor(start.getZ() + dz * d);
             path.addLast(new Location(world, start.getX() + dx * d, world.isChunkLoaded(x >> 4, z >> 4) ? world.getHighestBlockYAt(x, z) + 1 : start.getY(), start.getZ() + dz * d));
         }
@@ -59,9 +69,12 @@ final class SandwormModel {
                     new Vector3f(0.26f, 0.26f, 0.55f)));
             }
             for (int i = 0; i < SEGMENTS; i++) {
-                float s = (float) (3.0 - 2.1 * i / (SEGMENTS - 1));
-                body.add(part(hidden, i % 2 == 0 ? Material.TERRACOTTA : Material.BROWN_TERRACOTTA,
-                    new Vector3f(-s / 2, -s * 0.45f, -s / 2), new Vector3f(s, s, s)));
+                float s = (float) RING[i];
+                Material skin = i % 3 == 2 ? Material.GRAY_TERRACOTTA : i % 2 == 0 ? Material.TERRACOTTA : Material.BROWN_TERRACOTTA;
+                // Every other ring is turned 45 degrees so the stacked cubes read as a round, ridged body.
+                Quaternionf turn = new Quaternionf().rotateZ(i % 2 == 0 ? 0f : (float) (Math.PI / 4));
+                Vector3f half = new Vector3f(s / 2, s / 2, s / 2).rotate(turn);
+                body.add(part(hidden, skin, new Vector3f(0, s * 0.05f, 0).sub(half), new Vector3f(s, s, s), turn));
             }
         } catch (RuntimeException ex) { removeNow(); throw ex; }
     }
@@ -69,9 +82,13 @@ final class SandwormModel {
     double size() { return size; }
 
     private BlockDisplay part(Location at, Material material, Vector3f translation, Vector3f scale) {
+        return part(at, material, translation, scale, new Quaternionf());
+    }
+
+    private BlockDisplay part(Location at, Material material, Vector3f translation, Vector3f scale, Quaternionf rotation) {
         BlockDisplay display = world.spawn(at, BlockDisplay.class, d -> {
             d.setBlock(material.createBlockData());
-            d.setTransformation(new Transformation(new Vector3f(translation).mul((float)size), new Quaternionf(), new Vector3f(scale).mul((float)size), new Quaternionf()));
+            d.setTransformation(new Transformation(new Vector3f(translation).mul((float)size), rotation, new Vector3f(scale).mul((float)size), new Quaternionf()));
             d.setPersistent(false); // never saved: a fresh model is attached when the pair is restored
             d.setTeleportDuration(3);
             d.setViewRange(2.0f);
@@ -83,6 +100,14 @@ final class SandwormModel {
     }
 
     void flash() { flash = 6; }
+
+    /** How far the worm travels under the sand (0 = fully surfaced, 1 = hidden); it eases there over a second or so. */
+    void burrow(double target) { burrowTarget = Math.max(0, Math.min(0.9, target)); }
+
+    /** Forces the worm up out of the sand, e.g. when it is hit or attacking. */
+    void surfaceFor(int ticks) { surfaceTicks = Math.max(surfaceTicks, ticks); }
+
+    double burrowDepth() { return burrow; }
 
     /** Starts the dive back under the sand; tick(...) returns false once it is gone. */
     void sink() { if (sinking < 0) sinking = 0; }
@@ -109,9 +134,11 @@ final class SandwormModel {
             last = brain.clone();
         }
         if (sinking >= 0 && ++sinking > SINK_TICKS) { removeNow(); return false; }
+        if (surfaceTicks > 0) surfaceTicks--;
+        burrow += ((surfaceTicks > 0 ? 0 : burrowTarget) - burrow) * 0.1;
         double sink = sinking >= 0 ? 8.0 * sinking / SINK_TICKS : Math.max(0, 8.0 * (1 - (double) age / RISE_TICKS));
 
-        Location headAt = last.clone().add(0, (HEAD_LIFT - sink)*size, 0);
+        Location headAt = last.clone().add(0, (HEAD_LIFT - sink - burrow * HEAD_DROP)*size, 0);
         headAt.setYaw(yaw); headAt.setPitch(-20f);
         boolean glow = flash > 0;
         if (flash > 0) flash--;
@@ -124,17 +151,21 @@ final class SandwormModel {
         Location prev = it.hasNext() ? it.next() : last, ahead = last;
         double walked = 0;
         for (int seg = 0; seg < body.size(); seg++) {
-            double want = (HEAD / 2 + 0.6 + seg * GAP)*size;
+            double want = OFFSET[seg]*size;
             while (walked < want && it.hasNext()) {
                 Location next = it.next();
                 walked += Math.hypot(next.getX() - prev.getX(), next.getZ() - prev.getZ());
                 prev = next;
             }
-            Location at = prev.clone().subtract(0, sink*size, 0);
+            Location at = prev.clone().subtract(0, (sink + burrow * RING[seg] * 0.9)*size, 0);
             at.setYaw(yawOf(ahead.getX() - prev.getX(), ahead.getZ() - prev.getZ())); at.setPitch(0f);
             body.get(seg).teleport(at);
             ahead = prev;
+            // A moving ridge of sand and a dust wake mark the worm while it runs beneath the dunes.
+            if (burrow > 0.3 && sinking < 0 && age % 2 == 0 && seg % 3 == 0)
+                world.spawnParticle(Particle.BLOCK, prev.clone().add(0, 0.6, 0), 4, 0.5 * RING[seg] * size, 0.1, 0.5 * RING[seg] * size, Material.SAND.createBlockData());
         }
+        if (burrow > 0.3 && sinking < 0 && age % 30 == 0) world.playSound(last, Sound.BLOCK_SAND_STEP, 2.5f, 0.4f);
         if (age % 4 == 0 && sinking < 0 && sink < 1)
             world.spawnParticle(Particle.BLOCK, last, 25, 1.6, 0.2, 1.6, Material.SAND.createBlockData());
         if (sinking >= 0 && sinking % 3 == 0)
@@ -143,7 +174,7 @@ final class SandwormModel {
     }
 
     private void trim() {
-        double need = (SEGMENTS * GAP + HEAD + 6)*size, total = 0;
+        double need = (OFFSET[SEGMENTS - 1] + HEAD + 6)*size, total = 0;
         Location prev = null;
         int keep = 0;
         for (Location l : path) {

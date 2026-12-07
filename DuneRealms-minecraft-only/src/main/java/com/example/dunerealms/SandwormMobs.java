@@ -39,7 +39,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
             if (entity.getPersistentDataContainer().has(modelKey, PersistentDataType.BYTE)||entity.getPersistentDataContainer().has(WormHitboxes.TARGET,PersistentDataType.STRING)) entity.remove();
             else restore(entity);
         }
-        transport=new WormTransport(plugin,wormKey,modelKey);
+        transport=new WormTransport(plugin,wormKey,modelKey,this::retire);
     }
 
     @Override public void close() {
@@ -87,13 +87,17 @@ final class SandwormMobs implements Listener, AutoCloseable {
     Sniffer spawn(Location location, Player target, long birthMillis) {
         if (location.getWorld() == null || !location.getWorld().getName().equals("arrakis")
             || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) return null;
-        Husk brain = spawnBrain(location, target);
+        long now = System.currentTimeMillis();
+        long birth = birthMillis > 0 ? birthMillis : now - WormLifeCycle.adultAge(timing());
+        double size = Math.max(WormLifeCycle.MIN_SIZE, WormLifeCycle.size(timing(), now - birth));
+        Husk brain = spawnBrain(location, target, WormLifeCycle.damageFactor(size));
         if (brain == null || !brain.isValid() || brain.isDead()) return null;
         Sniffer body = null;
         try {
-            body = spawnBody(location, -1.0, birthMillis);
+            body = spawnBody(location, -1.0, birth);
             if (body == null || !body.isValid() || body.isDead()) { brain.remove(); return null; }
             link(body, brain);
+            refreshName(body);
             return body;
         } catch (RuntimeException ex) { if (body != null) { pairs.remove(body.getUniqueId()); fadeModel(body.getUniqueId()); body.remove(); } brain.remove(); throw ex; }
     }
@@ -114,14 +118,14 @@ final class SandwormMobs implements Listener, AutoCloseable {
         pairs.remove(id); fadeModel(id); body.remove();
     }
 
-    private Husk spawnBrain(Location location, Player target) {
+    private Husk spawnBrain(Location location, Player target, double damageFactor) {
         return location.getWorld().spawn(location, Husk.class, brain -> {
             brain.setAdult(); brain.setInvisible(true); brain.setSilent(true);
             brain.setCanPickupItems(false); brain.setRemoveWhenFarAway(true);
             brain.setCollidable(false); brain.getEquipment().clear();
             brain.getPersistentDataContainer().set(bodyKey, PersistentDataType.STRING, "pending");
             brain.getAttribute(Attribute.MAX_HEALTH).setBaseValue(500.0); brain.setHealth(500.0);
-            brain.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(plugin.getConfig().getDouble("sandworms.attack-damage", 8.0));
+            brain.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(plugin.getConfig().getDouble("sandworms.attack-damage", 8.0) * damageFactor);
             brain.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(plugin.getConfig().getDouble("sandworms.movement-speed", 0.33));
             if (target != null) brain.setTarget(target);
         });
@@ -132,7 +136,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
     private Sniffer spawnBody(Location location, double health, long birthMillis) {
         long birth = birthMillis > 0 ? birthMillis : System.currentTimeMillis() - WormLifeCycle.adultAge(timing());
         double size = Math.max(WormLifeCycle.MIN_SIZE, WormLifeCycle.size(timing(), System.currentTimeMillis() - birth));
-        double maxHealth = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
+        double maxHealth = plugin.getConfig().getDouble("sandworms.health", 500.0) * WormLifeCycle.healthFactor(size);
         return location.getWorld().spawn(location, Sniffer.class, body -> {
             body.getPersistentDataContainer().set(wormKey, PersistentDataType.BYTE, (byte)1);
             body.getPersistentDataContainer().set(birthKey, PersistentDataType.LONG, birth);
@@ -181,7 +185,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
             UUID brainId = id(body, brainKey);
             Entity candidate = brainId == null ? null : Bukkit.getEntity(brainId);
             if (candidate instanceof Husk brain && body.getUniqueId().equals(id(brain, bodyKey))) link(body, brain);
-            else if (brainId == null || body.getTicksLived() >= 20) link(body, spawnBrain(body.getLocation(), null));
+            else if (brainId == null || body.getTicksLived() >= 20) link(body, spawnBrain(body.getLocation(), null, 1.0));
         } else if (entity instanceof Husk brain && brain.getPersistentDataContainer().has(bodyKey, PersistentDataType.STRING)) {
             UUID bodyId = id(brain, bodyKey);
             Entity candidate = bodyId == null ? null : Bukkit.getEntity(bodyId);
@@ -219,22 +223,55 @@ final class SandwormMobs implements Listener, AutoCloseable {
             if (!(Bukkit.getEntity(entry.getValue()) instanceof Husk brain) || !brain.isValid()) continue;
             var stage = WormLifeCycle.stage(timing(), ageOf(body));
             if (stage == WormLifeCycle.Stage.EXPIRED) { body.setHealth(0.0); continue; }
-            body.setCustomName(ChatColor.GOLD + "Shai-Hulud | " + switch (stage) {
-                case JUVENILE -> "Young Worm"; case ANCIENT -> "Ancient Worm"; default -> "Sandworm"; });
             double size = sizeOf(body);
+            applyStats(body, brain);
             SandwormModel model = models.get(body.getUniqueId());
-            double expectedMax = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
+            double expectedMax = plugin.getConfig().getDouble("sandworms.health", 500.0) * WormLifeCycle.healthFactor(size);
             if ((model == null || Math.abs(model.size() - size) < 1e-9)
                 && Math.abs(body.getAttribute(Attribute.MAX_HEALTH).getBaseValue() - expectedMax) < 1e-9) continue;
             double ratio = body.getHealth() / body.getAttribute(Attribute.MAX_HEALTH).getValue();
             WormHitboxes oldBoxes = hitboxes.remove(body.getUniqueId());
             if (oldBoxes != null) oldBoxes.close();
             if (model != null) model.removeNow(); models.remove(body.getUniqueId());
-            double max = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
+            double max = expectedMax;
             body.getAttribute(Attribute.MAX_HEALTH).setBaseValue(max);
             body.setHealth(Math.max(1.0, Math.min(max, max * ratio)));
             body.getAttribute(Attribute.SCALE).setBaseValue(plugin.getConfig().getDouble("sandworms.scale", 3.5) * size);
             attachModel(body, brain);
+        }
+    }
+
+    /** Turns a wild worm into a tamed, rideable one owned by {@code owner} (same as the contaminated spice block). */
+    boolean tame(Sniffer body, UUID owner) { return transport.convert(body, owner) != null; }
+
+    /** Sends worms within {@code range} blocks toward a thumper; returns how many are coming. */
+    int lure(Location source, double range) {
+        int coming = 0;
+        for (UUID brainId : new ArrayList<>(pairs.values())) {
+            if (!(Bukkit.getEntity(brainId) instanceof Husk brain) || !brain.isValid() || brain.getWorld() != source.getWorld()) continue;
+            if (brain.getLocation().distanceSquared(source) > range * range) continue;
+            brain.setTarget(null);
+            brain.getPathfinder().moveTo(source, 1.0);
+            coming++;
+        }
+        return coming;
+    }
+
+    /** Distance from {@code source} to the nearest worm head on its world, or infinity. */
+    double nearestWorm(Location source) {
+        double best = Double.POSITIVE_INFINITY;
+        for (UUID brainId : pairs.values())
+            if (Bukkit.getEntity(brainId) instanceof Husk brain && brain.isValid() && brain.getWorld() == source.getWorld())
+                best = Math.min(best, brain.getLocation().distance(source));
+        return best;
+    }
+
+    /** Makes the nearest worms within {@code range} surface (e.g. to swallow a thumper). */
+    void surfaceNear(Location source, double range) {
+        for (UUID bodyId : pairs.keySet()) {
+            SandwormModel model = models.get(bodyId);
+            if (model != null && Bukkit.getEntity(pairs.get(bodyId)) instanceof Husk brain && brain.getWorld() == source.getWorld()
+                && brain.getLocation().distanceSquared(source) <= range * range) model.surfaceFor(80);
         }
     }
 
@@ -249,8 +286,26 @@ final class SandwormMobs implements Listener, AutoCloseable {
         return turned;
     }
 
+    /** Age-scaled attack damage on the brain and a name plate with the worm's stage and a health bar. */
+    private void applyStats(Sniffer body, Husk brain) {
+        var damage = brain.getAttribute(Attribute.ATTACK_DAMAGE);
+        if (damage != null) damage.setBaseValue(plugin.getConfig().getDouble("sandworms.attack-damage", 8.0) * WormLifeCycle.damageFactor(sizeOf(body)));
+        refreshName(body);
+    }
+
+    private void refreshName(Sniffer body) {
+        var stage = WormLifeCycle.stage(timing(), ageOf(body));
+        @SuppressWarnings("deprecation") double max = body.getMaxHealth();
+        String title = switch (stage) { case JUVENILE -> "Young Worm"; case ANCIENT -> "Ancient Worm"; default -> "Sandworm"; };
+        String bar = WormLifeCycle.healthBar(body.getHealth(), max, 20);
+        body.setCustomName(ChatColor.GOLD + "Shai-Hulud | " + title + ChatColor.GRAY + " [" + ChatColor.RED + bar + ChatColor.GRAY + "] "
+            + ChatColor.WHITE + (int) Math.ceil(body.getHealth()) + "/" + (int) max);
+        body.setCustomNameVisible(true);
+    }
+
     private void tick() {
         if (++ticks % 200 == 0) growAll();
+        if (ticks % 10 == 0) for (UUID id : pairs.keySet()) if (Bukkit.getEntity(id) instanceof Sniffer worm && worm.isValid()) refreshName(worm);
         transport.tick();fading.removeIf(model -> !model.tick(null));
         for (var entry : new ArrayList<>(pairs.entrySet())) {
             Entity bodyEntity = Bukkit.getEntity(entry.getKey()), brainEntity = Bukkit.getEntity(entry.getValue());
@@ -270,7 +325,14 @@ final class SandwormMobs implements Listener, AutoCloseable {
             body.teleport(brain.getLocation());
             body.setRotation(brain.getLocation().getYaw(), 0);
             SandwormModel model = models.get(entry.getKey());
-            if (model != null) model.tick(brain.getLocation());
+            if (model != null) {
+                // Travel beneath the dunes; erupt to strike when a target is close (or after being hit).
+                var target = brain.getTarget();
+                boolean striking = target != null && target.getWorld() == brain.getWorld() && target.getLocation().distanceSquared(brain.getLocation()) <= 12 * 12;
+                if (striking) model.surfaceFor(60);
+                model.burrow(plugin.getConfig().getDouble("sandworms.burrow-depth", 0.85));
+                model.tick(brain.getLocation());
+            }
             WormHitboxes boxes=hitboxes.get(entry.getKey());if(boxes!=null)boxes.tick();
         }
     }
@@ -278,7 +340,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
     /** Hits on the Sniffer body flash the visible model red. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onBodyDamage(EntityDamageEvent event) {
         SandwormModel model = models.get(event.getEntity().getUniqueId());
-        if (model != null) model.flash();
+        if (model != null) { model.flash(); model.surfaceFor(100); }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST) public void onBrainDamage(EntityDamageEvent event) {

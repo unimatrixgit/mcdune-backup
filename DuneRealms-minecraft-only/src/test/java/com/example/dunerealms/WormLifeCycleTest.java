@@ -6,6 +6,27 @@ import org.junit.jupiter.api.Test;
 class WormLifeCycleTest {
     private final WormLifeCycle.Timing t = WormLifeCycle.Timing.defaults();
 
+    @Test void sizeScalesCombatAndDrops() {
+        assertEquals(Math.pow(.25, 1.4), WormLifeCycle.healthFactor(.25), 1e-10);
+        assertEquals(Math.pow(1.6, 1.1), WormLifeCycle.damageFactor(1.6), 1e-10);
+        assertEquals(.0625, WormLifeCycle.spiceFactor(.25), 1e-10);
+        assertEquals(2.56, WormLifeCycle.spiceFactor(1.6), 1e-10);
+        assertEquals("|...", WormLifeCycle.healthBar(.1, 100, 4));
+        assertEquals("....", WormLifeCycle.healthBar(0, 100, 4));
+        assertTrue(WormLifeCycle.heard(true, .0005, .00049));
+        assertFalse(WormLifeCycle.heard(true, .0005, .0005));
+    }
+
+    @Test void adjacentModelRingsOverlapAndTaper() {
+        double[] radii = SandwormModel.ringSizes();
+        double[] centers = SandwormModel.ringOffsets();
+        for (int i = 1; i < radii.length; i++) {
+            assertTrue(radii[i] < radii[i - 1]);
+            assertTrue(centers[i] > centers[i - 1]);
+            assertTrue(centers[i] - centers[i - 1] < (radii[i] + radii[i - 1]) / 2);
+        }
+    }
+
     @Test void everyBloomReleasesTenMakers() { assertEquals(10, WormLifeCycle.MAKERS_PER_BLOOM); }
 
     @Test void stagesFollowTheFilmCycle() {
@@ -21,7 +42,7 @@ class WormLifeCycleTest {
         assertEquals(0, WormLifeCycle.growth(t, t.wormStart() - 1));
         assertEquals(0.25, WormLifeCycle.growth(t, t.wormStart()), 1e-9);
         assertEquals(1.0, WormLifeCycle.growth(t, t.wormStart() + t.growth()), 1e-9);
-        assertEquals(1.0, WormLifeCycle.growth(t, t.lifespan()), 1e-9);
+        assertEquals(1.6, WormLifeCycle.growth(t, t.lifespan()), 1e-9);
         double previous = 0;
         for (long age = t.wormStart(); age <= t.wormStart() + t.growth(); age += t.growth() / 50) {
             double g = WormLifeCycle.growth(t, age);
@@ -33,7 +54,7 @@ class WormLifeCycleTest {
     @Test void sizeIsSnappedAndBounded() {
         for (long age = t.wormStart(); age < t.lifespan(); age += 3_600_000L) {
             double s = WormLifeCycle.size(t, age);
-            assertTrue(s >= 0.25 && s <= 1.0);
+            assertTrue(s >= 0.25 && s <= 1.6);
             assertEquals(0, (s / 0.05) - Math.rint(s / 0.05), 1e-6);
         }
         assertEquals(0, WormLifeCycle.size(t, 0));
