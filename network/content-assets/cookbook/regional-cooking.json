@@ -9460,11 +9460,11 @@
       "station": "brew",
       "inputs": [
         {
-          "id": "ground_coffee",
+          "id": "minecraft:potion",
           "amount": 1
         },
         {
-          "id": "minecraft:potion",
+          "id": "ground_coffee",
           "amount": 1
         }
       ],
@@ -9497,11 +9497,11 @@
       "station": "brew",
       "inputs": [
         {
-          "id": "espresso_grounds",
+          "id": "minecraft:potion",
           "amount": 1
         },
         {
-          "id": "minecraft:potion",
+          "id": "espresso_grounds",
           "amount": 1
         }
       ],
@@ -9644,11 +9644,7 @@
       "station": "brew",
       "inputs": [
         {
-          "id": "ground_coffee",
-          "amount": 2
-        },
-        {
-          "id": "minecraft:potion",
+          "id": "brewed_coffee",
           "amount": 1
         },
         {

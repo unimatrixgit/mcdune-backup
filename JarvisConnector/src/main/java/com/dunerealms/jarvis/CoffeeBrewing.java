@@ -43,12 +43,15 @@ final class CoffeeBrewing implements Listener {
     private final RegionalCooking cooking;
     private final Map<Location, ItemDisplay> displays = new HashMap<>();
     private final ArrayDeque<Chunk> chunks = new ArrayDeque<>();
+    private static CoffeeBrewing active;
     private final List<RecipeChoice.ExactChoice> drinks = new ArrayList<>();
+    private final List<BrewStep> steps = new ArrayList<>();
+    private record BrewStep(RecipeChoice base, RecipeChoice ingredient, ItemStack result) {}
     private final RecipeChoice.ExactChoice brewerItem;
 
     static void start(Plugin plugin, RegionalCooking cooking, String server) {
         if (WORLDS.contains(server) && cooking.product("coffee_brewer") != null)
-            new CoffeeBrewing(plugin, cooking, server);
+            active = new CoffeeBrewing(plugin, cooking, server);
     }
 
     private CoffeeBrewing(Plugin plugin, RegionalCooking cooking, String server) {
@@ -60,16 +63,19 @@ final class CoffeeBrewing implements Listener {
             drinks.add(new RecipeChoice.ExactChoice(FoodWorkshops.variants(cooking, recipe.id())));
             if (!server.equals(recipe.world())) continue;
             var inputs = recipe.inputs();
-            if (inputs.size() != 2 || inputs.stream().anyMatch(input -> input.amount() != 1))
+            if (inputs.size() != 2 || inputs.stream().anyMatch(input -> input.amount() != 1)
+                || !isBottle(inputs.get(0).id()))
                 throw new IllegalArgumentException("Coffee brew steps take one bottle and one ingredient: " + recipe.id());
             RecipeChoice bottle = choice(inputs.get(0).id());
-            Bukkit.getPotionBrewer().addPotionMix(new PotionMix(new NamespacedKey("dunerealms", recipe.id()), output,
-                PotionMix.createPredicateChoice(item -> item != null && item.getAmount() == 1 && bottle.test(item)),
-                choice(inputs.get(1).id())));
+            var base = PotionMix.createPredicateChoice(item -> item != null && item.getAmount() == 1 && bottle.test(item));
+            var ingredient = choice(inputs.get(1).id());
+            Bukkit.getPotionBrewer().addPotionMix(new PotionMix(new NamespacedKey("dunerealms", recipe.id()), output, base, ingredient));
+            steps.add(new BrewStep(base, ingredient, output));
         }
         Bukkit.getPluginManager().registerEvents(this, plugin);
         for (World world : Bukkit.getWorlds()) if (allowed(world)) chunks.addAll(List.of(world.getLoadedChunks()));
         Bukkit.getScheduler().runTaskTimer(plugin, this::updateDisplays, 1, 10);
+        plugin.getLogger().info("Culinary coffee brewer ready on " + server);
     }
 
     @EventHandler
@@ -117,9 +123,24 @@ final class CoffeeBrewing implements Listener {
         }));
     }
 
+    private static boolean lightSpice(ItemStack item) {
+        if (item == null || item.isEmpty() || item.getType() != Material.YELLOW_DYE || !item.hasItemMeta()) return false;
+        var data = item.getItemMeta().getPersistentDataContainer();
+        return !data.has(new NamespacedKey("dunerealms", "preview_only")) && !data.has(RegionalFoodItem.ENGINE_ID)
+            && "light_spice".equals(data.get(new NamespacedKey("dunerealms", "item"), PersistentDataType.STRING))
+            && "salusa_secundus".equals(data.get(ItemOrigin.WORLD, PersistentDataType.STRING))
+            && Byte.valueOf((byte) 1).equals(data.get(new NamespacedKey("dunerealms", "salusa_light_spice"), PersistentDataType.BYTE));
+    }
+
+    private boolean isBottle(String id) {
+        if (id.equals("minecraft:potion")) return true;
+        var product = cooking.product(id);
+        return product != null && product.material() == Material.POTION && product.station().equals("brew");
+    }
+
     private RecipeChoice choice(String id) {
         if (id.equals("minecraft:potion")) return PotionMix.createPredicateChoice(RegionalCooking::plainWater);
-        if (id.equals("light_spice")) return PotionMix.createPredicateChoice(item -> ExchangeInventory.saleSpice(item, "light"));
+        if (id.equals("light_spice")) return PotionMix.createPredicateChoice(CoffeeBrewing::lightSpice);
         if (id.equals("spice")) {
             var spice = new RegionalFoodStations.Ingredient(new RecipeChoice.MaterialChoice(Material.ORANGE_DYE), id, null);
             return PotionMix.createPredicateChoice(spice::matches);
@@ -197,25 +218,34 @@ final class CoffeeBrewing implements Listener {
         player.getInventory().setItemInMainHand(replacement);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void brew(BrewEvent event) {
-        if (!(event.getBlock().getState() instanceof BrewingStand stand)) return;
-        boolean coffeeStand = marked(stand);
-        boolean coffeeResult = false;
-        int melangeServings = 0;
+    static boolean authorized(BrewEvent event) {
+        return active != null && active.approvedBrew(event);
+    }
+
+    private boolean approvedBrew(BrewEvent event) {
+        if (!(event.getBlock().getState() instanceof BrewingStand stand) || !marked(stand) || !allowed(stand.getWorld()))
+            return false;
+        int brewed = 0;
+        int melange = 0;
+        var ingredient = event.getContents().getIngredient();
+        if (ingredient == null || ingredient.isEmpty()) return false;
         for (int slot = 0; slot < event.getResults().size(); slot++) {
             var result = event.getResults().get(slot);
-            if (result == null || result.isEmpty()
-                || result.isSimilar(event.getContents().getItem(slot))) continue;
-            boolean custom = drinks.stream().anyMatch(drink -> drink.test(result));
-            if (custom != coffeeStand) {
-                event.setCancelled(true);
-                return;
-            }
-            coffeeResult |= custom;
-            if (custom && FoodWorkshops.variants(cooking, "melange_espresso").stream()
-                .anyMatch(item -> item.isSimilar(result))) melangeServings++;
+            var prior = event.getContents().getItem(slot);
+            if (result == null || result.isEmpty() || result.isSimilar(prior)) continue;
+            if (prior == null || steps.stream().noneMatch(step -> step.base().test(prior)
+                && step.ingredient().test(ingredient) && step.result().isSimilar(result))) return false;
+            brewed++;
+            if (result.isSimilar(cooking.item("melange_espresso"))) melange++;
         }
-        if (melangeServings > 1 || (coffeeResult && !allowed(stand.getWorld()))) event.setCancelled(true);
+        return brewed > 0 && melange <= 1;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void brew(BrewEvent event) {
+        if (approvedBrew(event)) return;
+        if (event.getBlock().getState() instanceof BrewingStand stand && marked(stand)
+            || event.getResults().stream().anyMatch(result -> result != null && !result.isEmpty()
+                && drinks.stream().anyMatch(drink -> drink.test(result)))) event.setCancelled(true);
     }
 }

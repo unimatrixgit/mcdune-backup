@@ -29,7 +29,6 @@ final class FoodRecipeGuard implements Listener {
    var catalogue=JsonParser.parseReader(reader).getAsJsonObject();
    for(var e:catalogue.getAsJsonArray("items")){
     var row=e.getAsJsonObject();String id=row.get("id").getAsString();ids.add(id);worlds.put(id,row.get("world").getAsString());
-    if(row.get("station").getAsString().equals("brew"))throw new IllegalStateException("Review native food brewing authority before enabling it");
     for(var input:row.getAsJsonArray("inputs")){String key=input.getAsJsonObject().get("id").getAsString();if(!key.startsWith("minecraft:"))ids.add(key);}
    }
   }catch(Exception e){throw new IllegalStateException("Food recipe protection catalogue unavailable",e);}
@@ -83,8 +82,9 @@ final class FoodRecipeGuard implements Listener {
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void take(CraftItemEvent event){if(vanillaCraft(event.getRecipe(),event.getInventory().getMatrix()))event.setCancelled(true);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void automate(CrafterCraftEvent event){if(event.getBlock().getState()instanceof Crafter crafter&&vanillaCraft(event.getRecipe(),crafter.getInventory().getContents()))event.setCancelled(true);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void brew(BrewEvent event){
+  if(CoffeeBrewing.authorized(event))return;
   var inventory=event.getContents();
-  // These 99 products are made by the catalogue's crafting/cooking/harvesting routes, never vanilla alchemy.
+  // Ordinary brewing still refuses regional ingredients and bottles.
   for(int slot=0;slot<4;slot++)if(regionalFood(inventory.getItem(slot))){event.setCancelled(true);return;}
   for(int slot=0;slot<3;slot++){
    ItemStack input=inventory.getItem(slot);
