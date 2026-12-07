@@ -323,6 +323,10 @@
         {
           "id": "cheese",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -359,6 +363,10 @@
         },
         {
           "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -699,6 +707,10 @@
         {
           "id": "minecraft:bowl",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -735,6 +747,10 @@
         },
         {
           "id": "garden_salad",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -973,6 +989,10 @@
         },
         {
           "id": "mycelium_cheese",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -1586,6 +1606,10 @@
         {
           "id": "minecraft:bowl",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -1618,6 +1642,10 @@
         },
         {
           "id": "caladan_garden_salad",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -2650,6 +2678,10 @@
         {
           "id": "nutrient_gel",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -2802,6 +2834,10 @@
         },
         {
           "id": "nutrient_gel",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -3153,6 +3189,2845 @@
       "lore": [
         "A copper vessel keeps a patient warmth while fresh milk takes on a richer form."
       ]
+    },
+    {
+      "id": "brie",
+      "name": "Brie",
+      "world": "caladan",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "brie_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/brie",
+      "icon": "brie.png",
+      "lore": [
+        "Caladan ripens soft rounds in humid coastal dairies."
+      ]
+    },
+    {
+      "id": "camembert",
+      "name": "Camembert",
+      "world": "caladan",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "camembert_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/camembert",
+      "icon": "camembert.png",
+      "lore": [
+        "A soft rind carries the scent of Caladan's damp cellars."
+      ]
+    },
+    {
+      "id": "cream_cheese",
+      "name": "Cream Cheese",
+      "world": "caladan",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cream_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream_cheese",
+      "icon": "cream_cheese.png",
+      "lore": [
+        "Farmers spread these fresh curds before the sea mist lifts."
+      ]
+    },
+    {
+      "id": "washed_rind_cheese",
+      "name": "Washed-Rind Cheese",
+      "world": "caladan",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "washed_rind_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/washed_rind_cheese",
+      "icon": "washed_rind_cheese.png",
+      "lore": [
+        "Caladan ale washes the rind through a long coastal aging."
+      ]
+    },
+    {
+      "id": "belgian_fries",
+      "name": "Belgian Fries",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/belgian_fries",
+      "icon": "belgian_fries.png",
+      "lore": [
+        "Caladan docks serve crisp salted fries after the boats come in."
+      ]
+    },
+    {
+      "id": "potato_croquettes",
+      "name": "Potato Croquettes",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/potato_croquettes",
+      "icon": "potato_croquettes.png",
+      "lore": [
+        "Caladan cooks wrap soft potato in a crisp golden crust."
+      ]
+    },
+    {
+      "id": "potato_gratin",
+      "name": "Potato Gratin",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 2
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "cheese",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/potato_gratin",
+      "icon": "potato_gratin.png",
+      "lore": [
+        "Coastal dairies bring cream and potatoes to the same baking dish."
+      ]
+    },
+    {
+      "id": "caladan_leek_style_potage",
+      "name": "Caladan Potato Potage",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_leek_style_potage",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:potato",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "caladan_leek_style_potage.png",
+      "lore": [
+        "Caladan crofters simmer potatoes until the rain has passed the kitchen windows."
+      ]
+    },
+    {
+      "id": "coastal_salmon_chowder",
+      "name": "Coastal Salmon Chowder",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/coastal_salmon_chowder",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:salmon",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "coastal_salmon_chowder.png",
+      "lore": [
+        "Fishing crews finish the last salmon in a pot thickened with island potatoes."
+      ]
+    },
+    {
+      "id": "caladan_tomato_bisque",
+      "name": "Caladan Tomato Bisque",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_tomato_bisque",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tomato",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "caladan_tomato_bisque.png",
+      "lore": [
+        "Ripe coastal tomatoes carry a trace of sea salt under fresh cream."
+      ]
+    },
+    {
+      "id": "caladan_harvest_soup",
+      "name": "Caladan Harvest Soup",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_harvest_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "lettuce",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "caladan_harvest_soup.png",
+      "lore": [
+        "Whatever survived the coastal rain goes into the harvest pot before dark."
+      ]
+    },
+    {
+      "id": "cherry_charred_steak",
+      "name": "Cherry-Wood-Charred Steak",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_beef",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:cherry_log",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cherry_charred_steak",
+      "icon": "cherry_charred_steak.png",
+      "lore": [
+        "Cherry wood gives the seared meat a sweet edge for the island table."
+      ]
+    },
+    {
+      "id": "mozzarella",
+      "name": "Mozzarella",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "mozzarella_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mozzarella",
+      "icon": "mozzarella.png",
+      "lore": [
+        "Kaitain cheesemakers stretch fresh curds for hot flatbreads."
+      ]
+    },
+    {
+      "id": "ricotta",
+      "name": "Ricotta",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ricotta_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ricotta",
+      "icon": "ricotta.png",
+      "lore": [
+        "Corrino kitchens prize these light curds for their fresh sweetness."
+      ]
+    },
+    {
+      "id": "provolone",
+      "name": "Provolone",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "provolone_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/provolone",
+      "icon": "provolone.png",
+      "lore": [
+        "Kaitain hangs its firmer rounds in a dry loft."
+      ]
+    },
+    {
+      "id": "parmesan",
+      "name": "Parmesan",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "parmesan_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/parmesan",
+      "icon": "parmesan.png",
+      "lore": [
+        "A long Corrino aging gives a little cheese a deep flavor."
+      ]
+    },
+    {
+      "id": "mycelium_gorgonzola",
+      "name": "Mycelium Gorgonzola",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "mycelium_gorgonzola_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mycelium_gorgonzola",
+      "icon": "mycelium_gorgonzola.png",
+      "lore": [
+        "Kaitain's fungal dairies ripen blue veins through prized mooshroom milk."
+      ]
+    },
+    {
+      "id": "guanciale",
+      "name": "Guanciale",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:porkchop",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/guanciale",
+      "icon": "guanciale.png",
+      "lore": [
+        "Corrino salt cures this pork jowl for the pasta kitchens."
+      ]
+    },
+    {
+      "id": "porchetta",
+      "name": "Porchetta",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_porkchop",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/porchetta",
+      "icon": "porchetta.png",
+      "lore": [
+        "Kaitain cooks slice rich rolled pork for the feast table."
+      ]
+    },
+    {
+      "id": "pancetta",
+      "name": "Pancetta",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:porkchop",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pancetta",
+      "icon": "pancetta.png",
+      "lore": [
+        "Salt and a touch of sugar cure a firm roll of pork belly."
+      ]
+    },
+    {
+      "id": "spaghetti",
+      "name": "Spaghetti",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spaghetti",
+      "icon": "spaghetti.png",
+      "lore": [
+        "Long strands dry in Kaitain's warm kitchen air."
+      ]
+    },
+    {
+      "id": "penne",
+      "name": "Penne",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/penne",
+      "icon": "penne.png",
+      "lore": [
+        "Short ridged tubes hold the strongest Corrino sauces."
+      ]
+    },
+    {
+      "id": "tagliatelle",
+      "name": "Tagliatelle",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tagliatelle",
+      "icon": "tagliatelle.png",
+      "lore": [
+        "Egg-rich ribbons carry the cook's slowest ragù."
+      ]
+    },
+    {
+      "id": "tomato_passata",
+      "name": "Tomato Passata",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tomato",
+          "amount": 3
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tomato_passata",
+      "icon": "tomato_passata.png",
+      "lore": [
+        "Kaitain presses ripe tomatoes for its winter sauce bottles."
+      ]
+    },
+    {
+      "id": "pizza_dough",
+      "name": "Pizza Dough",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pizza_dough",
+      "icon": "pizza_dough.png",
+      "lore": [
+        "A lean Corrino dough stretches into a thin, chewy base."
+      ]
+    },
+    {
+      "id": "margherita_pizza",
+      "name": "Margherita Pizza",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pizza_dough",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "mozzarella",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/margherita_pizza",
+      "icon": "margherita_pizza.png",
+      "lore": [
+        "Fresh mozzarella softens into a layer of Kaitain tomato."
+      ]
+    },
+    {
+      "id": "guanciale_pizza",
+      "name": "Guanciale Pizza",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pizza_dough",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "guanciale",
+          "amount": 1
+        },
+        {
+          "id": "provolone",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/guanciale_pizza",
+      "icon": "guanciale_pizza.png",
+      "lore": [
+        "Cured pork makes a crisp topping over Corrino's sharp cheese."
+      ]
+    },
+    {
+      "id": "mycelium_pizza",
+      "name": "Mycelium Pizza",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pizza_dough",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "mycelium_gorgonzola",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mycelium_pizza",
+      "icon": "mycelium_pizza.png",
+      "lore": [
+        "Fungal cheese and brown mushrooms crown this island-inspired bake."
+      ]
+    },
+    {
+      "id": "spaghetti_carbonara",
+      "name": "Spaghetti Carbonara",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spaghetti",
+          "amount": 1
+        },
+        {
+          "id": "guanciale",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "parmesan",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spaghetti_carbonara",
+      "icon": "spaghetti_carbonara.png",
+      "lore": [
+        "Corrino folds egg and Parmesan around hot guanciale."
+      ]
+    },
+    {
+      "id": "penne_arrabbiata",
+      "name": "Penne Arrabbiata",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "penne",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/penne_arrabbiata",
+      "icon": "penne_arrabbiata.png",
+      "lore": [
+        "A bold salted tomato sauce clings to every ridged tube."
+      ]
+    },
+    {
+      "id": "tagliatelle_al_ragu",
+      "name": "Tagliatelle al Ragù",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tagliatelle",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "beef_mince",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tagliatelle_al_ragu",
+      "icon": "tagliatelle_al_ragu.png",
+      "lore": [
+        "Slow-cooked beef coats ribbons of fresh Corrino pasta."
+      ]
+    },
+    {
+      "id": "spaghetti_al_pomodoro",
+      "name": "Spaghetti al Pomodoro",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spaghetti",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "tomato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spaghetti_al_pomodoro",
+      "icon": "spaghetti_al_pomodoro.png",
+      "lore": [
+        "A bright tomato sauce dresses the kitchen's finest strands."
+      ]
+    },
+    {
+      "id": "tagliatelle_ai_funghi",
+      "name": "Tagliatelle ai Funghi",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tagliatelle",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "ricotta",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tagliatelle_ai_funghi",
+      "icon": "tagliatelle_ai_funghi.png",
+      "lore": [
+        "Kaitain mushrooms and fresh ricotta soften over broad ribbons."
+      ]
+    },
+    {
+      "id": "kaitain_minestrone",
+      "name": "Kaitain Minestrone",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_minestrone",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "penne",
+          "amount": 1
+        },
+        {
+          "id": "tomato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "kaitain_minestrone.png",
+      "lore": [
+        "Kaitain gardeners send their best tomatoes to the kitchens with the day's pasta."
+      ]
+    },
+    {
+      "id": "kaitain_tomato_brodo",
+      "name": "Kaitain Tomato Brodo",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_tomato_brodo",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "kaitain_tomato_brodo.png",
+      "lore": [
+        "Corrino cooks loosen concentrated tomatoes just before the soup reaches the table."
+      ]
+    },
+    {
+      "id": "kaitain_pork_broth",
+      "name": "Kaitain Pork Broth",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_pork_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "porchetta",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "kaitain_pork_broth.png",
+      "lore": [
+        "A long simmer draws the seasoning out of the roast and into the broth."
+      ]
+    },
+    {
+      "id": "kaitain_mycelium_soup",
+      "name": "Kaitain Mycelium Soup",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_mycelium_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mycelium_culture",
+          "amount": 1
+        },
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "kaitain_mycelium_soup.png",
+      "lore": [
+        "Mushroom-island dairy turns a clear broth into a rich court supper."
+      ]
+    },
+    {
+      "id": "frostwheel",
+      "name": "Frostwheel",
+      "world": "sigma_draconis_iv",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "frostwheel_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/frostwheel",
+      "icon": "frostwheel.png",
+      "lore": [
+        "Ordos dairies chill these wheels before the surface thaw."
+      ]
+    },
+    {
+      "id": "cave_blue",
+      "name": "Cave Blue",
+      "world": "sigma_draconis_iv",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cave_blue_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cave_blue",
+      "icon": "cave_blue.png",
+      "lore": [
+        "A cold Ordos cave gives the wheel its blue veins."
+      ]
+    },
+    {
+      "id": "smoked_mooshroom_cheese",
+      "name": "Smoked Mooshroom Cheese",
+      "world": "sigma_draconis_iv",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "smoked_mooshroom_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/smoked_mooshroom_cheese",
+      "icon": "smoked_mooshroom_cheese.png",
+      "lore": [
+        "The smoke of an Ordos curing room settles into the rind."
+      ]
+    },
+    {
+      "id": "cold_aged_mycelium",
+      "name": "Cold-Aged Mycelium",
+      "world": "sigma_draconis_iv",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cold_aged_mycelium_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cold_aged_mycelium",
+      "icon": "cold_aged_mycelium.png",
+      "lore": [
+        "Ordos saves its rarest fungal milk for the longest aging."
+      ]
+    },
+    {
+      "id": "bratwurst",
+      "name": "Bratwurst",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "smoked_pork_sausages",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/bratwurst",
+      "icon": "bratwurst.png",
+      "lore": [
+        "Ordos smokehouses tie these thick sausages for the winter table."
+      ]
+    },
+    {
+      "id": "kassler",
+      "name": "Kassler",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cured_pork_strips",
+          "amount": 1
+        },
+        {
+          "id": "rendered_lard",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kassler",
+      "icon": "kassler.png",
+      "lore": [
+        "A preserved pork cut carries a deep flavor through the cold months."
+      ]
+    },
+    {
+      "id": "black_forest_ham",
+      "name": "Black Forest Ham",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cured_ham",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/black_forest_ham",
+      "icon": "black_forest_ham.png",
+      "lore": [
+        "Ordos cures this ham with the berries of its dark forests."
+      ]
+    },
+    {
+      "id": "mooshroom_sauerbraten",
+      "name": "Mooshroom Sauerbraten",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_cuts",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mooshroom_sauerbraten",
+      "icon": "mooshroom_sauerbraten.png",
+      "lore": [
+        "Fungal meat makes a richer roast for the Ordos winter feast."
+      ]
+    },
+    {
+      "id": "smoked_mooshroom_sausage",
+      "name": "Smoked Mooshroom Sausage",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_cuts",
+          "amount": 1
+        },
+        {
+          "id": "natural_casings",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/smoked_mooshroom_sausage",
+      "icon": "smoked_mooshroom_sausage.png",
+      "lore": [
+        "Rare Ordos mooshroom cuts are packed into smokehouse casings."
+      ]
+    },
+    {
+      "id": "salted_cabbage",
+      "name": "Salted Cabbage",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cabbage",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cabbage",
+      "icon": "cabbage.png",
+      "lore": [
+        "Salt draws the brine while the Ordos cellar chills."
+      ]
+    },
+    {
+      "id": "sauerkraut",
+      "name": "Sauerkraut",
+      "world": "sigma_draconis_iv",
+      "station": "ferment",
+      "inputs": [
+        {
+          "id": "salted_cabbage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sauerkraut",
+      "icon": "sauerkraut.png",
+      "lore": [
+        "Salt draws down the cabbage for the Ordos cold-season jar."
+      ]
+    },
+    {
+      "id": "bratwurst_sauerkraut",
+      "name": "Bratwurst and Sauerkraut",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "bratwurst",
+          "amount": 1
+        },
+        {
+          "id": "sauerkraut",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/bratwurst_sauerkraut",
+      "icon": "bratwurst_sauerkraut.png",
+      "lore": [
+        "A sharp cabbage ferment cuts through a smoky Ordos sausage."
+      ]
+    },
+    {
+      "id": "kassler_sauerkraut",
+      "name": "Kassler and Sauerkraut",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "kassler",
+          "amount": 1
+        },
+        {
+          "id": "sauerkraut",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kassler_sauerkraut",
+      "icon": "kassler_sauerkraut.png",
+      "lore": [
+        "Cured pork and fermented cabbage share a simple winter bowl."
+      ]
+    },
+    {
+      "id": "ham_sauerkraut_pot",
+      "name": "Ham and Sauerkraut Pot",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "black_forest_ham",
+          "amount": 1
+        },
+        {
+          "id": "sauerkraut",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ham_sauerkraut_pot",
+      "icon": "ham_sauerkraut_pot.png",
+      "lore": [
+        "Cold roots and dark forest ham simmer with sour cabbage."
+      ]
+    },
+    {
+      "id": "ordos_cabbage_soup",
+      "name": "Ordos Cabbage Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_cabbage_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cabbage",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "ordos_cabbage_soup.png",
+      "lore": [
+        "Ordos keeps cabbage in cold cellars until the weather calls for soup."
+      ]
+    },
+    {
+      "id": "ordos_sausage_broth",
+      "name": "Ordos Sausage Broth",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_sausage_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "bratwurst",
+          "amount": 1
+        },
+        {
+          "id": "sauerkraut",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "ordos_sausage_broth.png",
+      "lore": [
+        "A spoonful of fermented cabbage cuts through the smoky winter sausage."
+      ]
+    },
+    {
+      "id": "ordos_creamy_mycelium_soup",
+      "name": "Ordos Creamy Mycelium Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_creamy_mycelium_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "cave_blue",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "ordos_creamy_mycelium_soup.png",
+      "lore": [
+        "The cold caves give this soup its sharp cheese and earthy finish."
+      ]
+    },
+    {
+      "id": "ordos_berry_root_soup",
+      "name": "Ordos Berry and Root Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_berry_root_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "ordos_berry_root_soup.png",
+      "lore": [
+        "Tart berries brighten the root vegetables kept for the long Ordos winter."
+      ]
+    },
+    {
+      "id": "sietch_jerboa_broth",
+      "name": "Sietch Jerboa Broth",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/sietch_jerboa_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "sietch_jerboa_broth.png",
+      "lore": [
+        "Sietch kitchens make a small cut of jerboa stretch across a whole pot."
+      ]
+    },
+    {
+      "id": "chukka_spice_soup",
+      "name": "Chukka Spice Soup",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/chukka_spice_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "chukka_spice_soup.png",
+      "lore": [
+        "Roasted chukka and a pinch of seasoning scent the sietch's shared bowls."
+      ]
+    },
+    {
+      "id": "desert_grain_soup",
+      "name": "Desert Grain Soup",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/desert_grain_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_bread",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "desert_grain_soup.png",
+      "lore": [
+        "Travel bread softens in curing brine without wasting a scrap of grain."
+      ]
+    },
+    {
+      "id": "arrakis_melange_stew",
+      "name": "Arrakis Melange Stew",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/arrakis_melange_stew",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "melange_cured_jerboa",
+          "amount": 1
+        },
+        {
+          "id": "spice_roasted_chukka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "arrakis_melange_stew.png",
+      "lore": [
+        "Two cured desert meats share a broth served after the night's work."
+      ]
+    },
+    {
+      "id": "giedi_hoglin_broth",
+      "name": "Giedi Hoglin Broth",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_hoglin_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "giedi_hoglin_broth.png",
+      "lore": [
+        "Foundry canteens stretch the Nether cut with Giedi potatoes and hot broth."
+      ]
+    },
+    {
+      "id": "giedi_potato_soup",
+      "name": "Giedi Potato Soup",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_potato_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:potato",
+          "amount": 3
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "giedi_potato_soup.png",
+      "lore": [
+        "Rendered fat gives the factory-grown potato a richer finish."
+      ]
+    },
+    {
+      "id": "giedi_industrial_ration_soup",
+      "name": "Giedi Industrial Ration Soup",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_industrial_ration_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "factory_ration_brick",
+          "amount": 1
+        },
+        {
+          "id": "nutrient_gel",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "giedi_industrial_ration_soup.png",
+      "lore": [
+        "Night-shift cooks soften dense rations in a pot before the next whistle."
+      ]
+    },
+    {
+      "id": "giedi_smoked_hoglin_stew",
+      "name": "Giedi Smoked Hoglin Stew",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_smoked_hoglin_stew",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "furnace_roasted_hoglin",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "giedi_smoked_hoglin_stew.png",
+      "lore": [
+        "Smoked Nether meat gives the industrial stew its dark, rich stock."
+      ]
+    },
+    {
+      "id": "salusa_rabbit_broth",
+      "name": "Salusa Rabbit Broth",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_rabbit_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rabbit",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "salusa_rabbit_broth.png",
+      "lore": [
+        "Prison kitchens simmer fresh rabbit for a simple broth after patrol."
+      ]
+    },
+    {
+      "id": "salusa_roast_rabbit_soup",
+      "name": "Salusa Roast Rabbit Soup",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_roast_rabbit_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_rabbit",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "salusa_roast_rabbit_soup.png",
+      "lore": [
+        "Roasting the rabbit before simmering deepens the stock for Salusa's cold nights."
+      ]
+    },
+    {
+      "id": "salusa_desert_rabbit_stew",
+      "name": "Salusa Desert Rabbit Stew",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_desert_rabbit_stew",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rabbit",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "salusa_desert_rabbit_stew.png",
+      "lore": [
+        "Two cuts of rabbit make a heavier stew for the longest watch."
+      ]
+    },
+    {
+      "id": "salusa_fungal_rabbit_soup",
+      "name": "Salusa Fungal Rabbit Soup",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_fungal_rabbit_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rabbit",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "salusa_fungal_rabbit_soup.png",
+      "lore": [
+        "Brown mushrooms gathered in Salusa's dark hollows give the rabbit broth its earthy taste."
+      ]
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "world": "caladan",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "beetroot",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tomato",
+      "icon": "tomato.png",
+      "lore": [
+        "Coastal and Corrino plots shelter this red fruit from the wind."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "lettuce",
+      "name": "Lettuce",
+      "world": "caladan",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/lettuce",
+      "icon": "lettuce.png",
+      "lore": [
+        "A crisp local leaf for the burger counters and market salads."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv",
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "cabbage",
+      "name": "Cabbage",
+      "world": "sigma_draconis_iv",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cabbage",
+      "icon": "cabbage.png",
+      "lore": [
+        "Ordos cellars use these tight heads for winter fermentation."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "cheese_ager",
+      "name": "Cheese Ager",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:smoker",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:iron_ingot",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:glass_pane",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "smoker",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cheese_ager",
+      "icon": "cheese_ager.png",
+      "lore": [
+        "Slatted trays let a regional curd mature in a warm cabinet."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "brie_curd",
+      "name": "Brie Curds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Brie aging tray."
+      ]
+    },
+    {
+      "id": "camembert_curd",
+      "name": "Camembert Curds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Camembert aging tray."
+      ]
+    },
+    {
+      "id": "cream_cheese_curd",
+      "name": "Cream Cheese Curds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Cream Cheese aging tray."
+      ]
+    },
+    {
+      "id": "washed_rind_cheese_curd",
+      "name": "Washed-Rind Cheese Curds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cheese",
+          "amount": 1
+        },
+        {
+          "id": "wheat_ale",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Washed-Rind Cheese aging tray."
+      ]
+    },
+    {
+      "id": "mozzarella_curd",
+      "name": "Mozzarella Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "tomato",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Mozzarella aging tray."
+      ]
+    },
+    {
+      "id": "ricotta_curd",
+      "name": "Ricotta Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Ricotta aging tray."
+      ]
+    },
+    {
+      "id": "provolone_curd",
+      "name": "Provolone Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cultured_milk",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Provolone aging tray."
+      ]
+    },
+    {
+      "id": "parmesan_curd",
+      "name": "Parmesan Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cultured_milk",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Parmesan aging tray."
+      ]
+    },
+    {
+      "id": "mycelium_gorgonzola_curd",
+      "name": "Mycelium Gorgonzola Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "mycelium_culture",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Mycelium Gorgonzola aging tray."
+      ]
+    },
+    {
+      "id": "frostwheel_curd",
+      "name": "Frostwheel Curds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:snowball",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Frostwheel aging tray."
+      ]
+    },
+    {
+      "id": "cave_blue_curd",
+      "name": "Cave Blue Curds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Cave Blue aging tray."
+      ]
+    },
+    {
+      "id": "smoked_mooshroom_cheese_curd",
+      "name": "Smoked Mooshroom Cheese Curds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "smoked_pork_sausages",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Smoked Mooshroom Cheese aging tray."
+      ]
+    },
+    {
+      "id": "cold_aged_mycelium_curd",
+      "name": "Cold-Aged Mycelium Curds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:snowball",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Cold-Aged Mycelium aging tray."
+      ]
     }
   ],
   "additionalRecipes": [
@@ -3212,21 +6087,276 @@
       "amount": 1,
       "cookTicks": 400,
       "machine": "fermenter"
+    },
+    {
+      "id": "age_brie",
+      "name": "Brie",
+      "output": "brie",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "brie_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_camembert",
+      "name": "Camembert",
+      "output": "camembert",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "camembert_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_cream_cheese",
+      "name": "Cream Cheese",
+      "output": "cream_cheese",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cream_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_washed_rind_cheese",
+      "name": "Washed-Rind Cheese",
+      "output": "washed_rind_cheese",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "washed_rind_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_mozzarella",
+      "name": "Mozzarella",
+      "output": "mozzarella",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "mozzarella_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_ricotta",
+      "name": "Ricotta",
+      "output": "ricotta",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ricotta_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_provolone",
+      "name": "Provolone",
+      "output": "provolone",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "provolone_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_parmesan",
+      "name": "Parmesan",
+      "output": "parmesan",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "parmesan_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_mycelium_gorgonzola",
+      "name": "Mycelium Gorgonzola",
+      "output": "mycelium_gorgonzola",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "mycelium_gorgonzola_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_frostwheel",
+      "name": "Frostwheel",
+      "output": "frostwheel",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "frostwheel_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_cave_blue",
+      "name": "Cave Blue",
+      "output": "cave_blue",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cave_blue_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_smoked_mooshroom_cheese",
+      "name": "Smoked Mooshroom Cheese",
+      "output": "smoked_mooshroom_cheese",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "smoked_mooshroom_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_cold_aged_mycelium",
+      "name": "Cold-Aged Mycelium",
+      "output": "cold_aged_mycelium",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cold_aged_mycelium_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "ferment_sauerkraut",
+      "name": "Sauerkraut",
+      "output": "sauerkraut",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "fermenter",
+      "inputs": [
+        {
+          "id": "salted_cabbage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 400,
+      "machine": "fermenter"
     }
   ],
   "workshops": {
-    "fuel": [
-      "minecraft:coal",
-      "minecraft:lava_bucket"
-    ],
+    "fuel": "Any native furnace fuel without a custom item identity.",
     "flourPerSack": 6,
     "millWorlds": [
       "caladan"
     ],
     "fermenterWorlds": [
       "caladan",
-      "kaitain"
+      "kaitain",
+      "sigma_draconis_iv"
     ],
-    "emptyBuckets": "Returned once by native cooking completion; lava fuel retains its normal bucket remainder."
+    "emptyBuckets": "Returned once by native cooking completion; lava fuel retains its normal bucket remainder.",
+    "agerWorlds": [
+      "caladan",
+      "kaitain",
+      "sigma_draconis_iv"
+    ]
   }
 }

@@ -20,7 +20,7 @@ import org.bukkit.potion.PotionType;
 
 final class RegionalCooking {
     private static volatile Map<String,Drink> hydratingDrinks=Map.of();
-    private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","harvest","forage","milk");
+    private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","harvest","forage","milk","crop","ager","ferment");
     private static final Map<String,Material> LEGACY=Map.of(
         "spice",Material.ORANGE_DYE,"spice_paste",Material.SLIME_BALL,"spice_dough",Material.WHEAT,
         "spice_bread",Material.BREAD,"jerboa_raw_meat",Material.RABBIT,"jerboa_cooked_meat",Material.COOKED_RABBIT,
@@ -44,11 +44,12 @@ final class RegionalCooking {
         FoodWorkshops.start(plugin,cooking,server);
         new RegionalFoodAcquisition(plugin,cooking);
         HazelnutPods.start(plugin,cooking,server);
+        RegionalCrops.start(plugin,cooking);
         SeaSaltHarvest.start(plugin,cooking,server);
         var drinks=new LinkedHashMap<String,Drink>();
         for(Product product:cooking.products.values()){
             var serving=product.serving();
-            if(serving!=null&&serving.drink()&&serving.hydration()>0&&serving.intoxicationChance()==0)
+            if(serving!=null&&serving.hydration()>0&&serving.intoxicationChance()==0)
                 drinks.put(product.id(),new Drink(cooking.item(product.id()),serving.hydration()));
         }
         hydratingDrinks=Map.copyOf(drinks);
@@ -84,7 +85,10 @@ final class RegionalCooking {
         String id=text(row,"id"),world=text(row,"world"),station=text(row,"station"),kind=text(row,"kind"),model=text(row,"model");
         int mark=row.get("mark").getAsInt(),amount=row.get("amount").getAsInt();
         var material=Material.valueOf(text(row,"material").toUpperCase(Locale.ROOT));
-        if(!id.matches("[a-z_]+")||!STATIONS.contains(station)||!model.equals("dunerealms:cooking/"+id)
+        boolean validModel=model.equals("dunerealms:cooking/"+id)
+            ||id.equals("salted_cabbage")&&kind.equals("resource")&&model.equals("dunerealms:cooking/cabbage")
+            ||id.endsWith("_curd")&&kind.equals("resource")&&model.equals("dunerealms:cooking/aging_curds");
+        if(!id.matches("[a-z_]+")||!STATIONS.contains(station)||!validModel
             ||mark<3||mark>14||!CraftingGrades.quality(mark).equals(text(row,"quality")))throw new IllegalArgumentException("Invalid product "+id);
         var alcohol=row.getAsJsonObject("alcohol");
         var serving=kind.equals("resource") ? null : new RegionalFoodItem.Serving(
@@ -131,9 +135,16 @@ final class RegionalCooking {
                     var material=Material.valueOf(id.substring("minecraft:".length()).toUpperCase(Locale.ROOT));
                     choice=new RecipeChoice.MaterialChoice(material);
                     id=null;
+                }else if(id.equals("mooshroom_cuts")||id.equals("mooshroom_milk")){
+                    origin=row.world().equals("sigma_draconis_iv")?"sigma_draconis_iv":"kaitain";
+                    choice=new RecipeChoice.ExactChoice(item(id,origin).asOne());
                 }else if(id.equals("hoglin_cuts"))choice=new RecipeChoice.ExactChoice(item(id,"giedi_prime_nether").asOne());
                 else if(id.equals("sea_salt"))choice=new RecipeChoice.ExactChoice(item(id).asOne(),item(id,"kaitain").asOne());
-                else if(FoodWorkshops.portable(id))choice=new RecipeChoice.ExactChoice(FoodWorkshops.variants(this,id));
+                else if(!RegionalCrops.origins(id).isEmpty()){
+                    String crop=id;
+                    choice=new RecipeChoice.ExactChoice(RegionalCrops.origins(crop).stream().sorted()
+                        .map(place->item(crop,place).asOne()).toList());
+                }else if(FoodWorkshops.portable(id))choice=new RecipeChoice.ExactChoice(FoodWorkshops.variants(this,id));
                 else if(products.containsKey(id))choice=new RecipeChoice.ExactChoice(item(id).asOne());
                 else if(LEGACY.containsKey(id))choice=new RecipeChoice.MaterialChoice(LEGACY.get(id));
                 else throw new IllegalArgumentException("Unknown ingredient "+id);

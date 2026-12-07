@@ -40,8 +40,8 @@ final class RegionalFoodAcquisition implements Listener {
         Bukkit.getPluginManager().registerEvents(this,plugin);
     }
 
-    private static boolean kaitain(World world){
-        return world.getEnvironment()==World.Environment.NORMAL&&world.getName().equals("kaitain");
+    private static boolean mooshroomWorld(World world){
+        return world.getEnvironment()==World.Environment.NORMAL&&java.util.Set.of("kaitain","sigma_draconis_iv").contains(world.getName());
     }
 
     @EventHandler(priority=EventPriority.HIGHEST)
@@ -51,7 +51,7 @@ final class RegionalFoodAcquisition implements Listener {
         World world=entity.getWorld();
         String id;
         Material raw,cooked;
-        if(entity instanceof MushroomCow&&kaitain(world)){
+        if(entity instanceof MushroomCow&&mooshroomWorld(world)){
             id="mooshroom_cuts";raw=Material.BEEF;cooked=Material.COOKED_BEEF;
         }else if(entity.getType()==EntityType.HOGLIN&&world.getEnvironment()==World.Environment.NETHER
                   &&world.getName().equals("giedi_prime_nether")){
@@ -71,7 +71,7 @@ final class RegionalFoodAcquisition implements Listener {
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void beginMilk(PlayerInteractEntityEvent event){
         if(!(event.getRightClicked() instanceof MushroomCow source)||!source.isAdult()
-            ||source.hasMetadata("NPC")||!kaitain(source.getWorld())
+            ||source.hasMetadata("NPC")||!mooshroomWorld(source.getWorld())
             ||event.getPlayer().getInventory().getItem(event.getHand()).getType()!=Material.BUCKET)return;
         UUID player=event.getPlayer().getUniqueId();
         var intent=new Milk(source,event.getHand());
@@ -85,7 +85,7 @@ final class RegionalFoodAcquisition implements Listener {
         var intent=milking.remove(event.getPlayer().getUniqueId());
         if(intent==null||intent.hand()!=event.getHand()||!intent.source().isValid()
             ||!intent.source().getLocation().getBlock().equals(event.getBlockClicked()))return;
-        event.setItemStack(cooking.item("mooshroom_milk"));
+        event.setItemStack(cooking.item("mooshroom_milk",intent.source().getWorld().getName()));
     }
 
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)

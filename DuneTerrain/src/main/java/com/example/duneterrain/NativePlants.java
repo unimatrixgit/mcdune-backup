@@ -19,8 +19,16 @@ public final class NativePlants implements Listener {
   return !(material.endsWith("_SAPLING")||Set.of("MANGROVE_PROPAGULE","AZALEA","FLOWERING_AZALEA","BAMBOO","CRIMSON_FUNGUS","WARPED_FUNGUS").contains(material))||PLANTS.get(world).contains(material);
  }
 
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void place(BlockPlaceEvent event){if(!allowed(event.getBlock().getWorld().getName(),event.getBlock().getType().name())){event.setCancelled(true);event.getPlayer().sendMessage("That plant is not native to this world.");}}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void crop(BlockGrowEvent event){var at=event.getBlock();var world=at.getWorld();var material=event.getNewState().getType().name();if(!allowed(world.getName(),material)||frozenCrop(world.getName(),material,at.getY(),world.getHighestBlockYAt(at.getLocation())))event.setCancelled(true);}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void fertilize(BlockFertilizeEvent event){for(var state:event.getBlocks()){var world=state.getWorld();if(!allowed(world.getName(),state.getType().name())||frozenCrop(world.getName(),state.getType().name(),state.getY(),world.getHighestBlockYAt(state.getLocation()))){event.setCancelled(true);return;}}}
+ private static boolean allowedAt(org.bukkit.block.Block at,String material){
+  var world=at.getWorld();
+  if(allowed(world.getName(),material))return true;
+  if(!world.getName().equals("giedi_prime")||world.getEnvironment()!=org.bukkit.World.Environment.NORMAL
+     ||!material.equals("BEETROOTS")||!world.isChunkLoaded(at.getX()>>4,at.getZ()>>4))return false;
+  var key=new org.bukkit.NamespacedKey("dunerealms","regional_crop_"+(at.getX()&15)+"_"+at.getY()+"_"+(at.getZ()&15));
+  return "lettuce".equals(at.getChunk().getPersistentDataContainer().get(key,org.bukkit.persistence.PersistentDataType.STRING));
+ }
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void place(BlockPlaceEvent event){if(!allowedAt(event.getBlock(),event.getBlock().getType().name())){event.setCancelled(true);event.getPlayer().sendMessage("That plant is not native to this world.");}}
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void crop(BlockGrowEvent event){var at=event.getBlock();var world=at.getWorld();var material=event.getNewState().getType().name();if(!allowedAt(at,material)||frozenCrop(world.getName(),material,at.getY(),world.getHighestBlockYAt(at.getLocation())))event.setCancelled(true);}
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void fertilize(BlockFertilizeEvent event){for(var state:event.getBlocks()){var world=state.getWorld();if(!allowedAt(state.getBlock(),state.getType().name())||frozenCrop(world.getName(),state.getType().name(),state.getY(),world.getHighestBlockYAt(state.getLocation()))){event.setCancelled(true);return;}}}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void grow(StructureGrowEvent event){var at=event.getLocation();if(!allowed(at.getWorld().getName(),at.getBlock().getType().name()))event.setCancelled(true);}
 }

@@ -1,0 +1,265 @@
+package com.dunerealms.jarvis;
+
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Ageable;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.block.BlockPhysicsEvent;
+import org.bukkit.event.block.BlockGrowEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** Native beetroot growth and confirmed drops, with per-block crop identity and an additive visible stage. */
+final class RegionalCrops implements Listener {
+    private static final String PREFIX = "regional_crop_";
+    private static final NamespacedKey PREVIEW = new NamespacedKey("dunerealms", "preview_only");
+    private static final Map<String, Set<String>> WORLDS = Map.of(
+        "tomato", Set.of("caladan","kaitain"),
+        "lettuce", Set.of("caladan","kaitain","sigma_draconis_iv","giedi_prime"),
+        "cabbage", Set.of("sigma_draconis_iv"));
+    static Set<String> origins(String id) { return WORLDS.getOrDefault(id, Set.of()); }
+    private static final Map<String, Material> CARRIERS = Map.of(
+        "tomato", Material.BEETROOT, "lettuce", Material.KELP, "cabbage", Material.DRIED_KELP);
+    private record Pos(UUID world, int x, int y, int z) {
+        static Pos at(Block b) { return new Pos(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ()); }
+    }
+    private record Skin(ItemDisplay display, int age, String crop) {}
+
+    private final Plugin plugin;
+    private final RegionalCooking cooking;
+    private final Map<Pos,Skin> skins = new HashMap<>();
+    private final Set<BlockPlaceEvent> customPlaces=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+    private final ArrayDeque<Chunk> queued = new ArrayDeque<>();
+
+    static void start(Plugin plugin, RegionalCooking cooking) {
+        if (WORLDS.keySet().stream().allMatch(id -> cooking.product(id)!=null)) new RegionalCrops(plugin,cooking);
+    }
+
+    private RegionalCrops(Plugin plugin, RegionalCooking cooking) {
+        this.plugin=plugin;
+        this.cooking=cooking;
+        Bukkit.getPluginManager().registerEvents(this,plugin);
+        for (World world : Bukkit.getWorlds()) if (world(world)) queued.addAll(List.of(world.getLoadedChunks()));
+        Bukkit.getScheduler().runTaskTimer(plugin,this::restore,1,1);
+    }
+
+    private static boolean world(World world) {
+        return world.getEnvironment()==World.Environment.NORMAL && WORLDS.values().stream().anyMatch(worlds -> worlds.contains(world.getName()));
+    }
+
+    private static boolean allowed(String id, World world) {
+        return id!=null && world.getEnvironment()==World.Environment.NORMAL && WORLDS.getOrDefault(id,Set.of()).contains(world.getName());
+    }
+
+    private static NamespacedKey key(Block at) {
+        return new NamespacedKey("dunerealms",PREFIX+(at.getX()&15)+"_"+at.getY()+"_"+(at.getZ()&15));
+    }
+
+    private static boolean loaded(Block at) {
+        return at.getWorld().isChunkLoaded(at.getX()>>4,at.getZ()>>4);
+    }
+
+    private static String marked(Block at) {
+        if (!loaded(at) || !world(at.getWorld())) return null;
+        String id=at.getChunk().getPersistentDataContainer().get(key(at),PersistentDataType.STRING);
+        return allowed(id,at.getWorld())?id:null;
+    }
+
+    private static String crop(ItemStack item, World world) {
+        if (item==null || item.isEmpty() || !item.hasItemMeta()) return null;
+        var data=item.getItemMeta().getPersistentDataContainer();
+        if (data.has(PREVIEW)) return null;
+        String id=data.get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING);
+        String origin=data.get(ItemOrigin.WORLD,PersistentDataType.STRING);
+        return allowed(id,world) && CARRIERS.get(id)==item.getType() && id.equals(data.get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING))
+            && WORLDS.get(id).contains(origin==null?"":origin)?id:null;
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void plant(PlayerInteractEvent event) {
+        var soil=event.getClickedBlock();
+        if (event.getAction()!=Action.RIGHT_CLICK_BLOCK || event.getHand()==null || soil==null || event.getBlockFace()!=BlockFace.UP
+            || soil.getType()!=Material.FARMLAND || event.useInteractedBlock()==Event.Result.DENY || event.useItemInHand()==Event.Result.DENY)
+            return;
+        var seed=event.getItem();
+        String id=crop(seed,soil.getWorld());
+        if (id==null) return;
+        var actor=event.getPlayer();
+        if (actor.getGameMode()!=GameMode.SURVIVAL && actor.getGameMode()!=GameMode.CREATIVE) return;
+        var at=soil.getRelative(BlockFace.UP);
+        if (!loaded(at) || !at.getType().isAir()) return;
+        var prior=at.getState();
+        var cropData=Material.BEETROOTS.createBlockData();
+        var tags=at.getChunk().getPersistentDataContainer();
+        tags.set(key(at),PersistentDataType.STRING,id);
+        at.setBlockData(cropData,false);
+        var place=new BlockPlaceEvent(at,prior,soil,seed.clone(),actor,true,event.getHand());
+        customPlaces.add(place);
+        try { Bukkit.getPluginManager().callEvent(place); }
+        finally { customPlaces.remove(place); }
+        var held=actor.getInventory().getItem(event.getHand());
+        if (place.isCancelled() || !place.canBuild() || !id.equals(crop(held,soil.getWorld()))
+            || !at.getBlockData().equals(cropData) || soil.getType()!=Material.FARMLAND) {
+            tags.remove(key(at));
+            if (at.getBlockData().equals(cropData)) prior.update(true,false);
+            event.setCancelled(true);
+            return;
+        }
+        if (actor.getGameMode()==GameMode.SURVIVAL)
+            actor.getInventory().setItem(event.getHand(),held.getAmount()==1?null:held.asQuantity(held.getAmount()-1));
+        event.setCancelled(true);
+        actor.swingHand(event.getHand());
+        render(at);
+    }
+
+    @EventHandler(priority=EventPriority.LOWEST,ignoreCancelled=true)
+    public void vanillaReplacement(BlockPlaceEvent event) {
+        var at=event.getBlock();
+        if (!customPlaces.contains(event) && marked(at)!=null && event.getBlockReplacedState().getType()!=Material.BEETROOTS)
+            at.getChunk().getPersistentDataContainer().remove(key(at));
+    }
+
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void breakBlock(BlockBreakEvent event) {
+        var at=event.getBlock();
+        if(marked(at)!=null)Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled())render(at);});
+    }
+
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void physics(BlockPhysicsEvent event) {
+        var at=event.getBlock();
+        if(marked(at)!=null)Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled())render(at);});
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void grow(BlockGrowEvent event) {
+        var at=event.getBlock();
+        if (marked(at)!=null) Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled())render(at);});
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void harvest(BlockDropItemEvent event) {
+        var at=event.getBlock();
+        String id=marked(at);
+        if (id==null || !(event.getBlockState().getBlockData() instanceof Ageable crop)
+            || event.getBlockState().getType()!=Material.BEETROOTS) return;
+        // Reuse the accepted native drop entity, then remove the remaining native crop drops.
+        Item product=null;
+        for (Item drop : event.getItems()) {
+            var type=drop.getItemStack().getType();
+            if (type==Material.BEETROOT || type==Material.BEETROOT_SEEDS) { product=drop; break; }
+        }
+        if (product!=null) {
+            int amount=crop.getAge()==crop.getMaximumAge()?3:1;
+            var output=cooking.item(id,at.getWorld().getName()).asQuantity(amount);
+            final Item selected=product;
+            event.getItems().removeIf(drop->drop!=selected && (drop.getItemStack().getType()==Material.BEETROOT
+                ||drop.getItemStack().getType()==Material.BEETROOT_SEEDS));
+            selected.setItemStack(output);
+        }
+        Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled())render(at);});
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void forage(BlockDropItemEvent event) {
+        World world=event.getBlock().getWorld();
+        if (!world(world) || !Set.of(Material.SHORT_GRASS,Material.TALL_GRASS).contains(event.getBlockState().getType())
+            || ThreadLocalRandom.current().nextInt(8)!=0) return;
+        var choices=WORLDS.keySet().stream().filter(id->allowed(id,world)).sorted().toList();
+        if (choices.isEmpty()) return;
+        for (Item drop : event.getItems()) if (drop.getItemStack().getType()==Material.WHEAT_SEEDS) {
+            drop.setItemStack(cooking.item(choices.get(ThreadLocalRandom.current().nextInt(choices.size())),world.getName()).asOne());
+            return;
+        }
+    }
+
+    @EventHandler public void load(ChunkLoadEvent event) {
+        if (world(event.getWorld())) queued.addLast(event.getChunk());
+    }
+
+    @EventHandler public void unload(ChunkUnloadEvent event) {
+        var chunk=event.getChunk();
+        queued.remove(chunk);
+        var iterator=skins.entrySet().iterator();
+        while (iterator.hasNext()) {
+            var entry=iterator.next();
+            var pos=entry.getKey();
+            if (pos.world().equals(event.getWorld().getUID()) && pos.x()>>4==chunk.getX() && pos.z()>>4==chunk.getZ()) {
+                entry.getValue().display().remove();
+                iterator.remove();
+            }
+        }
+    }
+
+    private void restore() {
+        for(int i=0;i<2&&!queued.isEmpty();i++) {
+            var chunk=queued.removeFirst();
+            if (!chunk.isLoaded()) continue;
+            for (NamespacedKey key : chunk.getPersistentDataContainer().getKeys()) {
+                if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)) continue;
+                String[] fields=key.getKey().substring(PREFIX.length()).split("_");
+                if(fields.length!=3)continue;
+                try {
+                    int x=Integer.parseInt(fields[0]),y=Integer.parseInt(fields[1]),z=Integer.parseInt(fields[2]);
+                    if(x>=0&&x<16&&z>=0&&z<16&&y>=chunk.getWorld().getMinHeight()&&y<chunk.getWorld().getMaxHeight())
+                        render(chunk.getBlock(x,y,z));
+                } catch(NumberFormatException ignored) { }
+            }
+        }
+    }
+
+    private void render(Block at) {
+        if(!loaded(at))return;
+        var position=Pos.at(at);
+        String id=marked(at);
+        var old=skins.get(position);
+        if(id==null||at.getType()!=Material.BEETROOTS||!(at.getBlockData() instanceof Ageable age)){
+            if(old!=null){old.display().remove();skins.remove(position);}
+            if(id!=null)at.getChunk().getPersistentDataContainer().remove(key(at));
+            return;
+        }
+        if(old!=null&&old.age()==age.getAge()&&old.crop().equals(id)&&old.display().isValid())return;
+        if(old!=null)old.display().remove();
+        int stage=age.getAge();
+        var stack=new ItemStack(Material.WHEAT_SEEDS);
+        stack.editMeta(meta->meta.setItemModel(new NamespacedKey("dunerealms","crops/"+id+"_"+stage)));
+        var location=new Location(at.getWorld(),at.getX()+.5,at.getY(),at.getZ()+.5);
+        var display=at.getWorld().spawn(location,ItemDisplay.class,entity->{
+            entity.setItemStack(stack);
+            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            entity.setTransformation(new Transformation(new Vector3f(),new Quaternionf(),new Vector3f(1,1,1),new Quaternionf()));
+            entity.setPersistent(false);
+            entity.setViewRange(.6f);
+        });
+        skins.put(position,new Skin(display,stage,id));
+    }
+}

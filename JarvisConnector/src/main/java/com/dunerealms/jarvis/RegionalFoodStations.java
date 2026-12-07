@@ -28,7 +28,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 final class RegionalFoodStations implements Listener {
-    private static final Set<String> WORLDS=Set.of("arrakis","caladan","giedi_prime","kaitain","sigma_draconis_iv");
+    private static final Set<String> WORLDS=Set.of("arrakis","caladan","giedi_prime","kaitain","sigma_draconis_iv","salusa_secundus");
     private static final NamespacedKey LEGACY=new NamespacedKey("dunerealms","item");
     private final Map<NamespacedKey,Production> productions = new HashMap<>();
 
@@ -62,7 +62,7 @@ final class RegionalFoodStations implements Listener {
         String local=serverKey.replace('-','_');
         RegionalCraftRemainders remainders=null;
         for (Production row : rows) {
-            if (!local.equals(row.world())) continue;
+            if (!local.equals(row.world()) && !(local.equals("kaitain") && row.world().equals("salusa_secundus"))) continue;
             if (productions.putIfAbsent(row.key(),row)!=null || Bukkit.getRecipe(row.key())!=null)
                 throw new IllegalStateException("Duplicate regional recipe "+row.key());
             if (!Bukkit.addRecipe(recipe(row))) throw new IllegalStateException("Could not register "+row.key());
