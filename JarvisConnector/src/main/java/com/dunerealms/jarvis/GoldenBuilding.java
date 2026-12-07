@@ -218,7 +218,7 @@ final class GoldenBuilding implements Listener {
             displays.add(display(at,door.getHalf()==Bisected.Half.TOP?"golden_door_upper":"golden_door_lower",
                 panelRotation(at)));
         }else if(data instanceof TrapDoor){
-            displays.add(display(at,"golden_trapdoor",panelRotation(at)));
+            displays.add(display(at,"golden_trapdoor_panel",panelRotation(at)));
         }else if(data instanceof MultipleFacing bars){
             displays.add(display(at,"golden_bars_post",new Quaternionf()));
             for(var face:List.of(BlockFace.NORTH,BlockFace.EAST,BlockFace.SOUTH,BlockFace.WEST))
