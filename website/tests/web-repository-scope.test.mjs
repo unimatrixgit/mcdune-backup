@@ -15,7 +15,7 @@ test('website-only inputs preserve all 32 published recipes and icons apart from
  assert.deepEqual(additional.map(recipe=>recipe.id).sort(),[...additionalIds].sort());
  assert.deepEqual(additional.map(recipe=>recipe.output.id).sort(),[...additionalIds].sort());
  assert.deepEqual(recipeIcons(additional).map(([name])=>name).sort(),additionalIds.map(id=>`/recipe-icons/${id}.png`).sort());
- const original=recipes.filter(recipe=>recipe.collection!=='Cooking & Baking Beta'&&!recipe.id.startsWith('dunechest_')&&!additionalIds.includes(recipe.id));
+ const original=recipes.filter(recipe=>recipe.collection!=='Cooking & Baking Beta'&&recipe.collection!=='Spice Machines'&&!recipe.id.startsWith('dunechest_')&&!additionalIds.includes(recipe.id));
  const enriched=new Set(['jerboa_leather','spice_bread','spice_block','smuggled_spice_block','crafted_elytra','jerboa_water_vial','water_of_life','spice_boosted_potion']);
  const previous=original.map(recipe=>{
   const {category,categoryLabel,...originalRecipe}=recipe;

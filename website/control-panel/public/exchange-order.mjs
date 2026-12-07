@@ -1,11 +1,12 @@
 /** Shared presentation order. These fields never authorize payment or item issuance. */
 export const EXCHANGE_SORTS=Object.freeze([['newest','Newest first'],['oldest','Oldest first'],['mk_desc','MK: high to low'],['mk_asc','MK: low to high'],['rarity_desc','Rarity: high to low'],['rarity_asc','Rarity: low to high'],['price_asc','Unit price: low to high'],['price_desc','Unit price: high to low']]);
-export const EXCHANGE_CATEGORIES=Object.freeze([['all','All categories'],['equipment','Equipment'],['building','Building blocks'],['ores','Ores & minerals'],['farming','Farming'],['food','Food'],['drinks','Drinks & alcohol'],['spice','Spice'],['misc','Other goods']]);
+export const EXCHANGE_CATEGORIES=Object.freeze([['all','All categories'],['equipment','Equipment'],['building','Building blocks'],['ores','Ores & minerals'],['farming','Farming'],['food','Food'],['drinks','Drinks & alcohol'],['coffee','Coffee'],['seafood','Seafood'],['spice','Spice'],['misc','Other goods']]);
 export const validExchangeSort=v=>EXCHANGE_SORTS.some(([id])=>id===v);
 export const validExchangeCategory=v=>EXCHANGE_CATEGORIES.some(([id])=>id===v);
 const rarities=['common','uncommon','rare','very_rare','legendary','mythic','relic'];
 const food=new Set('apple golden_apple enchanted_golden_apple bread cookie cake pumpkin_pie dried_kelp sweet_berries glow_berries melon_slice carrot golden_carrot potato baked_potato poisonous_potato beetroot beef cooked_beef porkchop cooked_porkchop chicken cooked_chicken rabbit cooked_rabbit mutton cooked_mutton cod cooked_cod salmon cooked_salmon tropical_fish pufferfish mushroom_stew beetroot_soup rabbit_stew suspicious_stew rotten_flesh'.split(' '));
 export function exchangeCategory(row){
+ if(["coffee","seafood"].includes(row.category))return row.category;
  const m=String(row.material||'').replace(/^minecraft:/,'').toLowerCase();
  if(['potion','splash_potion','lingering_potion','milk_bucket','honey_bottle'].includes(m))return 'drinks';
  if(food.has(m))return 'food';

@@ -1,8 +1,20 @@
+import {readFileSync} from "node:fs";
+import {cookbookCategory} from "../scripts/cookbook-categories.mjs";
 import {gunzipSync} from 'node:zlib';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {validateItemDesign,itemDesignTemplate} from '../control-panel/public/item-design-model.mjs';
 import {NATIVE_ITEM_GRADES,MATERIAL_ITEM_GRADES} from '../control-panel/public/item-metadata-policy.mjs';
 import {tradeWorld} from '../control-panel/public/world-trade-policy.mjs';
+
+let cookbookProducts;
+function listingCookbookCategory(id,material){
+ if(!cookbookProducts){
+  const doc=JSON.parse(readFileSync(new URL('../data/cookbook/regional-cooking.json',import.meta.url),'utf8'));
+  cookbookProducts=new Map(doc.items.map(row=>[row.id,row]));
+ }
+ const row=cookbookProducts.get(id);
+ return row?.material===material?cookbookCategory({output:{id},acquisition:['fish','forage','harvest','crop'].includes(row.station)},row).category:undefined;
+}
 
 /** Read Bukkit's compressed item NBT. Presentation only, never item authority. */
 export function decodeMinecraftPayload(payload){
@@ -72,7 +84,11 @@ export function minecraftItemMetadata(payload,expectedMaterial,{hqSecret=''}={})
   const item=decodeMinecraftPayload(payload),material=String(item.id||'').replace(/^minecraft:/,'').toLowerCase();
   if(!/^[a-z0-9_]{1,80}$/.test(material)||material!==String(expectedMaterial).toLowerCase())return {};
   const c=item.components||{},pdc=c['minecraft:custom_data']?.PublicBukkitValues||{};
-  const result={nativeMetadata:true};let quality=pdc['dunerealms:quality'],mark=pdc['dunerealms:equipment_mark'];
+  const custom=Object.keys(pdc).some(key=>key.startsWith("dunechest:")) || ["executableitems:ei-id","dunerealms:item","dunerealms:regional_food","dunerealms:machine_supply","dunerealms:refit_instance"].some(key=>Object.hasOwn(pdc,key));
+  const result={nativeMetadata:true,goodsFamily:custom?"dunerealms":"minecraft"};
+  const regionalId=pdc["dunerealms:regional_food"];
+  if(typeof regionalId==="string"&&regionalId===pdc["executableitems:ei-id"]){const category=listingCookbookCategory(regionalId,material);if(category)result.cookbookCategory=category;}
+  let quality=pdc['dunerealms:quality'],mark=pdc['dunerealms:equipment_mark'];
   const resource=MATERIAL_ITEM_GRADES[material.toUpperCase()];
   if(resource&&!pdc['executableitems:ei-id']&&!pdc['dunerealms:item']&&!pdc['dunerealms:refit_instance']
      &&(!pdc['dunerealms:item_class']||pdc['dunerealms:item_class']==='resource')){

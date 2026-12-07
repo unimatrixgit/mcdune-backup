@@ -13,7 +13,7 @@ test('salt is mined on both coastal worlds and hazelnut pods explain native plan
 
 test('all regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
  const recipes=recipeCatalogue(),regional=recipes.filter(r=>r.collection==='Cooking & Baking Beta');
- assert.equal(regional.length,287);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ assert.equal(regional.length,data.items.length+3);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
  assert.ok(data.items.every(row=>row.lore.every(line=>line.trim())));
  for(const spec of data.items){const r=regional.find(r=>r.id===spec.id);assert.ok(r);assert.equal(r.world,spec.world);assert.equal(r.output.equipmentMark,spec.mark);assert.equal(r.output.quality,spec.quality);assert.deepEqual(r.output.lore,spec.lore);assert.equal(r.output.icon,'/recipe-icons/'+spec.icon);
   assert.equal(r.inputs.length,spec.inputs.reduce((n,i)=>n+i.amount,0));
@@ -85,5 +85,5 @@ test('every recipe has a website category and alternate routes keep the same cat
   if(classified.has(row.output.id))assert.equal(classified.get(row.output.id),row.category,row.id);
   classified.set(row.output.id,row.category);
  }
- assert.equal(new Set(rows.map(row=>row.category)).size,13);
+ assert.equal(new Set(rows.map(row=>row.category)).size,15);
 });

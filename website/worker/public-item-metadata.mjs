@@ -2,6 +2,8 @@
 export function publicItemMetadata(row){
  const out={},text=(v,n)=>typeof v==='string'?v.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,n):'';
  if(row.nativeMetadata===true)out.nativeMetadata=true;
+ if(["baking","cheese","coffee","crops","desserts","drinks","ingredients","meals","meat","pasta","seafood","soups","spice","wine","workshops"].includes(row.cookbookCategory))out.cookbookCategory=row.cookbookCategory;
+ if(["minecraft","dunerealms"].includes(row.goodsFamily))out.goodsFamily=row.goodsFamily;
  if(['clan','company','politics'].includes(row.organisationGear?.kind)&&/^[A-Za-z0-9_-]{1,16}$/.test(row.organisationGear?.tag||''))out.organisationGear={kind:row.organisationGear.kind,tag:row.organisationGear.tag};
  const name=text(row.displayName,96);if(name)out.displayName=name;
  if(['common','uncommon','rare','very_rare','legendary','mythic','relic'].includes(row.quality))out.quality=row.quality;

@@ -3,7 +3,7 @@ import {cookbookCategory} from './cookbook-categories.mjs';
 
 export const cookingWorlds = Object.freeze({sigma_draconis_iv:'Ordos / Sigma Draconis IV',kaitain:'Kaitain',caladan:'Caladan',arrakis:'Arrakis',giedi_prime:'Harkveen / Giedi Prime',salusa_secundus:'Salusa Secundus'});
 const catalogueUrl = new URL('../data/cookbook/regional-cooking.json',import.meta.url);
-const stations={craft:'Crafting table',smoker:'Smoker',harvest:'Harvest',milk:'Milking',forage:'Foraging',mill:'Flour Mill',fermenter:'Fermenter',furnace:'Furnace',crop:'Plant on farmland',ager:'Cheese Ager',ferment:'Fermenter',wine_ager:'Wine Aging Barrel',sparkling_ager:'Champenoise Barrel'};
+const stations={brew:'Coffee Brewer',fish:'Ocean fishing',craft:'Crafting table',smoker:'Smoker',harvest:'Harvest',milk:'Milking',forage:'Foraging',mill:'Flour Mill',fermenter:'Fermenter',furnace:'Furnace',crop:'Plant on farmland',ager:'Cheese Ager',ferment:'Fermenter',wine_ager:'Wine Aging Barrel',sparkling_ager:'Champenoise Barrel'};
 
 export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueUrl,'utf8'))) {
  if(data.schema!==1||data.policy!=='s1-item-metadata-v1'||!Array.isArray(data.items))throw Error('Unsupported regional cooking catalogue');
@@ -21,12 +21,13 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    const stats=hydration?[{label:'Hydration restored',value:'+'+hydration+' points'}]:undefined;
    return {id:material,name:material==='potion'?'Plain water bottle':material.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()),material,custom:false,...(stats?{stats}:{})};}
   const row=byId.get(id);
-  if(!row){const old=outputs.get(id);if(old)return old;if(id==='spice')return {id,name:'Genuine Melange Spice',material:'orange_dye',custom:true};if(id==='jerboa_raw_meat')return {id,name:'Raw Jerboa Meat',material:'rabbit',custom:true};throw Error('Unknown ingredient '+id);}
+  if(!row){const old=outputs.get(id);if(old)return old;if(id==='spice')return {id,name:'Genuine Melange Spice',material:'orange_dye',custom:true};if(id==='light_spice')return {id,name:'Genuine Salusa Light Spice',material:'yellow_dye',custom:true};if(id==='jerboa_raw_meat')return {id,name:'Raw Jerboa Meat',material:'rabbit',custom:true};throw Error('Unknown ingredient '+id);}
   const stats=[];
   const solidBonus=row.nutrition>0&&row.kind!=='drink'&&!row.alcohol?2:0;
   if(row.nutrition)stats.push({label:'Hunger restored',value:'+'+Math.min(20,row.nutrition+solidBonus)+' points'});
   if(row.saturation||solidBonus)stats.push({label:'Saturation per serving',value:'+'+Math.min(20,row.saturation+solidBonus)+' points'});
   if(row.hydration)stats.push({label:'Hydration restored',value:'+'+row.hydration+' points'});
+  if(row.haste)stats.push({label:'Haste on all worlds',value:'Level '+row.haste.level+' for '+row.haste.seconds+' seconds'});
   if(row.alcohol)stats.push({label:'Drunkenness chance',value:Math.round(row.alcohol.chance*100)+'% per serving'});
   return {id:row.id,name:row.name,material:row.material,custom:true,quality:row.quality,equipmentMark:row.mark,lore:row.lore,stats,icon:'/recipe-icons/'+row.icon,summary:row.lore.join(' ')};
  }
@@ -41,8 +42,8 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   const productionWorlds=row.productionWorlds??(row.id==='sea_salt'?['caladan','kaitain']:[row.world]);
   if(!Array.isArray(productionWorlds)||!productionWorlds.length||new Set(productionWorlds).size!==productionWorlds.length||productionWorlds.some(key=>!cookingWorlds[key]))throw Error('Invalid production worlds '+row.id);
   const worldName=productionWorlds.map(key=>cookingWorlds[key]).join(' / ');
-  const acquisition=row.id==='sea_salt'?'Mine a marked coastal salt deposit: each block drops 9 salt. Common in newly generated Caladan and Kaitain ocean seabeds; the old water-bucket recipe is removed.':row.id==='hazelnuts'?'Plant genuine hazelnuts on oak logs on Caladan. Pods grow like cocoa and ripe pods yield 3 hazelnuts. Natural oak and birch leaf decay also rarely yields hazelnuts.':{harvest:'Harvest the genuine animal in its native region; ordinary vanilla meat cannot replace the species-tagged ingredient.',milk:'Use a bucket on a real red or brown mooshroom on Kaitain.',forage:'Rarely gathered from naturally decaying oak or birch leaves on Caladan.',crop:'Plant genuine seeds on farmland. Eligible local structure chests and grass can supply seeds.'}[row.station];
-  const notes=[acquisition,'Production: '+worldName+(row.id==='hoglin_cuts'?' Nether.':' overworld only.'),'Products can be carried, consumed and traded on every server.',inputs.some(i=>i.id==='potion')?'Use plain water; other potions are not accepted.':'',row.alcohol?'Each successful serving has a '+Math.round(row.alcohol.chance*100)+'% chance of temporary drunkenness for '+row.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
+  const acquisition=row.id==='sandtrout_meat'?'Dropped by genuine sandtrout on Arrakis.':row.station==='fish'?'Catch while ocean fishing on Caladan or Kaitain.':row.id==='coffee_beans'?'Plant genuine coffee beans on the side of cherry logs. Beans also drop from naturally decaying cherry leaves on both worlds.':row.id==='sea_salt'?'Mine a marked coastal salt deposit: each block drops 9 salt. Common in newly generated Caladan and Kaitain ocean seabeds; the old water-bucket recipe is removed.':row.id==='hazelnuts'?'Plant genuine hazelnuts on oak logs on Caladan. Pods grow like cocoa and ripe pods yield 3 hazelnuts. Natural oak and birch leaf decay also rarely yields hazelnuts.':{harvest:'Harvest the genuine animal in its native region; ordinary vanilla meat cannot replace the species-tagged ingredient.',milk:'Use a bucket on a real red or brown mooshroom on Kaitain.',forage:'Rarely gathered from naturally decaying oak or birch leaves on Caladan.',crop:'Plant genuine seeds on farmland. Eligible local structure chests and grass can supply seeds.'}[row.station];
+  const notes=[acquisition,'Production: '+worldName+(row.id==='hoglin_cuts'?' Nether.':' overworld only.'),'Products can be carried, consumed and traded on every server.',inputs.some(i=>i.id==='potion')?'Use plain water; other potions are not accepted.':'',row.station==='brew'?'Add the second ingredient to the bottle in the Coffee Brewer. Sneak-use leaves or furnace fuel to power it.':'',row.alcohol?'Each successful serving has a '+Math.round(row.alcohol.chance*100)+'% chance of temporary drunkenness for '+row.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
   return {id:row.id,station:stations[row.station],inputs,output:item(row.id),amount:row.amount,shaped:false,world:row.world,productionWorlds,productionWorldLabels:Object.fromEntries(productionWorlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:Boolean(acquisition),notes:notes+(row.id==='flour_mill'?' Milling operates on Caladan and uses native furnace fuels.':row.id==='fermenter'?' Fermentation operates on Caladan and Kaitain and uses native furnace fuels.':'')};
  });
  const extraIds=new Set(primary.map(row=>row.id));
@@ -61,5 +62,15 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    product.alcohol?'Each successful serving has a '+Math.round(product.alcohol.chance*100)+'% chance of temporary drunkenness for '+product.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
   return {id:primaryRoute?row.output:row.id,station:stations[row.station],inputs,output:item(row.output),amount:row.amount,shaped:false,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels:Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:false,notes};
  });
- return [...primary,...extra].map(recipe=>cookbookCategory(recipe,byId.get(recipe.output.id)));
+ const machines=(data.machineRecipes??[]).filter(row=>!row.inGameOnly).map(row=>{
+  if(!Array.isArray(row.grid)||row.grid.length!==9||!row.worlds.length||row.worlds.some(world=>!cookingWorlds[world]))throw Error('Invalid machine grid '+row.id);
+  const grid=row.grid.map(id=>id===null?null:item(id));
+  const productionWorldLabels=Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]]));
+  return {id:row.id,station:stations.craft,inputs:grid.filter(Boolean),grid,
+   output:{id:row.id,name:row.name,material:row.material,custom:true,summary:row.notes},
+   amount:1,shaped:true,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels,
+   worldName:Object.values(productionWorldLabels).join(' / '),collection:'Spice Machines',
+   category:'workshops',categoryLabel:'Workshops & Tools',notes:row.notes};
+ });
+ return [...primary,...extra].map(recipe=>cookbookCategory(recipe,byId.get(recipe.output.id))).concat(machines);
 }

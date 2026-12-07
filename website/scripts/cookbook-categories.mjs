@@ -1,6 +1,7 @@
 export const categoryLabels = Object.freeze({
   baking: 'Bread & Baking',
   cheese: 'Cheese',
+  coffee: 'Coffee',
   crops: 'Crops & Seeds',
   desserts: 'Desserts & Chocolate',
   drinks: 'Juices & Other Drinks',
@@ -8,6 +9,7 @@ export const categoryLabels = Object.freeze({
   meals: 'Other Meals',
   meat: 'Meat & Seafood',
   pasta: 'Pasta & Pizza',
+  seafood: 'Seafood',
   soups: 'Soups & Stews',
   spice: 'Spice & Water',
   wine: 'Wine & Spirits',
@@ -16,7 +18,7 @@ export const categoryLabels = Object.freeze({
 
 const alcoholKinds = new Set(['beer','wine','liqueur','vodka']);
 const machines = new Set(['flour_mill','fermenter','cheese_ager','wine_aging_barrel','champenoise_barrel',
-  'dunesponge','farmers_bucket','crafted_elytra']);
+  'dunesponge','farmers_bucket','crafted_elytra','coffee_brewer']);
 const pastaTypes = new Set(['spaghetti','penne','tagliatelle']);
 
 export function cookbookCategory(recipe, product) {
@@ -25,6 +27,8 @@ export function cookbookCategory(recipe, product) {
   if (['cheese','cheese_ager'].includes(id)||id.endsWith('_curd')||product?.inputs.some(input=>input.id===id+'_curd')) category='cheese';
   else if (machines.has(id)||id.startsWith('dunechest_')||id.startsWith('starter-')
     ||/^spice_(?:furnace|smoker|blast_furnace|campfire|soul_campfire|tender)$/.test(id)) category='workshops';
+  else if (product?.station==='brew'||['coffee_beans','ground_coffee','roasted_coffee_beans','espresso_grounds'].includes(id)) category='coffee';
+  else if (product?.station==='fish'||/(?:lobster|shrimp|oyster|sandtrout)/.test(id)) category='seafood';
   else if (product?.station==='crop'||id.endsWith('_seeds')) category='crops';
   else if (alcoholKinds.has(product?.kind)) category='wine';
   else if (product?.kind==='drink') category='drinks';

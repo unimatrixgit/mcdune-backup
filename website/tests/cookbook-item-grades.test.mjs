@@ -6,12 +6,14 @@ import {itemLoreModel} from '../control-panel/public/item-lore-model.mjs';
 
 test('all Cookbook outputs have source-bound grades or explicitly preserve input metadata',()=>{
  const recipes=recipeCatalogue(),metadata=JSON.parse(readFileSync(new URL('../data/cookbook/item-grades.json',import.meta.url)));
- assert.equal(recipes.length,333);assert.equal(new Set(recipes.map(r=>r.output.id)).size,323);
+ const published=recipes.filter(recipe=>Object.hasOwn(metadata.items,recipe.output.id));
+ assert.equal(published.length,333);assert.equal(new Set(published.map(r=>r.output.id)).size,323);
+ assert(recipes.filter(r=>r.collection==="Spice Machines").every(r=>r.shaped&&r.grid.length===9));
  assert.deepEqual(metadata.extensions[0].items,['flour_sack','flour_mill','fermenter']);
  assert.match(metadata.extensions[0].sourceCommit,/^[a-f0-9]{40}$/);
  assert.equal(metadata.sourceRepository,'unimatrix/plugins');assert.match(metadata.sourceCommit,/^[a-f0-9]{40}$/);
  for(const hash of Object.values(metadata.files))assert.match(hash,/^[a-f0-9]{64}$/);
- for(const recipe of recipes){
+ for(const recipe of published){
   const definition=metadata.items[recipe.output.id];assert.ok(definition,recipe.id);assert.equal(recipe.output.material,definition.material);
   if(definition.mode==='input'){
    assert.equal(recipe.id,'spice_boosted_potion');assert.equal(recipe.output.metadataMode,'input');

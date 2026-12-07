@@ -37,7 +37,8 @@
       "name": "Ixian Replicator MK XIV",
       "material": "crafting_table",
       "custom": true,
-      "summary": "A custom crafting block that takes ingredients from the container above and sends its result to the container below. Right-click to set its recipe."
+      "summary": "A custom crafting block that takes ingredients from the container above and sends its result to the container below. Right-click to set its recipe.",
+      "icon": "/recipe-icons/dunechest_auto_crafter.png"
     },
     "wrench": {
       "id": "dunechest_wrench",
