@@ -115,7 +115,7 @@ dense-spice:
 # Custom sandstone houses; no farms or hay. Shared finite chest loot.
 desert-villages:
   enabled: true
-  spacing: 768
+  spacing: 4096
 
 # Harkonnen garrison fortress with the vanilla pillager-outpost placement: one attempt per
 # spacing x spacing chunk region (32), 8 chunks of separation, 20% success.
@@ -138,5 +138,6 @@ harkonnen-fortress:
 # Abandoned Fremen village: always generated beside a Harkonnen outpost (same rarity).
 abandoned-villages:
   enabled: true
+  trail-ruins-enabled: true
   loot-rolls: 3
   loot: []

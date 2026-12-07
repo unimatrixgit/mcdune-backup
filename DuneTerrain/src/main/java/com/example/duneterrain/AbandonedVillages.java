@@ -16,7 +16,15 @@ import org.bukkit.persistence.PersistentDataType;
  */
 final class AbandonedVillages extends BlockPopulator {
     private final DuneTerrain plugin;
-    AbandonedVillages(DuneTerrain plugin) { this.plugin = plugin; }
+    private final ArrakisTrailRuins trailRuins;
+    AbandonedVillages(DuneTerrain plugin) {
+        this.plugin = plugin;
+        trailRuins = plugin.getConfig().getBoolean("abandoned-villages.trail-ruins-enabled", true)
+            ? new ArrakisTrailRuins() : null;
+        if (trailRuins != null && !trailRuins.available()) {
+            plugin.getLogger().warning("Arrakis Trail Ruins templates or archaeology tables could not be loaded.");
+        }
+    }
 
     @Override public void populate(WorldInfo world, Random random, int cx, int cz, LimitedRegion region) {
         var c = plugin.getConfig();
@@ -50,6 +58,7 @@ final class AbandonedVillages extends BlockPopulator {
             plaza(); channels(); windtrap();
             for (int i = 0; i < RuinsPlan.HOUSES.size(); i++) house(i, RuinsPlan.HOUSES.get(i));
             banners(); debris();
+            if (trailRuins != null) trailRuins.place(r, ax, P, az, minY, id);
         }
 
         // ---------- plaza and dry cistern ----------

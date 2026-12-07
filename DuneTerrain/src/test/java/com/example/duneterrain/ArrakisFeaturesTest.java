@@ -42,12 +42,14 @@ class ArrakisFeaturesTest {
     @Test void villageBuildsFourHousesAndChestsWithoutFarmsOrHay() {
         DuneTerrain plugin=mock(DuneTerrain.class);
         var config=new org.bukkit.configuration.file.YamlConfiguration();when(plugin.getConfig()).thenReturn(config);
+        config.set("harkonnen-fortress.enabled",false);
+        config.set("desert-villages.spacing",768);
         var world=mock(org.bukkit.generator.WorldInfo.class);when(world.getName()).thenReturn("arrakis");when(world.getMaxHeight()).thenReturn(320);
         var region=mock(org.bukkit.generator.LimitedRegion.class);
         when(region.isInRegion(anyInt(),anyInt(),anyInt())).thenReturn(true);
         when(region.getHighestBlockYAt(anyInt(),anyInt())).thenReturn(70);
         when(region.getType(anyInt(),anyInt(),anyInt())).thenReturn(Material.SAND);
-        int[] a=DenseSpice.anchor(0x56494c4c414745L,0,0,768);
+        int[] a=DenseSpice.anchor(0x56494c4c414745L,0,0,DesertVillages.MIN_SPACING);
         List<Material> palette=new ArrayList<>();
         doAnswer(call->{palette.add(call.getArgument(3));return null;}).when(region).setType(anyInt(),anyInt(),anyInt(),any(Material.class));
         try(var api=mockStatic(Bukkit.class)) {
@@ -58,6 +60,7 @@ class ArrakisFeaturesTest {
         verify(region,times(8)).setBlockData(anyInt(),anyInt(),anyInt(),any(org.bukkit.block.data.BlockData.class));
         assertEquals(4,Collections.frequency(palette,Material.CHEST));
         assertFalse(palette.contains(Material.HAY_BLOCK));assertFalse(palette.contains(Material.FARMLAND));assertFalse(palette.contains(Material.WHEAT));
-        verify(region,never()).spawnEntity(any(Location.class),eq(org.bukkit.entity.EntityType.VILLAGER));
+        verify(region,times(4)).spawn(any(Location.class),eq(org.bukkit.entity.Villager.class),
+            eq(org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM),any());
     }
 }
