@@ -1,7 +1,14 @@
 guild-npc:
   enabled: true
 smugglers:
+  fixed-contracts:
+    enabled: false
   enabled: true
   max-traders: 6
   spice-amount: 64
   water-amount: 4
+
+# Spy Module (thrown egg that copies another player's kit, cosmetic only)
+spy:
+  duration-seconds: 180   # base cover time; +10 s per completed smuggling run, up to +120 s
+  view-distance: 80       # players within this many blocks see the copied kit

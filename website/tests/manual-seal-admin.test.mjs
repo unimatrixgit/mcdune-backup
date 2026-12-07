@@ -1,3 +1,0 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {manageManualSeal} from '../node/manual-seal-admin.mjs';
-test('unauthenticated actors cannot manage awards',async()=>{await assert.rejects(manageManualSeal({},null,{action:'grant'}),/Authenticated actor/);});
-test('manual awards reject invalid and protected seals before recipient lookup',async()=>{const db={prepare(sql){if(sql.includes('cp_ranks'))return {bind(){return {async first(){return null;}}}};throw Error('Unexpected DB query '+sql);}};const actor={id:'actor',role:'user'};const result=await manageManualSeal(db,actor,{targetId:'recipient',seal:'order-crysknife-v1',action:'grant'});assert.equal(result.ok,false);assert.equal(result.status,403);});

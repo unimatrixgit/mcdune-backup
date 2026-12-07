@@ -37,6 +37,7 @@ final class ArrakisBrewing implements Listener {
   meta.getPersistentDataContainer().set(BOOSTED,PersistentDataType.BYTE,(byte)1);item.setItemMeta(meta);return item;
  }
  @EventHandler(priority=EventPriority.HIGHEST) public void loaded(ServerLoadEvent event){
+  if(SurvivalFoodRecipes.lobbyProfile(plugin))return;
   try{water=recipes.nativeItem("jerboa_water_vial");life=recipes.nativeItem("water_of_life");metadata.stamp(water);metadata.stamp(life);
    var brewer=Bukkit.getPotionBrewer();brewer.removePotionMix(MIX);
    brewer.addPotionMix(new PotionMix(MIX,water,PotionMix.createPredicateChoice(item->vial(item,"blood_vial")),PotionMix.createPredicateChoice(ArrakisBrewing::spice)));
@@ -45,10 +46,7 @@ final class ArrakisBrewing implements Listener {
  }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void brewed(BrewEvent event){
   String world=event.getBlock().getWorld().getName();
-  if(!spice(event.getContents().getIngredient())){
-   // Ordinary brewing is left intact; record the world of newly brewed potions.
-   for(var result:event.getResults())if(result!=null&&!result.isEmpty())ItemOrigin.created(result,world);return;
-  }
+  if(!spice(event.getContents().getIngredient()))return;
   if(water==null||life==null)return;
   if(!arrakis(world)){for(int i=0;i<3;i++)if(vial(event.getContents().getItem(i),"blood_vial")||boostable(event.getContents().getItem(i))){event.setCancelled(true);return;}return;}
   for(int i=0;i<3&&i<event.getResults().size();i++){

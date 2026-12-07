@@ -1,9 +1,12 @@
 name: DuneRealms Resourcepack CI
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
       - 'DuneRealmsGUI/**'
+      - 'network/resource-pack/shared/**'
+      - 'tools/*gameplay*'
       - 'tools/build-resourcepack-repair.py'
       - 'tools/test_resourcepack_repair.py'
       - 'tools/build-arrakis-fauna-pack.mjs'
@@ -24,7 +27,7 @@ jobs:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git init .
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/MC.git "$GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
       - name: Build immutable repair archives and verify pinned inputs
         shell: bash
@@ -36,6 +39,10 @@ jobs:
           python3 tools/build-resourcepack-repair.py resourcepack-baselines/DuneRealms-Network-Artwork-v3.zip resourcepack-baselines/DuneRealms-Materials-arrakis-v4.zip resourcepack-output
           DUNE_FAUNA_BASELINE_DIR="$PWD/resourcepack-output" python3 tools/test_fauna_pack_update.py -v
           python3 tools/build-fauna-pack-update.py resourcepack-output resourcepack-output/fauna-preview
+      - name: Verify item cards and preserve the working GUI pack
+        run: |
+          python3 tools/test_gameplay_resourcepack.py -v
+          python3 tools/build-gameplay-resourcepack.py --from-gui-config DuneRealmsGUI/src/main/resources/gui-pack.yml --output resourcepack-output/DuneRealms-Gameplay.zip
       - name: Install Java 21
         uses: actions/setup-java@v4
         with:

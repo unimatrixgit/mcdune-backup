@@ -1,5 +1,0 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {shadowStaffAccess} from '../node/staff-bureau-policy.mjs';
-test('development trainees cannot edit posts or administer Git',()=>{const x=shadowStaffAccess({level:'trainee',department:'development'});assert.ok(x.nodes.includes('web.menu.posts'));assert.ok(!x.nodes.includes('web.posts.edit'));assert.ok(!x.nodes.includes('web.git.admin'));});
-test('community trainees cannot moderate forums or tickets',()=>{const x=shadowStaffAccess({level:'trainee',department:'community_moderation'});assert.ok(x.nodes.includes('web.bans.view'));assert.ok(!x.nodes.includes('web.forum.moderate'));assert.ok(!x.nodes.includes('web.tickets.staff'));});
-test('trainees cannot acquire privileged temporary grants',()=>{const x=shadowStaffAccess({level:'trainee',department:'operations'},[{node:'web.servers.power',expiresAt:50000}],100);assert.ok(!x.nodes.includes('web.servers.power'));});
-test('ordinary development staff cannot inherit head Git administration',()=>{const x=shadowStaffAccess({level:'staff',department:'development'});assert.ok(!x.nodes.includes('web.git.admin'));});

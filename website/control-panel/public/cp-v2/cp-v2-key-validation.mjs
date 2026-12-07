@@ -1,2 +1,0 @@
-import {element as el} from './cp-v2-page-template.mjs';
-export function showInvalidKey(host,message='This key could not be verified.'){const image=el('img');image.src='https://www.dunerealms.com/assets/jarvis-invalid-key-v1.png';image.alt="J.A.R.V.I.S. validation: It's a fake!";image.style.cssText='display:block;width:100%;max-width:620px;height:auto;border-radius:10px;margin:12px 0';host.replaceChildren(image,el('p',message));}

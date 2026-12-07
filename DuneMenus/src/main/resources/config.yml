@@ -1,0 +1,14 @@
+# Owner-supplied DuneMenus presentation, authoritative JARVIS backend only.
+bedrock:
+  forms: true
+fullscreen:
+  enabled: true
+rihla:
+  enabled: true
+resource-pack:
+  logo-in-title: false
+  font: "dunerealms:menu"
+  item-card-sha1: ""
+atm:
+  bills: [10, 20, 50, 100, 500]
+  coins: [1, 5, 10]

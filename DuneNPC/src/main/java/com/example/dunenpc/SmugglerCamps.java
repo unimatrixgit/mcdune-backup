@@ -48,11 +48,11 @@ final class SmugglerCamps {
     void sync(Set<UUID> active) {
         boolean changed = false;
         for (UUID id : active) {
-            Entity entity = Bukkit.getEntity(id);
-            if (!(entity instanceof WanderingTrader trader)) continue;
+            Entity entity = com.dunerealms.npc.CitizensBridge.resolve(id);
+            if (!(entity instanceof LivingEntity trader)) continue;
             if (!camps.containsKey(id)) {
-                camps.put(id, new Camp(trader.getWorld().getUID(), trader.hasAI(), trader.hasGravity(),
-                    trader.isCollidable(), trader.isInvulnerable(), trader.getDespawnDelay()));
+                camps.put(id, new Camp(trader.getWorld().getUID(), (trader instanceof Mob mob && mob.hasAI()), trader.hasGravity(),
+                    trader.isCollidable(), trader.isInvulnerable(), (trader instanceof WanderingTrader wandering ? wandering.getDespawnDelay() : Integer.MAX_VALUE)));
                 planLights(id, trader.getLocation());
                 changed = true;
             }
@@ -62,24 +62,24 @@ final class SmugglerCamps {
         if (pendingSave && !save()) return;
         for (UUID id : active) {
             if (!camps.containsKey(id)) continue;
-            Entity entity = Bukkit.getEntity(id);
-            if (entity instanceof WanderingTrader trader) {
-                trader.setAI(false);
+            Entity entity = com.dunerealms.npc.CitizensBridge.resolve(id);
+            if (entity instanceof LivingEntity trader) {
+                if(trader instanceof Mob mob)mob.setAI(false);
                 trader.setGravity(false);
                 trader.setCollidable(false);
                 trader.setInvulnerable(true);
                 trader.setVelocity(new Vector());
-                trader.setDespawnDelay(Integer.MAX_VALUE);
+                if(trader instanceof WanderingTrader wandering)wandering.setDespawnDelay(Integer.MAX_VALUE);
             }
         }
         for (var iterator = camps.entrySet().iterator(); iterator.hasNext();) {
             var entry = iterator.next();
             if (active.contains(entry.getKey())) continue;
-            Entity entity = Bukkit.getEntity(entry.getKey());
-            if (entity instanceof WanderingTrader trader) {
+            Entity entity = com.dunerealms.npc.CitizensBridge.resolve(entry.getKey());
+            if (entity instanceof LivingEntity trader) {
                 Camp camp = entry.getValue();
-                trader.setAI(camp.ai()); trader.setGravity(camp.gravity()); trader.setCollidable(camp.collidable());
-                trader.setInvulnerable(camp.invulnerable()); trader.setDespawnDelay(camp.despawn());
+                if(trader instanceof Mob mob)mob.setAI(camp.ai()); trader.setGravity(camp.gravity()); trader.setCollidable(camp.collidable());
+                trader.setInvulnerable(camp.invulnerable()); if(trader instanceof WanderingTrader wandering)wandering.setDespawnDelay(camp.despawn());
                 iterator.remove(); changed = true;
             }
             // Keep unloaded trader records until its chunk is loaded, so AI can be restored then.

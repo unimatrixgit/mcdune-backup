@@ -21,6 +21,8 @@ import java.util.*;
 public final class DuneNPC extends JavaPlugin implements Listener, CommandExecutor, TabCompleter {
     private DuneCore core;
     private Smugglers smugglers;
+    private SmugglerCover cover;
+    SmugglerCover cover() { return cover; }
     private NamespacedKey guildKey;
     private static final Set<String> PLANETS = Set.of("arrakis", "caladan", "kaitain", "giedi_prime", "sigma_draconis_iv");
     private static final class Menu implements InventoryHolder {
@@ -49,13 +51,16 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         var registration = Bukkit.getServicesManager().getRegistration(Economy.class);
         if (registration == null) { getLogger().severe("Vault economy unavailable."); Bukkit.getPluginManager().disablePlugin(this); return; }
         guildKey = new NamespacedKey("dunerealms", "guild");
+        com.dunerealms.npc.CitizensBridge.start(this, () -> Bukkit.getWorlds().forEach(this::ensureGuildNpc),
+            guildKey, new NamespacedKey("dunecore","smuggler"));
         smugglers = new Smugglers(this, registration.getProvider(), core.politics());
+        cover = new SmugglerCover(this);
+        cover.register();
         Objects.requireNonNull(getCommand("dunenpc")).setExecutor(this);
         Objects.requireNonNull(getCommand("dunenpc")).setTabCompleter(this);
         Bukkit.getPluginManager().registerEvents(this, this);
-        Bukkit.getScheduler().runTask(this, () -> Bukkit.getWorlds().forEach(this::ensureGuildNpc));
     }
-    @Override public void onDisable() { if (smugglers != null) smugglers.shutdown(); }
+    @Override public void onDisable() { if (smugglers != null) smugglers.shutdown(); if (cover != null) cover.shutdown(); }
     private void migrateData() throws IOException {
         for (String name : List.of("smuggling.yml", "smuggler-camps.yml")) {
             File source = new File(core.getDataFolder(), name), destination = new File(getDataFolder(), name);
@@ -72,8 +77,8 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         if (!PLANETS.contains(world.getName().toLowerCase(Locale.ROOT)) || !getConfig().getBoolean("guild-npc.enabled", true)) return;
         Location spawn = world.getSpawnLocation();
         world.getChunkAt(spawn).load();
-        for (Entity entity : world.getNearbyEntities(spawn, 12, 8, 12))
-            if (entity instanceof Villager && entity.getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) return;
+        for (Entity entity : world.getEntitiesByClass(LivingEntity.class))
+            if (entity.getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) return;
         int x = spawn.getBlockX() + 2, z = spawn.getBlockZ();
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
             int bx = x + dx, bz = z + dz;
@@ -88,18 +93,16 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         }
     }
     private void spawnNavigator(Location location) {
-        location.getWorld().spawn(location, Villager.class, villager -> {
-            villager.setCustomName(ChatColor.LIGHT_PURPLE + "Vaerkring Navigator");
-            villager.setCustomNameVisible(true); villager.setProfession(Villager.Profession.CLERIC);
-            villager.setAI(false); villager.setInvulnerable(true); villager.setSilent(true); villager.setPersistent(true);
-            villager.getPersistentDataContainer().set(guildKey, PersistentDataType.BYTE, (byte) 1);
-        });
+        if (!com.dunerealms.npc.CitizensBridge.ready() || com.dunerealms.npc.CitizensBridge.exists(this, location.getWorld(), guildKey, "1")) return;
+        com.dunerealms.npc.CitizensBridge.spawnContact(this, location, ChatColor.LIGHT_PURPLE + "Vaerkring Navigator", guildKey, "1", true);
     }
     @EventHandler public void navigator(PlayerInteractEntityEvent event) {
-        if (!(event.getRightClicked() instanceof Villager)
-            || !event.getRightClicked().getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) return;
+        if (!event.getRightClicked().getPersistentDataContainer().has(guildKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
-        if (event.getHand() == EquipmentSlot.HAND) Bukkit.dispatchCommand(event.getPlayer(), "duneess travel");
+        if (event.getHand() != EquipmentSlot.HAND) return;
+        if (!event.getPlayer().performCommand("dunerealmsgui:guildtravel")) {
+            event.getPlayer().sendMessage("The Spacing Guild menu is unavailable.");
+        }
     }
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) { sender.sendMessage("Run this command in-game."); return true; }
@@ -111,7 +114,7 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
         if (!player.isOp()) { player.sendMessage(ChatColor.RED + "Operators only. Right-click an Arrakis Smuggler for missions."); return true; }
         if (args.length == 0 || args[0].equalsIgnoreCase("admin")) { openAdmin(player); return true; }
         if (args[0].equalsIgnoreCase("smuggler")) {
-            if (!getConfig().getBoolean("smugglers.enabled", true)) { player.sendMessage("Smugglers are disabled in DuneNPC/config.yml."); return true; }
+            if (getConfig().getBoolean("smugglers.fixed-contracts.enabled", false) || !getConfig().getBoolean("smugglers.enabled", true)) { player.sendMessage("Smugglers are disabled in DuneNPC/config.yml."); return true; }
             if (!player.getWorld().getName().equalsIgnoreCase("arrakis")) { player.sendMessage("Spawn smugglers on Arrakis."); return true; }
             smugglers.spawnAt(player.getLocation()); player.sendMessage("Arrakis Smuggler placed."); return true;
         }
@@ -164,7 +167,7 @@ public final class DuneNPC extends JavaPlugin implements Listener, CommandExecut
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 1) return (sender.isOp() ? List.of("admin", "guildnpc", "smuggler", "status", "smuggle") : List.of("smuggle"))
             .stream().filter(item -> item.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
-        if (args.length == 2 && args[0].equalsIgnoreCase("smuggle")) return List.of("status", "cancel").stream()
+        if (args.length == 2 && args[0].equalsIgnoreCase("smuggle")) return List.of("status", "contract", "cancel").stream()
             .filter(item -> item.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         return List.of();
     }

@@ -1,0 +1,144 @@
+package com.dunerealms.jarvis;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.RecipeChoice;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.potion.PotionType;
+
+final class RegionalCooking {
+    private static volatile Map<String,Drink> hydratingDrinks=Map.of();
+    private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","harvest","forage","milk");
+    private static final Map<String,Material> LEGACY=Map.of(
+        "spice",Material.ORANGE_DYE,"spice_paste",Material.SLIME_BALL,"spice_dough",Material.WHEAT,
+        "spice_bread",Material.BREAD,"jerboa_raw_meat",Material.RABBIT,"jerboa_cooked_meat",Material.COOKED_RABBIT,
+        "chukka_cooked_meat",Material.COOKED_CHICKEN);
+    private final Map<String,Product> products=new LinkedHashMap<>();
+    private final Map<String,ItemStack> prototypes=new LinkedHashMap<>();
+    private final ItemMetadataOverlay metadata;
+
+    record Product(String id, String world, Material material, String model, String station,
+                   int mark, int amount, String lore, RegionalFoodItem.Serving serving, List<Input> inputs) {}
+    record Input(String id, int amount) {}
+    private record Drink(ItemStack prototype,int restoration) {}
+
+    static void start(Plugin plugin,ItemMetadataOverlay metadata,SurvivalFoodRecipes engine) throws ReflectiveOperationException {
+        var cooking=new RegionalCooking(plugin,metadata,engine);
+        String server=plugin.getConfig().getString("native.server-key",
+            plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName());
+        new RegionalFoodStations(plugin,server,cooking.recipes());
+        new RegionalFoodAcquisition(plugin,cooking);
+        var drinks=new LinkedHashMap<String,Drink>();
+        for(Product product:cooking.products.values()){
+            var serving=product.serving();
+            if(serving!=null&&serving.drink()&&serving.hydration()>0&&serving.intoxicationChance()==0)
+                drinks.put(product.id(),new Drink(cooking.item(product.id()),serving.hydration()));
+        }
+        hydratingDrinks=Map.copyOf(drinks);
+        plugin.getLogger().info("Regional Cooking & Baking recipes and products ready");
+    }
+
+    static int hydrationRestoration(ItemStack item){
+        if(item==null||item.getAmount()<1||!item.hasItemMeta())return 0;
+        String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID,
+            org.bukkit.persistence.PersistentDataType.STRING);
+        if(id==null)return 0;
+        Drink drink=hydratingDrinks.get(id);
+        return drink!=null&&drink.prototype().isSimilar(item)?drink.restoration():0;
+    }
+
+    private RegionalCooking(Plugin plugin,ItemMetadataOverlay metadata,SurvivalFoodRecipes engine) throws ReflectiveOperationException {
+        this.metadata=metadata;
+        var stream=plugin.getResource("regional-cooking.json");
+        if(stream==null)throw new IllegalStateException("Missing cooking catalogue");
+        JsonObject doc=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
+        if(doc.get("schema").getAsInt()!=1)throw new IllegalArgumentException("Invalid cooking catalogue");
+        for(var element:doc.getAsJsonArray("items")){
+            Product row=parse(element.getAsJsonObject());
+            if(products.putIfAbsent(row.id(),row)!=null)throw new IllegalArgumentException("Duplicate regional product "+row.id());
+            ItemStack item=RegionalFoodItem.output(engine.nativeItem(row.id()),row.id(),row.material(),row.model(),row.world(),
+                row.mark(),row.amount(),row.lore(),row.serving(),metadata);
+            prototypes.put(row.id(),item);
+        }
+    }
+
+    private static Product parse(JsonObject row) {
+        String id=text(row,"id"),world=text(row,"world"),station=text(row,"station"),kind=text(row,"kind"),model=text(row,"model");
+        int mark=row.get("mark").getAsInt(),amount=row.get("amount").getAsInt();
+        var material=Material.valueOf(text(row,"material").toUpperCase(Locale.ROOT));
+        if(!id.matches("[a-z_]+")||!STATIONS.contains(station)||!model.equals("dunerealms:cooking/"+id)
+            ||mark<3||mark>14||!CraftingGrades.quality(mark).equals(text(row,"quality")))throw new IllegalArgumentException("Invalid product "+id);
+        var alcohol=row.getAsJsonObject("alcohol");
+        var serving=kind.equals("resource") ? null : new RegionalFoodItem.Serving(
+            row.get("nutrition").getAsInt(),row.get("saturation").getAsFloat(),kind.equals("drink")||alcohol!=null,
+            row.get("hydration").getAsInt(),alcohol==null?0:Math.round(alcohol.get("chance").getAsFloat()*100),
+            alcohol==null?0:alcohol.get("nauseaSeconds").getAsInt());
+        var inputs=new ArrayList<Input>();
+        for(var entry:row.getAsJsonArray("inputs")){
+            var input=entry.getAsJsonObject();
+            inputs.add(new Input(text(input,"id"),input.get("amount").getAsInt()));
+        }
+        var lore=new ArrayList<String>();row.getAsJsonArray("lore").forEach(line->lore.add(line.getAsString()));
+        return new Product(id,world,material,model.substring("dunerealms:".length()),station,mark,amount,String.join(" ",lore),serving,List.copyOf(inputs));
+    }
+
+    private static String text(JsonObject row,String field){return row.get(field).getAsString();}
+
+    Product product(String id){return products.get(id);}
+    ItemStack item(String id){return prototypes.get(id).clone();}
+    ItemStack item(String id,String origin){
+        var result=item(id);
+        result.editMeta(meta->meta.getPersistentDataContainer().remove(ItemOrigin.WORLD));
+        ItemOrigin.created(result,origin);
+        metadata.stamp(result);
+        return result;
+    }
+
+    private List<RegionalFoodStations.Production> recipes() {
+        var rows=new ArrayList<RegionalFoodStations.Production>();
+        for(Product row:products.values()){
+            RegionalFoodStations.Station station=switch(row.station()){
+                case "craft"->RegionalFoodStations.Station.CRAFTING;
+                case "smoker"->RegionalFoodStations.Station.SMOKER;
+                case "furnace"->RegionalFoodStations.Station.FURNACE;
+                default->null;
+            };
+            if(station==null)continue;
+            var inputs=new ArrayList<RegionalFoodStations.Ingredient>();
+            for(Input input:row.inputs()){
+                if(input.amount()<1||input.amount()>9)throw new IllegalArgumentException("Invalid ingredient count in "+row.id());
+                String id=input.id(),origin=row.id().equals("spice_beer")&&id.equals("minecraft:wheat")?"caladan":null;
+                RecipeChoice choice;
+                if(id.startsWith("minecraft:")){
+                    var material=Material.valueOf(id.substring("minecraft:".length()).toUpperCase(Locale.ROOT));
+                    choice=new RecipeChoice.MaterialChoice(material);
+                    id=null;
+                }else if(id.equals("hoglin_cuts"))choice=new RecipeChoice.ExactChoice(item(id,"giedi_prime_nether").asOne());
+                else if(products.containsKey(id))choice=new RecipeChoice.ExactChoice(item(id).asOne());
+                else if(LEGACY.containsKey(id))choice=new RecipeChoice.MaterialChoice(LEGACY.get(id));
+                else throw new IllegalArgumentException("Unknown ingredient "+id);
+                for(int n=0;n<input.amount();n++)inputs.add(new RegionalFoodStations.Ingredient(choice,id,origin));
+            }
+            rows.add(new RegionalFoodStations.Production(new NamespacedKey("dunerealms",row.id()),row.world(),station,inputs,item(row.id()),100));
+        }
+        return rows;
+    }
+
+    static boolean plainWater(ItemStack item){
+        if(item.getType()!=Material.POTION||!(item.getItemMeta() instanceof PotionMeta potion))return false;
+        return potion.getBasePotionType()==PotionType.WATER&&potion.getCustomEffects().isEmpty()
+            && !potion.getPersistentDataContainer().has(RegionalFoodItem.ENGINE_ID);
+    }
+}

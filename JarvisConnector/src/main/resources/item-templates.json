@@ -1454,12 +1454,68 @@
       "material": "DRIED_KELP_BLOCK",
       "policy": "s1-item-metadata-v1"
     },
+    "spice_furnace": {
+      "itemClass": "resource",
+      "quality": "common",
+      "equipmentMark": 2,
+      "material": "FURNACE",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_smoker": {
+      "itemClass": "resource",
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "material": "SMOKER",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_blast_furnace": {
+      "itemClass": "resource",
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "material": "BLAST_FURNACE",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_campfire": {
+      "itemClass": "resource",
+      "quality": "uncommon",
+      "equipmentMark": 5,
+      "material": "CAMPFIRE",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_soul_campfire": {
+      "itemClass": "resource",
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "material": "SOUL_CAMPFIRE",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_coal": {
+      "itemClass": "resource",
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "material": "COAL",
+      "policy": "s1-item-metadata-v1"
+    },
+    "spice_tender": {
+      "itemClass": "resource",
+      "quality": "uncommon",
+      "equipmentMark": 5,
+      "material": "CHEST_MINECART",
+      "policy": "s1-item-metadata-v1"
+    },
     "smuggled_spice_block": {
       "itemClass": "resource",
       "quality": "uncommon",
       "equipmentMark": 3,
       "material": "DRIED_KELP_BLOCK",
       "policy": "s1-item-metadata-v1"
+    },
+    "spy_module": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "uncommon",
+      "equipmentMark": 4,
+      "itemClass": "weapon",
+      "material": "egg"
     },
     "jerboa_hide_paste": {
       "policy": "s1-item-metadata-v1",
@@ -1586,6 +1642,13 @@
       "equipmentMark": 7,
       "itemClass": "consumable",
       "material": "potion"
+    },
+    "goldmembers_shovel_mk8": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "very_rare",
+      "equipmentMark": 8,
+      "itemClass": "mining-tool",
+      "material": "netherite_shovel"
     }
   },
   "materialGrades": {

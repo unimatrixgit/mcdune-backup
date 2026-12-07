@@ -77,6 +77,60 @@ final class ExchangeInventory {
    p.getInventory().setStorageContents(storage);p.getInventory().setItemInOffHand(offhand);record(c,request,p.getUniqueId(),"spice-"+channel,fingerprint,amount);return null;
   });
  }
+ void checkpointDunemarkCash(Player player,JsonObject permission)throws Exception{
+  String action=permission.get("action").getAsString();
+  String kind=switch(action){
+   case "prepare_rihla_deposit" -> "rihla-deposit";
+   case "prepare_rihla_withdraw" -> "rihla-withdraw";
+   default -> throw new IllegalArgumentException("Unknown Rihla cash action.");
+  };
+  UUID request=UUID.fromString(permission.get("requestId").getAsString());
+  permit(player,permission,action,request);
+  if(!server.equals(permission.get("server").getAsString()))throw new IllegalArgumentException("Rihla cash must be handled on the issuing server.");
+  var plan=DunemarkCashCheckpoint.plan(player.getUniqueId(),request,kind,permission);
+  boolean abort=permission.has("abort")&&permission.get("abort").getAsBoolean();
+  String receiptKind=abort?kind+"-void":kind;
+  atomic(player,c->{
+   if(previous(c,request,player.getUniqueId(),receiptKind,plan.fingerprint())!=null)return null;
+   if(abort){
+    record(c,request,player.getUniqueId(),receiptKind,plan.fingerprint(),0);
+    return null;
+   }
+   ItemStack[] storage=player.getInventory().getStorageContents();
+   if(kind.equals("rihla-deposit")){
+    for(var piece:plan.pieces()){
+     int slot=-1;
+     for(int i=0;i<storage.length;i++){
+      var candidate=DunemarkCashCheckpoint.evidence(storage[i]);
+      if(candidate==null||!candidate.serial().equals(piece.serial()))continue;
+      if(slot!=-1||!candidate.equals(piece))throw new IllegalArgumentException("Duplicate or mismatched Dunemark serial.");
+      slot=i;
+     }
+     var offhand=DunemarkCashCheckpoint.evidence(player.getInventory().getItemInOffHand());
+     if(slot==-1||offhand!=null&&offhand.serial().equals(piece.serial()))
+      throw new IllegalArgumentException("The exact Dunemark piece is missing or duplicated.");
+     storage[slot]=null;
+    }
+   }else{
+    var empty=new ArrayList<Integer>();
+    var newSerials=new HashSet<UUID>();
+    for(var piece:plan.pieces())newSerials.add(piece.serial());
+    for(int i=0;i<storage.length;i++){
+     if(storage[i]==null||storage[i].isEmpty()){empty.add(i);continue;}
+     var present=DunemarkCashCheckpoint.evidence(storage[i]);
+     if(present!=null&&newSerials.contains(present.serial()))throw new IllegalArgumentException("Dunemark serial is already in inventory.");
+    }
+    var offhand=DunemarkCashCheckpoint.evidence(player.getInventory().getItemInOffHand());
+    if(offhand!=null&&newSerials.contains(offhand.serial()))throw new IllegalArgumentException("Dunemark serial is already in inventory.");
+    if(empty.size()<plan.pieces().size())throw new IllegalArgumentException("Make room for all your Dunemark pieces.");
+    for(int i=0;i<plan.pieces().size();i++)storage[empty.get(i)]=DunemarkCashCheckpoint.issue(plan.pieces().get(i));
+   }
+   record(c,request,player.getUniqueId(),kind,plan.fingerprint(),plan.minor());
+   player.getInventory().setStorageContents(storage);
+   return null;
+  });
+ }
+
  List<UUID> spiceReceipts(Player p)throws Exception{return atomic(p,c->{var rows=new ArrayList<UUID>();try(var q=prepare(c,"SELECT id FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind IN ('spice-guild','spice-smuggler') ORDER BY created_at DESC LIMIT 64")){q.setString(1,p.getUniqueId().toString());try(var r=q.executeQuery()){while(r.next())rows.add(UUID.fromString(r.getString(1)));}}return rows;});}
  private static void permit(Player player,JsonObject permit,String action,UUID request){
   if(permit==null||!permit.has("ok")||!permit.get("ok").getAsBoolean()||!permit.has("allowed")||!permit.get("allowed").getAsBoolean()||!action.equals(permit.get("action").getAsString())||!player.getUniqueId().toString().equals(permit.get("playerUuid").getAsString())||!request.toString().equals(permit.get("requestId").getAsString())||permit.get("expiresAt").getAsLong()<System.currentTimeMillis())throw new IllegalArgumentException("The Exchange authorisation expired. Reopen the menu.");
@@ -148,6 +202,39 @@ final class ExchangeInventory {
  private static Long previous(Connection c,UUID id,UUID actor,String kind,String fingerprint)throws SQLException{
   try(var q=prepare(c,"SELECT actor_uuid,kind,fingerprint,listing_id FROM dune_exchange_inventory_ops WHERE id=? FOR UPDATE")){q.setString(1,id.toString());try(var r=q.executeQuery()){if(!r.next())return null;if(!actor.toString().equals(r.getString("actor_uuid"))||!kind.equals(r.getString("kind"))||!fingerprint.equals(r.getString("fingerprint")))throw new IllegalArgumentException("This Exchange operation reference was already used.");return r.getLong("listing_id");}}
  }
+ record MergedFlight(UUID id,String server,long occurredAt){}
+ MergedFlight recordElytraMerge(Player player,UUID request,String origin)throws Exception{
+  int originIndex=SERVERS.indexOf(origin);
+  if(originIndex<=0)throw new IllegalArgumentException("Invalid merge receipt world");
+  String fingerprint=hash(player.getUniqueId()+"\nelytra-merge-v1\n"+origin);
+  return atomic(player,connection->{
+   if(previous(connection,request,player.getUniqueId(),"flight-merged",fingerprint)!=null)return null;
+   record(connection,request,player.getUniqueId(),"flight-merged",fingerprint,originIndex);
+   try(var query=prepare(connection,"SELECT created_at FROM dune_exchange_inventory_ops WHERE id=?")){
+    query.setString(1,request.toString());
+    try(var row=query.executeQuery()){
+     if(!row.next())throw new SQLException("Merge receipt unavailable");
+     return new MergedFlight(request,origin,row.getLong(1));
+    }
+   }
+  });
+ }
+ List<MergedFlight> mergedFlightReceipts(Player player)throws Exception{
+  return atomic(player,connection->{
+   var receipts=new ArrayList<MergedFlight>();
+   try(var query=prepare(connection,"SELECT id,listing_id,created_at FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind='flight-merged' ORDER BY created_at DESC LIMIT 100")){
+    query.setString(1,player.getUniqueId().toString());
+    try(var row=query.executeQuery()){
+     while(row.next()){
+      int origin=row.getInt(2);
+      if(origin<=0||origin>=SERVERS.size())throw new SQLException("Invalid merge receipt world");
+      receipts.add(new MergedFlight(UUID.fromString(row.getString(1)),SERVERS.get(origin),row.getLong(3)));
+     }
+    }
+   }
+   return receipts;
+  });
+ }
  record Refined(UUID id,boolean contaminated,long occurredAt){}
  record PaidFlight(UUID id,String server,long occurredAt){}
  private void paidFlight(Connection c,Player p,UUID delivery)throws SQLException{UUID id=UUID.nameUUIDFromBytes(("flight-paid:"+delivery).getBytes(StandardCharsets.UTF_8));String fingerprint=hash(p.getUniqueId()+"\n"+delivery);if(previous(c,id,p.getUniqueId(),"flight-paid",fingerprint)==null)record(c,id,p.getUniqueId(),"flight-paid",fingerprint,SERVERS.indexOf(server));}
@@ -186,11 +273,15 @@ final class ExchangeInventory {
  }
  List<MeatReceipt> meatReceipts(Player p)throws Exception{return atomic(p,c->{var rows=new ArrayList<MeatReceipt>();try(var q=prepare(c,"SELECT id,listing_id,created_at FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind IN ('meat-25','meat-50') ORDER BY created_at DESC LIMIT 128")){q.setString(1,p.getUniqueId().toString());try(var r=q.executeQuery()){while(r.next()){int n=r.getInt(2);if(n==25||n==50)rows.add(new MeatReceipt(UUID.fromString(r.getString(1)),n,r.getLong(3)));}}}return rows;});}
  record SupplyTask(String definition,String kind,String item,int amount,String server,String role){}
- static final List<SupplyTask> SUPPLIES=List.of(new SupplyTask("POL-FREMEN-01","supply_water","jerboa_water_vial",6,"arrakis","stilgar"),new SupplyTask("POL-FREMEN-03","supply_sietch","farmers_bucket",1,"arrakis","stilgar"),new SupplyTask("POL-COMPANY-01","supply_company","spice",8,"sigma-draconis-iv","roma_atani"),new SupplyTask("POL-ORDOS-02","supply_ordos","refined_spice",4,"sigma-draconis-iv","roma_atani"));
+ static final List<SupplyTask> SUPPLIES=LetoQuestObservations.extendSupplies(List.of(new SupplyTask("POL-FREMEN-01","supply_water","jerboa_water_vial",6,"arrakis","stilgar"),new SupplyTask("POL-FREMEN-03","supply_sietch","farmers_bucket",1,"arrakis","stilgar"),new SupplyTask("POL-COMPANY-01","supply_company","spice",8,"sigma-draconis-iv","roma_atani"),new SupplyTask("POL-ORDOS-02","supply_ordos","refined_spice",4,"sigma-draconis-iv","roma_atani")));
  record SupplyReceipt(UUID id,String kind,long occurredAt){}
  private static boolean supplyItem(ItemStack stack,SupplyTask task){
   if(stack==null||stack.isEmpty()||!stack.hasItemMeta())return false;var data=stack.getItemMeta().getPersistentDataContainer();
   if(data.getKeys().stream().anyMatch(k->k.getKey().contains("admin")||k.getKey().equals("preview_only")))return false;
+  if(task.item().equals("bottled_water"))return stack.getType()==Material.POTION
+    && stack.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta potion
+    && potion.getBasePotionType()==org.bukkit.potion.PotionType.WATER&&!potion.hasCustomEffects()
+    && data.getKeys().stream().noneMatch(k->k.getNamespace().equals("executableitems")||k.getKey().equals("item"));
   if(task.item().equals("spice"))return refineInput(stack,false);
   if(task.item().equals("refined_spice"))return refineInput(stack,true);
   return stack.getType()==(task.item().equals("farmers_bucket")?Material.WATER_BUCKET:Material.POTION)&&task.item().equals(data.get(new NamespacedKey("executableitems","ei-id"),PersistentDataType.STRING));
@@ -205,7 +296,7 @@ final class ExchangeInventory {
    if(remaining>0)throw new IllegalArgumentException("Bring "+task.amount()+" genuine "+task.item().replace('_',' ')+". Nothing was surrendered.");player.getInventory().setStorageContents(storage);record(c,request,player.getUniqueId(),task.kind(),fingerprint,task.amount());return supplyReceipt(c,request,task);
   });
  }
- List<SupplyReceipt> supplyReceipts(Player p)throws Exception{return atomic(p,c->{var rows=new ArrayList<SupplyReceipt>();try(var q=prepare(c,"SELECT id,kind,listing_id,created_at FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind IN ('supply_water','supply_sietch','supply_company','supply_ordos') ORDER BY created_at DESC LIMIT 32")){q.setString(1,p.getUniqueId().toString());try(var r=q.executeQuery()){while(r.next()){String kind=r.getString(2);int amount=r.getInt(3);if(SUPPLIES.stream().anyMatch(t->t.kind().equals(kind)&&t.amount()==amount&&t.server().equals(server)))rows.add(new SupplyReceipt(UUID.fromString(r.getString(1)),kind,r.getLong(4)));}}}return rows;});}
+ List<SupplyReceipt> supplyReceipts(Player p)throws Exception{return atomic(p,c->{var rows=new ArrayList<SupplyReceipt>();try(var q=prepare(c,"SELECT id,kind,listing_id,created_at FROM dune_exchange_inventory_ops WHERE actor_uuid=? AND kind IN ('supply_water','supply_sietch','supply_company','supply_ordos','leto_gather_water','leto_gather_spice') ORDER BY created_at DESC LIMIT 32")){q.setString(1,p.getUniqueId().toString());try(var r=q.executeQuery()){while(r.next()){String kind=r.getString(2);int amount=r.getInt(3);if(SUPPLIES.stream().anyMatch(t->t.kind().equals(kind)&&t.amount()==amount&&t.server().equals(server)))rows.add(new SupplyReceipt(UUID.fromString(r.getString(1)),kind,r.getLong(4)));}}}return rows;});}
  private static final NamespacedKey CARGO_ID=new NamespacedKey("dunerealms","pol_cargo_id"),CARGO_OWNER=new NamespacedKey("dunerealms","pol_cargo_owner"),CARGO_TASK=new NamespacedKey("dunerealms","pol_cargo_task");
  record CargoTask(String definition,String item,int quantity){}
  private static final List<CargoTask> CARGO=List.of(new CargoTask("POL-FREMEN-02","spice",12),new CargoTask("POL-GUILD-02","spice",4),new CargoTask("POL-GUILD-03","refined_spice",2),new CargoTask("POL-CLAN-01","spice",4),new CargoTask("POL-COMPANY-02","spice",8),new CargoTask("POL-COMPANY-04","refined_spice",4));

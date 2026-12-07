@@ -9,6 +9,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
+import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
@@ -23,11 +24,13 @@ final class ItemMetadataOverlay implements Listener {
  private static final NamespacedKey HEADER=new NamespacedKey("dunerealms","metadata_lore_header");
  private final Plugin plugin;
  private final ItemMetadataPolicy policy;
+ private final boolean planetItemArtwork;
  private final Map<Material,ItemMetadataPolicy.Grade> nativeGrades=new EnumMap<>(Material.class);
  private final Map<Material,ItemMetadataPolicy.Grade> craftingGrades=new EnumMap<>(Material.class);
  private final Set<UUID> pending=new HashSet<>();
+ private boolean crafterRegistered;
  ItemMetadataOverlay(Plugin plugin)throws IOException {
-  this.plugin=plugin;policy=new ItemMetadataPolicy(plugin.getResource("item-templates.json"));
+  this.plugin=plugin;planetItemArtwork=plugin.getConfig().getBoolean("central-pack.item-artwork",false);policy=new ItemMetadataPolicy(plugin.getResource("item-templates.json"));
   Bukkit.getPluginManager().registerEvents(this,plugin);
   for(Player p:Bukkit.getOnlinePlayers())later(p);
  }
@@ -75,9 +78,11 @@ final class ItemMetadataOverlay implements Listener {
    // Commodity drops must not differ by miner, House or price changes.
    // Preserve Core's spice identity; do not add per-unit serial metadata.
    meta.setMaxStackSize(64);
+   meta.setItemModel(new NamespacedKey("dunerealms","spice_common"));
    meta.displayName(Component.text("Melange Spice",NamedTextColor.GREEN).decoration(TextDecoration.ITALIC,false));
    meta.lore(List.of(Component.text("Harvested from the sands of Arrakis.",NamedTextColor.GRAY).decoration(TextDecoration.ITALIC,true)));
   }
+  if(engine==null&&legacy==null)PlanetItemArtwork.apply(item.getType(),meta,planetItemArtwork);
   var grade=engine==null?null:policy.template(engine,item.getType().name());
   if(grade==null&&"spice".equals(legacy))grade=policy.template("spice",item.getType().name());
   if(grade==null&&engine==null&&legacy==null)grade=policy.materialGrade(item.getType().name());
@@ -89,6 +94,8 @@ final class ItemMetadataOverlay implements Listener {
   }
   if(grade==null)grade=nativeGrade(item.getType());
   data.set(QUALITY,PersistentDataType.STRING,grade.quality());data.set(MARK,PersistentDataType.STRING,grade.mark());data.set(CLASS,PersistentDataType.STRING,grade.itemClass());data.set(POLICY,PersistentDataType.STRING,ItemMetadataPolicy.VERSION);
+  // Dune frame for custom items that have no tooltip style yet; equipment keeps its per-quality style.
+  if(engine!=null&&!meta.hasTooltipStyle())meta.setTooltipStyle(new NamespacedKey("dunerealms","dune"));
   // Existing framed equipment owns its full lore; both views read these same grade fields.
   if(data.has(EquipmentRefits.ORG,PersistentDataType.STRING)||Set.of("dr_mark_upgrade","dr_quality_upgrade").contains(engine==null?"":engine)||engine!=null&&engine.matches("dr_s1_(?:common|uncommon|rare|very_rare|legendary|mythic)_mk[0-9]+_(?:helmet|chestplate|leggings|boots)")){
    ItemOrigin.decorate(meta);if(!converted&&meta.equals(item.getItemMeta()))return false;item.setItemMeta(meta);return true;
@@ -119,7 +126,23 @@ final class ItemMetadataOverlay implements Listener {
    if(cooking instanceof FurnaceRecipe||cooking instanceof SmokingRecipe||cooking instanceof BlastingRecipe||cooking instanceof CampfireRecipe){
     var result=cooking.getResult().clone();
     ItemOrigin.created(result);boolean resultChanged=stamp(result)||!result.equals(cooking.getResult());var input=cooking.getInputChoice();boolean inputChanged=false;
-    if(input instanceof RecipeChoice.ExactChoice exact){var choices=new ArrayList<ItemStack>();for(var choice:exact.getChoices()){var stamped=choice.clone();inputChanged|=stamp(stamped);choices.add(stamped);for(String homeworld:List.of("lobby","arrakis","caladan","giedi-prime","kaitain","sigma-draconis-iv")){var future=stamped.clone();var fm=future.getItemMeta();fm.getPersistentDataContainer().remove(ItemOrigin.WORLD);future.setItemMeta(fm);ItemOrigin.created(future,homeworld);stamp(future);if(!future.isSimilar(stamped)){choices.add(future);inputChanged=true;}}}if(inputChanged)input=new RecipeChoice.ExactChoice(choices);}
+    if(input instanceof RecipeChoice.ExactChoice exact){
+     var choices=new LinkedHashSet<ItemStack>();
+     for(var choice:exact.getChoices()){
+      var stamped=choice.clone();
+      inputChanged|=stamp(stamped);
+      choices.add(stamped);
+      var meta=stamped.getItemMeta();
+      if(meta!=null&&meta.getPersistentDataContainer().has(ItemOrigin.WORLD))continue;
+      for(String homeworld:PlanetItemArtwork.recipeOrigins()){
+       var variant=stamped.clone();
+       ItemOrigin.created(variant,homeworld);
+       stamp(variant);
+       inputChanged|=choices.add(variant);
+      }
+     }
+     if(inputChanged)input=new RecipeChoice.ExactChoice(new ArrayList<>(choices));
+    }
     if(resultChanged||inputChanged){replacement=copyCooking(cooking,result,input);changed=true;}
    }
    replacements.add(replacement);
@@ -170,7 +193,21 @@ final class ItemMetadataOverlay implements Listener {
   var resolved=CraftingGrades.resolve(baseline,fixed,recipes);craftingGrades.clear();
   resolved.forEach((name,mark)->{if(!fixed.containsKey(name))craftingGrades.put(Material.valueOf(name),new ItemMetadataPolicy.Grade(CraftingGrades.quality(mark),String.valueOf(mark),"resource"));});
  }
- @EventHandler(priority=EventPriority.MONITOR) public void serverLoaded(org.bukkit.event.server.ServerLoadEvent e){craftingRecipes();cookingRecipes();for(Player p:Bukkit.getOnlinePlayers())later(p);}
+ @EventHandler(priority=EventPriority.MONITOR)
+ public void serverLoaded(org.bukkit.event.server.ServerLoadEvent event){
+  registerCrafter();
+  craftingRecipes();cookingRecipes();for(Player p:Bukkit.getOnlinePlayers())later(p);
+ }
+
+ private void registerCrafter(){
+  if(!crafterRegistered){
+   // Recipe-specific listeners may replace the result. Register after plugin enable.
+   Bukkit.getPluginManager().registerEvent(CrafterCraftEvent.class,this,EventPriority.HIGHEST,
+       (listener,craft)->automatedCraft((CrafterCraftEvent)craft),plugin,true);
+   crafterRegistered=true;
+   startWorkstationOrigins();
+  }
+ }
  @EventHandler(priority=EventPriority.MONITOR) public void join(PlayerJoinEvent e){later(e.getPlayer());}
  @EventHandler(priority=EventPriority.MONITOR) public void open(InventoryOpenEvent e){if(e.getPlayer() instanceof Player p)later(p);}
  @EventHandler(priority=EventPriority.MONITOR) public void close(InventoryCloseEvent e){if(e.getPlayer() instanceof Player p)later(p);}
@@ -183,11 +220,23 @@ final class ItemMetadataOverlay implements Listener {
  }
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void pickup(EntityPickupItemEvent e){if(e.getEntity() instanceof Player p)later(p);}
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void moved(InventoryMoveItemEvent e){Bukkit.getScheduler().runTask(plugin,()->{inventory(e.getSource());inventory(e.getDestination());});}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void smelt(FurnaceSmeltEvent e){var result=e.getResult().clone();ItemOrigin.created(result);stamp(result);e.setResult(result);}
- @EventHandler(priority=EventPriority.HIGHEST) public void craft(PrepareItemCraftEvent e){var result=e.getInventory().getResult();if(result!=null){result=result.clone();ItemOrigin.created(result);stamp(result);e.getInventory().setResult(result);}}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void stonecut(io.papermc.paper.event.player.PlayerStonecutterRecipeSelectEvent e){
-  var source=e.getStonecuttingRecipe();var result=source.getResult().clone();ItemOrigin.created(result);stamp(result);
-  var recipe=new StonecuttingRecipe(source.getKey(),result,source.getInputChoice());recipe.setGroup(source.getGroup());e.setStonecuttingRecipe(recipe);
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void smelt(FurnaceSmeltEvent e){var result=e.getResult().clone();WorkstationOrigins.originAt(result,e);stamp(result);e.setResult(result);}
+ @EventHandler(priority=EventPriority.HIGHEST) public void craft(PrepareItemCraftEvent e){var result=e.getInventory().getResult();if(result!=null){result=result.clone();WorkstationOrigins.originAt(result,e);stamp(result);e.getInventory().setResult(result);}}
+ private void startWorkstationOrigins(){
+  new WorkstationOrigins(plugin,this::createdOutput);
+ }
+
+ private void automatedCraft(CrafterCraftEvent event){
+  var result=createdOutput(event.getResult(),event.getBlock().getWorld());
+  if(result!=null)event.setResult(result);
+ }
+
+ private ItemStack createdOutput(ItemStack original,World world){
+  if(original==null||original.isEmpty()||world==null)return null;
+  var result=original.clone();
+  ItemOrigin.created(result,world.getName());
+  stamp(result);
+  return result;
  }
  @EventHandler(priority=EventPriority.HIGHEST) public void died(EntityDeathEvent e){
   var equipment=e.getEntity().getEquipment();var carried=new ArrayList<ItemStack>();
@@ -201,7 +250,7 @@ final class ItemMetadataOverlay implements Listener {
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void fish(org.bukkit.event.player.PlayerFishEvent e){if(e.getState()==org.bukkit.event.player.PlayerFishEvent.State.CAUGHT_FISH&&e.getCaught() instanceof Item caught){var item=caught.getItemStack();ItemOrigin.created(item);stamp(item);caught.setItemStack(item);}}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void mined(org.bukkit.event.block.BlockDropItemEvent e){if(e.getBlockState() instanceof org.bukkit.block.Container)return;for(var entity:e.getItems()){var item=entity.getItemStack();ItemOrigin.created(item);stamp(item);entity.setItemStack(item);}}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void loot(org.bukkit.event.world.LootGenerateEvent e){for(var item:e.getLoot()){ItemOrigin.created(item);stamp(item);}}
- @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void campfire(org.bukkit.event.block.BlockCookEvent e){var item=e.getResult().clone();ItemOrigin.created(item);stamp(item);e.setResult(item);}
- @EventHandler(priority=EventPriority.HIGHEST) public void smith(org.bukkit.event.inventory.PrepareSmithingEvent e){var item=e.getResult();if(item!=null){item=item.clone();ItemOrigin.created(item);stamp(item);e.setResult(item);}}
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void campfire(org.bukkit.event.block.BlockCookEvent e){var item=e.getResult().clone();WorkstationOrigins.originAt(item,e);stamp(item);e.setResult(item);}
+ @EventHandler(priority=EventPriority.HIGHEST) public void smith(org.bukkit.event.inventory.PrepareSmithingEvent e){var item=e.getResult();if(item!=null){item=item.clone();WorkstationOrigins.originAt(item,e);stamp(item);e.setResult(item);}}
  @EventHandler(priority=EventPriority.MONITOR) public void creative(InventoryCreativeEvent e){if(e.getWhoClicked() instanceof Player p)later(p);}
 }

@@ -14,13 +14,27 @@ import org.bukkit.event.server.BroadcastMessageEvent;
 
 /** Shared central API and server-owned native action translation. Never grants player permissions. */
 public final class JarvisTranslator extends JavaPlugin implements Listener {
+    public void withConfirmedSpiceHarvest(org.bukkit.event.block.BlockBreakEvent original,Runnable reward){
+        if(questObservations==null)reward.run();
+        else questObservations.confirmedSpiceHarvest(original,reward);
+    }
+    public int hydrationRestoration(org.bukkit.inventory.ItemStack item){
+        return RegionalCooking.hydrationRestoration(item);
+    }
     private SharedGameApi api;
     private NativeActions actions;
-    private NativeKeyWorker nativeKeys;
+    private NativeKeys nativeKeys;
     private WarCampaignWorker warCampaigns;
+    private ImperialRaidWorker imperialRaids;
+    private SpiceRaiderMining spiceRaiderMining;
     public JsonObject requestWarMuster(UUID player,JsonObject input)throws Exception{if(input.has("uuid")||input.has("server"))throw new IllegalArgumentException("War muster identity is server-owned");var q=input.deepCopy();q.addProperty("uuid",player.toString());q.addProperty("server",serverKey);return api.warMuster(q);}
     public JsonObject warReport(UUID player){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Read war reports on the server thread");if(warCampaigns!=null)return warCampaigns.report(player);var result=new JsonObject();result.addProperty("ok",true);result.add("campaigns",new com.google.gson.JsonArray());return result;}
     private OrganisationTransport transport;
+    private HomeSmugglerTransport homeSmuggler;
+    public CompletableFuture<JsonObject> homeSmuggler(org.bukkit.entity.Player player, UUID contact, JsonObject input){
+        if(homeSmuggler==null)return CompletableFuture.failedFuture(new IllegalStateException("Smuggler Navigator is unavailable."));
+        return homeSmuggler.request(player,contact,input);
+    }
     private GuildTransport guildTransport;
     private ExchangeInventory exchangeInventory;
     private QuestObservations questObservations;
@@ -40,6 +54,11 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public void refineSpice(org.bukkit.entity.Player player,JsonObject permit)throws Exception{spiceRefiner.execute(player,permit);}
     private ItemMetadataOverlay itemMetadata;
     private SpiceBlocks spiceBlocks;
+    private Crysknife crysknife;
+    public org.bukkit.inventory.ItemStack issueMakerTooth(){
+        if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Create items on the server thread");
+        return crysknife==null?null:crysknife.tooth();
+    }
     public org.bukkit.inventory.ItemStack compressedSpice(org.bukkit.inventory.ItemStack raw){return spiceBlocks.compress(raw);}
     public void markCreatedItem(org.bukkit.inventory.ItemStack item){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Create items on the server thread");ItemOrigin.created(item);itemMetadata.stamp(item);}
     public int spiceCount(org.bukkit.entity.Player p){return exchangeInventory.spiceCount(p);}
@@ -54,7 +73,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public void smugglerIntroduction(org.bukkit.entity.Player player){spiceRefiner.introduce(player);}
     public void recordSmugglerDelivery(org.bukkit.entity.Player player,UUID eventId,String commodity,int amount,int distance,boolean opposed,UUID source,UUID destination,long startedAt){questObservations.smugglerDelivery(player,eventId,commodity,amount,distance,opposed,source,destination,startedAt);}
     public void recordBountyActivity(org.bukkit.entity.Player player,String kind,UUID source,long occurredAt){questObservations.bounty(player,kind,source,occurredAt);}
-    public void recordFaunaActivity(org.bukkit.entity.Player player,String species,String action,org.bukkit.entity.LivingEntity animal){if(getConfig().getBoolean("fauna-quest-observations-enabled",false))questObservations.fauna(player,species,action,animal);}
+    public void recordFaunaActivity(org.bukkit.entity.Player player,String species,String action,org.bukkit.entity.LivingEntity animal){if(QuestObservations.observationsEnabled(getConfig(),"fauna-quest-observations-enabled"))questObservations.fauna(player,species,action,animal);}
     public boolean recordHusbandryActivity(org.bukkit.entity.Player player,String kind,UUID source,int quantity){return questObservations.husbandry(player,kind,source,quantity);}
     public void citizenIntroduction(org.bukkit.entity.Player player){questObservations.introduce(player);}
         public JsonObject requestExchange(UUID player,JsonObject input)throws Exception{if(!isEnabled()||player==null||input==null||input.has("uuid"))throw new IllegalArgumentException("Invalid Exchange request");var request=input.deepCopy();request.addProperty("uuid",player.toString());var response=api.exchange(request);if(response.has("rejectedStatus"))return response;if(!player.toString().equals(response.get("playerUuid").getAsString())||response.get("schema").getAsInt()!=1)throw new IllegalStateException("Invalid Exchange response");return response;}
@@ -62,9 +81,51 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public long exchangePublish(org.bukkit.entity.Player p,JsonObject permit,UUID request,org.bukkit.inventory.ItemStack expected,int slot,int amount,long price)throws Exception{return exchangeInventory.publish(p,permit,request,expected,slot,amount,price,serverKey);}
     public int exchangeCancel(org.bukkit.entity.Player p,JsonObject permit,UUID request,long id)throws Exception{return exchangeInventory.cancel(p,permit,request,id);}
     public int exchangeDeliver(org.bukkit.entity.Player p)throws Exception{var delivered=exchangeInventory.deliver(p);recoverPaidFlight(p);return delivered;}
-    public JsonObject requestGuild(UUID player,JsonObject input)throws Exception{if(input.has("uuid")||input.has("sourceWorld"))throw new IllegalArgumentException("Guild identity and source are server-owned");var q=input.deepCopy();q.addProperty("uuid",player.toString());if(Set.of("quote","board","smuggler_quote","smuggler_board","smuggler_return").contains(q.get("action").getAsString()))q.addProperty("sourceWorld",serverKey.replace('-','_'));return api.guild(q);}
+    public com.google.gson.JsonArray rihlaDepositPieces(org.bukkit.entity.Player player, java.util.List<DunemarkDenomination> denominations) {
+        var available=new java.util.ArrayList<DunemarkCashCheckpoint.Piece>();
+        for(var item:player.getInventory().getStorageContents()){
+            var piece=DunemarkCashCheckpoint.evidence(item);
+            if(piece!=null)available.add(piece);
+        }
+        var result=new com.google.gson.JsonArray();
+        for(var denomination:denominations){
+            var match=available.stream().filter(piece->piece.denomination()==denomination).findFirst()
+                .orElseThrow(()->new IllegalArgumentException("You do not have all of the selected Dunemark pieces."));
+            available.remove(match);
+            var entry=new JsonObject();
+            entry.addProperty("serial",match.serial().toString());
+            entry.addProperty("denomination",denomination.id());
+            result.add(entry);
+        }
+        return result;
+    }
+
+    public void checkpointRihlaCash(org.bukkit.entity.Player player, JsonObject permit) throws Exception {
+        exchangeInventory.checkpointDunemarkCash(player,permit);
+    }
+
+    public JsonObject requestRihla(UUID player, JsonObject input) throws Exception {
+        if(input.has("uuid")||input.has("server"))throw new IllegalArgumentException("Rihla identity and server are server-owned");
+        var query=input.deepCopy();
+        query.addProperty("uuid",player.toString());
+        String action=query.get("action").getAsString();
+        if(action.startsWith("cash_")&&!Set.of("cash_lookup","cash_recent_deposit").contains(action))query.addProperty("server",serverKey);
+        return api.rihla(query);
+    }
+
+    public JsonObject requestGuild(UUID player,JsonObject input)throws Exception{return api.guild(guildPayload(player,input,serverKey));}
+    static JsonObject guildPayload(UUID player,JsonObject input,String source){
+        if(input.has("uuid")||input.has("sourceWorld"))throw new IllegalArgumentException("Guild identity and source are server-owned");
+        var q=input.deepCopy();q.addProperty("uuid",player.toString());
+        if(Set.of("quote","board","smuggler_quote","smuggler_board","smuggler_return").contains(q.get("action").getAsString()))
+            q.addProperty("sourceWorld",source.replace('-','_'));
+        return q;
+    }
     public void returnGuild(org.bukkit.entity.Player player){guildTransport.returnToGuild(player);}
-    public void dispatchGuild(org.bukkit.entity.Player player,JsonObject ticket)throws Exception{guildTransport.dispatch(player,ticket);}
+    public void dispatchGuild(org.bukkit.entity.Player player,JsonObject ticket)throws Exception{
+        if(ticket.has("smuggler")&&ticket.get("smuggler").getAsBoolean())starterKit.questCharacter(player,"esmar_tuek");
+        guildTransport.dispatch(player,ticket);
+    }
     public void returnSmuggler(org.bukkit.entity.Player player){starterKit.questCharacter(player,"esmar_tuek");guildTransport.returnToGuild(player,true);}
     public String requestHome(UUID player,String input)throws Exception{
         if(!isEnabled()||input==null||input.length()>1024)throw new IllegalStateException("Home bridge unavailable");
@@ -85,9 +146,10 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         TerrainAuthority.start(this);
         serverKey=getConfig().getString("native.server-key",getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName().replace('_','-'));
         ItemOrigin.configure(serverKey);
-        try { itemMetadata=new ItemMetadataOverlay(this);exchangeInventory=new ExchangeInventory(item->itemMetadata.stamp(item),serverKey);itemPreview=new ItemDesignPreview(new ItemMetadataPolicy(getResource("item-templates.json"))); }
+        try { itemMetadata=new ItemMetadataOverlay(this);exchangeInventory=new ExchangeInventory(item->itemMetadata.stamp(item),serverKey);itemPreview=new ItemDesignPreview(new ItemMetadataPolicy(getResource("item-templates.json")),new ItemCardArt(getResource("item-card-glyphs.json"))); }
         catch (java.io.IOException invalid) { throw new IllegalStateException("Shared item metadata catalogue is unavailable",invalid); }
         spiceBlocks=new SpiceBlocks(this,item->itemMetadata.stamp(item));
+        if ("arrakis".equals(serverKey)) crysknife = new Crysknife(this);
         var survivalRecipes=new SurvivalFoodRecipes(this,itemMetadata);
         new ArrakisBrewing(this,itemMetadata,survivalRecipes);
         new WeirdingModule(this,itemMetadata);
@@ -97,13 +159,16 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         exchangeInventory.configureHQ(itemPreview,new File(getDataFolder().getParentFile(),"DuneEss/website-bridge.yml"));
         ItemRedeemCommand.register(this,api,kitGrants);
         questObservations=new QuestObservations(this,api,serverKey);
+        LetoQuestRewards.register(this,api,exchangeInventory,serverKey);
         new FlightObservations(this,questObservations,serverKey);
+        ElytraAnvil.register(this, exchangeInventory, questObservations, serverKey);
         new HusbandryObservations(this,questObservations,serverKey);
         spiceRefiner=new SpiceRefiner(this,exchangeInventory,questObservations,serverKey);
         starterKit=new StarterKitFlow(this,exchangeInventory,itemPreview,questObservations,serverKey);
         try{refits=new EquipmentRefits(exchangeInventory,itemMetadata,starterKit,new ItemMetadataPolicy(getResource("item-templates.json")),serverKey);}catch(java.io.IOException failure){throw new IllegalStateException("Refit template catalogue unavailable",failure);}
         transport=new OrganisationTransport(this,api,serverKey);
         guildTransport=new GuildTransport(this,api,serverKey);
+        homeSmuggler=new HomeSmugglerTransport(this,api,guildTransport,serverKey);
         actions = new NativeActions(work -> Bukkit.getScheduler().runTaskAsynchronously(this, work),
             work -> Bukkit.getScheduler().runTask(this, work),
             command -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
@@ -120,8 +185,26 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
             if(nativeKeys!=null)sender.sendMessage(nativeKeys.status());
             return true;
         });
-        try {nativeKeys=new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
+        // native.backend: "legacy" keeps Towny and Medieval Factions. "dunegroups" replaces both and fails closed.
+        if("dunegroups".equalsIgnoreCase(getConfig().getString("native.backend","legacy"))){
+            try {nativeKeys=new DuneGroupsKeyWorker(this,api);}
+            catch(Exception unavailable){getLogger().severe("native.backend dunegroups failed ("+unavailable.getClass().getSimpleName()+": "+unavailable.getMessage()+"). Stopping JARVIS instead of running without Home Block and WorldGuard projection.");getServer().getPluginManager().disablePlugin(this);return;}
+        } else {
+            var groupsPlugin=Bukkit.getPluginManager().getPlugin("DuneGroups");   // rollback: its rules must not stay in force
+            if(groupsPlugin!=null)try{groupsPlugin.getClass().getMethod("deactivate").invoke(groupsPlugin);}catch(ReflectiveOperationException ignored){}
+            try {nativeKeys=new NativeKeyWorker(this,api);}catch(ReflectiveOperationException|RuntimeException unavailable){getLogger().warning("Native clan adapter unavailable: "+unavailable.getClass().getSimpleName());}
+        }
         if(!serverKey.equals("lobby"))try{warCampaigns=new WarCampaignWorker(this,api,serverKey);}catch(Exception unavailable){getLogger().warning("War roster projection unavailable: "+unavailable.getClass().getSimpleName());}
+        if(!serverKey.equals("lobby"))try{imperialRaids=new ImperialRaidWorker(this,api,serverKey,item->itemMetadata.stamp(item),nativeKeys!=null&&nativeKeys.clans()!=null?nativeKeys.clans():new FactionClanDirectory(Bukkit.getPluginManager().getPlugin("MedievalFactions")));}catch(Exception unavailable){getLogger().warning("Imperial raids unavailable: "+unavailable.getClass().getSimpleName());}
+        if(serverKey.equals("arrakis"))try{spiceRaiderMining=new SpiceRaiderMining(this,item->itemMetadata.stamp(item));}catch(Exception unavailable){getLogger().warning("Spice-raider mining unavailable: "+unavailable.getClass().getSimpleName());}
+        if(imperialRaids==null&&getCommand("clanraid")!=null)getCommand("clanraid").setExecutor((sender,command,label,args)->{sender.sendMessage("Imperial raids require the target planet and the current clan-bank service. No new order was submitted.");return true;});
+        java.util.Objects.requireNonNull(getCommand("capturedeed")).setExecutor((sender,command,label,args)->{
+            if(!(sender instanceof org.bukkit.entity.Player player)){sender.sendMessage("Use this command in game.");return true;}
+            if(args.length!=0){player.sendMessage("Look at the deed and use /capturedeed.");return true;}
+            if(warCampaigns==null){player.sendMessage("War objectives are unavailable on this server.");return true;}
+            warCampaigns.captureTarget(player);
+            return true;
+        });
         getLogger().info("Shared website API enabled. Native actions execute as server console after domain key validation; no player wildcard permissions.");
     }
     public void research(org.bukkit.entity.Player p,JsonObject permit)throws Exception {starterKit.research(p,permit);}
@@ -133,7 +216,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         if(!isEnabled()||player==null||id==null||revision<1||revision>999999)throw new IllegalArgumentException("Choose a saved item revision");
         var data=new JsonObject();data.addProperty("action","preview");data.addProperty("uuid",player.toString());data.addProperty("id",id.toString());data.addProperty("revision",revision);return api.itemPreview(data);
     }
-    public org.bukkit.inventory.ItemStack buildItemPreview(org.bukkit.entity.Player player,JsonObject data,boolean panels){return itemPreview.build(player,data,panels);}
+    public org.bukkit.inventory.ItemStack buildItemPreview(org.bukkit.entity.Player player,JsonObject data,boolean panels){return itemPreview.build(player,data,panels,getConfig().getBoolean("item-card-banners-enabled",false));}
     public JsonObject requestHouse(UUID player, String faction, int version, UUID requestId) throws Exception {
         if (!isEnabled()) throw new IllegalStateException("Translator unavailable");
         return api.requestHouse(player, faction, version, requestId);
@@ -171,12 +254,20 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public org.bukkit.inventory.ItemStack formatItemLore(org.bukkit.inventory.ItemStack original,String kind,String title,String story,java.util.Map<String,String> facts,String action,String reference){
         if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Format items on the server thread");
         var card=ItemLoreCard.render(ItemLoreCard.Kind.valueOf(kind),title,story,facts,action,reference);
-        var item=original.clone();var meta=item.getItemMeta();meta.setDisplayName(org.bukkit.ChatColor.translateAlternateColorCodes('&',card.name()));
-        meta.setLore(card.lore().stream().map(s->org.bukkit.ChatColor.translateAlternateColorCodes('&',s)).toList());item.setItemMeta(meta);return item;
+        var item=original.clone();var meta=item.getItemMeta();meta.displayName(LorePanels.LEGACY.deserialize(card.name()));
+        meta.lore(card.lore().stream().map(LorePanels.LEGACY::deserialize).toList());if(!meta.hasTooltipStyle())meta.setTooltipStyle(new org.bukkit.NamespacedKey("dunerealms","dune"));item.setItemMeta(meta);return item;
     }
     /** Authority is resolved centrally with the same current deeds used by the website. */
     public JsonObject requestOrganisations(UUID player)throws Exception {
         var q=new JsonObject();q.addProperty("action","list");q.addProperty("uuid",player.toString());return api.organisation(q);
+    }
+    public JsonObject requestOrganisationBranding(UUID player,String kind,UUID id)throws Exception {
+        var request=new JsonObject();
+        request.addProperty("action","branding");
+        request.addProperty("uuid",player.toString());
+        request.addProperty("kind",kind);
+        request.addProperty("id",id.toString());
+        return api.organisationBranding(request);
     }
     public CompletableFuture<JsonObject> organisationAction(org.bukkit.entity.Player player,JsonObject shown){
         if(!Bukkit.isPrimaryThread()||!isEnabled()||!player.isOnline())return CompletableFuture.failedFuture(new IllegalStateException("Player unavailable"));
@@ -205,6 +296,6 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         if (!isEnabled()) return CompletableFuture.completedFuture(NativeActions.Result.UNAVAILABLE);
         return actions.execute(actor, action, keyReference);
     }
-    @Override public void onDisable() { if(warCampaigns!=null)warCampaigns.close();if(questObservations!=null)questObservations.close();if(nativeKeys!=null)nativeKeys.close();if (actions != null) actions.close(); if (api != null) api.close(); }
+    @Override public void onDisable() { if(crysknife!=null){crysknife.close();crysknife=null;}if(imperialRaids!=null)imperialRaids.close();if(spiceRaiderMining!=null)spiceRaiderMining.close();if(warCampaigns!=null)warCampaigns.close();if(questObservations!=null)questObservations.close();if(nativeKeys!=null)nativeKeys.close();if (actions != null) actions.close(); if (api != null) api.close(); }
 }
 

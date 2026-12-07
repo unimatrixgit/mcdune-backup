@@ -1,7 +1,7 @@
 plugins { java }
 
 group = "com.example"
-version = "1.0.13-worlds1"
+version = "1.0.19-jerboa1"
 
 repositories {
     mavenCentral()
@@ -33,3 +33,5 @@ tasks.assemble { dependsOn(highlandsDatapack) }
 val mockitoAgent by configurations.creating
 dependencies { mockitoAgent("org.mockito:mockito-core:5.15.2") { isTransitive = false } }
 tasks.test { jvmArgs("-javaagent:${mockitoAgent.singleFile.absolutePath}") }
+
+sourceSets.main { java.srcDir("../citizens-common/src/main/java") }

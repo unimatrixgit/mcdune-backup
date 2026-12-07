@@ -18,9 +18,23 @@ class PlanetProfilesTest {
   for(String crop:new String[]{"WHEAT","COCOA","POTATOES","SUGAR_CANE","NETHER_WART","CAVE_VINES"})assertFalse(NativePlants.allowed("arrakis",crop));
   assertTrue(NativePlants.allowed("arrakis","OAK_SAPLING"));assertFalse(NativePlants.allowed("arrakis","AZALEA"));assertTrue(NativePlants.allowed("caladan","MANGROVE_PROPAGULE"));
  }
- @Test void giediSpawnerExceptionsDoNotEnableOrdinaryZombieOrSpiderSpawns(){
-  for(String mob:new String[]{"ZOMBIE","SPIDER","CAVE_SPIDER"}){assertTrue(PlanetMobs.allowedSpawn("giedi_prime",mob,false,"SPAWNER"));assertFalse(PlanetMobs.allowedSpawn("giedi_prime",mob,false,"NATURAL"));assertFalse(PlanetMobs.allowedSpawn("kaitain",mob,false,"SPAWNER"));}
+ @Test void giediAllowsNaturalZombiesAndKeepsSpidersSpawnerOnly(){
+  assertTrue(PlanetMobs.allowedSpawn("giedi_prime","ZOMBIE",false,"NATURAL"));
+  for(String mob:new String[]{"SPIDER","CAVE_SPIDER"}){assertTrue(PlanetMobs.allowedSpawn("giedi_prime",mob,false,"SPAWNER"));assertFalse(PlanetMobs.allowedSpawn("giedi_prime",mob,false,"NATURAL"));assertFalse(PlanetMobs.allowedSpawn("kaitain",mob,false,"SPAWNER"));}
   assertTrue(PlanetMobs.allowedSpawn("giedi_prime","WARDEN",false,"NATURAL"));assertFalse(PlanetMobs.allowedSpawn("kaitain","WARDEN",false,"NATURAL"));
+ }
+ @Test void giediPotatoesAreTheOnlyNewCrop(){
+  assertTrue(NativePlants.allowed("giedi_prime","POTATOES"));
+  for(String crop:new String[]{"CARROTS","WHEAT","BEETROOTS","COCOA","SUGAR_CANE"})assertFalse(NativePlants.allowed("giedi_prime",crop));
+  assertTrue(NativePlants.allowed("giedi_prime_nether","NETHER_WART"));
+ }
+ @Test void kaitainAllowsLivestockButRejectsNativeHostilesRegardlessOfSpawnRoute(){
+  for(String reason:new String[]{"NATURAL","CHUNK_GEN","PATROL","RAID","SPAWNER","TRIAL_SPAWNER","WARDEN"}){
+   for(String mob:new String[]{"PILLAGER","RAVAGER","ZOMBIE","SKELETON","CREEPER","WARDEN","BREEZE","PHANTOM"})
+    assertFalse(PlanetMobs.allowedSpawn("kaitain",mob,false,reason),mob+" via "+reason);
+  }
+  for(String animal:new String[]{"COW","MOOSHROOM","SHEEP","CHICKEN","PIG"})
+   assertTrue(PlanetMobs.allowedSpawn("kaitain",animal,false,"NATURAL"),animal);
  }
  @Test void ordosCropsFreezeOnlyWhenTheirColumnIsExposed(){
   assertTrue(NativePlants.frozenCrop("sigma_draconis_iv","WHEAT",65,64));

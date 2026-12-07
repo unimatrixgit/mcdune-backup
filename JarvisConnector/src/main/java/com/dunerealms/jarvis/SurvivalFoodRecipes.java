@@ -18,21 +18,30 @@ final class SurvivalFoodRecipes implements Listener {
  private final ItemMetadataOverlay metadata;
  private static final NamespacedKey VIALS=new NamespacedKey("dunerealms","imported_water_vials");
  SurvivalFoodRecipes(Plugin plugin,ItemMetadataOverlay metadata){this.plugin=plugin;this.metadata=metadata;Bukkit.getPluginManager().registerEvents(this,plugin);}
+ static boolean lobbyProfile(Plugin plugin){
+  return "lobby".equalsIgnoreCase(plugin.getConfig().getString("native.server-key",
+    plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName()));
+ }
  @EventHandler(priority=EventPriority.HIGHEST) public void loaded(ServerLoadEvent event){
   try(var stream=plugin.getResource("survival-food-recipes.json")){
    if(stream==null)throw new IOException("Missing smoker projection policy");
    var policy=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();if(policy.get("version").getAsInt()!=1)throw new IOException("Unsupported food policy");
+   boolean lobby=lobbyProfile(plugin);
    for(var element:policy.getAsJsonArray("smoker")){
     var spec=element.getAsJsonObject();String id=spec.get("id").getAsString();var key=new NamespacedKey("dunerealms",id);int amount=spec.get("amount").getAsInt();if(amount<1||amount>64)throw new IOException("Invalid smoker quantity");
+    if(lobby&&id.equals("chukka_cooked_meat")){Bukkit.removeRecipe(key);continue;}
     ItemStack result=nativeItem(spec.get("result").getAsString());result.setAmount(amount);metadata.stamp(result);
     var variants=new ArrayList<ItemStack>();
     for(ItemStack input:List.of(nativeItem(spec.get("input").getAsString()),Bukkit.getItemFactory().createItemStack(spec.get("inputCommand").getAsString()))){
      variants.add(input.clone());var stamped=input.clone();metadata.stamp(stamped);variants.add(stamped);
-     for(String world:List.of("lobby","arrakis","caladan","giedi-prime","kaitain","sigma-draconis-iv")){var created=input.clone();ItemOrigin.created(created,world);metadata.stamp(created);variants.add(created);}
+     for(String world:PlanetItemArtwork.recipeOrigins()){var created=input.clone();ItemOrigin.created(created,world);metadata.stamp(created);variants.add(created);}
     }
     Bukkit.removeRecipe(key);if(!Bukkit.addRecipe(new SmokingRecipe(key,result,new RecipeChoice.ExactChoice(variants),.35f,100)))throw new IOException("Native smoker recipe rejected: "+id);
    }
    plugin.getLogger().info("Survival food smoker recipes registered; native fuel, hoppers and shift extraction retained.");
+   RegionalCooking.start(plugin,metadata,this);
+   new NativeLeafDecay(plugin);
+   if(lobby){Bukkit.removeRecipe(VIALS);return;}
    var vials=nativeItem("jerboa_water_vial");metadata.stamp(vials);vials.setAmount(6);
    Bukkit.removeRecipe(VIALS);var imported=new ShapelessRecipe(VIALS,vials);imported.addIngredient(Material.WATER_BUCKET);if(!Bukkit.addRecipe(imported))throw new IOException("Imported water recipe rejected");
   }catch(IOException|ReflectiveOperationException|RuntimeException failure){throw new IllegalStateException("Survival food recipe projection unavailable",failure);}

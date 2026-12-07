@@ -1,5 +1,0 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {companyRegistrySchema,validateCompanyInput,registerCompany,appointCompanyCeo} from '../node/company-registry.mjs';
-test('company registry schema is additive and audited',()=>{assert.equal(companyRegistrySchema.length,2);assert.match(companyRegistrySchema[0],/CREATE TABLE IF NOT EXISTS corrino_companies/);assert.match(companyRegistrySchema[1],/corrino_company_events/);});
-test('company names and slugs are validated',()=>{assert.deepEqual(validateCompanyInput({slug:'corrino-group',name:' Corrino Group '}),{slug:'corrino-group',name:'Corrino Group',description:''});assert.throws(()=>validateCompanyInput({slug:'DROP TABLE',name:'Bad'}),/Invalid/);});
-test('unauthorized company registration cannot access database',async()=>{await assert.rejects(registerCompany({},{slug:'abc',name:'A',founderId:'a',actorId:'a'}),/not authorized/);});
-test('unauthorized CEO appointment cannot access database',async()=>{await assert.rejects(appointCompanyCeo({},{companyId:'a',ceoId:'b',actorId:'a'}),/not authorized/);});

@@ -16,7 +16,7 @@ public final class PlanetSoil {
  private final Plugin owner;
  private int round;
  private PlanetSoil(Plugin owner){this.owner=owner;}
- public static void start(Plugin owner){if(!STARTED.add(owner))return;var feature=new PlanetSoil(owner);Bukkit.getScheduler().runTaskTimer(owner,feature::tick,100,20);owner.getLogger().info("Planet soil weathering active; loaded chunks only, roofs and nearby water preserved");}
+ public static void start(Plugin owner){if(!STARTED.add(owner))return;SigmaHeat.start(owner);var feature=new PlanetSoil(owner);Bukkit.getScheduler().runTaskTimer(owner,feature::tick,100,20);owner.getLogger().info("Planet soil weathering active; loaded chunks only, roofs and nearby water preserved");}
  static boolean source(Material material){return material==Material.GRASS_BLOCK||material==Material.DIRT;}
  static boolean exposed(Block soil){return soil.getWorld().getHighestBlockYAt(soil.getX(),soil.getZ(),HeightMap.WORLD_SURFACE)==soil.getY();}
  /** Unknown adjacent chunks retain soil. Waterlogged blocks hydrate like water. */
@@ -31,10 +31,14 @@ public final class PlanetSoil {
   return false;
  }
  static Material target(String planet){return switch(planet){case "arrakis"->Material.SAND;case "giedi_prime"->Material.COARSE_DIRT;case "sigma_draconis_iv"->Material.GRASS_BLOCK;default->null;};}
+ static boolean weatheringActive(World world){
+  String name=world.getName();
+  return PLANETS.contains(name)&&(!name.equals("sigma_draconis_iv")||world.hasStorm());
+ }
  private void tick(){
   int current=round++;
   for(World world:Bukkit.getWorlds()){
-   if(!PLANETS.contains(world.getName()))continue;
+   if(!weatheringActive(world))continue;
    Chunk[] chunks=world.getLoadedChunks();if(chunks.length==0)continue;
    for(int i=0;i<Math.min(8,chunks.length);i++){
     Chunk chunk=chunks[Math.floorMod(current*8+i,chunks.length)];
@@ -53,7 +57,7 @@ public final class PlanetSoil {
    // Native snowy grass plus a thin snow layer is the frozen-ground representation.
    if(!block.getRelative(0,1,0).getType().isAir())return;
    ((Snowable)next).setSnowy(true);
-   Block cover=block.getRelative(0,1,0);BlockData air=cover.getBlockData();cover.setType(Material.SNOW,false);log(cover,air,cover.getBlockData());
+   Block cover=block.getRelative(0,1,0);if(SigmaHeat.heated(cover))return;BlockData air=cover.getBlockData();cover.setType(Material.SNOW,false);log(cover,air,cover.getBlockData());
   }
   block.setBlockData(next,true);log(block,before,next);
  }

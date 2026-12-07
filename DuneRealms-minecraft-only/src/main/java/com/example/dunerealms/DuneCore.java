@@ -74,6 +74,12 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         sharedDatabase.transaction(player, selected, operation);
     }
 
+    public UUID freezeBuilderProfile(Player player) throws Exception {
+        if (sharedDatabase == null) throw new java.sql.SQLException("Shared profile unavailable");
+        restoreOrdosArmor(player.getUniqueId());
+        return sharedDatabase.freezeBuilderProfile(player, selected);
+    }
+
     public Politics politics(){return politics;}
     public String factionOf(Player player){return selected.getOrDefault(player.getUniqueId(),"");}
     public void persistPlayers(){savePlayers();}
@@ -164,6 +170,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         Bukkit.getScheduler().runTaskTimer(this, this::spawnSandworms, 200L, 200L);
                 Bukkit.getScheduler().runTaskTimer(this, this::spawnSpiceRaiders, 200L, 200L);
         getLogger().info("DuneCore enabled. Gameplay, faction travel, Arrakis threats, and spice raiders ready.");
+        HydrationProfiles.start(this);
     }
     @Override public void onDisable() {
         OrdosCold.close(this);
@@ -176,6 +183,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
             catch (Exception ex) { getLogger().severe("Shared shutdown save failed for " + p.getName() + ": " + ex.getMessage()); }
             sharedDatabase.close();
         } else if (data != null && dataFile != null) savePlayers();
+        HydrationProfiles.close();
     }
     private void savePlayers() {
         if (sharedDatabase != null) {
@@ -800,17 +808,72 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         World w = Bukkit.getWorld(planets[index]);
         if (w != null) e.setRespawnLocation(w.getSpawnLocation().clone());
     }
-    @EventHandler public void onSpice(BlockBreakEvent e) {
-        Block block = e.getBlock();
-        if (!block.getWorld().getName().equals("arrakis") || block.getType() != Material.SUSPICIOUS_SAND) return;
-        Player p = e.getPlayer();
-        ItemStack held = p.getInventory().getItemInMainHand();
-        if (held.getType() != Material.NETHERITE_SHOVEL || !is(held, "shovel")) {
-            e.setCancelled(true);
-            p.sendMessage(ChatColor.RED + "Only the Spice Harvest Shovel from /dune kit can mine a spice deposit.");
+    private static final Map<UUID,BlockBreakEvent> pendingSpiceHarvests = new HashMap<>();
+
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onSpice(BlockBreakEvent event) {
+        if (event.isCancelled()) return;
+        Block block=event.getBlock();
+        if (!arrakisSpice(block) || event.getPlayer().getGameMode()==org.bukkit.GameMode.CREATIVE) return;
+        Player player=event.getPlayer();
+        ItemStack shovel=player.getInventory().getItemInMainHand();
+        if (!shovel.getType().name().endsWith("_SHOVEL") || !is(shovel,"shovel")) {
+            event.setCancelled(true);
+            player.sendMessage(ChatColor.RED + "Use a registered Spice Harvest Shovel to mine this deposit.");
             return;
         }
-        e.setDropItems(false); e.setExpToDrop(0);
+        event.setExpToDrop(0);
+        UUID id=player.getUniqueId();
+        pendingSpiceHarvests.put(id,event);
+        Bukkit.getScheduler().runTask(this,()->pendingSpiceHarvests.remove(id,event));
+    }
+
+    private static boolean arrakisSpice(Block block) {
+        return block.getWorld().getName().equals("arrakis") && block.getType()==Material.SUSPICIOUS_SAND;
+    }
+
+    @EventHandler(priority=org.bukkit.event.EventPriority.MONITOR)
+    public void resyncDeniedSpice(BlockBreakEvent event) {
+        if (!event.isCancelled() || !arrakisSpice(event.getBlock())) return;
+        Player player=event.getPlayer();
+        Block block=event.getBlock();
+        Bukkit.getScheduler().runTask(this,()->{
+            if (player.isOnline() && player.getWorld()==block.getWorld()
+                && block.getWorld().isChunkLoaded(block.getX()>>4,block.getZ()>>4)) {
+                player.sendBlockChange(block.getLocation(),block.getBlockData());
+            }
+        });
+    }
+
+    @EventHandler(priority=org.bukkit.event.EventPriority.MONITOR,ignoreCancelled=true)
+    public void finishSpiceHarvest(org.bukkit.event.block.BlockDropItemEvent event) {
+        if (event.isCancelled()) return;
+        Player player=event.getPlayer();
+        BlockBreakEvent pending=pendingSpiceHarvests.get(player.getUniqueId());
+        Block block=event.getBlock();
+        Material now=block.getType();
+        if (pending==null || pending.isCancelled() || !pending.getBlock().equals(block)
+            || event.getBlockState().getType()!=Material.SUSPICIOUS_SAND
+            || (now!=Material.AIR&&now!=Material.CAVE_AIR&&now!=Material.VOID_AIR)) return;
+        pendingSpiceHarvests.remove(player.getUniqueId(),pending);
+        harvestWithEvidence(pending,()->dropConfirmedSpice(block,player));
+    }
+
+    private void harvestWithEvidence(BlockBreakEvent pending,Runnable reward) {
+        var jarvis=Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if (jarvis==null || !jarvis.isEnabled()) { reward.run(); return; }
+        java.lang.reflect.Method observer;
+        try {
+            observer=jarvis.getClass().getMethod("withConfirmedSpiceHarvest",BlockBreakEvent.class,Runnable.class);
+        } catch(NoSuchMethodException absent) { reward.run(); return; }
+        try {
+            observer.invoke(jarvis,pending,reward);
+        } catch(ReflectiveOperationException problem) {
+            getLogger().warning("Confirmed spice harvest failed: "+problem.getClass().getSimpleName());
+        }
+    }
+
+    private void dropConfirmedSpice(Block block,Player p) {
         int amount = selected.getOrDefault(p.getUniqueId(), "").equals("Fremen") ? 2 : 1;
         serverJobs.harvest(p, amount);
         UUID sponsor = activeWorkers.get(p.getUniqueId());
@@ -835,19 +898,12 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
                 p.sendMessage(ChatColor.GOLD + "Job spice: +" + workerPay + " Solaris (15% share).");
                 // Contract spice is sold automatically, not dropped as a second payout.
                 if (credited == amount) {
-                    scheduleSpiceRespawn(block.getLocation());
                     return;
                 }
                 amount -= credited;
             }
         }
         block.getWorld().dropItemNaturally(block.getLocation(), spiceDrop(p, amount));
-        scheduleSpiceRespawn(block.getLocation());
-    }
-    private void scheduleSpiceRespawn(Location location) {
-        Location loc = location.clone();
-        long delay = 20L * getConfig().getLong("spice-respawn-seconds", 120);
-        Bukkit.getScheduler().runTaskLater(this, () -> { if (loc.getChunk().isLoaded() && loc.getBlock().getType() == Material.AIR) loc.getBlock().setType(Material.SUSPICIOUS_SAND); }, delay);
     }
     private void migrateLegacyData() {
         File legacy = new File(getDataFolder().getParentFile(), "DuneRealms");

@@ -1,0 +1,84 @@
+{
+  "packSha256": "446c0b60fa6e6752ff5260bb22c9a76280b7b10ffa03c3cca4b08f4d9320105b",
+  "lobbyJarvisSha256": "5c632e3db85fc58e55c1917b29916ef1865b3c9eca3e3e70b9131ef44dad1aaf",
+  "jarvisByServer": {
+    "caladan": "663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3",
+    "giedi_prime": "663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3",
+    "kaitain": "663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3",
+    "sigma_draconis_iv": "663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3",
+    "arrakis": "1128d8d1a9ab7b0d257089e52c46c9a7dc6096e3b8bfbf241169474d503ee5ab"
+  },
+  "modules": {
+    "DuneMenus": {
+      "version": "2.0.10-housecompact1",
+      "changedClasses": [
+        "com/dunerealms/menus/CanvasProvider.class",
+        "com/dunerealms/menus/Card.class",
+        "com/dunerealms/menus/DuneMenusPlugin.class",
+        "com/dunerealms/menus/JarvisBackend.class",
+        "com/dunerealms/menus/Menu.class",
+        "com/dunerealms/menus/SuppliedDocument.class",
+        "com/dunerealms/menus/TravelMenu.class"
+      ],
+      "baselines": {
+        "a978fe6564f33cbee611c00ac5377729bd707254b1b52ec02f5140909a2cf6b5": {
+          "addedClasses": [],
+          "retainedTreeSha256": "b1935938cbcb63b8af33de6d172763ab92270d401f791099389f9f5f07b30341"
+        }
+      }
+    },
+    "DunerealmsGUI": {
+      "version": "1.1.41-house1",
+      "changedClasses": [
+        "com/dunerealms/gui/DuneGUI$1.class",
+        "com/dunerealms/gui/DuneGUI.class",
+        "com/dunerealms/gui/GuildRoutes$Route.class",
+        "com/dunerealms/gui/GuildRoutes.class",
+        "com/dunerealms/gui/OrganisationMenus.class",
+        "com/dunerealms/gui/QuestMenus.class"
+      ],
+      "baselines": {
+        "fb58d724d3421faea2e0600c197145f887a2ce6e016cec95621759cb855a179c": {
+          "addedClasses": [
+            "com/dunerealms/gui/GuildRoutes$Offer.class",
+            "com/dunerealms/gui/OrganisationMenus$1.class",
+            "com/dunerealms/gui/SmugglerDestinations$Destination.class",
+            "com/dunerealms/gui/SmugglerDestinations$Kind.class",
+            "com/dunerealms/gui/SmugglerDestinations$Page.class",
+            "com/dunerealms/gui/SmugglerDestinations$Quote.class",
+            "com/dunerealms/gui/SmugglerDestinations.class"
+          ],
+          "retainedTreeSha256": "612b171a943c473ee4926765c362c26c6ac19251e3fafac44ed08552028d5f6f"
+        }
+      }
+    },
+    "JarvisTranslator": {
+      "version": "0.5.39-rawspice1",
+      "changedClasses": [
+        "com/dunerealms/jarvis/ArrakisBrewing.class",
+        "com/dunerealms/jarvis/GuildTransport.class",
+        "com/dunerealms/jarvis/ItemMetadataOverlay.class",
+        "com/dunerealms/jarvis/JarvisTranslator.class",
+        "com/dunerealms/jarvis/OrganisationTransport.class",
+        "com/dunerealms/jarvis/SharedGameApi.class",
+        "com/dunerealms/jarvis/SurvivalFoodRecipes.class"
+      ],
+      "baselines": {
+        "663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3": {
+          "addedClasses": [
+            "com/dunerealms/jarvis/Crysknife.class",
+            "com/dunerealms/jarvis/CrysknifeRules.class",
+            "com/dunerealms/jarvis/HomeSmugglerTransport.class"
+          ],
+          "retainedTreeSha256": "8911416b818c4353b1fa582e9cd60e7e9155eebe4c1128b78d36e8e673e116eb"
+        },
+        "1128d8d1a9ab7b0d257089e52c46c9a7dc6096e3b8bfbf241169474d503ee5ab": {
+          "addedClasses": [
+            "com/dunerealms/jarvis/HomeSmugglerTransport.class"
+          ],
+          "retainedTreeSha256": "a2d03421445554b59dd6631282ce8a7f483ad131d9e797e529192f289f864f75"
+        }
+      }
+    }
+  }
+}

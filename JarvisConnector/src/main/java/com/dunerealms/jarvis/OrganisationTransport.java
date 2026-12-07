@@ -15,6 +15,14 @@ final class OrganisationTransport implements Listener {
  OrganisationTransport(JavaPlugin plugin,SharedGameApi api,String server){this.plugin=plugin;this.api=api;this.server=server;Bukkit.getPluginManager().registerEvents(this,plugin);plugin.getServer().getMessenger().registerOutgoingPluginChannel(plugin,"BungeeCord");}
  @EventHandler public void join(PlayerJoinEvent e){Bukkit.getScheduler().runTaskLater(plugin,()->arrival(e.getPlayer(),0),40L);}
  private JsonObject request(Player p,String action){var q=new JsonObject();q.addProperty("action",action);q.addProperty("uuid",p.getUniqueId().toString());q.addProperty("server",server);return q;}
+ static boolean safeLanding(Location landing){
+  World world=landing.getWorld();
+  int x=landing.getBlockX(),y=landing.getBlockY(),z=landing.getBlockZ();
+  if(world==null||y<=world.getMinHeight()||y>=world.getMaxHeight()-1||!world.isChunkLoaded(Math.floorDiv(x,16),Math.floorDiv(z,16)))return false;
+  var feet=world.getBlockAt(x,y,z);var head=world.getBlockAt(x,y+1,z);var floor=world.getBlockAt(x,y-1,z);
+  return feet.isPassable()&&!feet.isLiquid()&&head.isPassable()&&!head.isLiquid()&&floor.getType().isSolid()
+      &&!Set.of(Material.LAVA,Material.FIRE,Material.CACTUS,Material.MAGMA_BLOCK,Material.CAMPFIRE,Material.SOUL_CAMPFIRE).contains(floor.getType());
+ }
  void dispatch(Player p,JsonObject ticket){
   if(!p.isOnline()||ticket.get("expiresAt").getAsLong()<=System.currentTimeMillis())return;
   String target=ticket.getAsJsonObject("destination").get("server").getAsString();
@@ -35,9 +43,9 @@ final class OrganisationTransport implements Listener {
     world.getChunkAtAsync(Math.floorDiv(x,16),Math.floorDiv(z,16)).whenComplete((chunk,error)->Bukkit.getScheduler().runTask(plugin,()->{
      if(error!=null||!p.isOnline()||ticket.get("expiresAt").getAsLong()<=System.currentTimeMillis()){busy.remove(actor);return;}
      int landingY=ticket.get("action").getAsString().equals("war-transport")?world.getHighestBlockYAt(x,z)+1:y;
-     var feet=world.getBlockAt(x,landingY,z);var floor=world.getBlockAt(x,landingY-1,z);
-     if(!feet.isPassable()||!world.getBlockAt(x,landingY+1,z).isPassable()||!floor.getType().isSolid()||Set.of(Material.LAVA,Material.FIRE,Material.CACTUS,Material.MAGMA_BLOCK,Material.CAMPFIRE,Material.SOUL_CAMPFIRE).contains(floor.getType())){busy.remove(actor);p.sendMessage("The destination is unsafe. Your location was preserved.");return;}
-     Location landing=new Location(world,x+0.5,landingY,z+0.5);p.teleportAsync(landing).thenAccept(ok->Bukkit.getScheduler().runTask(plugin,()->{busy.remove(actor);if(!ok)return;delivered.add(receipt);p.sendMessage("J.A.R.V.I.S. · organisation arrival confirmed.");var ack=request(p,"delivered");ack.addProperty("requestId",receipt.toString());Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{try{api.organisation(ack);}catch(Exception pending){plugin.getLogger().warning("Organisation arrival receipt awaits acknowledgement: "+receipt);}});}));
+     Location landing=new Location(world,x+0.5,landingY,z+0.5);
+     if(!safeLanding(landing)){busy.remove(actor);p.sendMessage("The destination is unsafe. Your location was preserved.");return;}
+     p.teleportAsync(landing).thenAccept(ok->Bukkit.getScheduler().runTask(plugin,()->{busy.remove(actor);if(!ok)return;delivered.add(receipt);p.sendMessage("J.A.R.V.I.S. · organisation arrival confirmed.");var ack=request(p,"delivered");ack.addProperty("requestId",receipt.toString());Bukkit.getScheduler().runTaskAsynchronously(plugin,()->{try{api.organisation(ack);}catch(Exception pending){plugin.getLogger().warning("Organisation arrival receipt awaits acknowledgement: "+receipt);}});}));
     }));
    });
   });

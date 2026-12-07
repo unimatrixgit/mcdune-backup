@@ -41,7 +41,7 @@ public final class DuneLobby extends JavaPlugin implements Listener, CommandExec
         @Override public boolean shouldGenerateStructures() { return false; }
     }
     @Override public void onEnable() {
-        saveDefaultConfig(); roleKey=new NamespacedKey(this,"role");
+        saveDefaultConfig(); roleKey=new NamespacedKey(this,"role"); com.dunerealms.npc.CitizensBridge.start(this, () -> { if(lobby!=null)ensureNpcs(); }, roleKey);
         getCommand("lobby").setExecutor(this); getCommand("dunelobby").setExecutor(this);
         Bukkit.getPluginManager().registerEvents(this,this);
         Bukkit.getMessenger().registerOutgoingPluginChannel(this,"BungeeCord");
@@ -92,13 +92,9 @@ public final class DuneLobby extends JavaPlugin implements Listener, CommandExec
         npc("spice","Discreet Spice Seller",-54,81,110,Villager.Profession.LEATHERWORKER);
     }
     private void npc(String role,String name,int x,int y,int z,Villager.Profession profession) {
-        for(Villager entity:lobby.getEntitiesByClass(Villager.class)) if(role.equals(entity.getPersistentDataContainer().get(roleKey,PersistentDataType.STRING))) return;
-        lobby.spawn(new Location(lobby,x+.5,y,z+.5,180,0),Villager.class,v->{
-            v.setCustomName(ChatColor.GOLD+name); v.setCustomNameVisible(true); v.setAI(false); v.setSilent(true);
-            v.setInvulnerable(true); v.setPersistent(true); v.setRemoveWhenFarAway(false); v.setProfession(profession);
-            v.setVillagerType(role.equals("water")||role.equals("spice")?Villager.Type.SWAMP:Villager.Type.DESERT);
-            v.getPersistentDataContainer().set(roleKey,PersistentDataType.STRING,role); v.setRecipes(List.of());
-        });
+        for(LivingEntity entity:lobby.getEntitiesByClass(LivingEntity.class)) if(role.equals(entity.getPersistentDataContainer().get(roleKey,PersistentDataType.STRING))) return;
+        if(!com.dunerealms.npc.CitizensBridge.ready()||com.dunerealms.npc.CitizensBridge.exists(this,lobby,roleKey,role))return;
+        com.dunerealms.npc.CitizensBridge.spawnContact(this,new Location(lobby,x+.5,y,z+.5,180,0),ChatColor.GOLD+name,roleKey,role,true);
     }
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
         if(command.getName().equals("lobby")) {
@@ -147,7 +143,7 @@ public final class DuneLobby extends JavaPlugin implements Listener, CommandExec
             if(!lobby.getBlockAt(p[0],128,p[1]).getType().isOccluding()) failures.add("missing flat ceiling "+Arrays.toString(p));
         for(int y:new int[]{81,96,120}) for(int[] p:new int[][]{{-126,0},{96,0},{0,-98},{0,130}})
             if(!lobby.getBlockAt(p[0],y,p[1]).getType().isOccluding()) failures.add("visible sky boundary "+Arrays.toString(p));
-        for(String role:List.of("liaison","exchange","water","spice")) if(lobby.getEntitiesByClass(Villager.class).stream().noneMatch(v->role.equals(v.getPersistentDataContainer().get(roleKey,PersistentDataType.STRING)))) failures.add("missing NPC "+role);
+        for(String role:List.of("liaison","exchange","water","spice")) if(lobby.getEntitiesByClass(LivingEntity.class).stream().noneMatch(v->role.equals(v.getPersistentDataContainer().get(roleKey,PersistentDataType.STRING)))) failures.add("missing NPC "+role);
         long art=lobby.getEntitiesByClass(ItemFrame.class).stream().filter(v->v.getPersistentDataContainer().has(new NamespacedKey(this,"art"),PersistentDataType.STRING)).count();
         if(art!=LobbyArtwork.tileCount()) failures.add("art frames "+art+" != "+LobbyArtwork.tileCount());
         String result="GUILD_VERIFY "+(failures.isEmpty()?"PASS":"FAIL")+" walkable="+seen.size()+" artwork="+art+" "+failures;
@@ -179,8 +175,12 @@ public final class DuneLobby extends JavaPlugin implements Listener, CommandExec
         String role=e.getRightClicked().getPersistentDataContainer().get(roleKey,PersistentDataType.STRING);
         if(role==null) return; e.setCancelled(true); if(e.getHand()!=EquipmentSlot.HAND) return;
         switch(role) {
-            case "liaison" -> { if(Bukkit.getPluginCommand("duneess")!=null) e.getPlayer().performCommand("duneess travel"); else departure(e.getPlayer(),"arrakis"); }
-            case "exchange" -> { if(Bukkit.getPluginCommand("dune")!=null) e.getPlayer().performCommand("dune exchange"); else e.getPlayer().sendMessage(ChatColor.GOLD+"Koopkring market integration requires DuneCore on this backend."); }
+            case "liaison" -> {
+                if (!e.getPlayer().performCommand("dunerealmsgui:guildtravel")) {
+                    e.getPlayer().sendMessage("The Spacing Guild menu is unavailable.");
+                }
+            }
+            case "exchange" -> { if(!e.getPlayer().performCommand("dunerealmsgui:exchange")) e.getPlayer().sendMessage("The Exchange service is temporarily unavailable."); }
             case "water","spice" -> trade(e.getPlayer(),role);
         }
     }
@@ -207,29 +207,11 @@ public final class DuneLobby extends JavaPlugin implements Listener, CommandExec
 
         }
     }
-    private void departure(Player player,String planet) {
-        TravelMenu menu=new TravelMenu(planet); ItemStack confirm=new ItemStack(Material.LIME_CONCRETE); ItemMeta meta=confirm.getItemMeta();
-        meta.setDisplayName("Confirm departure: "+planet); meta.setLore(List.of("DuneEss fares and access rules apply when installed.")); confirm.setItemMeta(meta);
-        menu.inventory.setItem(4,confirm);
-        com.example.dunegui.NativeMenus.show(this,player,"Guild departure",List.of(
-            new com.example.dunegui.NativeMenus.Choice("Confirm departure: "+planet,"DuneEss fares and access rules apply.",()->depart(player,planet)),
-            new com.example.dunegui.NativeMenus.Choice("Cancel","",player::closeInventory)));
-    }
+    private void departure(Player player,String planet) { depart(player,planet); }
     private void depart(Player player,String planet) {
-        long now=System.currentTimeMillis(); if(now-travelCooldown.getOrDefault(player.getUniqueId(),0L)<5000) return;
-        travelCooldown.put(player.getUniqueId(),now);
-        Bukkit.getScheduler().runTask(this,()-> {
-            player.closeInventory();
-            if(Bukkit.getPluginCommand("duneess")!=null) { player.performCommand("duneess travel "+planet); return; }
-            World target=Bukkit.getWorld(planet);
-            if(target!=null) { player.teleport(target.getSpawnLocation()); return; }
-            String server=getConfig().getString("servers."+planet,"");
-            if(server.isBlank()) { player.sendMessage("No destination configured."); return; }
-            try {
-                ByteArrayOutputStream bytes=new ByteArrayOutputStream(); DataOutputStream out=new DataOutputStream(bytes); out.writeUTF("Connect"); out.writeUTF(server);
-                player.sendPluginMessage(this,"BungeeCord",bytes.toByteArray()); player.sendMessage("Guild departure requested. If you remain here, the destination or proxy is unavailable.");
-            } catch(IOException ex) { player.sendMessage("Guild departure could not be requested."); }
-        });
+        // Boarding remains with the authenticated current Guild quote and confirmation flow.
+        if (!player.performCommand("dunerealmsgui:guildtravel"))
+            player.sendMessage("The Spacing Guild menu is temporarily unavailable.");
     }
     @EventHandler public void drag(InventoryDragEvent e) { if(e.getView().getTopInventory().getHolder() instanceof TravelMenu) e.setCancelled(true); }
     @EventHandler public void quit(PlayerQuitEvent e) { travelCooldown.remove(e.getPlayer().getUniqueId()); }

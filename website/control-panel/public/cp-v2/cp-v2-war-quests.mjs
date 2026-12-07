@@ -1,5 +1,0 @@
-export const WAR_QUEST_BRANCH=Object.freeze({id:'war-service',title:'Campaign service',issuer:'thufir_hawat',issuerName:'Thufir Hawat',theme:'Agreed deployment, verified Home Block capture and victory',quests:[
- {id:'POL-WAR-01',title:'Answer the Muster',objective:'Be included in the frozen roster of a unanimously agreed war when its calendar hour begins. Publishing a proposal alone does not count.',metric:'pol-war-deployment',xp:150},
- {id:'POL-WAR-02',title:'Secure a Province',objective:'During an agreed war, capture an enemy Home Block in person. Only a verified server capture counts.',metric:'pol-war-capture',xp:200},
- {id:'POL-WAR-03',title:'A Settled Victory',objective:'Capture at least one province for the winning side and finish the campaign. The victory must complete its J.A.R.V.I.S. deed settlement.',metric:'pol-war-victory',xp:250}
- ].map((q,i)=>Object.freeze({...q,target:1,requires:i?['POL-WAR-0'+i]:[],requiresAny:[],branch:'war-service',season:'S01',revision:1,optional:false,verifiedOnly:true,xpType:'pol',executionRequirements:{website:true,minecraft:true}})),decisions:[]});
