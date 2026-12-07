@@ -42,7 +42,7 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Native beetroot growth and confirmed drops, with per-block crop identity and an additive visible stage. */
+/** Regional crop identity, native growth, stage models, and confirmed regional harvests. */
 final class RegionalCrops implements Listener {
     private static final String PREFIX = "regional_crop_";
     private static final NamespacedKey PREVIEW = new NamespacedKey("dunerealms", "preview_only");
@@ -90,6 +90,29 @@ final class RegionalCrops implements Listener {
 
     private static NamespacedKey key(Block at) {
         return new NamespacedKey("dunerealms",PREFIX+(at.getX()&15)+"_"+at.getY()+"_"+(at.getZ()&15));
+    }
+
+    private static Material growthBlock(String id) {
+        return switch (id) {
+            case "tomato", "white_grapes", "red_grapes" -> Material.WHEAT;
+            case "cabbage" -> Material.CARROTS;
+            case "lettuce" -> Material.POTATOES;
+            default -> throw new IllegalArgumentException("Unknown regional crop " + id);
+        };
+    }
+
+    private static boolean cropBlock(String id, Material material) {
+        return material == Material.BEETROOTS || material == growthBlock(id);
+    }
+
+    private static boolean carrierDrop(Material block, Material drop) {
+        return switch (block) {
+            case WHEAT -> drop == Material.WHEAT || drop == Material.WHEAT_SEEDS;
+            case CARROTS -> drop == Material.CARROT;
+            case POTATOES -> drop == Material.POTATO || drop == Material.POISONOUS_POTATO;
+            case BEETROOTS -> drop == Material.BEETROOT || drop == Material.BEETROOT_SEEDS;
+            default -> false;
+        };
     }
 
     private static boolean tallCrop(String id) {
@@ -141,7 +164,7 @@ final class RegionalCrops implements Listener {
             return;
         }
         var prior=at.getState();
-        var cropData=Material.BEETROOTS.createBlockData();
+        var cropData=growthBlock(id).createBlockData();
         var tags=at.getChunk().getPersistentDataContainer();
         tags.set(key(at),PersistentDataType.STRING,id);
         at.setBlockData(cropData,false);
@@ -193,7 +216,8 @@ final class RegionalCrops implements Listener {
     @EventHandler(priority=EventPriority.LOWEST,ignoreCancelled=true)
     public void vanillaReplacement(BlockPlaceEvent event) {
         var at=event.getBlock();
-        if (!customPlaces.contains(event) && marked(at)!=null && event.getBlockReplacedState().getType()!=Material.BEETROOTS)
+        String id = marked(at);
+        if (!customPlaces.contains(event) && id != null && !cropBlock(id, event.getBlockReplacedState().getType()))
             at.getChunk().getPersistentDataContainer().remove(key(at));
     }
 
@@ -234,20 +258,19 @@ final class RegionalCrops implements Listener {
     public void harvest(BlockDropItemEvent event) {
         var at=event.getBlock();
         String id=marked(at);
-        if (id==null || !(event.getBlockState().getBlockData() instanceof Ageable crop)
-            || event.getBlockState().getType()!=Material.BEETROOTS) return;
+        Material carrier = event.getBlockState().getType();
+        if (id==null || !cropBlock(id, carrier) || !(event.getBlockState().getBlockData() instanceof Ageable crop)) return;
         // Reuse the accepted native drop entity, then remove the remaining native crop drops.
         Item product=null;
         for (Item drop : event.getItems()) {
             var type=drop.getItemStack().getType();
-            if (type==Material.BEETROOT || type==Material.BEETROOT_SEEDS) { product=drop; break; }
+            if (carrierDrop(carrier, type)) { product=drop; break; }
         }
         if (product!=null) {
             int amount=crop.getAge()==crop.getMaximumAge()?3:1;
             var output=cooking.item(id,at.getWorld().getName()).asQuantity(amount);
             final Item selected=product;
-            event.getItems().removeIf(drop->drop!=selected && (drop.getItemStack().getType()==Material.BEETROOT
-                ||drop.getItemStack().getType()==Material.BEETROOT_SEEDS));
+            event.getItems().removeIf(drop -> drop != selected && carrierDrop(carrier, drop.getItemStack().getType()));
             selected.setItemStack(output);
         }
         Bukkit.getScheduler().runTask(plugin,()->{if(!event.isCancelled())render(at);});
@@ -309,15 +332,23 @@ final class RegionalCrops implements Listener {
         var position=Pos.at(at);
         String id=marked(at);
         var old=skins.get(position);
-        if(id==null||at.getType()!=Material.BEETROOTS||!(at.getBlockData() instanceof Ageable age)){
+        if(id==null||!cropBlock(id,at.getType())||!(at.getBlockData() instanceof Ageable age)){
             if(old!=null){old.display().remove();skins.remove(position);}
             if(id!=null)at.getChunk().getPersistentDataContainer().remove(key(at));
             return;
         }
+        // Convert only a crop recorded by the regional planter, keeping its growth stage.
+        if (at.getType() == Material.BEETROOTS) {
+            var replacement = (Ageable) growthBlock(id).createBlockData();
+            int previousStage = age.getAge();
+            replacement.setAge((previousStage * replacement.getMaximumAge() + 2) / 3);
+            at.setBlockData(replacement, false);
+            age = replacement;
+        }
+        int stage = age.getAge() * 3 / age.getMaximumAge();
         float height = tallCrop(id) && hasUpperClearance(at) ? 2 : 1;
-        if(old!=null&&old.age()==age.getAge()&&old.crop().equals(id)&&old.height()==height&&old.display().isValid())return;
+        if(old!=null&&old.age()==stage&&old.crop().equals(id)&&old.height()==height&&old.display().isValid())return;
         if(old!=null)old.display().remove();
-        int stage=age.getAge();
         var stack=new ItemStack(Material.WHEAT_SEEDS);
         stack.editMeta(meta->meta.setItemModel(new NamespacedKey("dunerealms","crops/"+id+"_"+stage)));
         double y = height == 2 ? at.getY() + 1.0 : at.getY();
