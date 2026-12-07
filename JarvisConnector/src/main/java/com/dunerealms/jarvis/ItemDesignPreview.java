@@ -33,7 +33,20 @@ final class ItemDesignPreview {
   return item;
  }
  /** Called only by the console-only, centrally signed published-kit delivery. */
- ItemStack issue(JsonObject definition,boolean panels){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Build items on the server thread");var item=render(definition,panels,true,false);ItemOrigin.created(item);return item;}
+ ItemStack issue(JsonObject definition,boolean panels){
+  if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Build items on the server thread");
+  var item=render(definition,panels,true,false);
+  if("dr_s1_elytra_merged".equals(definition.getAsJsonObject("design").get("templateId").getAsString())
+      &&item.getType()==Material.NETHERITE_CHESTPLATE){
+   var meta=item.getItemMeta();var data=meta.getPersistentDataContainer();
+   if(meta.isGlider()&&!data.has(new NamespacedKey("dunerealms","preview_only"))
+       &&"dr_s1_elytra_merged".equals(data.get(new NamespacedKey("executableitems","ei-id"),PersistentDataType.STRING))){
+    data.set(new NamespacedKey("dunerealms","item"),PersistentDataType.STRING,"stillsuit");
+    item.setItemMeta(meta);
+   }
+  }
+  ItemOrigin.created(item);return item;
+ }
  ItemStack issueFromHQ(JsonObject definition){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Build items on the server thread");var item=render(definition,true,true,true);ItemOrigin.created(item,"jarvis-hq");return item;}
  private ItemStack render(JsonObject response,boolean panels,boolean issued,boolean headquarters){
   var design=response.getAsJsonObject("design");var template=response.getAsJsonObject("template");
