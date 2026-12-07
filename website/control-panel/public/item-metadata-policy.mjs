@@ -1711,11 +1711,6 @@ export const MATERIAL_ITEM_GRADES=Object.freeze({
     "equipmentMark": 1,
     "itemClass": "resource"
   },
-  "COPPER_NUGGET": {
-    "quality": "common",
-    "equipmentMark": 1,
-    "itemClass": "resource"
-  },
   "IRON_NUGGET": {
     "quality": "common",
     "equipmentMark": 1,

@@ -98,9 +98,9 @@ test('resale failure rolls back the original debit, stock, resale listing and re
   assert.equal((await f.db.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.account(0)])).balance_minor,10000);assert.equal((await f.db.first('SELECT COUNT(*) n FROM pb_orders')).n,0);assert.equal((await f.db.first('SELECT quantity FROM dunegameplay.dune_exchange_listings WHERE id=1')).quantity,3);assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_listings')).n,1);assert.equal((await f.db.first('SELECT COUNT(*) n FROM dunegameplay.dune_exchange_deliveries')).n,0);
  }finally{f.db.close();}
 });
-test('sort and category selection apply before pagination across scan batches using exact native grades',async()=>{
+test('sort and category selection apply before pagination across scan batches using exact native custom grades',async()=>{
  const f=await fixture();try{
-  for(let id=2;id<=140;id++)await f.db.query('INSERT INTO dunegameplay.dune_exchange_listings VALUES(?,?,?,?,?,?,?,?,?,?)',[id,f.users[1].uuid,'Seller','caladan','ores',id===2?'BREAD':'DIAMOND',1,String(id)+'.00',originPayload('caladan',id===2?'bread':'diamond',{'dunerealms:quality':id===3?'legendary':'rare','dunerealms:equipment_mark':id===4?'14':'7'}),'Item']);
+  for(let id=2;id<=140;id++)await f.db.query('INSERT INTO dunegameplay.dune_exchange_listings VALUES(?,?,?,?,?,?,?,?,?,?)',[id,f.users[1].uuid,'Seller','caladan','ores',id===2?'BREAD':'DIAMOND',1,String(id)+'.00',originPayload('caladan',id===2?'bread':'diamond',{'dunerealms:quality':id===3?'legendary':'rare','dunerealms:equipment_mark':id===4?'14':'7',...(id===3||id===4?{'executableitems:ei-id':'fixture_graded_diamond'}:{})}),'Item']);
   assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{sort:'oldest'})).listings[0].id,'1');
   assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{sort:'mk_desc'})).listings[0].id,'4');assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{sort:'rarity_desc'})).listings[0].id,'3');
   assert.equal((await f.service.list(f.users[0],f.users[0].uuid,{sort:'price_asc'})).listings[0].id,'2');

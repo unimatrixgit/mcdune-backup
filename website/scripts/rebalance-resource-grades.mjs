@@ -1,5 +1,5 @@
 import {readFileSync,writeFileSync} from 'node:fs';
-import {MATERIAL_ITEM_GRADES} from '../website/control-panel/public/item-metadata-policy.mjs';
+import {MATERIAL_ITEM_GRADES} from '../control-panel/public/item-metadata-policy.mjs';
 // Scarcity/access progression; compression and smelting do not make everyday resources rare.
 const grades={...MATERIAL_ITEM_GRADES};
 const grade=(name,mark)=>grades[name]={quality:['common','uncommon','rare','very_rare','legendary'][Math.floor(mark/3)],equipmentMark:mark,itemClass:'resource'};
@@ -8,7 +8,8 @@ for(const [ore,product,mark] of [['COAL','COAL',1],['COPPER','RAW_COPPER',1],['I
 }
 // These rare Silk Touch blocks do not change the ordinary coal/emerald harvest's grade.
 grade('DEEPSLATE_COAL_ORE',5);grade('DEEPSLATE_EMERALD_ORE',8);
-for(const [material,mark] of Object.entries({CHARCOAL:1,NETHER_QUARTZ_ORE:2,QUARTZ:2,NETHER_GOLD_ORE:4,COPPER_INGOT:1,IRON_INGOT:2,GOLD_INGOT:4,COPPER_NUGGET:1,IRON_NUGGET:1,GOLD_NUGGET:3,ANCIENT_DEBRIS:10,NETHERITE_SCRAP:10,NETHERITE_INGOT:11}))grade(material,mark);
+for(const [material,mark] of Object.entries({CHARCOAL:1,NETHER_QUARTZ_ORE:2,QUARTZ:2,NETHER_GOLD_ORE:4,COPPER_INGOT:1,IRON_INGOT:2,GOLD_INGOT:4,IRON_NUGGET:1,GOLD_NUGGET:3,ANCIENT_DEBRIS:10,NETHERITE_SCRAP:10,NETHERITE_INGOT:11}))grade(material,mark);
+delete grades.COPPER_NUGGET;
 for(const [base,mark] of Object.entries({COAL:2,RAW_COPPER:2,RAW_IRON:2,RAW_GOLD:5,COPPER:2,IRON:2,GOLD:5,REDSTONE:2,LAPIS:5,DIAMOND:8,EMERALD:8,NETHERITE:11}))grade(base+'_BLOCK',mark);
 const stones={STONE:1,COBBLESTONE:1,DEEPSLATE:1,COBBLED_DEEPSLATE:1,GRANITE:1,DIORITE:1,ANDESITE:1,TUFF:1,CALCITE:2,DRIPSTONE_BLOCK:1,BASALT:1,BLACKSTONE:2,NETHERRACK:1,END_STONE:4,SANDSTONE:2,RED_SANDSTONE:2,OBSIDIAN:3,CRYING_OBSIDIAN:5};
 for(const [base,mark] of Object.entries(stones)){
