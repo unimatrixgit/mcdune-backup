@@ -36,6 +36,7 @@ jobs:
           cp DuneRealmsGUI/build/libs/DunerealmsGUI.jar culinary/
           cp DuneTerrain/build/libs/DuneRealms-Terrain.jar culinary/
           cp network/content-assets/cookbook/regional-cooking.json culinary/
+          cp -r DuneRealmsGUI/executableitems/culinary culinary/items
           cp -r network/resource-pack/coffee/overlay culinary/
           cp -r network/worldgen/coffee-cherry-support culinary/
           cp tools/build_coffee_release.py tools/build_regional_art.py tools/build_regional_bedrock.py tools/RegionalFoodRetainedMerge.java culinary/
