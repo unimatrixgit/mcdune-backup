@@ -15,6 +15,7 @@ KAITAIN_BIOMES = {
     "dark_forest", "cherry_grove", "taiga",
 }
 PATH = "data/minecraft/worldgen/biome/"
+DRY = {"minecraft:spring_water", "minecraft:fossil_upper", "minecraft:fossil_lower"}
 ORE = re.compile(r"minecraft:ore_(?:coal|copper|diamond|emerald|gold|iron|lapis|redstone)(?:_|$)")
 
 
@@ -31,7 +32,7 @@ def content(source):
         raise ValueError("Wrong pinned 26.2 datapack format")
     for name in sorted(expected - {"pack.mcmeta"}):
         row = json.loads(raw[name])
-        if len(row["features"]) != 11 or any(ORE.match(feature) for group in row["features"] for feature in group):
+        if len(row["features"]) != 11 or any(ORE.match(feature) or feature in DRY for group in row["features"] for feature in group):
             raise ValueError("Unfiltered vanilla ore feature or decoration stage drift: " + name)
     deep = json.loads(raw[PATH + "deep_dark.json"])
     if "minecraft:sculk_patch_deep_dark" not in {f for group in deep["features"] for f in group}:
@@ -49,9 +50,9 @@ def verify_against_native(raw, paper):
             name = PATH + biome + ".json"
             original = json.loads(archive.read(name))
             old_features = original["features"]
-            original["features"] = [[f for f in group if not ORE.match(f)] for group in old_features]
+            original["features"] = [[f for f in group if not ORE.match(f) and f not in DRY] for group in old_features]
             if original != json.loads(raw[name]):
-                raise ValueError("Non-ore native biome behavior changed: " + name)
+                raise ValueError("Unrelated native biome behavior changed: " + name)
             removed[biome] = sum(len(a) - len(b) for a, b in zip(old_features, original["features"]))
         return removed
 

@@ -34,6 +34,8 @@ jobs:
             gradle --no-daemon -p "$module" test jar
             python3 tools/plugin_salusa_portals_dry.py package "$kind" "$module/build/libs/$jar" "salusa-repair-artifacts/$kind.zip"
           done
+          python3 tools/salusa_ore_pack.py network/datapacks/salusa-ore-limits salusa-repair-artifacts/dunerealms-salusa-ore-limits.zip
+          cp tools/salusa_ore_pack.py salusa-repair-artifacts/
           cp tools/plugin_salusa_portals_dry.py tools/SalusaPortalDryMerge.java salusa-repair-artifacts/
           git rev-parse HEAD > salusa-repair-artifacts/SOURCE_COMMIT
           (cd salusa-repair-artifacts && sha256sum -- *.zip *.py *.java SOURCE_COMMIT > SHA256SUMS)
