@@ -31,6 +31,7 @@ for(const [wood]of Object.entries(woods)){
  }
 }
 for(const name of Object.keys(grades))if(name.startsWith('BAMBOO_')&&['LOG','WOOD','STEM','HYPHAE','BOAT','CHEST_BOAT'].some(s=>name.endsWith('_'+s)))delete grades[name];
+delete grades.STRIPPED_BAMBOO_LOG;delete grades.STRIPPED_BAMBOO_WOOD;
 for(const name of ['BAMBOO_BLOCK','STRIPPED_BAMBOO_BLOCK','BAMBOO_MOSAIC','BAMBOO_MOSAIC_STAIRS','BAMBOO_MOSAIC_SLAB','BAMBOO_RAFT','BAMBOO_CHEST_RAFT'])grade(name,1);
 for(const file of ['website/control-panel/public/item-metadata-policy.mjs','website/web/item-metadata-policy.mjs']){
  let source=readFileSync(file,'utf8');const match=/export const MATERIAL_ITEM_GRADES=Object\.freeze\(\{[\s\S]*?\n\}\);/.exec(source);

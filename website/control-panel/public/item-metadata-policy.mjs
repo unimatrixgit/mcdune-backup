@@ -2176,16 +2176,6 @@ export const MATERIAL_ITEM_GRADES=Object.freeze({
     "equipmentMark": 1,
     "itemClass": "resource"
   },
-  "STRIPPED_BAMBOO_LOG": {
-    "quality": "common",
-    "equipmentMark": 1,
-    "itemClass": "resource"
-  },
-  "STRIPPED_BAMBOO_WOOD": {
-    "quality": "common",
-    "equipmentMark": 1,
-    "itemClass": "resource"
-  },
   "BAMBOO_BLOCK": {
     "quality": "common",
     "equipmentMark": 1,
