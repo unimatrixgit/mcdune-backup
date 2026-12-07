@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 class BedrockCookingTest(unittest.TestCase):
  def test_all99_model_and_food_contracts_match_native_and_pack(self):
-  rows=json.loads((ROOT/'network/content-assets/cookbook/regional-cooking.json').read_text())['items']
+  rows=json.loads((ROOT/'network/resource-pack/cooking-beta/catalogue-v1.json').read_text())['items']
   with tempfile.TemporaryDirectory()as tmp:
    out=Path(tmp);proof=b.build(ROOT,out);mapping=json.loads((out/'dunerealms-cooking-beta-v2.json').read_bytes());defs=[d for group in mapping['items'].values()for d in group]
    self.assertEqual(len(defs),99);self.assertEqual(len({d['bedrock_identifier']for d in defs}),99)

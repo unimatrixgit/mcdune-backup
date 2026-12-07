@@ -21,12 +21,12 @@ class FoodRecipeGuardTest {
  }
  private World world(String name){var w=mock(World.class);when(w.getName()).thenReturn(name);when(w.getEnvironment()).thenReturn(World.Environment.NORMAL);return w;}
  private FurnaceRecipe vanilla(){var r=mock(FurnaceRecipe.class);when(r.getKey()).thenReturn(NamespacedKey.minecraft("brick"));return r;}
- @Test void allNinetyNineRegionalIdentitiesCannotUseVanillaHeatFallbacks(){
+ @Test void allRegionalIdentitiesCannotUseVanillaHeatFallbacks(){
   var ids=new HashSet<String>();var worlds=new HashMap<String,String>();
   try(var stream=getClass().getClassLoader().getResourceAsStream("regional-cooking.json")){
    for(var e:JsonParser.parseReader(new InputStreamReader(stream)).getAsJsonObject().getAsJsonArray("items")){var row=e.getAsJsonObject();ids.add(row.get("id").getAsString());worlds.put(row.get("id").getAsString(),row.get("world").getAsString());}
   }catch(Exception e){throw new AssertionError(e);}
-  assertEquals(99,ids.size());var guard=new FoodRecipeGuard(ids,worlds);var block=mock(Block.class);var caladan=world("caladan");when(block.getWorld()).thenReturn(caladan);
+  assertEquals(102,ids.size());assertTrue(ids.containsAll(Set.of("flour_sack","flour_mill","fermenter")));var guard=new FoodRecipeGuard(ids,worlds);var block=mock(Block.class);var caladan=world("caladan");when(block.getWorld()).thenReturn(caladan);
   for(String id:ids){var event=new FurnaceSmeltEvent(block,item(id,true),mock(ItemStack.class),vanilla());guard.cook(event);assertTrue(event.isCancelled(),id);}
  }
  @Test void wrongOvenPreservesFuelButSmokerAndNormalClayRemainAllowed(){

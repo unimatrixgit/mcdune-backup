@@ -197,7 +197,7 @@ final class HazelnutPods implements Listener {
         displays.entrySet().removeIf(entry -> {
             Block block = entry.getKey();
             if ((block.getX() >> 4) != x || (block.getZ() >> 4) != z) return false;
-            entry.getValue().remove();
+            HazelnutPodVisuals.removeLater(plugin,entry.getValue());
             return true;
         });
     }
@@ -229,8 +229,7 @@ final class HazelnutPods implements Listener {
             return;
         }
         var side = facing.getFacing();
-        var at = block.getLocation().add(.5 + .21 * side.getModX(), .59, .5 + .21 * side.getModZ());
-        at.setDirection(side.getOppositeFace().getDirection());
+        var at = HazelnutPodVisuals.position(block,side,age.getAge());
         ItemStack model = new ItemStack(Material.COCOA_BEANS);
         var meta = model.getItemMeta();
         meta.setItemModel(new NamespacedKey("dunerealms", "hazelnut/pod_" + age.getAge()));
@@ -239,6 +238,7 @@ final class HazelnutPods implements Listener {
             display.setPersistent(false);
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setItemStack(model);
+            HazelnutPodVisuals.configure(display,age.getAge());
             display.getPersistentDataContainer().set(DISPLAY, PersistentDataType.BYTE, (byte) 1);
         }));
     }

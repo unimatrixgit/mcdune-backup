@@ -10,7 +10,7 @@ from cooking_beta_artwork import artwork,STONE,STONE_SHA
 
 def build(source,output):
  source=Path(source);output=Path(output);output.mkdir(parents=True,exist_ok=True)
- rows=json.loads((source/'network/content-assets/cookbook/regional-cooking.json').read_text(encoding='utf-8'))['items']
+ rows=json.loads((source/'network/resource-pack/cooking-beta/catalogue-v1.json').read_text(encoding='utf-8'))['items']
  sprites=artwork(source);mapping={'format_version':2,'items':{}};textures={};files={};names=[]
  for row in rows:
   ident=row['id'];key='dr_cooking_'+ident;bedrock='dunerealms:cooking_'+ident
@@ -36,7 +36,7 @@ def build(source,output):
  pack=write_archive(files);mapping_bytes=encode(mapping)
  (output/'DuneRealms-Cooking-Beta-Bedrock-v1.mcpack').write_bytes(pack)
  (output/'dunerealms-cooking-beta-v2.json').write_bytes(mapping_bytes)
- proof={'items':len(rows),'packUuid':packid,'packSha256':digest(pack),'mappingSha256':digest(mapping_bytes),'entries':{n:digest(b)for n,b in files.items()},'source':'network/content-assets/cookbook/regional-cooking.json'}
+ proof={'items':len(rows),'packUuid':packid,'packSha256':digest(pack),'mappingSha256':digest(mapping_bytes),'entries':{n:digest(b)for n,b in files.items()},'source':'network/resource-pack/cooking-beta/catalogue-v1.json'}
  (output/'bedrock-cooking-proof.json').write_bytes(encode(proof));return proof
 
 if __name__=='__main__':

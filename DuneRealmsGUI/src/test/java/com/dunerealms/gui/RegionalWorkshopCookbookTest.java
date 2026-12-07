@@ -1,0 +1,22 @@
+package com.dunerealms.gui;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import org.bukkit.plugin.java.JavaPlugin;
+import java.util.Set;
+import java.util.stream.Collectors;
+class RegionalWorkshopCookbookTest {
+ @Test void multiworldDairyAndWorkshopInstructionsAreVisibleInTheCorrectRegions(){
+  var plugin=mock(JavaPlugin.class);when(plugin.getResource("regional-cooking.json")).thenAnswer(a->getClass().getClassLoader().getResourceAsStream("regional-cooking.json"));
+  var book=RegionalCookbook.get(plugin);assertTrue(book.available());
+  for(String world:Set.of("caladan","kaitain")){
+   var ids=book.region(world).stream().map(RegionalCookbook.Entry::id).collect(Collectors.toSet());assertTrue(ids.containsAll(Set.of("cream","butter","cheese","fermenter","fermenter_cheese")));
+   assertTrue(book.region(world).stream().allMatch(row->row.region().equals(world)));
+  }
+  assertTrue(book.region("caladan").stream().anyMatch(row->row.id().equals("mill_flour_sack")));
+  assertFalse(book.region("kaitain").stream().anyMatch(row->row.id().equals("mill_flour_sack")));
+  assertEquals(6,book.entry("flour_sack").inputs().getFirst().amount());
+  assertTrue(book.entry("unpack_flour_sack").effect().contains("6 Flour"));
+  assertTrue(book.entry("fermenter_cheese").effect().contains("lava bucket"));
+ }
+}

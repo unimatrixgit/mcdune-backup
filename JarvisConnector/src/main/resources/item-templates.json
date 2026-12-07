@@ -1649,6 +1649,27 @@
       "equipmentMark": 8,
       "itemClass": "mining-tool",
       "material": "netherite_shovel"
+    },
+    "flour_sack": {
+      "policy": "s1-item-metadata-v1",
+      "material": "PAPER",
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "flour_mill": {
+      "policy": "s1-item-metadata-v1",
+      "material": "FURNACE",
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
+    },
+    "fermenter": {
+      "policy": "s1-item-metadata-v1",
+      "material": "FURNACE",
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "resource"
     }
   },
   "materialGrades": {

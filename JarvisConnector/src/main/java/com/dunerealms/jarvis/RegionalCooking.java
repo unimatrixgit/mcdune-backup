@@ -38,7 +38,10 @@ final class RegionalCooking {
         var cooking=new RegionalCooking(plugin,metadata,engine);
         String server=plugin.getConfig().getString("native.server-key",
             plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName());
-        new RegionalFoodStations(plugin,server,cooking.recipes());
+        var recipes=new ArrayList<>(cooking.recipes());
+        recipes.addAll(FoodWorkshops.additionalRecipes(plugin,cooking,server));
+        new RegionalFoodStations(plugin,server,recipes);
+        FoodWorkshops.start(plugin,cooking,server);
         new RegionalFoodAcquisition(plugin,cooking);
         HazelnutPods.start(plugin,cooking,server);
         SeaSaltHarvest.start(plugin,cooking,server);
@@ -69,7 +72,7 @@ final class RegionalCooking {
         JsonObject doc=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
         if(doc.get("schema").getAsInt()!=1)throw new IllegalArgumentException("Invalid cooking catalogue");
         for(var element:doc.getAsJsonArray("items")){
-            Product row=parse(element.getAsJsonObject());
+            Product row=FoodWorkshops.localProduct(plugin,parse(element.getAsJsonObject()),element.getAsJsonObject());
             if(products.putIfAbsent(row.id(),row)!=null)throw new IllegalArgumentException("Duplicate regional product "+row.id());
             ItemStack item=RegionalFoodItem.output(engine.nativeItem(row.id()),row.id(),row.material(),row.model(),row.world(),
                 row.mark(),row.amount(),row.lore(),row.serving(),metadata);
@@ -130,6 +133,7 @@ final class RegionalCooking {
                     id=null;
                 }else if(id.equals("hoglin_cuts"))choice=new RecipeChoice.ExactChoice(item(id,"giedi_prime_nether").asOne());
                 else if(id.equals("sea_salt"))choice=new RecipeChoice.ExactChoice(item(id).asOne(),item(id,"kaitain").asOne());
+                else if(FoodWorkshops.portable(id))choice=new RecipeChoice.ExactChoice(FoodWorkshops.variants(this,id));
                 else if(products.containsKey(id))choice=new RecipeChoice.ExactChoice(item(id).asOne());
                 else if(LEGACY.containsKey(id))choice=new RecipeChoice.MaterialChoice(LEGACY.get(id));
                 else throw new IllegalArgumentException("Unknown ingredient "+id);

@@ -1,0 +1,49 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:hazelnut/pod_0",
+      "sprite": "dunerealms:hazelnut/pod_0"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:hazelnut/pod_1",
+      "sprite": "dunerealms:hazelnut/pod_1"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:hazelnut/pod_2",
+      "sprite": "dunerealms:hazelnut/pod_2"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/workshops/flour_mill_top",
+      "sprite": "dunerealms:block/workshops/flour_mill_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/workshops/flour_mill_front",
+      "sprite": "dunerealms:block/workshops/flour_mill_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/workshops/flour_mill_side",
+      "sprite": "dunerealms:block/workshops/flour_mill_side"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/workshops/fermenter_top",
+      "sprite": "dunerealms:block/workshops/fermenter_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/workshops/fermenter_front",
+      "sprite": "dunerealms:block/workshops/fermenter_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/workshops/fermenter_side",
+      "sprite": "dunerealms:block/workshops/fermenter_side"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ STONE_SHA='7b137ffe5074b7e9ce137cc1a435f157f82dcbbe902c5a491227ee67f9a9845b'
 
 def artwork(source):
  root=source/'network/resource-pack/cooking-beta';overlay=root/'overlay'
- rows=json.loads((source/'network/content-assets/cookbook/regional-cooking.json').read_text(encoding='utf-8'))['items']
+ rows=json.loads((source/'network/resource-pack/cooking-beta/catalogue-v1.json').read_text(encoding='utf-8'))['items']
  hashes=json.loads((root/'artwork-manifest.json').read_text(encoding='utf-8'))
  if len(rows)!=99 or len({r['id']for r in rows})!=99:raise ValueError('Expected99 unique authored items')
  payload={}
