@@ -27,6 +27,7 @@ sandworms:
     natural-chance: 0.15      # chance per 5 minutes that a bloom rises near a random Arrakis player
     survival-chance: 0.1      # share of Little Makers that hatch into worms (the rest return to the sand)
     makers-max: 400
+    population-target: 3      # below this many worms (young count as 0.1 each) blooms rise 4x as often
     makers-spice-block: RAW_GOLD_BLOCK   # byproduct block of a hatching; drops 8 spice
   # Warden-style summon: rhythmic vibration on open sand builds a score; at the threshold a worm rises.
   thumper:

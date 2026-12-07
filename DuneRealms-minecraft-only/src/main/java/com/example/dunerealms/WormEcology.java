@@ -286,7 +286,15 @@ final class WormEcology implements Listener, AutoCloseable {
         World w = arrakis();
         if (w == null || w.getPlayers().isEmpty()) return;
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
-        if (rng.nextDouble() > plugin.getConfig().getDouble("sandworms.blooms.natural-chance", 0.15)) return;
+        // Keep the cycle alive on its own: when worms and young are scarce, blooms rise much more often,
+        // and a desert with neither always gets one, so Arrakis restocks itself without any command.
+        long worms = w.getEntitiesByClass(org.bukkit.entity.Sniffer.class).stream().filter(plugin::isWorm).count();
+        long young = w.getEntitiesByClass(Frog.class).stream().filter(this::isMaker).count();
+        double standing = worms + young / (double) WormLifeCycle.MAKERS_PER_BLOOM;
+        double chance = plugin.getConfig().getDouble("sandworms.blooms.natural-chance", 0.15);
+        if (standing == 0) chance = 1.0;
+        else if (standing < plugin.getConfig().getInt("sandworms.blooms.population-target", 3)) chance = Math.min(1.0, chance * 4);
+        if (rng.nextDouble() > chance) return;
         Player player = w.getPlayers().get(rng.nextInt(w.getPlayers().size()));
         for (int attempt = 0; attempt < 8; attempt++) {
             double angle = rng.nextDouble() * Math.PI * 2;

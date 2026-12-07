@@ -85,23 +85,25 @@ final class SandwormMobs implements Listener, AutoCloseable {
 
     /** Spawns a worm born at {@code birthMillis} (0 = a grown adult); its size, health and model follow its age. */
     Sniffer spawn(Location location, Player target, long birthMillis) {
-        Husk brain = spawnBrain(location, target);
+        long birth = birthMillis > 0 ? birthMillis : System.currentTimeMillis() - WormLifeCycle.adultAge(timing());
+        double size = Math.max(WormLifeCycle.MIN_SIZE, WormLifeCycle.size(timing(), System.currentTimeMillis() - birth));
+        Husk brain = spawnBrain(location, target, WormLifeCycle.damageFactor(size));
         try {
-            Sniffer body = spawnBody(location, -1.0, birthMillis);
+            Sniffer body = spawnBody(location, -1.0, birth);
             link(body, brain);
-            applyStats(body, brain);
+            refreshName(body);
             return body;
         } catch (RuntimeException ex) { brain.remove(); throw ex; }
     }
 
-    private Husk spawnBrain(Location location, Player target) {
+    private Husk spawnBrain(Location location, Player target, double damageFactor) {
         return location.getWorld().spawn(location, Husk.class, brain -> {
             brain.setAdult(); brain.setInvisible(true); brain.setSilent(true);
             brain.setCanPickupItems(false); brain.setRemoveWhenFarAway(true);
             brain.setCollidable(false); brain.getEquipment().clear();
             brain.getPersistentDataContainer().set(bodyKey, PersistentDataType.STRING, "pending");
             brain.getAttribute(Attribute.MAX_HEALTH).setBaseValue(500.0); brain.setHealth(500.0);
-            brain.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(plugin.getConfig().getDouble("sandworms.attack-damage", 8.0));
+            brain.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(plugin.getConfig().getDouble("sandworms.attack-damage", 8.0) * damageFactor);
             brain.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(plugin.getConfig().getDouble("sandworms.movement-speed", 0.33));
             if (target != null) brain.setTarget(target);
         });
@@ -160,7 +162,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
             UUID brainId = id(body, brainKey);
             Entity candidate = brainId == null ? null : Bukkit.getEntity(brainId);
             if (candidate instanceof Husk brain && body.getUniqueId().equals(id(brain, bodyKey))) link(body, brain);
-            else if (brainId == null || body.getTicksLived() >= 20) link(body, spawnBrain(body.getLocation(), null));
+            else if (brainId == null || body.getTicksLived() >= 20) link(body, spawnBrain(body.getLocation(), null, 1.0));
         } else if (entity instanceof Husk brain && brain.getPersistentDataContainer().has(bodyKey, PersistentDataType.STRING)) {
             UUID bodyId = id(brain, bodyKey);
             Entity candidate = bodyId == null ? null : Bukkit.getEntity(bodyId);
@@ -254,16 +256,14 @@ final class SandwormMobs implements Listener, AutoCloseable {
 
     /** Age-scaled attack damage on the brain and a name plate with the worm's stage and a health bar. */
     private void applyStats(Sniffer body, Husk brain) {
-        double size = sizeOf(body);
         var damage = brain.getAttribute(Attribute.ATTACK_DAMAGE);
-        if (damage != null) damage.setBaseValue(plugin.getConfig().getDouble("sandworms.attack-damage", 8.0) * WormLifeCycle.damageFactor(size));
+        if (damage != null) damage.setBaseValue(plugin.getConfig().getDouble("sandworms.attack-damage", 8.0) * WormLifeCycle.damageFactor(sizeOf(body)));
         refreshName(body);
     }
 
     private void refreshName(Sniffer body) {
         var stage = WormLifeCycle.stage(timing(), ageOf(body));
-        var maxAttr = body.getAttribute(Attribute.MAX_HEALTH);
-        double max = maxAttr == null ? 0 : maxAttr.getValue();
+        @SuppressWarnings("deprecation") double max = body.getMaxHealth();
         String title = switch (stage) { case JUVENILE -> "Young Worm"; case ANCIENT -> "Ancient Worm"; default -> "Sandworm"; };
         String bar = WormLifeCycle.healthBar(body.getHealth(), max, 20);
         body.setCustomName(ChatColor.GOLD + "Shai-Hulud | " + title + ChatColor.GRAY + " [" + ChatColor.RED + bar + ChatColor.GRAY + "] "

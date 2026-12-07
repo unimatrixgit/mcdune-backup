@@ -75,7 +75,7 @@ final class WormLifeCycle {
     static String healthBar(double health, double max, int width) {
         double ratio = max <= 0 ? 0 : Math.max(0, Math.min(1, health / max));
         int full = (int) Math.ceil(ratio * width - 1e-9);
-        if (health > 0 && full == 0) full = 1;
+        if (max > 0 && health > 0 && full == 0) full = 1;
         return "|".repeat(full) + ".".repeat(width - full);
     }
 
