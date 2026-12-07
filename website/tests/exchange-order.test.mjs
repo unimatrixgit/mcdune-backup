@@ -12,3 +12,8 @@ test('logs and planks use the separate Wood category',()=>{
  assert.equal(exchangeCategory({material:'OAK_PLANKS',category:'building'}),'wood');
  assert.equal(exchangeCategory({material:'OAK_DOOR',category:'building'}),'building');
 });
+test('colored construction materials are separated from building stock',()=>{
+ assert.equal(exchangeCategory({material:'LIGHT_BLUE_STAINED_GLASS_PANE',category:'building'}),'colored');
+ assert.equal(exchangeCategory({material:'RED_CONCRETE_POWDER',category:'building'}),'colored');
+ assert.equal(exchangeCategory({material:'TERRACOTTA',category:'building'}),'building');
+});
