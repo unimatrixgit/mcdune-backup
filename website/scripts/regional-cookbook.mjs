@@ -19,8 +19,9 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   const row=byId.get(id);
   if(!row){const old=outputs.get(id);if(old)return old;if(id==='spice')return {id,name:'Genuine Melange Spice',material:'orange_dye',custom:true};if(id==='jerboa_raw_meat')return {id,name:'Raw Jerboa Meat',material:'rabbit',custom:true};throw Error('Unknown ingredient '+id);}
   const stats=[];
-  if(row.nutrition)stats.push({label:'Hunger restored',value:'+'+row.nutrition+' points'});
-  if(row.saturation)stats.push({label:'Saturation per serving',value:'+'+row.saturation+' points'});
+  const solidBonus=row.nutrition>0&&row.kind!=='drink'&&!row.alcohol?2:0;
+  if(row.nutrition)stats.push({label:'Hunger restored',value:'+'+Math.min(20,row.nutrition+solidBonus)+' points'});
+  if(row.saturation||solidBonus)stats.push({label:'Saturation per serving',value:'+'+Math.min(20,row.saturation+solidBonus)+' points'});
   if(row.hydration)stats.push({label:'Hydration restored',value:'+'+row.hydration+' points'});
   if(row.alcohol)stats.push({label:'Drunkenness chance',value:Math.round(row.alcohol.chance*100)+'% per serving'});
   return {id:row.id,name:row.name,material:row.material,custom:true,quality:row.quality,equipmentMark:row.mark,lore:row.lore,stats,icon:'/recipe-icons/'+row.icon,summary:row.lore.join(' ')};
