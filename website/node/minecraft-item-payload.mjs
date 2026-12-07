@@ -1,7 +1,7 @@
 import {gunzipSync} from 'node:zlib';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {validateItemDesign,itemDesignTemplate} from '../control-panel/public/item-design-model.mjs';
-import {NATIVE_ITEM_GRADES} from '../control-panel/public/item-metadata-policy.mjs';
+import {NATIVE_ITEM_GRADES,MATERIAL_ITEM_GRADES} from '../control-panel/public/item-metadata-policy.mjs';
 import {tradeWorld} from '../control-panel/public/world-trade-policy.mjs';
 
 /** Read Bukkit's compressed item NBT. Presentation only, never item authority. */
@@ -73,6 +73,11 @@ export function minecraftItemMetadata(payload,expectedMaterial,{hqSecret=''}={})
   if(!/^[a-z0-9_]{1,80}$/.test(material)||material!==String(expectedMaterial).toLowerCase())return {};
   const c=item.components||{},pdc=c['minecraft:custom_data']?.PublicBukkitValues||{};
   const result={nativeMetadata:true};let quality=pdc['dunerealms:quality'],mark=pdc['dunerealms:equipment_mark'];
+  const resource=MATERIAL_ITEM_GRADES[material.toUpperCase()];
+  if(resource&&!pdc['executableitems:ei-id']&&!pdc['dunerealms:item']&&!pdc['dunerealms:refit_instance']
+     &&(!pdc['dunerealms:item_class']||pdc['dunerealms:item_class']==='resource')){
+   quality=resource.quality;mark=resource.equipmentMark;
+  }
   if(!['common','uncommon','rare','very_rare','legendary','mythic','relic'].includes(quality)){
    const native=NATIVE_ITEM_GRADES[String(c['minecraft:rarity']||'').toUpperCase()];if(native){quality=native.quality;mark=native.equipmentMark;}
   }

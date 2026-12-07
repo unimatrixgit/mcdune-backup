@@ -2,11 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MATERIAL_ITEM_GRADES as grades,itemTemplateCatalogue} from '../control-panel/public/item-metadata-policy.mjs';
 import {qualityForMark} from '../control-panel/public/equipment-template-policy.mjs';
-test('compressed resources use the next mark and its matching quality, capped at S1 MK14',()=>{
- for(const [base,block] of Object.entries({COPPER_INGOT:'COPPER_BLOCK',IRON_INGOT:'IRON_BLOCK',GOLD_INGOT:'GOLD_BLOCK',NETHERITE_INGOT:'NETHERITE_BLOCK',LAPIS_LAZULI:'LAPIS_BLOCK',REDSTONE:'REDSTONE_BLOCK',EMERALD:'EMERALD_BLOCK',DIAMOND:'DIAMOND_BLOCK',COAL:'COAL_BLOCK'})){
-  const mark=Math.min(14,grades[base].equipmentMark+1);
-  assert.deepEqual(grades[block],{quality:qualityForMark(mark),equipmentMark:mark,itemClass:'resource'});
- }
+test('ordinary ores and refined/compressed stock keep availability-based quality',()=>{
+ for(const name of ['IRON_ORE','DEEPSLATE_IRON_ORE','RAW_IRON','IRON_INGOT','IRON_BLOCK'])assert.deepEqual(grades[name],{quality:'common',equipmentMark:2,itemClass:'resource'});
+ for(const name of ['COAL','COPPER_ORE','RAW_COPPER','COPPER_INGOT','COAL_BLOCK','COPPER_BLOCK'])assert.equal(grades[name].quality,'common');
+ assert.equal(grades.GOLD_INGOT.quality,'uncommon');assert.equal(grades.DIAMOND.quality,'rare');assert.equal(grades.NETHERITE_INGOT.quality,'very_rare');
+ for(const name of ['IRON_INGOT','GOLD_INGOT','DIAMOND','NETHERITE_INGOT','OAK_LOG','MANGROVE_LOG'])assert.equal(grades[name].quality,qualityForMark(grades[name].equipmentMark));
+});
+
+test('rare ore specimens and scarce wood retain useful differences without escalating common building blocks',()=>{
+ assert(grades.DEEPSLATE_COAL_ORE.equipmentMark>grades.COAL.equipmentMark);
+ for(const suffix of ['LOG','PLANKS','STAIRS','SLAB','FENCE','DOOR'])assert(grades['MANGROVE_'+suffix].equipmentMark>grades['OAK_'+suffix].equipmentMark);
+ for(const name of ['STONE','COBBLESTONE','DEEPSLATE','GRANITE','DIORITE','ANDESITE','STONE_BRICKS'])assert.equal(grades[name].quality,'common',name);
+ assert.equal(grades.OAK_LOG.quality,'common');assert.equal(grades.MANGROVE_LOG.quality,'uncommon');assert.equal(grades.PALE_OAK_LOG.quality,'rare');
 });
 test('mob processing advances grades without changing custom item identities',()=>{
  assert.equal(grades.BLAZE_POWDER.equipmentMark,7);

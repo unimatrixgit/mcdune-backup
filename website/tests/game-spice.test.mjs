@@ -22,6 +22,36 @@ test('prepared sale keeps its accepted price after a Federal Reserve repricing',
  }finally{f.bank.close();}
 });
 test('quotes are bounded and Smuggler access requires an actually active quest',()=>{assert.throws(()=>spiceQuote('guild',0));assert.throws(()=>spiceQuote('guild',21313));assert.throws(()=>spiceQuote('exchange',1));assert.notEqual(spiceQuote('guild',64).netMinor,spiceQuote('smuggler',64).netMinor);assert.equal(activeSmugglerQuest({quests:[{branch:'smugglers',state:'available'}]}),false);assert.equal(activeSmugglerQuest({quests:[{branch:'smugglers',state:'claimed'}]}),false);assert.equal(activeSmugglerQuest({quests:[{branch:'smugglers',state:'active'}]}),true);});
+
+test('Light Spice is exactly a quarter of current Guild gross, rounded once at total, with the same levy',()=>{
+ for(const amount of [1,3,64,21312]){
+  const normal=spiceQuote('guild',amount),light=spiceQuote('light',amount);
+  assert.equal(light.grossMinor,Math.floor(normal.grossMinor/4));assert.equal(light.netMinor+light.taxMinor,light.grossMinor);
+  assert.equal(light.taxMinor,Math.round(light.grossMinor*121/10000));assert.equal(light.valueBasisPoints,2500);
+ }
+ assert.throws(()=>spiceQuote('light',0));assert.throws(()=>spiceQuote('light',21313));
+});
+
+test('Salusa Light Spice pays only its distinct native receipt, once, without Arrakis quest evidence',async()=>{
+ let reports=0;const f=await fixture({readOnlyReceipts:true,recordSale:async()=>reports++});
+ try{
+  const input={...f.prepare('light'),server:'kaitain'};
+  assert.equal((await f.call({...input,server:'arrakis'})).status,400);
+  assert.equal((await f.call({...f.prepare('guild'),server:'kaitain'})).status,400);
+  const prepared=await f.call(input);assert.equal(prepared.status,200);assert.equal(prepared.body.grossMinor,spiceQuote('light',64).grossMinor);
+  assert.equal((await f.call({action:'settle',server:'kaitain',requestId:input.requestId})).status,409);
+  await f.receipt(input);assert.deepEqual((await f.call({action:'pending',server:'arrakis'})).body.pending,[]);
+  assert.deepEqual((await f.call({action:'pending',server:'kaitain'})).body.pending,[input.requestId]);
+  assert.equal((await f.call({action:'settle',requestId:input.requestId})).status,409);
+  const paid=await f.call({action:'settle',server:'kaitain',requestId:input.requestId});assert.equal(paid.status,200);
+  assert.equal(paid.body.netMinor,spiceQuote('light',64).netMinor);
+  assert.equal((await f.call({action:'settle',server:'kaitain',requestId:input.requestId})).body.replayed,true);
+  assert.equal(reports,0);assert.deepEqual((await f.call({action:'pending',server:'kaitain'})).body.pending,[]);
+  assert.equal(Number((await f.bank.first('SELECT COUNT(*) n FROM pb_orders')).n),2);
+  assert.equal(Number((await f.bank.first('SELECT SUM(amount_minor) n FROM pb_entries')).n),0);
+  assert.equal(Number((await f.bank.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.target.id])).balance_minor),spiceQuote('light',64).netMinor);
+ }finally{f.bank.close();}
+});
 test('an expired committed sale settles once with read-only inventory access',async()=>{const f=await fixture({readOnlyReceipts:true});try{const input=f.prepare();assert.equal((await f.call(input)).status,200);await f.receipt(input);f.expire();assert.equal((await f.call({action:'settle',requestId:input.requestId})).status,200);assert.equal((await f.call({action:'settle',requestId:input.requestId})).body.replayed,true);assert.equal(Number((await f.bank.first('SELECT COUNT(*) n FROM pb_orders')).n),2);}finally{f.bank.close();}});
 test('Arrakis-only and authenticated; locked Smuggler cannot prepare and quotes do not pay',async()=>{const f=await fixture();try{assert.equal((await f.call({action:'read'},'bad')).status,401);assert.equal((await f.call({action:'read',server:'caladan'})).status,400);assert.equal((await f.call(f.prepare('smuggler'))).status,403);f.active();assert.equal((await f.call(f.prepare('smuggler'))).status,200);assert.equal((await f.bank.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.target.id])).balance_minor,0);}finally{f.bank.close();}});
 test('only a committed exact inventory receipt pays; retry posts once with balanced P&O and tax entries',async()=>{const f=await fixture();try{const input=f.prepare();assert.equal((await f.call(input)).status,200);assert.equal((await f.call({action:'settle',requestId:input.requestId})).status,409);await f.receipt(input);const paid=await f.call({action:'settle',requestId:input.requestId});assert.equal(paid.status,200,JSON.stringify(paid.body));assert.equal((await f.call({action:'settle',requestId:input.requestId})).body.replayed,true);assert.equal(Number((await f.bank.first('SELECT balance_minor FROM pb_accounts WHERE id=?',[f.target.id])).balance_minor),spiceQuote('guild',64).netMinor);assert.equal(Number((await f.bank.first('SELECT SUM(amount_minor) n FROM pb_entries')).n),0);assert.equal(Number((await f.bank.first('SELECT COUNT(*) n FROM pb_orders')).n),2);}finally{f.bank.close();}});

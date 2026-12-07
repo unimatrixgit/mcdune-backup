@@ -10,6 +10,7 @@ export {SPICE_POLICY,spiceQuote} from './spice-policy.mjs';
 // A quote is not payment: only Core's committed inventory receipt earns DM.
 export const spiceFingerprint=(uuid,channel,amount)=>createHash('sha256').update(`spice-sale-v1\n${uuid}\n${channel}\n${amount}`).digest('hex');
 export const activeSmugglerQuest=journal=>!!journal?.quests?.some(q=>q.state==='active'&&(q.branch==='smugglers'||q.id?.startsWith('RPT-CARGO-')));
+const channelForServer=(server,channel)=>server==='kaitain'?channel==='light':server==='arrakis'&&['guild','smuggler'].includes(channel);
 const accounts=`SELECT a.*,e.active entity_active,p.state package_state FROM pb_accounts a JOIN pb_clients c ON c.client_number=a.client_number JOIN pb_entities e ON e.id=c.entity_id JOIN pb_packages p ON p.id=a.package_id WHERE e.kind='person' AND e.external_key=? AND a.type_code IN ('102','103','104','108') ORDER BY CASE WHEN a.type_code='102' THEN 0 ELSE 1 END,a.id`;
 export async function ensureSpiceSaleStorage(bank){
  await bank.query(`CREATE TABLE IF NOT EXISTS pb_spice_sales (id CHAR(36) PRIMARY KEY,actor_id CHAR(36) NOT NULL,player_uuid CHAR(36) NOT NULL,channel VARCHAR(16) NOT NULL,quantity INT NOT NULL,fingerprint CHAR(64) NOT NULL,created_at BIGINT NOT NULL,expires_at BIGINT NOT NULL,quest_reported_at BIGINT NULL,INDEX(player_uuid,created_at)) ENGINE=InnoDB`);
@@ -40,13 +41,13 @@ export function createGameSpiceAPI(db,bank,pool,settings,{pol,clock=Date.now,ver
   if(!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''))return json({message:'JSON required.'},415);
   let input;try{const reader=request.body?.getReader();if(!reader)throw Error();let size=0,parts=[];try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2048){await reader.cancel();throw Error();}parts.push(value);}}finally{reader.releaseLock();}input=JSON.parse(Buffer.concat(parts).toString());}catch{return json({message:'Invalid spice request.'},400);}
   const fields={read:['action','uuid','server'],pending:['action','uuid','server'],prepare:['action','uuid','server','requestId','channel','amount','confirmed'],settle:['action','uuid','server','requestId']}[input?.action];
-  if(!fields||Object.keys(input).length!==fields.length||!fields.every(k=>Object.hasOwn(input,k))||!validUuid(input.uuid)||input.server!=='arrakis'||!['read','pending'].includes(input.action)&&!validUuid(input.requestId))return json({message:'Spice sales are available on Arrakis only.'},400);
+  if(!fields||Object.keys(input).length!==fields.length||!fields.every(k=>Object.hasOwn(input,k))||!validUuid(input.uuid)||!['arrakis','kaitain'].includes(input.server)||!['read','pending'].includes(input.action)&&!validUuid(input.requestId))return json({message:'Spice sales are available on Arrakis or Salusa Secundus only.'},400);
   try{
    await ready();const user=await actor(input.uuid);if(!user)return json({message:'Link your personal account first.'},403);
-   if(input.action==='read')return json({ok:true,playerUuid:input.uuid,policy:await federalSpicePolicy(bank),smugglerEnabled:await smuggler(user),hasAccount:!!await recipient(bank,user)});
-   if(input.action==='pending'){const rows=await bank.query('SELECT s.id FROM pb_spice_sales s JOIN `'+schema+'`.dune_exchange_inventory_ops r ON r.id=s.id LEFT JOIN pb_orders o ON o.id=s.id WHERE s.player_uuid=? AND s.actor_id=? AND (o.id IS NULL'+(recordSale?' OR s.quest_reported_at IS NULL':'')+') ORDER BY s.created_at LIMIT 16',[input.uuid,user.id]);return json({ok:true,pending:rows.map(r=>r.id)});}
+   if(input.action==='read')return json({ok:true,playerUuid:input.uuid,policy:await federalSpicePolicy(bank),smugglerEnabled:input.server==='arrakis'&&await smuggler(user),lightEnabled:input.server==='kaitain',hasAccount:!!await recipient(bank,user)});
+   if(input.action==='pending'){const channels=input.server==='kaitain'?"s.channel='light'":"s.channel IN ('guild','smuggler')";const rows=await bank.query('SELECT s.id FROM pb_spice_sales s JOIN `'+schema+'`.dune_exchange_inventory_ops r ON r.id=s.id LEFT JOIN pb_orders o ON o.id=s.id WHERE s.player_uuid=? AND s.actor_id=? AND '+channels+' AND (o.id IS NULL'+(recordSale?' OR s.quest_reported_at IS NULL':'')+') ORDER BY s.created_at LIMIT 16',[input.uuid,user.id]);return json({ok:true,pending:rows.map(r=>r.id)});}
    if(input.action==='prepare'){
-    if(input.confirmed!==true)throw Error('Confirm the sale first.');const quote=spiceQuote(input.channel,input.amount,await federalSpicePolicy(bank));
+    if(input.confirmed!==true)throw Error('Confirm the sale first.');if(!channelForServer(input.server,input.channel))return json({message:'Choose the matching spice buyer for this world.'},400);const quote=spiceQuote(input.channel,input.amount,await federalSpicePolicy(bank));
     if(input.channel==='smuggler'&&!await smuggler(user))return json({message:'Start a Smuggler quest before selling to Esmar Tuek.'},403);
     if(!await recipient(bank,user))throw Error('An active personal bank account is required.');
     const fingerprint=spiceFingerprint(input.uuid,input.channel,input.amount),now=clock();
@@ -54,7 +55,7 @@ export function createGameSpiceAPI(db,bank,pool,settings,{pol,clock=Date.now,ver
     return json({ok:true,allowed:true,action:'prepare_spice',playerUuid:input.uuid,requestId:input.requestId,fingerprint,expiresAt:Number(row.expires_at),...(row.quote_json?JSON.parse(row.quote_json):spiceQuote(input.channel,input.amount))});
    }
    const paid=await bank.transaction(async tx=>{
-    const sale=await tx.first('SELECT * FROM pb_spice_sales WHERE id=? FOR UPDATE',[input.requestId]);if(!sale||sale.actor_id!==user.id||sale.player_uuid!==input.uuid)throw Error('Spice receipt unavailable.');
+    const sale=await tx.first('SELECT * FROM pb_spice_sales WHERE id=? FOR UPDATE',[input.requestId]);if(!sale||sale.actor_id!==user.id||sale.player_uuid!==input.uuid||!channelForServer(input.server,sale.channel))throw Error('Spice receipt unavailable.');
     const quote=sale.quote_json?JSON.parse(sale.quote_json):spiceQuote(sale.channel,Number(sale.quantity));
     // Native receipts are append-only; the sale and bank-order locks serialize payment.
     // Do not require write/locking privileges on the game's inventory evidence.
@@ -75,7 +76,7 @@ export function createGameSpiceAPI(db,bank,pool,settings,{pol,clock=Date.now,ver
    if(recordSale){
     const reported=await bank.first('SELECT quest_reported_at FROM pb_spice_sales WHERE id=?',[input.requestId]);
     if(reported?.quest_reported_at==null)try{
-     await recordSale(user,{requestId:input.requestId,uuid:input.uuid});
+     if(paid.channel!=='light')await recordSale(user,{requestId:input.requestId,uuid:input.uuid});
      await bank.query('UPDATE pb_spice_sales SET quest_reported_at=? WHERE id=? AND actor_id=? AND player_uuid=? AND quest_reported_at IS NULL',[clock(),input.requestId,user.id,input.uuid]);
     }catch{return json({...paid,questProgressPending:true});}
    }
