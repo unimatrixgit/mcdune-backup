@@ -7,12 +7,16 @@ dependencies {
  compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
  compileOnly("org.geysermc.floodgate:api:2.2.5-SNAPSHOT")
  testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+ testImplementation("org.mockito:mockito-core:5.15.2")
  testImplementation("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
 tasks.test { useJUnitPlatform() }
+val mockitoAgent by configurations.creating
+dependencies { mockitoAgent("org.mockito:mockito-core:5.15.2") { isTransitive = false } }
+tasks.test { jvmArgs("-javaagent:${mockitoAgent.singleFile.absolutePath}") }
 tasks.jar { archiveFileName.set("DunerealmsGUI.jar") }
 
 sourceSets.main { java.srcDirs("../citizens-common/src/main/java", "../pack-session-common/src/main/java") }

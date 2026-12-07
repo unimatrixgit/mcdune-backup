@@ -68,6 +68,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   public Inventory getInventory(){return inventory;}
  }
  @Override public void onEnable(){
+  LobbyMaterialLayer.start(this);
   bridge=new HouseBridge();
   spice=new SpiceMenus(this,bridge,p->organisations.console(p));
   exchange=new ExchangeMenus(this,bridge,p->organisations.console(p),p->guiPackLoaded.contains(p.getUniqueId()));

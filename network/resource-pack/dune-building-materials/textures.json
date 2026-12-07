@@ -1,0 +1,674 @@
+{
+  "size": 256,
+  "textureCount": 161,
+  "inputs": {
+    "clear.png": "f99322e96abbd9ba432247ed93597ba1632aabd0b71dc8a096cc6ce2bc4fcb6f",
+    "concrete.png": "e0fe616a52399fa4fe2c8a3d21e26a73eb9fffc401cc5dfb0d18565b3cb4c819",
+    "glass.png": "7d1630ed233aeb369566b64e82ddf696d19adcae879a9ebc99ea0cd2454e465e",
+    "glazed.png": "205b5116231994ca338ee72bb8772ba132f3470459b1d907da0992eee67d95cc",
+    "planks.png": "79ae50a52509d6d6a907a0d590de75435364acd78ad8220ad34a933c124674a3",
+    "terracotta.png": "a8369af04642b9ebf5a2a5ea7e2d1721757f4e10f32bdf101649a017e54898fb",
+    "wood-a.png": "d91c2a51da72b2c453f8298ced686e7b33ba611ae5e311e4176e196960d22e7a",
+    "wood-b.png": "f36556187108c4744a65197ac19ff422bdd985ca4551780e426a2d229648fd4b",
+    "wood-c.png": "9ea3d9d2746c1512a11900a38eeab2d936bed3a3d15d803ad84fc5ce38d242ed",
+    "wool.png": "940b95e2d24c94a61433c0d136e65c8d7fd0ca7d564161daca6c00f4791a8100"
+  },
+  "entries": {
+    "assets/minecraft/textures/block/acacia_log.png": {
+      "sha256": "0959d82242fbfc8f6b0ab34f317511706b57a731fe840b52d04234035f902fd6",
+      "bytes": 168223
+    },
+    "assets/minecraft/textures/block/acacia_log_top.png": {
+      "sha256": "3e62025e0f6dd06d135eb1eafa301d10b060d713773cdcb434aa9bf46fae7696",
+      "bytes": 171589
+    },
+    "assets/minecraft/textures/block/acacia_planks.png": {
+      "sha256": "ead576db8913707917603ddda88ba549358431525dd3c38066c86d369911dded",
+      "bytes": 122453
+    },
+    "assets/minecraft/textures/block/bamboo_block.png": {
+      "sha256": "ff1571b7b9dd699638dc777583382913c3b52e57912d0813e4db066b09800aa2",
+      "bytes": 128663
+    },
+    "assets/minecraft/textures/block/bamboo_block_top.png": {
+      "sha256": "c32de343ac3b84cb7d4a725db07770eae9fa349fc13200b0759e2eb96b39d473",
+      "bytes": 179077
+    },
+    "assets/minecraft/textures/block/bamboo_mosaic.png": {
+      "sha256": "35955956d5764ff0de6e91d85944c7c10a08253ce26b5c1fa69cb35dcd1db20c",
+      "bytes": 181543
+    },
+    "assets/minecraft/textures/block/bamboo_planks.png": {
+      "sha256": "2e0e4b06f9243fd84d68f88aa55efa1d34cbb134056e9d0c9dbe4f6aa76b1541",
+      "bytes": 107221
+    },
+    "assets/minecraft/textures/block/birch_log.png": {
+      "sha256": "674195f8db7fd9977c160e685dbea54d3d5b17c197aff6539bc994bf14239357",
+      "bytes": 149678
+    },
+    "assets/minecraft/textures/block/birch_log_top.png": {
+      "sha256": "3b2f92f06cf4e2ca9beca775cbe78aaacef5e0f87c9121052e204450cc3912b5",
+      "bytes": 165110
+    },
+    "assets/minecraft/textures/block/birch_planks.png": {
+      "sha256": "554aa73caabb1fdea3efc027da0824d26c88f2277c2a4c0dd6e7153168d19877",
+      "bytes": 116702
+    },
+    "assets/minecraft/textures/block/black_concrete.png": {
+      "sha256": "42f2ef39e7f6cce5263e3c3c1a3a3a30edb69f82f367664bca2470e88708e3ea",
+      "bytes": 111238
+    },
+    "assets/minecraft/textures/block/black_glazed_terracotta.png": {
+      "sha256": "fbfba46868690307af937f99f1a9335088057068638b1c751661d297af0165d1",
+      "bytes": 136329
+    },
+    "assets/minecraft/textures/block/black_stained_glass.png": {
+      "sha256": "bddfc69cbc38d91a096a40814d4032a2bf21523b9515c49fd8eecbfef986a350",
+      "bytes": 80504
+    },
+    "assets/minecraft/textures/block/black_stained_glass_pane_top.png": {
+      "sha256": "11150d54eb9496fb7f86a62b39530eb8138ab9091381545239b0d818058549a5",
+      "bytes": 13568
+    },
+    "assets/minecraft/textures/block/black_terracotta.png": {
+      "sha256": "f668c39e89ea12e33e6485f4746d95fa48ab4df4604e02a30fe0ef16fec54276",
+      "bytes": 119115
+    },
+    "assets/minecraft/textures/block/black_wool.png": {
+      "sha256": "a465d9beabd3e60d8cd3c4058d35a9da806a6d76b765dd21df7acc3f6c547480",
+      "bytes": 133359
+    },
+    "assets/minecraft/textures/block/blue_concrete.png": {
+      "sha256": "63d1b01e82470b61eeea9359f65b638e6eba8f0af0a58e18546485d6c80a4591",
+      "bytes": 132330
+    },
+    "assets/minecraft/textures/block/blue_glazed_terracotta.png": {
+      "sha256": "c3cf00e34399e06902bb4f92ab8040149a16efb34303f2d12c34e6ed8c6f6471",
+      "bytes": 142042
+    },
+    "assets/minecraft/textures/block/blue_stained_glass.png": {
+      "sha256": "0a6f5890d8e5e3368f2c97de4fb3c8e446872f02a7a2e0559964211b431db6ed",
+      "bytes": 83099
+    },
+    "assets/minecraft/textures/block/blue_stained_glass_pane_top.png": {
+      "sha256": "d05eacac6d2e3be5638e3c9395882503d88bd1eab9f28d7aa61669ccdfbd60ea",
+      "bytes": 13844
+    },
+    "assets/minecraft/textures/block/blue_terracotta.png": {
+      "sha256": "7a0cdd87ad815480a64058e1dc145507ef6ad105e164e0b8ca9d5be17fb88466",
+      "bytes": 136547
+    },
+    "assets/minecraft/textures/block/blue_wool.png": {
+      "sha256": "f432486590a6946a4072efe7b634cb193184c080ef17136d66b0400b0107e99a",
+      "bytes": 158476
+    },
+    "assets/minecraft/textures/block/brown_concrete.png": {
+      "sha256": "b7276f538a7c8d3f38589dff37fe6955dfb3f6ef5b836e24a0885495ad268a7b",
+      "bytes": 133531
+    },
+    "assets/minecraft/textures/block/brown_glazed_terracotta.png": {
+      "sha256": "96b78f8f3b424fbab9724c9522eb97c523c96df31723a583ba0c029a568af78b",
+      "bytes": 150869
+    },
+    "assets/minecraft/textures/block/brown_stained_glass.png": {
+      "sha256": "2388ddfc7be5fca5ee8512a778868a1b87c736c0717bc548837198736733ea79",
+      "bytes": 84153
+    },
+    "assets/minecraft/textures/block/brown_stained_glass_pane_top.png": {
+      "sha256": "4e25260af0e2f7a09f06ff84b61d6d99673c93f05bc84f98c91ce8edcb5a8cf5",
+      "bytes": 13454
+    },
+    "assets/minecraft/textures/block/brown_terracotta.png": {
+      "sha256": "aee193985c09fc1c6488e04b7cd9fc5201ed121c0534e3cd9d4be62c4d23f221",
+      "bytes": 129867
+    },
+    "assets/minecraft/textures/block/brown_wool.png": {
+      "sha256": "df5a5c014a0a79ac085e7b91bbd135ab7b16ffe31403cf4404805fa9d3b09217",
+      "bytes": 163448
+    },
+    "assets/minecraft/textures/block/cherry_log.png": {
+      "sha256": "376c9f4db2065b0dca0c5d76676a5a37e1e68c54a221664905d1f3c84f1698a2",
+      "bytes": 157657
+    },
+    "assets/minecraft/textures/block/cherry_log_top.png": {
+      "sha256": "d773c7f11b68138ae38e02e17c8f2a59a1965f25f061c2b5486320a315fcb537",
+      "bytes": 166493
+    },
+    "assets/minecraft/textures/block/cherry_planks.png": {
+      "sha256": "d97ccc1c97ca5ccf30ecfa31af4ceeddd523c777b8886f192a53425f601d06f2",
+      "bytes": 119004
+    },
+    "assets/minecraft/textures/block/crimson_planks.png": {
+      "sha256": "7012ae9a2d67ea039b1af73b565a7457a85c8f95faacb19018b4bfadbacd8052",
+      "bytes": 121345
+    },
+    "assets/minecraft/textures/block/crimson_stem.png": {
+      "sha256": "4b4f09793838a89500c3c2868a2464f75e62a07c06e09493095f87d74ca1b82a",
+      "bytes": 147705
+    },
+    "assets/minecraft/textures/block/crimson_stem_top.png": {
+      "sha256": "9f8e1e7ccecc3f4230d2c2950e6f6e620eb60530275942c410aa5a521cab17a1",
+      "bytes": 163449
+    },
+    "assets/minecraft/textures/block/cyan_concrete.png": {
+      "sha256": "0106e0b219e11189aa33d6991874fd2c213457a34d88228f9577a45419c9861b",
+      "bytes": 130742
+    },
+    "assets/minecraft/textures/block/cyan_glazed_terracotta.png": {
+      "sha256": "8696b168d8e6ccbbe781ca35a79a3f2636bd55ea3dddee7a9645635df02dd46e",
+      "bytes": 144297
+    },
+    "assets/minecraft/textures/block/cyan_stained_glass.png": {
+      "sha256": "109403e177351c0a1ca8307a4acf5fed475b71a16702f89106c1afe64c820eb9",
+      "bytes": 80107
+    },
+    "assets/minecraft/textures/block/cyan_stained_glass_pane_top.png": {
+      "sha256": "b0feab498e581f705c194174e547541012cd2f651ad4571b27d8ca7aea274b48",
+      "bytes": 13748
+    },
+    "assets/minecraft/textures/block/cyan_terracotta.png": {
+      "sha256": "1e0b714efe8922bf5571655608929df1d318f62a89c3d9cc5440aef5add87d0a",
+      "bytes": 138863
+    },
+    "assets/minecraft/textures/block/cyan_wool.png": {
+      "sha256": "9c611d4f5a1406ec63ce00a01a21cd324384192be0a594821c95981bbda0eb58",
+      "bytes": 164151
+    },
+    "assets/minecraft/textures/block/dark_oak_log.png": {
+      "sha256": "586ddfe76e7d5d371e40100670fbfab38a4620d0018b119f881ca3644320b342",
+      "bytes": 155619
+    },
+    "assets/minecraft/textures/block/dark_oak_log_top.png": {
+      "sha256": "cf8c1c642afa1277af61fcd5c1eea7063eef942cbdd010e9907d8988200688f8",
+      "bytes": 160836
+    },
+    "assets/minecraft/textures/block/dark_oak_planks.png": {
+      "sha256": "7082fe6120ca2fea6dcee1494475c32309f265b422c1653ec509351a868d92b8",
+      "bytes": 112223
+    },
+    "assets/minecraft/textures/block/glass.png": {
+      "sha256": "8cd95d856deddf8c2dec98593b8d12bb0c7b547f921d4d1d67857281c033eba8",
+      "bytes": 18001
+    },
+    "assets/minecraft/textures/block/glass.png.mcmeta": {
+      "sha256": "b0354f635c7199dd7dddf90d5f69e57751aad53fa6f77acb40acc39dd753e627",
+      "bytes": 40
+    },
+    "assets/minecraft/textures/block/glass_pane_top.png": {
+      "sha256": "5df581319c635b648c4a2300434f3014b9917e0e72d41524cbaa3d1176f57e03",
+      "bytes": 11380
+    },
+    "assets/minecraft/textures/block/gray_concrete.png": {
+      "sha256": "27e2eb7e103e20aec9ec1367c71cbe854487ea11905ab7463cf591a3d1ab9057",
+      "bytes": 128323
+    },
+    "assets/minecraft/textures/block/gray_glazed_terracotta.png": {
+      "sha256": "add7faecb2326df1b26e4569dc5516804e97ab7aa74258e2623d6410f13c4bbc",
+      "bytes": 148124
+    },
+    "assets/minecraft/textures/block/gray_stained_glass.png": {
+      "sha256": "601a0bc712c6b591f251014c300c1bc1caf318db0c71d46bbe7784886c225f95",
+      "bytes": 82297
+    },
+    "assets/minecraft/textures/block/gray_stained_glass_pane_top.png": {
+      "sha256": "e96217be3e11cc687889a6c55cb3d8b9b8a0b531522617dc9cdc11a05a5c3fba",
+      "bytes": 13641
+    },
+    "assets/minecraft/textures/block/gray_terracotta.png": {
+      "sha256": "0a936f36be66a0e3322e863be44a24f213454eb554fc9ae0a5576104d3f2079a",
+      "bytes": 129387
+    },
+    "assets/minecraft/textures/block/gray_wool.png": {
+      "sha256": "30a147240e280a7e3537810f37719b52fdf6244dc35a5c1f22b8b9e3d2630a57",
+      "bytes": 159468
+    },
+    "assets/minecraft/textures/block/green_concrete.png": {
+      "sha256": "921d78380b7dee833698808d02354baaba43c45679dd740b4a113015729543b0",
+      "bytes": 126330
+    },
+    "assets/minecraft/textures/block/green_glazed_terracotta.png": {
+      "sha256": "741854f390b2251fe9cab9431b2c69dfa6769228ecd5f9c8620ed986358734bb",
+      "bytes": 141603
+    },
+    "assets/minecraft/textures/block/green_stained_glass.png": {
+      "sha256": "535ddfeb0ab47d3249874723b77046187ce5f2e1e2cf95b243285cf775f3afe2",
+      "bytes": 83458
+    },
+    "assets/minecraft/textures/block/green_stained_glass_pane_top.png": {
+      "sha256": "ec7e8585b067bb4ba4ff046a63426886806a9f59fdc39f7be7851a48b44592c4",
+      "bytes": 13249
+    },
+    "assets/minecraft/textures/block/green_terracotta.png": {
+      "sha256": "3377401342fe733cd58f4adf266faa2091a4f4c231c9509689f102b28f6322a6",
+      "bytes": 130422
+    },
+    "assets/minecraft/textures/block/green_wool.png": {
+      "sha256": "c0da2f35827fa4adc80eee5fabba7164fa577ce590a5fe0a9ae421cb76dc8625",
+      "bytes": 156608
+    },
+    "assets/minecraft/textures/block/jungle_log.png": {
+      "sha256": "2ad8db8aae3dcc5a76b71ef3cb13612ab82ec685f5433eab74f72ffe31770e66",
+      "bytes": 160104
+    },
+    "assets/minecraft/textures/block/jungle_log_top.png": {
+      "sha256": "6fd23d7d7dc3358249b8a3620717ddcc97fc865698aa6195080b45a48e1217fa",
+      "bytes": 168745
+    },
+    "assets/minecraft/textures/block/jungle_planks.png": {
+      "sha256": "90b13e5d34cbdbdee47550b6d85083c07916c792f72f797ac7191c48c9cf70db",
+      "bytes": 128449
+    },
+    "assets/minecraft/textures/block/light_blue_concrete.png": {
+      "sha256": "131199d6d6d18805c44be288b361e4ffe68a587f069f52523e3283cb93692195",
+      "bytes": 133638
+    },
+    "assets/minecraft/textures/block/light_blue_glazed_terracotta.png": {
+      "sha256": "b44ba520abd024b8a1714c17b452343339919a861d8446ba7f4520b2184199f1",
+      "bytes": 139974
+    },
+    "assets/minecraft/textures/block/light_blue_stained_glass.png": {
+      "sha256": "e73c0e5faede7809b4d8c7973e07788f7905b47823506aff44ce046d1fe20630",
+      "bytes": 83084
+    },
+    "assets/minecraft/textures/block/light_blue_stained_glass_pane_top.png": {
+      "sha256": "20bef6937c18bf95dd4c80f7eb6b5c8d3cf04381f602ad518743c0a4cefa0edc",
+      "bytes": 14108
+    },
+    "assets/minecraft/textures/block/light_blue_terracotta.png": {
+      "sha256": "6e83754265006c6db577002e57ed377a5f0082e9f78f2dee2ad1b72c002c39dd",
+      "bytes": 144235
+    },
+    "assets/minecraft/textures/block/light_blue_wool.png": {
+      "sha256": "e799f5eb48073dd5db50adf5e5f1e02fb6c4bcd851fcbeb31e8cc43ac40040b3",
+      "bytes": 169300
+    },
+    "assets/minecraft/textures/block/light_gray_concrete.png": {
+      "sha256": "9a85ea97117c3aa5ab4947e87659f91e59423f0e5b74374719a5b590691e68b7",
+      "bytes": 134042
+    },
+    "assets/minecraft/textures/block/light_gray_glazed_terracotta.png": {
+      "sha256": "8b9a4141afbc6b7566dd7dcd82fa0c6d57a7be1062bb64a31a0299670346c724",
+      "bytes": 144361
+    },
+    "assets/minecraft/textures/block/light_gray_stained_glass.png": {
+      "sha256": "3674394a4b0111dd364d47423beac8a59aae6f43e91d466aeb943bf8fd900ad1",
+      "bytes": 76924
+    },
+    "assets/minecraft/textures/block/light_gray_stained_glass_pane_top.png": {
+      "sha256": "b9e0b178fe057ea0517bcb0722ff6636271246bb83d71fec6b503de6990e79ce",
+      "bytes": 13730
+    },
+    "assets/minecraft/textures/block/light_gray_terracotta.png": {
+      "sha256": "dce89f68cd70fdf7561dc561983275aeb6a44b24d8bcab32fc89596b520bc2c3",
+      "bytes": 138000
+    },
+    "assets/minecraft/textures/block/light_gray_wool.png": {
+      "sha256": "bfa5807a564c4c567b9576cb66be10c4238620c388a21e9318342d2b9e6410e8",
+      "bytes": 167436
+    },
+    "assets/minecraft/textures/block/lime_concrete.png": {
+      "sha256": "cb1dd90b9f106f7c8a1a1dc2ecd92ac6ed1ac874662471e7bfe905e6bb75a7d9",
+      "bytes": 130045
+    },
+    "assets/minecraft/textures/block/lime_glazed_terracotta.png": {
+      "sha256": "5172309fc9135c64de91414f93779749536a6296cd65b9fbe85c8306421d73fb",
+      "bytes": 140089
+    },
+    "assets/minecraft/textures/block/lime_stained_glass.png": {
+      "sha256": "87146a402536ace10a2602b2d1c7b23f34482479ff4ba7e23281667dcaf12b47",
+      "bytes": 81401
+    },
+    "assets/minecraft/textures/block/lime_stained_glass_pane_top.png": {
+      "sha256": "8addab2b457c72c80374494cdeacb7e6a5fc760d7f9d317fd538f23ee98ee0f4",
+      "bytes": 13345
+    },
+    "assets/minecraft/textures/block/lime_terracotta.png": {
+      "sha256": "33f626faf2ce5d29497c21eafda767051f2522a71ff0171d00a88dbf31ddf32c",
+      "bytes": 136400
+    },
+    "assets/minecraft/textures/block/lime_wool.png": {
+      "sha256": "9f7467486725025de39ca054e4f6674b3c9f3ed44e345fa686754c24ea98b52d",
+      "bytes": 159818
+    },
+    "assets/minecraft/textures/block/magenta_concrete.png": {
+      "sha256": "e99777ec5646a1e956b2468ea0f06e7980fa288edca4e42a51169f153e91a2d4",
+      "bytes": 134988
+    },
+    "assets/minecraft/textures/block/magenta_glazed_terracotta.png": {
+      "sha256": "eaa5cf54673e54cf81af0b794279fdf15a97b180cddd6169dfb9f187a744c08b",
+      "bytes": 139968
+    },
+    "assets/minecraft/textures/block/magenta_stained_glass.png": {
+      "sha256": "4d7db4adf7ff2e9b02bb080d739d1387ec23705d5a7f243dcff7993708b2ca9c",
+      "bytes": 81860
+    },
+    "assets/minecraft/textures/block/magenta_stained_glass_pane_top.png": {
+      "sha256": "8bc8abf9f546e0d090d118c937dcbd526a1c810b1b55c4523ed42ca488f4cec6",
+      "bytes": 13742
+    },
+    "assets/minecraft/textures/block/magenta_terracotta.png": {
+      "sha256": "bf3c2d10581d5f3a5df2fcc0c902c94bdfb2a980a85b2e155f679d82032694bf",
+      "bytes": 137068
+    },
+    "assets/minecraft/textures/block/magenta_wool.png": {
+      "sha256": "febb0559e45f8fc7f3797af395f8d496fce3c10600b11ad22f8b0f7fde0f8568",
+      "bytes": 166504
+    },
+    "assets/minecraft/textures/block/mangrove_log.png": {
+      "sha256": "ef5691749a0c1d901c85b2bb0b224cdb265e57997b738c3bb6ff8ebd90b5fb3c",
+      "bytes": 153110
+    },
+    "assets/minecraft/textures/block/mangrove_log_top.png": {
+      "sha256": "7679d20ad49383b73136837bf3b3990bda14b39c320f140d804e80ad47a599a7",
+      "bytes": 162900
+    },
+    "assets/minecraft/textures/block/mangrove_planks.png": {
+      "sha256": "67201ccf59285ac02bebe4082e00920468f0b623591689d99fcf4b4bcc11f2dd",
+      "bytes": 118678
+    },
+    "assets/minecraft/textures/block/oak_log.png": {
+      "sha256": "017575a8cb47043053eb80cc31c14c98f3deda0efd68633f7371fa4ff099262b",
+      "bytes": 169923
+    },
+    "assets/minecraft/textures/block/oak_log_top.png": {
+      "sha256": "41b889aedeac68901536825271bea7ce2377ea601532ed6d7e70eda1aadc570b",
+      "bytes": 173488
+    },
+    "assets/minecraft/textures/block/oak_planks.png": {
+      "sha256": "b36395ebe7751e23cefd2658192076ade0c79a923dc4acbc156879a996a80afa",
+      "bytes": 134854
+    },
+    "assets/minecraft/textures/block/orange_concrete.png": {
+      "sha256": "f9a9641069e50d49daadd6c8588a041674ac9a59612d691ddf68557d2287d67d",
+      "bytes": 136084
+    },
+    "assets/minecraft/textures/block/orange_glazed_terracotta.png": {
+      "sha256": "ad8e4b3756ee4aec34be5632a65e158b2aac8ed9c11083e90bd0673826524efd",
+      "bytes": 145607
+    },
+    "assets/minecraft/textures/block/orange_stained_glass.png": {
+      "sha256": "dfb08bbd61310af0154b7e44080948d62887f895380ac90fb13e9d25c20b22ff",
+      "bytes": 82400
+    },
+    "assets/minecraft/textures/block/orange_stained_glass_pane_top.png": {
+      "sha256": "9a9e9b8dcb30a1586795f26010ab059be04b9debc06c020ec4a6b97f0f066c2d",
+      "bytes": 13441
+    },
+    "assets/minecraft/textures/block/orange_terracotta.png": {
+      "sha256": "7a4cb200e7ff792e750bac0b36985411209930e1f2503fd501404f22e6c4875b",
+      "bytes": 136226
+    },
+    "assets/minecraft/textures/block/orange_wool.png": {
+      "sha256": "2044cc0440592b82b9fd9ffef1833188f6fc63163e163c3e8a636efc59b80ada",
+      "bytes": 164194
+    },
+    "assets/minecraft/textures/block/pale_oak_log.png": {
+      "sha256": "aa0ab441711ba1de3ea375863efcb9d16787e79c9495c59a7f5b7867776526a7",
+      "bytes": 157071
+    },
+    "assets/minecraft/textures/block/pale_oak_log_top.png": {
+      "sha256": "e7d1b14ccc958c6937caddeb053da3319ea3e11e38d31849e98efadb2a45e8ba",
+      "bytes": 174598
+    },
+    "assets/minecraft/textures/block/pale_oak_planks.png": {
+      "sha256": "ceacd4f8b4fa67e624970daa4d3997d787c6c9d05e192f867bb8d05d8030d7b2",
+      "bytes": 128494
+    },
+    "assets/minecraft/textures/block/pink_concrete.png": {
+      "sha256": "1a45fb054d7e5e3f9967538f08b3c7d857dd01753c20f52be9ce142f9b7dd9a0",
+      "bytes": 135812
+    },
+    "assets/minecraft/textures/block/pink_glazed_terracotta.png": {
+      "sha256": "d81847209958e993c1ca3d68b32944b33ddb5c258ed35c6168b1ca9b07a5e1e6",
+      "bytes": 143844
+    },
+    "assets/minecraft/textures/block/pink_stained_glass.png": {
+      "sha256": "17d983a46f03dc2b6a5019a7be82a31ed252321b2fd99c0d4f27c8ef1c4ffcd6",
+      "bytes": 80816
+    },
+    "assets/minecraft/textures/block/pink_stained_glass_pane_top.png": {
+      "sha256": "b7261f039064a5dec1ac818ee106011351f6b613267202a9b4be8d4e5561d91b",
+      "bytes": 13589
+    },
+    "assets/minecraft/textures/block/pink_terracotta.png": {
+      "sha256": "45d48341f1c0ad2578df2c84e6d3d0c81e4be23359c6efbaa52a7a0655159b65",
+      "bytes": 139486
+    },
+    "assets/minecraft/textures/block/pink_wool.png": {
+      "sha256": "8fa348bbff455c0722fb1c564baf344c1733c4ae466183f4d09bcc3ffe317506",
+      "bytes": 166201
+    },
+    "assets/minecraft/textures/block/purple_concrete.png": {
+      "sha256": "93de18a77ade4f74538b5f8ccfc7485c605f573e42c434d4ce94721f44539faf",
+      "bytes": 132089
+    },
+    "assets/minecraft/textures/block/purple_glazed_terracotta.png": {
+      "sha256": "2df4ccbc0404fe5fd3a3301b278c7eade2bad1661e9a53eaf4f8f9ecdb34402c",
+      "bytes": 146544
+    },
+    "assets/minecraft/textures/block/purple_stained_glass.png": {
+      "sha256": "6da65d6070ede05f36f2f1ad7e80a5194fa3cc3e9b1fb358cfda39b664907092",
+      "bytes": 80117
+    },
+    "assets/minecraft/textures/block/purple_stained_glass_pane_top.png": {
+      "sha256": "2369d7e6f734fba3d9b9c3afd38da2e79fbfb856548c80acfef66a5e80650e59",
+      "bytes": 13424
+    },
+    "assets/minecraft/textures/block/purple_terracotta.png": {
+      "sha256": "eccc2b1d6ff5b38ed400c528855bc84001ad13715c4a26da12d50392824da2c6",
+      "bytes": 132744
+    },
+    "assets/minecraft/textures/block/purple_wool.png": {
+      "sha256": "1c7a899fc939c57c40fe3f49ad685f9d80e9465a49d529ba911e8ea54787f1f7",
+      "bytes": 158682
+    },
+    "assets/minecraft/textures/block/red_concrete.png": {
+      "sha256": "41b2bd8942e7ed60c1170a62833df56b394252328c26247e9a215de77cd49462",
+      "bytes": 131753
+    },
+    "assets/minecraft/textures/block/red_glazed_terracotta.png": {
+      "sha256": "8afb50e768ba6ceb32872a429a9016fe5a9eb1cde55fcd9f4f3e2fa6262c4f8e",
+      "bytes": 145677
+    },
+    "assets/minecraft/textures/block/red_stained_glass.png": {
+      "sha256": "e558fb9b0f432868d56b9dff98e1aeb88e3cd3eedb5ee721d2c487fd2ace1d09",
+      "bytes": 81682
+    },
+    "assets/minecraft/textures/block/red_stained_glass_pane_top.png": {
+      "sha256": "97342af91236e1f95571be5ca1056c5701aa83a7c0ffcfccede3dd08db088b28",
+      "bytes": 13449
+    },
+    "assets/minecraft/textures/block/red_terracotta.png": {
+      "sha256": "da3a24791ef19aea064d34d8355be004177ec3624a89c24088c508ad10a434f8",
+      "bytes": 132333
+    },
+    "assets/minecraft/textures/block/red_wool.png": {
+      "sha256": "bff442ba7cb9158bc2e4ec2352ab5878bdfe7609e4f3c46f9982179ceb3111ff",
+      "bytes": 162675
+    },
+    "assets/minecraft/textures/block/spruce_log.png": {
+      "sha256": "24113054d002f1a8b14d0dabde6814b46d77fbf7acc484b390b558fbd047ab74",
+      "bytes": 155020
+    },
+    "assets/minecraft/textures/block/spruce_log_top.png": {
+      "sha256": "a0b3ed81c9681c05c0220fd0b7cd3560ef0eef6edbc53a82214a52ee99a07a01",
+      "bytes": 164906
+    },
+    "assets/minecraft/textures/block/spruce_planks.png": {
+      "sha256": "c3e50d1583496afb5599c24f2f571e5976ff7576addebe51b86a536bc3c5bb91",
+      "bytes": 118320
+    },
+    "assets/minecraft/textures/block/stripped_acacia_log.png": {
+      "sha256": "004bf01e61eab1367d2dff2de52ba2c9f6bf8f6a67dfda14f85f3edcad296eaf",
+      "bytes": 132612
+    },
+    "assets/minecraft/textures/block/stripped_acacia_log_top.png": {
+      "sha256": "71d51e2da25e7512e889264dd8996f06f00c9dcf75207fa20b63f154e22d2b40",
+      "bytes": 162497
+    },
+    "assets/minecraft/textures/block/stripped_bamboo_block.png": {
+      "sha256": "abdb5dcc1ddfc050f94099b850576bd96d56b7899a05d8fb147937cd55387fdb",
+      "bytes": 113129
+    },
+    "assets/minecraft/textures/block/stripped_bamboo_block_top.png": {
+      "sha256": "49e355a3dffd1741358bc6a4357654c4928c0a8ff1076627b3c41b0acd3b393b",
+      "bytes": 171170
+    },
+    "assets/minecraft/textures/block/stripped_birch_log.png": {
+      "sha256": "4f5e30538af99982fe5f51e442d4628e6f053dd17c5d2938407177f2648bce45",
+      "bytes": 108687
+    },
+    "assets/minecraft/textures/block/stripped_birch_log_top.png": {
+      "sha256": "78766366ab5ca7138a7057e12f570979bbed6287c5ba9d6d0ca46a14ca339e2e",
+      "bytes": 141803
+    },
+    "assets/minecraft/textures/block/stripped_cherry_log.png": {
+      "sha256": "0769a378033b647b75655af7eef85a64cc62c0d425b9486bfcd25c678c19ae31",
+      "bytes": 120717
+    },
+    "assets/minecraft/textures/block/stripped_cherry_log_top.png": {
+      "sha256": "322df022f3f24ef99b23aa9d7764b609907447bc5c75b5a15217ec5ebf05e5d2",
+      "bytes": 153541
+    },
+    "assets/minecraft/textures/block/stripped_crimson_stem.png": {
+      "sha256": "0fec8f054e83719b8d2ec2ffb224022b7036741952374fc22eedd366f9adfdfa",
+      "bytes": 126423
+    },
+    "assets/minecraft/textures/block/stripped_crimson_stem_top.png": {
+      "sha256": "ff650c08e27601aa2309849dd4b3e4bc53112e2445ebaac9bee39ff0d9f6d82f",
+      "bytes": 155833
+    },
+    "assets/minecraft/textures/block/stripped_dark_oak_log.png": {
+      "sha256": "65419eb0db5b5d1ae4aa2d343c34545ff786a13b40739698b1649cb0c9e74e07",
+      "bytes": 125932
+    },
+    "assets/minecraft/textures/block/stripped_dark_oak_log_top.png": {
+      "sha256": "4282b4721b080e2ab5aaf0bfd4beb029740193f3955cfe758e63f2cffab893a2",
+      "bytes": 156496
+    },
+    "assets/minecraft/textures/block/stripped_jungle_log.png": {
+      "sha256": "c5e5b25d59eb6a222d2fc06b0a8643d46c413aee4a73057757d4d7134f2928c6",
+      "bytes": 125854
+    },
+    "assets/minecraft/textures/block/stripped_jungle_log_top.png": {
+      "sha256": "ee166573b1638360f98f19189483a1fb4308986ed23e7462419a22706b40dbb9",
+      "bytes": 162716
+    },
+    "assets/minecraft/textures/block/stripped_mangrove_log.png": {
+      "sha256": "8287e91a75ab6927803998b14fa9a2a83562b74dee9a16d9db2031530df059c4",
+      "bytes": 129811
+    },
+    "assets/minecraft/textures/block/stripped_mangrove_log_top.png": {
+      "sha256": "9f2c21bf32eb7bc304b484d2e08c83e09d903fb71d33f77bde6bc07b523cdc6a",
+      "bytes": 156733
+    },
+    "assets/minecraft/textures/block/stripped_oak_log.png": {
+      "sha256": "33700de234498f852656cec3d27263936f1d104259054eb320436cb52f8e510a",
+      "bytes": 129211
+    },
+    "assets/minecraft/textures/block/stripped_oak_log_top.png": {
+      "sha256": "5896d45b80ab129755ea7b21390290b16dc5032c181371b6db8511b1366902cc",
+      "bytes": 162395
+    },
+    "assets/minecraft/textures/block/stripped_pale_oak_log.png": {
+      "sha256": "4f862e97a69bd9d1e02eaf40b75bbe5064c4d9e456f8bffac7eff3ce1c9f559d",
+      "bytes": 117835
+    },
+    "assets/minecraft/textures/block/stripped_pale_oak_log_top.png": {
+      "sha256": "b663be4075c3ff954c8c486bf499ed5051198f476ad8a6376077e418fd5c04e6",
+      "bytes": 156604
+    },
+    "assets/minecraft/textures/block/stripped_spruce_log.png": {
+      "sha256": "0c2d64d1da500e20444d80b81611767cae3fd15198cff1679ac0dce4cfc2b915",
+      "bytes": 113871
+    },
+    "assets/minecraft/textures/block/stripped_spruce_log_top.png": {
+      "sha256": "19a4c9412c4aac1f31f7530a544a29c69a943d2d476399452b8ecc64b3f2f911",
+      "bytes": 160674
+    },
+    "assets/minecraft/textures/block/stripped_warped_stem.png": {
+      "sha256": "e1e82470dc39a70a728d9a0c86f90c83ffebb87491431c9503523c9e9654d265",
+      "bytes": 127777
+    },
+    "assets/minecraft/textures/block/stripped_warped_stem_top.png": {
+      "sha256": "8ddc6e70e3031d8bb2adc9d79ce3ed43a2bb888552b3a9b0c2782ce5afbd45cb",
+      "bytes": 158952
+    },
+    "assets/minecraft/textures/block/terracotta.png": {
+      "sha256": "8bc5354c06d9bfd3248a5d05947fce105c86573d6ebbb500378f11f7d0bf3d14",
+      "bytes": 139073
+    },
+    "assets/minecraft/textures/block/tinted_glass.png": {
+      "sha256": "5f0abf50b17db9a32fb71d62de6f5ef0733a98c7b19a64066cb4c80571972f62",
+      "bytes": 80163
+    },
+    "assets/minecraft/textures/block/warped_planks.png": {
+      "sha256": "f93586b012ccee1857130afb08c1059db2a67149672a9fe8c16b9f1c9de84bb5",
+      "bytes": 118988
+    },
+    "assets/minecraft/textures/block/warped_stem.png": {
+      "sha256": "a790907af2dbca7ebf246a1e5af955c86e3bf51100f508b0ec9d59f68322a31b",
+      "bytes": 150658
+    },
+    "assets/minecraft/textures/block/warped_stem_top.png": {
+      "sha256": "aafb711189515bf45156482290afaccf3e972848d8ec993cc2a6e42f67886a4b",
+      "bytes": 166634
+    },
+    "assets/minecraft/textures/block/white_concrete.png": {
+      "sha256": "448c7e80921360f6435485f7d97e8db8fad3999718b68982f25a0151b7661ae9",
+      "bytes": 132758
+    },
+    "assets/minecraft/textures/block/white_glazed_terracotta.png": {
+      "sha256": "29347e89d871a874d90191b71dd5836b467b2c2ec9bc33077433b77863566526",
+      "bytes": 138047
+    },
+    "assets/minecraft/textures/block/white_stained_glass.png": {
+      "sha256": "583acc2b87940d648cd01bdad940bb70ed1ce0b72808625ca20aceb70cc73fcd",
+      "bytes": 80048
+    },
+    "assets/minecraft/textures/block/white_stained_glass_pane_top.png": {
+      "sha256": "4a5464e1263360fabe60298db8f9866f65e037cdbd21cb629fd525414d1fa420",
+      "bytes": 13985
+    },
+    "assets/minecraft/textures/block/white_terracotta.png": {
+      "sha256": "1ac96fe531ea69a149e18531e2f52040b2f0eebea825f592fc15c9209e9138cf",
+      "bytes": 141262
+    },
+    "assets/minecraft/textures/block/white_wool.png": {
+      "sha256": "eac0cfcfa6d478b89dda4b74762d977557760dbc9a4fdac4c87c2c9eabcf10f8",
+      "bytes": 159475
+    },
+    "assets/minecraft/textures/block/yellow_concrete.png": {
+      "sha256": "01e5b75ab0a61c17b665de0360c336cdc7c2ffc566adce65c4918e467569db4c",
+      "bytes": 131569
+    },
+    "assets/minecraft/textures/block/yellow_glazed_terracotta.png": {
+      "sha256": "7a0b7afb0e2f3de54ad44506fd884420ad2f5b46447ec53e4dab0cf96b077003",
+      "bytes": 141458
+    },
+    "assets/minecraft/textures/block/yellow_stained_glass.png": {
+      "sha256": "aac8f1078208842d75a7df5ed28d8df632daf38f9e4a8fccede633aee50e91a7",
+      "bytes": 80496
+    },
+    "assets/minecraft/textures/block/yellow_stained_glass_pane_top.png": {
+      "sha256": "edf75b282e8111108ff6d6a8a39c4c4c6061932ba5f575549e3f744f106cc7e6",
+      "bytes": 13760
+    },
+    "assets/minecraft/textures/block/yellow_terracotta.png": {
+      "sha256": "300abee053f9fdabb144bd58a7e04b4eabead40c9e7502275dc9da7865115a07",
+      "bytes": 135279
+    },
+    "assets/minecraft/textures/block/yellow_wool.png": {
+      "sha256": "1a7a6af23912e07ba4f48bb3029f9d4b3fd6ce4fc8c7d66951406a5d80c70735",
+      "bytes": 162372
+    }
+  },
+  "families": {
+    "glassAndPanes": 35,
+    "wool": 16,
+    "concrete": 16,
+    "terracotta": 17,
+    "glazedTerracotta": 16,
+    "wood": 61
+  }
+}
