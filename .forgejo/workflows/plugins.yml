@@ -7,7 +7,7 @@ on:
 jobs:
   plugins:
     # This reviewed release explicitly builds only Core + GUI in worm-lifecycle.yml.
-    if: ${{ github.ref != 'refs/heads/feat/worm-lifecycle-20261207' && !(github.ref == 'refs/heads/main' && github.event.before == '8283330f61f8585c245492636c797316489e938f' && contains(github.event.head_commit.message, '[worm-lifecycle-only]')) }}
+    if: ${{ github.ref != 'refs/heads/feat/worm-lifecycle-20261207' && github.ref != 'refs/heads/feat/arrakis-regeneration-20261207' && !(github.ref == 'refs/heads/main' && github.event.before == '8283330f61f8585c245492636c797316489e938f' && contains(github.event.head_commit.message, '[worm-lifecycle-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == 'fdbac679ed788bb939907021b86895e3214003cd' && contains(github.event.head_commit.message, '[arrakis-only]')) }}
     runs-on: dune-ci
     steps:
       - name: Check out exact revision

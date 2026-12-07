@@ -1,0 +1,43 @@
+name: Arrakis Villages and Tiny Makers
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/arrakis-regeneration-20261207']
+jobs:
+  arrakis:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build only the changed Arrakis plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
+          gradle --no-daemon -p DuneTerrain test jar
+          mkdir arrakis-artifacts
+          python3 tools/plugin_tiny_makers.py package DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar arrakis-artifacts/tiny-makers-classes.zip
+          python3 tools/plugin_arrakis_villages.py package DuneTerrain/build/libs/DuneRealms-Terrain.jar arrakis-artifacts/arrakis-villages-classes.zip
+          cp tools/plugin_tiny_makers.py tools/plugin_arrakis_villages.py arrakis-artifacts/
+          git rev-parse HEAD > arrakis-artifacts/SOURCE_COMMIT
+          (cd arrakis-artifacts && sha256sum -- *.zip *.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Arrakis-Villages-Tiny-Makers
+          path: arrakis-artifacts/
+          if-no-files-found: error

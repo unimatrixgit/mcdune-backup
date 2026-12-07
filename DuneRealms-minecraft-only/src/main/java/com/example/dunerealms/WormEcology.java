@@ -32,6 +32,7 @@ final class WormEcology implements Listener, AutoCloseable {
     private final DuneCore plugin;
     private final SandwormMobs worms;
     private final NamespacedKey makerKey, spiceKey;
+    private final WormMakerModels makerModels;
     private final Map<UUID, WormLifeCycle.VibrationMeter> meters = new HashMap<>();
     private final Map<UUID, Long> cooldown = new HashMap<>();
     private final Set<UUID> summoning = new HashSet<>();
@@ -44,8 +45,11 @@ final class WormEcology implements Listener, AutoCloseable {
         this.plugin = plugin; this.worms = worms;
         makerKey = new NamespacedKey(plugin, "little_maker_birth");
         spiceKey = new NamespacedKey(plugin, "makers_spice");
+        makerModels = new WormMakerModels(plugin, makerKey);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::growMakers, 200L, 200L));
+        World world = arrakis();
+        if (world != null) for (Armadillo maker : world.getEntitiesByClass(Armadillo.class)) restoreMakerModel(maker);
     }
 
     static void closeIfPresent(WormEcology ecology) { if (ecology != null) ecology.close(); }
@@ -56,6 +60,7 @@ final class WormEcology implements Listener, AutoCloseable {
 
     @Override public void close() {
         HandlerList.unregisterAll(this);
+        makerModels.close();
         tasks.forEach(org.bukkit.scheduler.BukkitTask::cancel);
         tasks.clear();
         delayed.values().forEach(org.bukkit.scheduler.BukkitTask::cancel); delayed.clear();
@@ -106,8 +111,20 @@ final class WormEcology implements Listener, AutoCloseable {
     private void style(Armadillo maker, WormLifeCycle.Stage stage) {
         boolean trout = stage == WormLifeCycle.Stage.SANDTROUT;
         maker.setCustomName(ChatColor.GOLD + (trout ? "Sandtrout" : "Little Maker"));
+        maker.setInvisible(true);
         var scale = maker.getAttribute(Attribute.SCALE);
         if (scale != null) scale.setBaseValue(trout ? 0.35 : 0.8);
+        makerModels.show(maker, stage);
+    }
+
+    private void restoreMakerModel(Armadillo maker) {
+        Long born = maker.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG);
+        if (born != null && maker.isValid()) style(maker, WormLifeCycle.stage(worms.timing(), System.currentTimeMillis() - born));
+    }
+
+    @EventHandler public void makerLoaded(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent event) {
+        if (event.getEntity() instanceof Armadillo maker && isMaker(maker))
+            Bukkit.getScheduler().runTask(plugin, () -> restoreMakerModel(maker));
     }
 
     private void growMakers() {
