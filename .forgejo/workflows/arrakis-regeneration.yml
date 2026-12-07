@@ -30,10 +30,11 @@ jobs:
           set -euo pipefail
           gradle --no-daemon -p DuneRealms-minecraft-only test jar
           gradle --no-daemon -p DuneTerrain test jar
+          python3 -m unittest discover -s tools -p test_arrakis_tabr_regions.py -v
           mkdir arrakis-artifacts
           python3 tools/plugin_tiny_makers.py package DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar arrakis-artifacts/tiny-makers-classes.zip
           python3 tools/plugin_arrakis_villages.py package DuneTerrain/build/libs/DuneRealms-Terrain.jar arrakis-artifacts/arrakis-villages-classes.zip
-          cp tools/plugin_tiny_makers.py tools/plugin_arrakis_villages.py arrakis-artifacts/
+          cp tools/plugin_tiny_makers.py tools/plugin_arrakis_villages.py tools/arrakis_tabr_regions.py arrakis-artifacts/
           git rev-parse HEAD > arrakis-artifacts/SOURCE_COMMIT
           (cd arrakis-artifacts && sha256sum -- *.zip *.py SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
