@@ -15,7 +15,10 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   byId.set(row.id,row);
  }
  function item(id){
-  if(id.startsWith('minecraft:')){const material=id.slice(10);return {id:material,name:material==='potion'?'Plain water bottle':material.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()),material,custom:false};}
+  if(id.startsWith('minecraft:')){const material=id.slice(10);
+   const hydration=data.thirst.rawFoodRestore?.[material];
+   const stats=hydration?[{label:'Hydration restored',value:'+'+hydration+' points'}]:undefined;
+   return {id:material,name:material==='potion'?'Plain water bottle':material.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()),material,custom:false,...(stats?{stats}:{})};}
   const row=byId.get(id);
   if(!row){const old=outputs.get(id);if(old)return old;if(id==='spice')return {id,name:'Genuine Melange Spice',material:'orange_dye',custom:true};if(id==='jerboa_raw_meat')return {id,name:'Raw Jerboa Meat',material:'rabbit',custom:true};throw Error('Unknown ingredient '+id);}
   const stats=[];
