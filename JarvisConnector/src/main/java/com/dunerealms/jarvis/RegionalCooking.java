@@ -49,6 +49,7 @@ final class RegionalCooking {
                 drinks.put(product.id(),new Drink(cooking.item(product.id()),serving.hydration()));
         }
         hydratingDrinks=Map.copyOf(drinks);
+        FoodRecipeGuard.start(plugin);
         plugin.getLogger().info("Regional Cooking & Baking recipes and products ready");
     }
 
