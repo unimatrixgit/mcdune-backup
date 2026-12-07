@@ -21,7 +21,7 @@ import org.joml.Vector3f;
 
 /** Native furnace inventory, fuel, timing and saves; scoped food-machine recipes and skins. */
 final class FoodWorkshops implements Listener {
-    private static final Set<String> MACHINES=Set.of("flour_mill","fermenter","cheese_ager","wine_aging_barrel");
+    private static final Set<String> MACHINES=Set.of("flour_mill","fermenter","cheese_ager","wine_aging_barrel","champenoise_barrel");
     static final List<String> WORLDS=List.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv");
     private static final Set<String> DAIRY=Set.of("cream","butter","cheese");
     private static final NamespacedKey TYPE=new NamespacedKey("dunerealms","food_workshop"),
@@ -76,7 +76,7 @@ final class FoodWorkshops implements Listener {
         for(var element:doc.getAsJsonArray("additionalRecipes")){
             var row=element.getAsJsonObject();if(!worlds(row,"worlds",List.of()).contains(local))continue;
             String id=row.get("id").getAsString(),station=row.get("station").getAsString();
-            if(!id.matches("[a-z_]+")||!Set.of("craft","mill","fermenter","ager","wine_ager").contains(station))throw new IllegalArgumentException("Invalid workshop recipe");
+            if(!id.matches("[a-z_]+")||!Set.of("craft","mill","fermenter","ager","wine_ager","sparkling_ager").contains(station))throw new IllegalArgumentException("Invalid workshop recipe");
             var inputs=new ArrayList<RegionalFoodStations.Ingredient>();
             for(var entry:row.getAsJsonArray("inputs")){
                 var input=entry.getAsJsonObject();String key=input.get("id").getAsString();int amount=input.get("amount").getAsInt();
@@ -127,7 +127,7 @@ final class FoodWorkshops implements Listener {
     static boolean permitted(String machine,World world){
         return world!=null&&world.getEnvironment()==World.Environment.NORMAL
             && (machine.equals("flour_mill")?world.getName().equals("caladan"):
-                Set.of("fermenter","cheese_ager","wine_aging_barrel").contains(machine)
+                Set.of("fermenter","cheese_ager","wine_aging_barrel","champenoise_barrel").contains(machine)
                     &&Set.of("caladan","kaitain","sigma_draconis_iv").contains(world.getName()));
     }
     private String machine(org.bukkit.block.Block block){
@@ -197,6 +197,7 @@ final class FoodWorkshops implements Listener {
             case "flour_mill"->"Flour Mill";
             case "cheese_ager"->"Cheese Ager";
             case "wine_aging_barrel"->"Wine Aging Barrel";
+            case "champenoise_barrel"->"Champenoise Barrel";
             default->"Fermenter";
         }));
         if(!tile.update(false,false))event.setCancelled(true);

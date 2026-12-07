@@ -28,7 +28,7 @@ final class RegionalFoodItem {
             if (nutrition < 0 || nutrition > 20 || !Float.isFinite(saturation) || saturation < 0 || saturation > 20
                 || hydration < 0 || hydration > 100 || intoxicationChance < 0 || intoxicationChance > 100
                 || intoxicationSeconds < 0 || intoxicationSeconds > 45
-                || intoxicationChance > 0 && (!drink || hydration != 0 || intoxicationSeconds == 0)) {
+                || intoxicationChance > 0 && (!drink || intoxicationSeconds == 0)) {
                 throw new IllegalArgumentException("Invalid regional serving");
             }
         }

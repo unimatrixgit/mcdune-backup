@@ -49,7 +49,7 @@ final class RegionalCooking {
         var drinks=new LinkedHashMap<String,Drink>();
         for(Product product:cooking.products.values()){
             var serving=product.serving();
-            if(serving!=null&&serving.hydration()>0&&serving.intoxicationChance()==0)
+            if(serving!=null&&serving.hydration()>0)
                 drinks.put(product.id(),new Drink(cooking.item(product.id()),serving.hydration()));
         }
         hydratingDrinks=Map.copyOf(drinks);
@@ -87,14 +87,23 @@ final class RegionalCooking {
         var material=Material.valueOf(text(row,"material").toUpperCase(Locale.ROOT));
         boolean validModel=model.equals("dunerealms:cooking/"+id)
             ||id.equals("salted_cabbage")&&kind.equals("resource")&&model.equals("dunerealms:cooking/cabbage")
-            ||id.endsWith("_must")&&kind.equals("resource")&&model.equals("dunerealms:cooking/wine_must")
+            || (id.endsWith("_must")||id.endsWith("_base")||id.endsWith("_tirage"))&&kind.equals("resource")&&model.equals("dunerealms:cooking/wine_must")
+            ||kind.equals("wine")&&(id.endsWith("_cellared")||id.endsWith("_reserve"))
+                &&model.equals("dunerealms:cooking/"+id.substring(0,id.lastIndexOf('_')))
             ||id.endsWith("_curd")&&kind.equals("resource")&&model.equals("dunerealms:cooking/aging_curds");
         if(!id.matches("[a-z_]+")||!STATIONS.contains(station)||!validModel
             ||mark<3||mark>14||!CraftingGrades.quality(mark).equals(text(row,"quality")))throw new IllegalArgumentException("Invalid product "+id);
         var alcohol=row.getAsJsonObject("alcohol");
+        int hydration=row.get("hydration").getAsInt();
+        if(alcohol!=null&&hydration>0){
+            String tier=row.has("cellarAgeTier")?text(row,"cellarAgeTier"):"";
+            int permitted=switch(tier){case "young"->5;case "cellared"->12;case "reserve"->22;default->0;};
+            if(!kind.equals("wine")||!station.equals("ager")||hydration!=permitted)
+                throw new IllegalArgumentException("Invalid cellar hydration: "+id);
+        }
         var serving=kind.equals("resource") ? null : new RegionalFoodItem.Serving(
             row.get("nutrition").getAsInt(),row.get("saturation").getAsFloat(),kind.equals("drink")||alcohol!=null,
-            row.get("hydration").getAsInt(),alcohol==null?0:Math.round(alcohol.get("chance").getAsFloat()*100),
+            hydration,alcohol==null?0:Math.round(alcohol.get("chance").getAsFloat()*100),
             alcohol==null?0:alcohol.get("nauseaSeconds").getAsInt());
         var inputs=new ArrayList<Input>();
         for(var entry:row.getAsJsonArray("inputs")){
