@@ -3,7 +3,7 @@
   "name": "Cooking & Baking Beta",
   "policy": "s1-item-metadata-v1",
   "production": "Listed exact overworld only; authenticated species harvest may occur in its native dimension.",
-  "consumption": "All servers; no alcohol effects or thirst decay in creative, spectator, Lobby or Builder.",
+  "consumption": "All servers; no alcohol effects or thirst decay in creative, spectator, Lobby or Builder. Alcohol restores bounded thirst; stronger drinks have greater odds of drunkenness.",
   "waterIngredient": "minecraft:potion means genuine plain WATER only; never any arbitrary potion, blood or Water of Life.",
   "containers": "Native recipe/consumption remainder must return bucket/bottle/bowl exactly once; no manual duplicate grant.",
   "forage": "Hazelnuts: bounded 2% natural non-player-placed oak/birch leaf decay drop on Caladan only, honour cancellation.",
@@ -19,7 +19,6 @@
       "sigma_draconis_iv": 1
     },
     "plainWaterRestore": 35,
-    "alcoholRestore": 0,
     "offlineDecay": false,
     "damageAtZero": false
   },
@@ -323,6 +322,10 @@
         {
           "id": "cheese",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -359,6 +362,10 @@
         },
         {
           "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -485,12 +492,13 @@
       "kind": "wine",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 8,
       "model": "dunerealms:cooking/ordos_berry_wine",
       "icon": "ordos_berry_wine.png",
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "lore": [
         "An Ordos toast is measured carefully; so is the contract that follows."
@@ -699,6 +707,10 @@
         {
           "id": "minecraft:bowl",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -735,6 +747,10 @@
         },
         {
           "id": "garden_salad",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -974,6 +990,10 @@
         {
           "id": "mycelium_cheese",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -1111,12 +1131,13 @@
       "kind": "beer",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 14,
       "model": "dunerealms:cooking/wheat_kvass",
       "icon": "wheat_kvass.png",
       "alcohol": {
         "chance": 0.1,
-        "nauseaSeconds": 20
+        "nauseaSeconds": 20,
+        "strength": 1
       },
       "lore": [
         "A modest grain drink for the workers behind the imperial spectacle."
@@ -1148,12 +1169,13 @@
       "kind": "liqueur",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 6,
       "model": "dunerealms:cooking/cream_liqueur",
       "icon": "cream_liqueur.png",
       "alcohol": {
         "chance": 0.25,
-        "nauseaSeconds": 40
+        "nauseaSeconds": 40,
+        "strength": 3
       },
       "lore": [
         "Silk on the tongue, with a strength the courtly cup does not announce."
@@ -1185,12 +1207,13 @@
       "kind": "liqueur",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 6,
       "model": "dunerealms:cooking/mooshroom_cream_liqueur",
       "icon": "mooshroom_cream_liqueur.png",
       "alcohol": {
         "chance": 0.25,
-        "nauseaSeconds": 40
+        "nauseaSeconds": 40,
+        "strength": 3
       },
       "lore": [
         "A rare dairy cordial for a feast whose guest list matters more than its menu."
@@ -1586,6 +1609,10 @@
         {
           "id": "minecraft:bowl",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -1618,6 +1645,10 @@
         },
         {
           "id": "caladan_garden_salad",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -2077,12 +2108,13 @@
       "kind": "beer",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 14,
       "model": "dunerealms:cooking/wheat_ale",
       "icon": "wheat_ale.png",
       "alcohol": {
         "chance": 0.1,
-        "nauseaSeconds": 20
+        "nauseaSeconds": 20,
+        "strength": 1
       },
       "lore": [
         "Rain-fed grain and a patient brewer make a toast to the green coast."
@@ -2114,12 +2146,13 @@
       "kind": "wine",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 8,
       "model": "dunerealms:cooking/caladan_berry_wine",
       "icon": "caladan_berry_wine.png",
       "alcohol": {
         "chance": 0.2,
-        "nauseaSeconds": 30
+        "nauseaSeconds": 30,
+        "strength": 2
       },
       "lore": [
         "Summer fruit held in glass for the evening after the ships return."
@@ -2151,12 +2184,13 @@
       "kind": "liqueur",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 6,
       "model": "dunerealms:cooking/chocolate_liqueur",
       "icon": "chocolate_liqueur.png",
       "alcohol": {
         "chance": 0.25,
-        "nauseaSeconds": 40
+        "nauseaSeconds": 40,
+        "strength": 3
       },
       "lore": [
         "Caladan cocoa softens a spirit brought along the interworld trade lanes."
@@ -2515,12 +2549,13 @@
       "kind": "beer",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 14,
       "model": "dunerealms:cooking/spice_beer",
       "icon": "spice_beer.png",
       "alcohol": {
         "chance": 0.1,
-        "nauseaSeconds": 20
+        "nauseaSeconds": 20,
+        "strength": 1
       },
       "lore": [
         "Imported grain meets melange; the brewer spends water as carefully as spice."
@@ -2552,12 +2587,13 @@
       "kind": "liqueur",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 6,
       "model": "dunerealms:cooking/melange_liqueur",
       "icon": "melange_liqueur.png",
       "alcohol": {
         "chance": 0.25,
-        "nauseaSeconds": 40
+        "nauseaSeconds": 40,
+        "strength": 3
       },
       "lore": [
         "A desert cordial whose warmth should never be mistaken for shelter from the sun."
@@ -2649,6 +2685,10 @@
         },
         {
           "id": "nutrient_gel",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
           "amount": 1
         }
       ],
@@ -2803,6 +2843,10 @@
         {
           "id": "nutrient_gel",
           "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
         }
       ],
       "amount": 1,
@@ -2928,12 +2972,13 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "model": "dunerealms:cooking/potato_vodka",
       "icon": "potato_vodka.png",
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "lore": [
         "A clear spirit drawn from the potato fields beneath an unforgiving sky."
@@ -2957,12 +3002,13 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "model": "dunerealms:cooking/refined_vodka",
       "icon": "refined_vodka.png",
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "lore": [
         "Another passage through the still leaves a cleaner face on a harsh-world spirit."
@@ -2990,12 +3036,13 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "model": "dunerealms:cooking/spice_vodka",
       "icon": "spice_vodka.png",
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "lore": [
         "Giedi's clear spirit carries an expensive trace of the desert trade."
@@ -3023,12 +3070,13 @@
       "kind": "vodka",
       "nutrition": 0,
       "saturation": 0,
-      "hydration": 0,
+      "hydration": 4,
       "model": "dunerealms:cooking/cocoa_vodka",
       "icon": "cocoa_vodka.png",
       "alcohol": {
         "chance": 0.35,
-        "nauseaSeconds": 45
+        "nauseaSeconds": 45,
+        "strength": 4
       },
       "lore": [
         "Caladan cocoa gives the industrial still a rare moment of softness."
@@ -3153,6 +3201,5950 @@
       "lore": [
         "A copper vessel keeps a patient warmth while fresh milk takes on a richer form."
       ]
+    },
+    {
+      "id": "brie",
+      "name": "Brie",
+      "world": "caladan",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "brie_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/brie",
+      "icon": "brie.png",
+      "lore": [
+        "Caladan ripens soft rounds in humid coastal dairies."
+      ]
+    },
+    {
+      "id": "camembert",
+      "name": "Camembert",
+      "world": "caladan",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "camembert_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/camembert",
+      "icon": "camembert.png",
+      "lore": [
+        "A soft rind carries the scent of Caladan's damp cellars."
+      ]
+    },
+    {
+      "id": "cream_cheese",
+      "name": "Cream Cheese",
+      "world": "caladan",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cream_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream_cheese",
+      "icon": "cream_cheese.png",
+      "lore": [
+        "Farmers spread these fresh curds before the sea mist lifts."
+      ]
+    },
+    {
+      "id": "washed_rind_cheese",
+      "name": "Washed-Rind Cheese",
+      "world": "caladan",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "washed_rind_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/washed_rind_cheese",
+      "icon": "washed_rind_cheese.png",
+      "lore": [
+        "Caladan ale washes the rind through a long coastal aging."
+      ]
+    },
+    {
+      "id": "belgian_fries",
+      "name": "Belgian Fries",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/belgian_fries",
+      "icon": "belgian_fries.png",
+      "lore": [
+        "Caladan docks serve crisp salted fries after the boats come in."
+      ]
+    },
+    {
+      "id": "potato_croquettes",
+      "name": "Potato Croquettes",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/potato_croquettes",
+      "icon": "potato_croquettes.png",
+      "lore": [
+        "Caladan cooks wrap soft potato in a crisp golden crust."
+      ]
+    },
+    {
+      "id": "potato_gratin",
+      "name": "Potato Gratin",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 2
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "cheese",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/potato_gratin",
+      "icon": "potato_gratin.png",
+      "lore": [
+        "Coastal dairies bring cream and potatoes to the same baking dish."
+      ]
+    },
+    {
+      "id": "caladan_leek_style_potage",
+      "name": "Caladan Potato Potage",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_leek_style_potage",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:potato",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "caladan_leek_style_potage.png",
+      "lore": [
+        "Caladan crofters simmer potatoes until the rain has passed the kitchen windows."
+      ]
+    },
+    {
+      "id": "coastal_salmon_chowder",
+      "name": "Coastal Salmon Chowder",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/coastal_salmon_chowder",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:salmon",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "coastal_salmon_chowder.png",
+      "lore": [
+        "Fishing crews finish the last salmon in a pot thickened with island potatoes."
+      ]
+    },
+    {
+      "id": "caladan_tomato_bisque",
+      "name": "Caladan Tomato Bisque",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_tomato_bisque",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tomato",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "caladan_tomato_bisque.png",
+      "lore": [
+        "Ripe coastal tomatoes carry a trace of sea salt under fresh cream."
+      ]
+    },
+    {
+      "id": "caladan_harvest_soup",
+      "name": "Caladan Harvest Soup",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_harvest_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "lettuce",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "caladan_harvest_soup.png",
+      "lore": [
+        "Whatever survived the coastal rain goes into the harvest pot before dark."
+      ]
+    },
+    {
+      "id": "cherry_charred_steak",
+      "name": "Cherry-Wood-Charred Steak",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_beef",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:cherry_log",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cherry_charred_steak",
+      "icon": "cherry_charred_steak.png",
+      "lore": [
+        "Cherry wood gives the seared meat a sweet edge for the island table."
+      ]
+    },
+    {
+      "id": "mozzarella",
+      "name": "Mozzarella",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "mozzarella_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mozzarella",
+      "icon": "mozzarella.png",
+      "lore": [
+        "Kaitain cheesemakers stretch fresh curds for hot flatbreads."
+      ]
+    },
+    {
+      "id": "ricotta",
+      "name": "Ricotta",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ricotta_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ricotta",
+      "icon": "ricotta.png",
+      "lore": [
+        "Corrino kitchens prize these light curds for their fresh sweetness."
+      ]
+    },
+    {
+      "id": "provolone",
+      "name": "Provolone",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "provolone_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/provolone",
+      "icon": "provolone.png",
+      "lore": [
+        "Kaitain hangs its firmer rounds in a dry loft."
+      ]
+    },
+    {
+      "id": "parmesan",
+      "name": "Parmesan",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "parmesan_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/parmesan",
+      "icon": "parmesan.png",
+      "lore": [
+        "A long Corrino aging gives a little cheese a deep flavor."
+      ]
+    },
+    {
+      "id": "mycelium_gorgonzola",
+      "name": "Mycelium Gorgonzola",
+      "world": "kaitain",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "mycelium_gorgonzola_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mycelium_gorgonzola",
+      "icon": "mycelium_gorgonzola.png",
+      "lore": [
+        "Kaitain's fungal dairies ripen blue veins through prized mooshroom milk."
+      ]
+    },
+    {
+      "id": "guanciale",
+      "name": "Guanciale",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:porkchop",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/guanciale",
+      "icon": "guanciale.png",
+      "lore": [
+        "Corrino salt cures this pork jowl for the pasta kitchens."
+      ]
+    },
+    {
+      "id": "porchetta",
+      "name": "Porchetta",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_porkchop",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/porchetta",
+      "icon": "porchetta.png",
+      "lore": [
+        "Kaitain cooks slice rich rolled pork for the feast table."
+      ]
+    },
+    {
+      "id": "pancetta",
+      "name": "Pancetta",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:porkchop",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pancetta",
+      "icon": "pancetta.png",
+      "lore": [
+        "Salt and a touch of sugar cure a firm roll of pork belly."
+      ]
+    },
+    {
+      "id": "spaghetti",
+      "name": "Spaghetti",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spaghetti",
+      "icon": "spaghetti.png",
+      "lore": [
+        "Long strands dry in Kaitain's warm kitchen air."
+      ]
+    },
+    {
+      "id": "penne",
+      "name": "Penne",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/penne",
+      "icon": "penne.png",
+      "lore": [
+        "Short ridged tubes hold the strongest Corrino sauces."
+      ]
+    },
+    {
+      "id": "tagliatelle",
+      "name": "Tagliatelle",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tagliatelle",
+      "icon": "tagliatelle.png",
+      "lore": [
+        "Egg-rich ribbons carry the cook's slowest ragù."
+      ]
+    },
+    {
+      "id": "tomato_passata",
+      "name": "Tomato Passata",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tomato",
+          "amount": 3
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tomato_passata",
+      "icon": "tomato_passata.png",
+      "lore": [
+        "Kaitain presses ripe tomatoes for its winter sauce bottles."
+      ]
+    },
+    {
+      "id": "pizza_dough",
+      "name": "Pizza Dough",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pizza_dough",
+      "icon": "pizza_dough.png",
+      "lore": [
+        "A lean Corrino dough stretches into a thin, chewy base."
+      ]
+    },
+    {
+      "id": "margherita_pizza",
+      "name": "Margherita Pizza",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pizza_dough",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "mozzarella",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/margherita_pizza",
+      "icon": "margherita_pizza.png",
+      "lore": [
+        "Fresh mozzarella softens into a layer of Kaitain tomato."
+      ]
+    },
+    {
+      "id": "guanciale_pizza",
+      "name": "Guanciale Pizza",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pizza_dough",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "guanciale",
+          "amount": 1
+        },
+        {
+          "id": "provolone",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/guanciale_pizza",
+      "icon": "guanciale_pizza.png",
+      "lore": [
+        "Cured pork makes a crisp topping over Corrino's sharp cheese."
+      ]
+    },
+    {
+      "id": "mycelium_pizza",
+      "name": "Mycelium Pizza",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pizza_dough",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "mycelium_gorgonzola",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mycelium_pizza",
+      "icon": "mycelium_pizza.png",
+      "lore": [
+        "Fungal cheese and brown mushrooms crown this island-inspired bake."
+      ]
+    },
+    {
+      "id": "spaghetti_carbonara",
+      "name": "Spaghetti Carbonara",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spaghetti",
+          "amount": 1
+        },
+        {
+          "id": "guanciale",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "parmesan",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spaghetti_carbonara",
+      "icon": "spaghetti_carbonara.png",
+      "lore": [
+        "Corrino folds egg and Parmesan around hot guanciale."
+      ]
+    },
+    {
+      "id": "penne_arrabbiata",
+      "name": "Penne Arrabbiata",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "penne",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/penne_arrabbiata",
+      "icon": "penne_arrabbiata.png",
+      "lore": [
+        "A bold salted tomato sauce clings to every ridged tube."
+      ]
+    },
+    {
+      "id": "tagliatelle_al_ragu",
+      "name": "Tagliatelle al Ragù",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tagliatelle",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "beef_mince",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tagliatelle_al_ragu",
+      "icon": "tagliatelle_al_ragu.png",
+      "lore": [
+        "Slow-cooked beef coats ribbons of fresh Corrino pasta."
+      ]
+    },
+    {
+      "id": "spaghetti_al_pomodoro",
+      "name": "Spaghetti al Pomodoro",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spaghetti",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "tomato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spaghetti_al_pomodoro",
+      "icon": "spaghetti_al_pomodoro.png",
+      "lore": [
+        "A bright tomato sauce dresses the kitchen's finest strands."
+      ]
+    },
+    {
+      "id": "tagliatelle_ai_funghi",
+      "name": "Tagliatelle ai Funghi",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tagliatelle",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "ricotta",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tagliatelle_ai_funghi",
+      "icon": "tagliatelle_ai_funghi.png",
+      "lore": [
+        "Kaitain mushrooms and fresh ricotta soften over broad ribbons."
+      ]
+    },
+    {
+      "id": "kaitain_minestrone",
+      "name": "Kaitain Minestrone",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_minestrone",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "penne",
+          "amount": 1
+        },
+        {
+          "id": "tomato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "kaitain_minestrone.png",
+      "lore": [
+        "Kaitain gardeners send their best tomatoes to the kitchens with the day's pasta."
+      ]
+    },
+    {
+      "id": "kaitain_tomato_brodo",
+      "name": "Kaitain Tomato Brodo",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_tomato_brodo",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "kaitain_tomato_brodo.png",
+      "lore": [
+        "Corrino cooks loosen concentrated tomatoes just before the soup reaches the table."
+      ]
+    },
+    {
+      "id": "kaitain_pork_broth",
+      "name": "Kaitain Pork Broth",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_pork_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "porchetta",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "kaitain_pork_broth.png",
+      "lore": [
+        "A long simmer draws the seasoning out of the roast and into the broth."
+      ]
+    },
+    {
+      "id": "kaitain_mycelium_soup",
+      "name": "Kaitain Mycelium Soup",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_mycelium_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mycelium_culture",
+          "amount": 1
+        },
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "kaitain_mycelium_soup.png",
+      "lore": [
+        "Mushroom-island dairy turns a clear broth into a rich court supper."
+      ]
+    },
+    {
+      "id": "frostwheel",
+      "name": "Frostwheel",
+      "world": "sigma_draconis_iv",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "frostwheel_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/frostwheel",
+      "icon": "frostwheel.png",
+      "lore": [
+        "Ordos dairies chill these wheels before the surface thaw."
+      ]
+    },
+    {
+      "id": "cave_blue",
+      "name": "Cave Blue",
+      "world": "sigma_draconis_iv",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cave_blue_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cave_blue",
+      "icon": "cave_blue.png",
+      "lore": [
+        "A cold Ordos cave gives the wheel its blue veins."
+      ]
+    },
+    {
+      "id": "smoked_mooshroom_cheese",
+      "name": "Smoked Mooshroom Cheese",
+      "world": "sigma_draconis_iv",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "smoked_mooshroom_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/smoked_mooshroom_cheese",
+      "icon": "smoked_mooshroom_cheese.png",
+      "lore": [
+        "The smoke of an Ordos curing room settles into the rind."
+      ]
+    },
+    {
+      "id": "cold_aged_mycelium",
+      "name": "Cold-Aged Mycelium",
+      "world": "sigma_draconis_iv",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cold_aged_mycelium_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cold_aged_mycelium",
+      "icon": "cold_aged_mycelium.png",
+      "lore": [
+        "Ordos saves its rarest fungal milk for the longest aging."
+      ]
+    },
+    {
+      "id": "bratwurst",
+      "name": "Bratwurst",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "smoked_pork_sausages",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/bratwurst",
+      "icon": "bratwurst.png",
+      "lore": [
+        "Ordos smokehouses tie these thick sausages for the winter table."
+      ]
+    },
+    {
+      "id": "kassler",
+      "name": "Kassler",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cured_pork_strips",
+          "amount": 1
+        },
+        {
+          "id": "rendered_lard",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kassler",
+      "icon": "kassler.png",
+      "lore": [
+        "A preserved pork cut carries a deep flavor through the cold months."
+      ]
+    },
+    {
+      "id": "black_forest_ham",
+      "name": "Black Forest Ham",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cured_ham",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/black_forest_ham",
+      "icon": "black_forest_ham.png",
+      "lore": [
+        "Ordos cures this ham with the berries of its dark forests."
+      ]
+    },
+    {
+      "id": "mooshroom_sauerbraten",
+      "name": "Mooshroom Sauerbraten",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_cuts",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mooshroom_sauerbraten",
+      "icon": "mooshroom_sauerbraten.png",
+      "lore": [
+        "Fungal meat makes a richer roast for the Ordos winter feast."
+      ]
+    },
+    {
+      "id": "smoked_mooshroom_sausage",
+      "name": "Smoked Mooshroom Sausage",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_cuts",
+          "amount": 1
+        },
+        {
+          "id": "natural_casings",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/smoked_mooshroom_sausage",
+      "icon": "smoked_mooshroom_sausage.png",
+      "lore": [
+        "Rare Ordos mooshroom cuts are packed into smokehouse casings."
+      ]
+    },
+    {
+      "id": "salted_cabbage",
+      "name": "Salted Cabbage",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cabbage",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cabbage",
+      "icon": "cabbage.png",
+      "lore": [
+        "Salt draws the brine while the Ordos cellar chills."
+      ]
+    },
+    {
+      "id": "sauerkraut",
+      "name": "Sauerkraut",
+      "world": "sigma_draconis_iv",
+      "station": "ferment",
+      "inputs": [
+        {
+          "id": "salted_cabbage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sauerkraut",
+      "icon": "sauerkraut.png",
+      "lore": [
+        "Salt draws down the cabbage for the Ordos cold-season jar."
+      ]
+    },
+    {
+      "id": "bratwurst_sauerkraut",
+      "name": "Bratwurst and Sauerkraut",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "bratwurst",
+          "amount": 1
+        },
+        {
+          "id": "sauerkraut",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/bratwurst_sauerkraut",
+      "icon": "bratwurst_sauerkraut.png",
+      "lore": [
+        "A sharp cabbage ferment cuts through a smoky Ordos sausage."
+      ]
+    },
+    {
+      "id": "kassler_sauerkraut",
+      "name": "Kassler and Sauerkraut",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "kassler",
+          "amount": 1
+        },
+        {
+          "id": "sauerkraut",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kassler_sauerkraut",
+      "icon": "kassler_sauerkraut.png",
+      "lore": [
+        "Cured pork and fermented cabbage share a simple winter bowl."
+      ]
+    },
+    {
+      "id": "ham_sauerkraut_pot",
+      "name": "Ham and Sauerkraut Pot",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "black_forest_ham",
+          "amount": 1
+        },
+        {
+          "id": "sauerkraut",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ham_sauerkraut_pot",
+      "icon": "ham_sauerkraut_pot.png",
+      "lore": [
+        "Cold roots and dark forest ham simmer with sour cabbage."
+      ]
+    },
+    {
+      "id": "ordos_cabbage_soup",
+      "name": "Ordos Cabbage Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_cabbage_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cabbage",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "ordos_cabbage_soup.png",
+      "lore": [
+        "Ordos keeps cabbage in cold cellars until the weather calls for soup."
+      ]
+    },
+    {
+      "id": "ordos_sausage_broth",
+      "name": "Ordos Sausage Broth",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_sausage_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "bratwurst",
+          "amount": 1
+        },
+        {
+          "id": "sauerkraut",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "ordos_sausage_broth.png",
+      "lore": [
+        "A spoonful of fermented cabbage cuts through the smoky winter sausage."
+      ]
+    },
+    {
+      "id": "ordos_creamy_mycelium_soup",
+      "name": "Ordos Creamy Mycelium Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_creamy_mycelium_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "cave_blue",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "ordos_creamy_mycelium_soup.png",
+      "lore": [
+        "The cold caves give this soup its sharp cheese and earthy finish."
+      ]
+    },
+    {
+      "id": "ordos_berry_root_soup",
+      "name": "Ordos Berry and Root Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_berry_root_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "ordos_berry_root_soup.png",
+      "lore": [
+        "Tart berries brighten the root vegetables kept for the long Ordos winter."
+      ]
+    },
+    {
+      "id": "sietch_jerboa_broth",
+      "name": "Sietch Jerboa Broth",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/sietch_jerboa_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "sietch_jerboa_broth.png",
+      "lore": [
+        "Sietch kitchens make a small cut of jerboa stretch across a whole pot."
+      ]
+    },
+    {
+      "id": "chukka_spice_soup",
+      "name": "Chukka Spice Soup",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/chukka_spice_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "chukka_spice_soup.png",
+      "lore": [
+        "Roasted chukka and a pinch of seasoning scent the sietch's shared bowls."
+      ]
+    },
+    {
+      "id": "desert_grain_soup",
+      "name": "Desert Grain Soup",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/desert_grain_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_bread",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "desert_grain_soup.png",
+      "lore": [
+        "Travel bread softens in curing brine without wasting a scrap of grain."
+      ]
+    },
+    {
+      "id": "arrakis_melange_stew",
+      "name": "Arrakis Melange Stew",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/arrakis_melange_stew",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "melange_cured_jerboa",
+          "amount": 1
+        },
+        {
+          "id": "spice_roasted_chukka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "arrakis_melange_stew.png",
+      "lore": [
+        "Two cured desert meats share a broth served after the night's work."
+      ]
+    },
+    {
+      "id": "giedi_hoglin_broth",
+      "name": "Giedi Hoglin Broth",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_hoglin_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "giedi_hoglin_broth.png",
+      "lore": [
+        "Foundry canteens stretch the Nether cut with Giedi potatoes and hot broth."
+      ]
+    },
+    {
+      "id": "giedi_potato_soup",
+      "name": "Giedi Potato Soup",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_potato_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:potato",
+          "amount": 3
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "giedi_potato_soup.png",
+      "lore": [
+        "Rendered fat gives the factory-grown potato a richer finish."
+      ]
+    },
+    {
+      "id": "giedi_industrial_ration_soup",
+      "name": "Giedi Industrial Ration Soup",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_industrial_ration_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "factory_ration_brick",
+          "amount": 1
+        },
+        {
+          "id": "nutrient_gel",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "giedi_industrial_ration_soup.png",
+      "lore": [
+        "Night-shift cooks soften dense rations in a pot before the next whistle."
+      ]
+    },
+    {
+      "id": "giedi_smoked_hoglin_stew",
+      "name": "Giedi Smoked Hoglin Stew",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_smoked_hoglin_stew",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "furnace_roasted_hoglin",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "giedi_smoked_hoglin_stew.png",
+      "lore": [
+        "Smoked Nether meat gives the industrial stew its dark, rich stock."
+      ]
+    },
+    {
+      "id": "salusa_rabbit_broth",
+      "name": "Salusa Rabbit Broth",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_rabbit_broth",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rabbit",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "salusa_rabbit_broth.png",
+      "lore": [
+        "Prison kitchens simmer fresh rabbit for a simple broth after patrol."
+      ]
+    },
+    {
+      "id": "salusa_roast_rabbit_soup",
+      "name": "Salusa Roast Rabbit Soup",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_roast_rabbit_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_rabbit",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "salusa_roast_rabbit_soup.png",
+      "lore": [
+        "Roasting the rabbit before simmering deepens the stock for Salusa's cold nights."
+      ]
+    },
+    {
+      "id": "salusa_desert_rabbit_stew",
+      "name": "Salusa Desert Rabbit Stew",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_desert_rabbit_stew",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rabbit",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "icon": "salusa_desert_rabbit_stew.png",
+      "lore": [
+        "Two cuts of rabbit make a heavier stew for the longest watch."
+      ]
+    },
+    {
+      "id": "salusa_fungal_rabbit_soup",
+      "name": "Salusa Fungal Rabbit Soup",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_fungal_rabbit_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rabbit",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "icon": "salusa_fungal_rabbit_soup.png",
+      "lore": [
+        "Brown mushrooms gathered in Salusa's dark hollows give the rabbit broth its earthy taste."
+      ]
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "world": "caladan",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "beetroot",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tomato",
+      "icon": "tomato.png",
+      "lore": [
+        "Coastal and Corrino plots shelter this red fruit from the wind."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "lettuce",
+      "name": "Lettuce",
+      "world": "caladan",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/lettuce",
+      "icon": "lettuce.png",
+      "lore": [
+        "A crisp local leaf for the burger counters and market salads."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv",
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "cabbage",
+      "name": "Cabbage",
+      "world": "sigma_draconis_iv",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cabbage",
+      "icon": "cabbage.png",
+      "lore": [
+        "Ordos cellars use these tight heads for winter fermentation."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "cheese_ager",
+      "name": "Cheese Ager",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:smoker",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:iron_ingot",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:glass_pane",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "smoker",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cheese_ager",
+      "icon": "cheese_ager.png",
+      "lore": [
+        "Slatted trays let a regional curd mature in a warm cabinet."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "brie_curd",
+      "name": "Brie Curds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Brie aging tray."
+      ]
+    },
+    {
+      "id": "camembert_curd",
+      "name": "Camembert Curds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Camembert aging tray."
+      ]
+    },
+    {
+      "id": "cream_cheese_curd",
+      "name": "Cream Cheese Curds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Cream Cheese aging tray."
+      ]
+    },
+    {
+      "id": "washed_rind_cheese_curd",
+      "name": "Washed-Rind Cheese Curds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cheese",
+          "amount": 1
+        },
+        {
+          "id": "wheat_ale",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Washed-Rind Cheese aging tray."
+      ]
+    },
+    {
+      "id": "mozzarella_curd",
+      "name": "Mozzarella Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "tomato",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Mozzarella aging tray."
+      ]
+    },
+    {
+      "id": "ricotta_curd",
+      "name": "Ricotta Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Ricotta aging tray."
+      ]
+    },
+    {
+      "id": "provolone_curd",
+      "name": "Provolone Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cultured_milk",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Provolone aging tray."
+      ]
+    },
+    {
+      "id": "parmesan_curd",
+      "name": "Parmesan Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cultured_milk",
+          "amount": 2
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Parmesan aging tray."
+      ]
+    },
+    {
+      "id": "mycelium_gorgonzola_curd",
+      "name": "Mycelium Gorgonzola Curds",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "mycelium_culture",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Mycelium Gorgonzola aging tray."
+      ]
+    },
+    {
+      "id": "frostwheel_curd",
+      "name": "Frostwheel Curds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:snowball",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Frostwheel aging tray."
+      ]
+    },
+    {
+      "id": "cave_blue_curd",
+      "name": "Cave Blue Curds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Cave Blue aging tray."
+      ]
+    },
+    {
+      "id": "smoked_mooshroom_cheese_curd",
+      "name": "Smoked Mooshroom Cheese Curds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "smoked_pork_sausages",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Smoked Mooshroom Cheese aging tray."
+      ]
+    },
+    {
+      "id": "cold_aged_mycelium_curd",
+      "name": "Cold-Aged Mycelium Curds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mooshroom_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:snowball",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:paper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "paper",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "lore": [
+        "Prepared curds ready for the Cold-Aged Mycelium aging tray."
+      ]
+    },
+    {
+      "id": "beet_pulp",
+      "name": "Beet Pulp",
+      "material": "beetroot",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_pulp",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:beetroot",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "beet_pulp.png",
+      "lore": [
+        "Break the roots down before pressing or refining."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "beetroot_juice",
+      "name": "Beetroot Juice",
+      "material": "honey_bottle",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beetroot_juice",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beet_pulp",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 3,
+      "saturation": 3,
+      "hydration": 32,
+      "icon": "beetroot_juice.png",
+      "lore": [
+        "Estate kitchens bottle the deep red press."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "beet_sugar",
+      "name": "Beet Sugar",
+      "material": "sugar",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_sugar",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beet_pulp",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "beet_sugar.png",
+      "lore": [
+        "Pale beet crystals sweeten the winter stores."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "beet_syrup",
+      "name": "Beet Syrup",
+      "material": "honey_bottle",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_syrup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beetroot_juice",
+          "amount": 1
+        },
+        {
+          "id": "beet_sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 5,
+      "saturation": 5,
+      "hydration": 12,
+      "icon": "beet_syrup.png",
+      "lore": [
+        "A dark preserve for the lean season."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "white_beet_vodka",
+      "name": "White Beet Vodka",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/white_beet_vodka",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "white_beet_vodka_wash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 4,
+      "icon": "white_beet_vodka.png",
+      "lore": [
+        "Cold cellars settle this spirit clear."
+      ],
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45,
+        "strength": 4
+      },
+      "productionWorlds": [
+        "sigma_draconis_iv",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "red_beet_vodka",
+      "name": "Red Beet Vodka",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/red_beet_vodka",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "red_beet_vodka_wash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 4,
+      "icon": "red_beet_vodka.png",
+      "lore": [
+        "The red press holds its color in the cold."
+      ],
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45,
+        "strength": 4
+      }
+    },
+    {
+      "id": "romulan_ale",
+      "name": "Romulan Ale",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/romulan_ale",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_beet_vodka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:lapis_lazuli",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 4,
+      "icon": "romulan_ale.png",
+      "lore": [
+        "Ordos bottles its most striking blue."
+      ],
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45,
+        "strength": 4
+      }
+    },
+    {
+      "id": "saurian_brandy",
+      "name": "Saurian Brandy",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/saurian_brandy",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_beet_vodka",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:green_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 4,
+      "icon": "saurian_brandy.png",
+      "lore": [
+        "Corrino turns a northern spirit green."
+      ],
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45,
+        "strength": 4
+      }
+    },
+    {
+      "id": "white_grapes",
+      "name": "White Grapes",
+      "material": "glow_berries",
+      "world": "caladan",
+      "model": "dunerealms:cooking/white_grapes",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "white_grapes.png",
+      "lore": [
+        "Trellis fruit for the regional wine cellars."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "red_grapes",
+      "name": "Red Grapes",
+      "material": "sweet_berries",
+      "world": "caladan",
+      "model": "dunerealms:cooking/red_grapes",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "red_grapes.png",
+      "lore": [
+        "Trellis fruit for the regional wine cellars."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "wine_aging_barrel",
+      "name": "Wine Aging Barrel",
+      "material": "furnace",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_aging_barrel",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:barrel",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:furnace",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_aging_barrel.png",
+      "lore": [
+        "A steady chamber for the cellar's vintages."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_table_wine_must",
+      "name": "Ordos Table Wine Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "ordos_table_wine",
+      "name": "Ordos Table Wine",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "ordos_table_wine.png",
+      "lore": [
+        "Ordos cellars age Ordos Table Wine in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "ordos_riesling_must",
+      "name": "Riesling Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "ordos_riesling",
+      "name": "Riesling",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_riesling",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_riesling_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "ordos_riesling.png",
+      "lore": [
+        "Ordos cellars age Riesling in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "ordos_gewurztraminer_must",
+      "name": "Gewürztraminer Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "ordos_gewurztraminer",
+      "name": "Gewürztraminer",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_gewurztraminer",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_gewurztraminer_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "ordos_gewurztraminer.png",
+      "lore": [
+        "Ordos cellars age Gewürztraminer in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "ordos_spatburgunder_must",
+      "name": "Spätburgunder Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "ordos_spatburgunder",
+      "name": "Spätburgunder",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_spatburgunder",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_spatburgunder_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "ordos_spatburgunder.png",
+      "lore": [
+        "Ordos cellars age Spätburgunder in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "ordos_eiswein_must",
+      "name": "Eiswein Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 4
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "ordos_eiswein",
+      "name": "Eiswein",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_eiswein",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_eiswein_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "ordos_eiswein.png",
+      "lore": [
+        "Ordos cellars age Eiswein in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "ordos_cremant_d_alsace_must",
+      "name": "Crémant d’Alsace Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 5
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "ordos_cremant_d_alsace",
+      "name": "Crémant d’Alsace",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_cremant_d_alsace",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_tirage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "ordos_cremant_d_alsace.png",
+      "lore": [
+        "Ordos cellars age Crémant d’Alsace in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "caladan_table_wine_must",
+      "name": "Caladan Table Wine Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "caladan_table_wine",
+      "name": "Caladan Table Wine",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "caladan_table_wine.png",
+      "lore": [
+        "Caladan cellars age Caladan Table Wine in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "caladan_chardonnay_must",
+      "name": "Chardonnay Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "caladan_chardonnay",
+      "name": "Chardonnay",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chardonnay",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_chardonnay_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "caladan_chardonnay.png",
+      "lore": [
+        "Caladan cellars age Chardonnay in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "caladan_pinot_noir_must",
+      "name": "Pinot Noir Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "caladan_pinot_noir",
+      "name": "Pinot Noir",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_pinot_noir",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_pinot_noir_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "caladan_pinot_noir.png",
+      "lore": [
+        "Caladan cellars age Pinot Noir in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "caladan_sauvignon_blanc_must",
+      "name": "Sauvignon Blanc Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "caladan_sauvignon_blanc",
+      "name": "Sauvignon Blanc",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_sauvignon_blanc",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_sauvignon_blanc_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "caladan_sauvignon_blanc.png",
+      "lore": [
+        "Caladan cellars age Sauvignon Blanc in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "caladan_chateau_picard_must",
+      "name": "Château Picard Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 4
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "caladan_chateau_picard",
+      "name": "Château Picard",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chateau_picard",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_chateau_picard_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "caladan_chateau_picard.png",
+      "lore": [
+        "Caladan cellars age Château Picard in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "caladan_champagne_must",
+      "name": "Champagne Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 4
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "caladan_champagne",
+      "name": "Champagne",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_champagne",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne_tirage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "caladan_champagne.png",
+      "lore": [
+        "Caladan cellars age Champagne in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "corrino_table_wine_must",
+      "name": "Corrino Table Wine Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "corrino_table_wine",
+      "name": "Corrino Table Wine",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "corrino_table_wine.png",
+      "lore": [
+        "Corrino cellars age Corrino Table Wine in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "corrino_chianti_must",
+      "name": "Chianti Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "corrino_chianti",
+      "name": "Chianti",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_chianti",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_chianti_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "corrino_chianti.png",
+      "lore": [
+        "Corrino cellars age Chianti in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "corrino_barolo_must",
+      "name": "Barolo Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 4
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "corrino_barolo",
+      "name": "Barolo",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_barolo",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_barolo_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "corrino_barolo.png",
+      "lore": [
+        "Corrino cellars age Barolo in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "corrino_valpolicella_must",
+      "name": "Valpolicella Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 5
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this red must separate."
+      ]
+    },
+    {
+      "id": "corrino_valpolicella",
+      "name": "Valpolicella",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_valpolicella",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_valpolicella_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "corrino_valpolicella.png",
+      "lore": [
+        "Corrino cellars age Valpolicella in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "corrino_pinot_grigio_must",
+      "name": "Pinot Grigio Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "corrino_pinot_grigio",
+      "name": "Pinot Grigio",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_pinot_grigio",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_pinot_grigio_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "corrino_pinot_grigio.png",
+      "lore": [
+        "Corrino cellars age Pinot Grigio in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "corrino_cava_must",
+      "name": "Cava Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "The cellar keeps this white must separate."
+      ]
+    },
+    {
+      "id": "corrino_cava",
+      "name": "Cava",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_cava",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_cava_tirage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "corrino_cava.png",
+      "lore": [
+        "Corrino cellars age Cava in small lots."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "young"
+    },
+    {
+      "id": "champenoise_barrel",
+      "name": "Champenoise Barrel",
+      "world": "caladan",
+      "material": "furnace",
+      "model": "dunerealms:cooking/champenoise_barrel",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:barrel",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:furnace",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "champenoise_barrel.png",
+      "lore": [
+        "A pressure cellar for bottle fermentation."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "wine_yeast",
+      "name": "Wine Yeast",
+      "world": "caladan",
+      "material": "sugar",
+      "model": "dunerealms:cooking/wine_yeast",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:brown_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_yeast.png",
+      "lore": [
+        "A cellar starter for a second fermentation."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_table_wine_cellared",
+      "name": "Ordos Table Wine Cellared",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_table_wine",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "ordos_table_wine.png",
+      "lore": [
+        "Ordos cellars age Ordos Table Wine in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "ordos_table_wine_reserve",
+      "name": "Ordos Table Wine Reserve",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_table_wine_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "ordos_table_wine.png",
+      "lore": [
+        "Ordos cellars age Ordos Table Wine in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "ordos_riesling_cellared",
+      "name": "Riesling Cellared",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_riesling",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_riesling",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "ordos_riesling.png",
+      "lore": [
+        "Ordos cellars age Riesling in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "ordos_riesling_reserve",
+      "name": "Riesling Reserve",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_riesling",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_riesling_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "ordos_riesling.png",
+      "lore": [
+        "Ordos cellars age Riesling in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "ordos_gewurztraminer_cellared",
+      "name": "Gewürztraminer Cellared",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_gewurztraminer",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_gewurztraminer",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "ordos_gewurztraminer.png",
+      "lore": [
+        "Ordos cellars age Gewürztraminer in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "ordos_gewurztraminer_reserve",
+      "name": "Gewürztraminer Reserve",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_gewurztraminer",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_gewurztraminer_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "ordos_gewurztraminer.png",
+      "lore": [
+        "Ordos cellars age Gewürztraminer in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "ordos_spatburgunder_cellared",
+      "name": "Spätburgunder Cellared",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_spatburgunder",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_spatburgunder",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "ordos_spatburgunder.png",
+      "lore": [
+        "Ordos cellars age Spätburgunder in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "ordos_spatburgunder_reserve",
+      "name": "Spätburgunder Reserve",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_spatburgunder",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_spatburgunder_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "ordos_spatburgunder.png",
+      "lore": [
+        "Ordos cellars age Spätburgunder in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "ordos_eiswein_cellared",
+      "name": "Eiswein Cellared",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_eiswein",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_eiswein",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "ordos_eiswein.png",
+      "lore": [
+        "Ordos cellars age Eiswein in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "ordos_eiswein_reserve",
+      "name": "Eiswein Reserve",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_eiswein",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_eiswein_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "ordos_eiswein.png",
+      "lore": [
+        "Ordos cellars age Eiswein in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "ordos_cremant_d_alsace_base",
+      "name": "Crémant d’Alsace Base Wine",
+      "world": "sigma_draconis_iv",
+      "material": "potion",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "A dry base prepared for bottle fermentation."
+      ]
+    },
+    {
+      "id": "ordos_cremant_d_alsace_tirage",
+      "name": "Crémant d’Alsace Tirage",
+      "world": "sigma_draconis_iv",
+      "material": "potion",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_base",
+          "amount": 1
+        },
+        {
+          "id": "wine_yeast",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "Sugar and starter prepare the second ferment."
+      ]
+    },
+    {
+      "id": "ordos_cremant_d_alsace_cellared",
+      "name": "Crémant d’Alsace Cellared",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_cremant_d_alsace",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "ordos_cremant_d_alsace.png",
+      "lore": [
+        "Ordos cellars age Crémant d’Alsace in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "ordos_cremant_d_alsace_reserve",
+      "name": "Crémant d’Alsace Reserve",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_cremant_d_alsace",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "ordos_cremant_d_alsace.png",
+      "lore": [
+        "Ordos cellars age Crémant d’Alsace in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "caladan_table_wine_cellared",
+      "name": "Caladan Table Wine Cellared",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_table_wine",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "caladan_table_wine.png",
+      "lore": [
+        "Caladan cellars age Caladan Table Wine in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "caladan_table_wine_reserve",
+      "name": "Caladan Table Wine Reserve",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_table_wine_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "caladan_table_wine.png",
+      "lore": [
+        "Caladan cellars age Caladan Table Wine in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "caladan_chardonnay_cellared",
+      "name": "Chardonnay Cellared",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chardonnay",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_chardonnay",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "caladan_chardonnay.png",
+      "lore": [
+        "Caladan cellars age Chardonnay in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "caladan_chardonnay_reserve",
+      "name": "Chardonnay Reserve",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chardonnay",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_chardonnay_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "caladan_chardonnay.png",
+      "lore": [
+        "Caladan cellars age Chardonnay in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "caladan_pinot_noir_cellared",
+      "name": "Pinot Noir Cellared",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_pinot_noir",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_pinot_noir",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "caladan_pinot_noir.png",
+      "lore": [
+        "Caladan cellars age Pinot Noir in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "caladan_pinot_noir_reserve",
+      "name": "Pinot Noir Reserve",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_pinot_noir",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_pinot_noir_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "caladan_pinot_noir.png",
+      "lore": [
+        "Caladan cellars age Pinot Noir in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "caladan_sauvignon_blanc_cellared",
+      "name": "Sauvignon Blanc Cellared",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_sauvignon_blanc",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_sauvignon_blanc",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "caladan_sauvignon_blanc.png",
+      "lore": [
+        "Caladan cellars age Sauvignon Blanc in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "caladan_sauvignon_blanc_reserve",
+      "name": "Sauvignon Blanc Reserve",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_sauvignon_blanc",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_sauvignon_blanc_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "caladan_sauvignon_blanc.png",
+      "lore": [
+        "Caladan cellars age Sauvignon Blanc in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "caladan_chateau_picard_cellared",
+      "name": "Château Picard Cellared",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chateau_picard",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_chateau_picard",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "caladan_chateau_picard.png",
+      "lore": [
+        "Caladan cellars age Château Picard in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "caladan_chateau_picard_reserve",
+      "name": "Château Picard Reserve",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chateau_picard",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_chateau_picard_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "caladan_chateau_picard.png",
+      "lore": [
+        "Caladan cellars age Château Picard in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "caladan_champagne_base",
+      "name": "Champagne Base Wine",
+      "world": "caladan",
+      "material": "potion",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "A dry base prepared for bottle fermentation."
+      ]
+    },
+    {
+      "id": "caladan_champagne_tirage",
+      "name": "Champagne Tirage",
+      "world": "caladan",
+      "material": "potion",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "caladan_champagne_base",
+          "amount": 1
+        },
+        {
+          "id": "wine_yeast",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "Sugar and starter prepare the second ferment."
+      ]
+    },
+    {
+      "id": "caladan_champagne_cellared",
+      "name": "Champagne Cellared",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_champagne",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "caladan_champagne.png",
+      "lore": [
+        "Caladan cellars age Champagne in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "caladan_champagne_reserve",
+      "name": "Champagne Reserve",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_champagne",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "caladan_champagne.png",
+      "lore": [
+        "Caladan cellars age Champagne in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "corrino_table_wine_cellared",
+      "name": "Corrino Table Wine Cellared",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_table_wine",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "corrino_table_wine.png",
+      "lore": [
+        "Corrino cellars age Corrino Table Wine in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "corrino_table_wine_reserve",
+      "name": "Corrino Table Wine Reserve",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_table_wine",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_table_wine_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "corrino_table_wine.png",
+      "lore": [
+        "Corrino cellars age Corrino Table Wine in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "corrino_chianti_cellared",
+      "name": "Chianti Cellared",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_chianti",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_chianti",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "corrino_chianti.png",
+      "lore": [
+        "Corrino cellars age Chianti in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "corrino_chianti_reserve",
+      "name": "Chianti Reserve",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_chianti",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_chianti_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "corrino_chianti.png",
+      "lore": [
+        "Corrino cellars age Chianti in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "corrino_barolo_cellared",
+      "name": "Barolo Cellared",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_barolo",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_barolo",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "corrino_barolo.png",
+      "lore": [
+        "Corrino cellars age Barolo in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "corrino_barolo_reserve",
+      "name": "Barolo Reserve",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_barolo",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_barolo_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "corrino_barolo.png",
+      "lore": [
+        "Corrino cellars age Barolo in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "corrino_valpolicella_cellared",
+      "name": "Valpolicella Cellared",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_valpolicella",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_valpolicella",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "corrino_valpolicella.png",
+      "lore": [
+        "Corrino cellars age Valpolicella in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "corrino_valpolicella_reserve",
+      "name": "Valpolicella Reserve",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_valpolicella",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_valpolicella_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "corrino_valpolicella.png",
+      "lore": [
+        "Corrino cellars age Valpolicella in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "corrino_pinot_grigio_cellared",
+      "name": "Pinot Grigio Cellared",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_pinot_grigio",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_pinot_grigio",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "corrino_pinot_grigio.png",
+      "lore": [
+        "Corrino cellars age Pinot Grigio in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "corrino_pinot_grigio_reserve",
+      "name": "Pinot Grigio Reserve",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_pinot_grigio",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_pinot_grigio_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "corrino_pinot_grigio.png",
+      "lore": [
+        "Corrino cellars age Pinot Grigio in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "corrino_cava_base",
+      "name": "Cava Base Wine",
+      "world": "kaitain",
+      "material": "potion",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_cava_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "A dry base prepared for bottle fermentation."
+      ]
+    },
+    {
+      "id": "corrino_cava_tirage",
+      "name": "Cava Tirage",
+      "world": "kaitain",
+      "material": "potion",
+      "model": "dunerealms:cooking/wine_must",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrino_cava_base",
+          "amount": 1
+        },
+        {
+          "id": "wine_yeast",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "wine_must.png",
+      "lore": [
+        "Sugar and starter prepare the second ferment."
+      ]
+    },
+    {
+      "id": "corrino_cava_cellared",
+      "name": "Cava Cellared",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_cava",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_cava",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 12,
+      "icon": "corrino_cava.png",
+      "lore": [
+        "Corrino cellars age Cava in small lots.",
+        "Cellared in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "cellared"
+    },
+    {
+      "id": "corrino_cava_reserve",
+      "name": "Cava Reserve",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_cava",
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "corrino_cava_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "icon": "corrino_cava.png",
+      "lore": [
+        "Corrino cellars age Cava in small lots.",
+        "Reserve in its native cellar."
+      ],
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "white_beet_vodka_wash",
+      "name": "White Beet Vodka Wash",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/white_beet_vodka",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beet_sugar",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "white_beet_vodka.png",
+      "lore": [
+        "A beet wash prepared for cherry-fired distillation."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "red_beet_vodka_wash",
+      "name": "Red Beet Vodka Wash",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/red_beet_vodka",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beetroot_juice",
+          "amount": 1
+        },
+        {
+          "id": "beet_sugar",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "red_beet_vodka.png",
+      "lore": [
+        "A beet wash prepared for cherry-fired distillation."
+      ]
+    },
+    {
+      "id": "tomato_seeds",
+      "name": "Tomato Seeds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tomato",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tomato_seeds",
+      "icon": "tomato_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "lettuce_seeds",
+      "name": "Lettuce Seeds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "lettuce",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/lettuce_seeds",
+      "icon": "lettuce_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv",
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "cabbage_seeds",
+      "name": "Cabbage Seeds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cabbage",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cabbage_seeds",
+      "icon": "cabbage_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "white_grapes_seeds",
+      "name": "White Grape Seeds",
+      "material": "wheat_seeds",
+      "world": "caladan",
+      "model": "dunerealms:cooking/white_grapes_seeds",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "white_grapes",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "white_grapes_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "red_grapes_seeds",
+      "name": "Red Grape Seeds",
+      "material": "wheat_seeds",
+      "world": "caladan",
+      "model": "dunerealms:cooking/red_grapes_seeds",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "red_grapes",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "red_grapes_seeds.png",
+      "lore": [
+        "Plant on farmland in its native region.",
+        "Found in regional structure chests."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
     }
   ],
   "additionalRecipes": [
@@ -3212,21 +9204,1366 @@
       "amount": 1,
       "cookTicks": 400,
       "machine": "fermenter"
+    },
+    {
+      "id": "age_brie",
+      "name": "Brie",
+      "output": "brie",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "brie_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_camembert",
+      "name": "Camembert",
+      "output": "camembert",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "camembert_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_cream_cheese",
+      "name": "Cream Cheese",
+      "output": "cream_cheese",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cream_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_washed_rind_cheese",
+      "name": "Washed-Rind Cheese",
+      "output": "washed_rind_cheese",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "washed_rind_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_mozzarella",
+      "name": "Mozzarella",
+      "output": "mozzarella",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "mozzarella_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_ricotta",
+      "name": "Ricotta",
+      "output": "ricotta",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "ricotta_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_provolone",
+      "name": "Provolone",
+      "output": "provolone",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "provolone_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_parmesan",
+      "name": "Parmesan",
+      "output": "parmesan",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "parmesan_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_mycelium_gorgonzola",
+      "name": "Mycelium Gorgonzola",
+      "output": "mycelium_gorgonzola",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "mycelium_gorgonzola_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_frostwheel",
+      "name": "Frostwheel",
+      "output": "frostwheel",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "frostwheel_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_cave_blue",
+      "name": "Cave Blue",
+      "output": "cave_blue",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cave_blue_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_smoked_mooshroom_cheese",
+      "name": "Smoked Mooshroom Cheese",
+      "output": "smoked_mooshroom_cheese",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "smoked_mooshroom_cheese_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "age_cold_aged_mycelium",
+      "name": "Cold-Aged Mycelium",
+      "output": "cold_aged_mycelium",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "ager",
+      "inputs": [
+        {
+          "id": "cold_aged_mycelium_curd",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "cheese_ager"
+    },
+    {
+      "id": "ferment_sauerkraut",
+      "name": "Sauerkraut",
+      "output": "sauerkraut",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "fermenter",
+      "inputs": [
+        {
+          "id": "salted_cabbage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 400,
+      "machine": "fermenter"
+    },
+    {
+      "id": "age_ordos_table_wine",
+      "name": "Age Ordos Table Wine",
+      "output": "ordos_table_wine",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_riesling",
+      "name": "Age Riesling",
+      "output": "ordos_riesling",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_riesling_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1320,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_gewurztraminer",
+      "name": "Age Gewürztraminer",
+      "output": "ordos_gewurztraminer",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_gewurztraminer_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1440,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_spatburgunder",
+      "name": "Age Spätburgunder",
+      "output": "ordos_spatburgunder",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_spatburgunder_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1560,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_eiswein",
+      "name": "Age Eiswein",
+      "output": "ordos_eiswein",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_eiswein_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1680,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_cremant_d_alsace",
+      "name": "Age Crémant d’Alsace",
+      "output": "ordos_cremant_d_alsace",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_tirage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 4800,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "age_caladan_table_wine",
+      "name": "Age Caladan Table Wine",
+      "output": "caladan_table_wine",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_chardonnay",
+      "name": "Age Chardonnay",
+      "output": "caladan_chardonnay",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_chardonnay_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1320,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_pinot_noir",
+      "name": "Age Pinot Noir",
+      "output": "caladan_pinot_noir",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_pinot_noir_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1440,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_sauvignon_blanc",
+      "name": "Age Sauvignon Blanc",
+      "output": "caladan_sauvignon_blanc",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_sauvignon_blanc_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1560,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_chateau_picard",
+      "name": "Age Château Picard",
+      "output": "caladan_chateau_picard",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_chateau_picard_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1680,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_champagne",
+      "name": "Age Champagne",
+      "output": "caladan_champagne",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne_tirage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 4800,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "age_corrino_table_wine",
+      "name": "Age Corrino Table Wine",
+      "output": "corrino_table_wine",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_table_wine_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 600,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_chianti",
+      "name": "Age Chianti",
+      "output": "corrino_chianti",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_chianti_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1320,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_barolo",
+      "name": "Age Barolo",
+      "output": "corrino_barolo",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_barolo_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1440,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_valpolicella",
+      "name": "Age Valpolicella",
+      "output": "corrino_valpolicella",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_valpolicella_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1560,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_pinot_grigio",
+      "name": "Age Pinot Grigio",
+      "output": "corrino_pinot_grigio",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_pinot_grigio_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1680,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_cava",
+      "name": "Age Cava",
+      "output": "corrino_cava",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "corrino_cava_tirage",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 4800,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "age_ordos_table_wine_cellared",
+      "name": "Age Ordos Table Wine Cellared",
+      "output": "ordos_table_wine_cellared",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_table_wine",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_table_wine_reserve",
+      "name": "Age Ordos Table Wine Reserve",
+      "output": "ordos_table_wine_reserve",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_table_wine_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_riesling_cellared",
+      "name": "Age Riesling Cellared",
+      "output": "ordos_riesling_cellared",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_riesling",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_riesling_reserve",
+      "name": "Age Riesling Reserve",
+      "output": "ordos_riesling_reserve",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_riesling_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_gewurztraminer_cellared",
+      "name": "Age Gewürztraminer Cellared",
+      "output": "ordos_gewurztraminer_cellared",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_gewurztraminer",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_gewurztraminer_reserve",
+      "name": "Age Gewürztraminer Reserve",
+      "output": "ordos_gewurztraminer_reserve",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_gewurztraminer_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_spatburgunder_cellared",
+      "name": "Age Spätburgunder Cellared",
+      "output": "ordos_spatburgunder_cellared",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_spatburgunder",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_spatburgunder_reserve",
+      "name": "Age Spätburgunder Reserve",
+      "output": "ordos_spatburgunder_reserve",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_spatburgunder_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_eiswein_cellared",
+      "name": "Age Eiswein Cellared",
+      "output": "ordos_eiswein_cellared",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_eiswein",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_eiswein_reserve",
+      "name": "Age Eiswein Reserve",
+      "output": "ordos_eiswein_reserve",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_eiswein_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_cremant_d_alsace_base",
+      "name": "Age Crémant d’Alsace Base Wine",
+      "output": "ordos_cremant_d_alsace_base",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1200,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_ordos_cremant_d_alsace_cellared",
+      "name": "Age Crémant d’Alsace Cellared",
+      "output": "ordos_cremant_d_alsace_cellared",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "age_ordos_cremant_d_alsace_reserve",
+      "name": "Age Crémant d’Alsace Reserve",
+      "output": "ordos_cremant_d_alsace_reserve",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "ordos_cremant_d_alsace_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "age_caladan_table_wine_cellared",
+      "name": "Age Caladan Table Wine Cellared",
+      "output": "caladan_table_wine_cellared",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_table_wine",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_table_wine_reserve",
+      "name": "Age Caladan Table Wine Reserve",
+      "output": "caladan_table_wine_reserve",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_table_wine_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_chardonnay_cellared",
+      "name": "Age Chardonnay Cellared",
+      "output": "caladan_chardonnay_cellared",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_chardonnay",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_chardonnay_reserve",
+      "name": "Age Chardonnay Reserve",
+      "output": "caladan_chardonnay_reserve",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_chardonnay_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_pinot_noir_cellared",
+      "name": "Age Pinot Noir Cellared",
+      "output": "caladan_pinot_noir_cellared",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_pinot_noir",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_pinot_noir_reserve",
+      "name": "Age Pinot Noir Reserve",
+      "output": "caladan_pinot_noir_reserve",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_pinot_noir_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_sauvignon_blanc_cellared",
+      "name": "Age Sauvignon Blanc Cellared",
+      "output": "caladan_sauvignon_blanc_cellared",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_sauvignon_blanc",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_sauvignon_blanc_reserve",
+      "name": "Age Sauvignon Blanc Reserve",
+      "output": "caladan_sauvignon_blanc_reserve",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_sauvignon_blanc_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_chateau_picard_cellared",
+      "name": "Age Château Picard Cellared",
+      "output": "caladan_chateau_picard_cellared",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_chateau_picard",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_chateau_picard_reserve",
+      "name": "Age Château Picard Reserve",
+      "output": "caladan_chateau_picard_reserve",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_chateau_picard_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_champagne_base",
+      "name": "Age Champagne Base Wine",
+      "output": "caladan_champagne_base",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1200,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_caladan_champagne_cellared",
+      "name": "Age Champagne Cellared",
+      "output": "caladan_champagne_cellared",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "age_caladan_champagne_reserve",
+      "name": "Age Champagne Reserve",
+      "output": "caladan_champagne_reserve",
+      "worlds": [
+        "caladan"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "caladan_champagne_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "age_corrino_table_wine_cellared",
+      "name": "Age Corrino Table Wine Cellared",
+      "output": "corrino_table_wine_cellared",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_table_wine",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_table_wine_reserve",
+      "name": "Age Corrino Table Wine Reserve",
+      "output": "corrino_table_wine_reserve",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_table_wine_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_chianti_cellared",
+      "name": "Age Chianti Cellared",
+      "output": "corrino_chianti_cellared",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_chianti",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_chianti_reserve",
+      "name": "Age Chianti Reserve",
+      "output": "corrino_chianti_reserve",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_chianti_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_barolo_cellared",
+      "name": "Age Barolo Cellared",
+      "output": "corrino_barolo_cellared",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_barolo",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_barolo_reserve",
+      "name": "Age Barolo Reserve",
+      "output": "corrino_barolo_reserve",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_barolo_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_valpolicella_cellared",
+      "name": "Age Valpolicella Cellared",
+      "output": "corrino_valpolicella_cellared",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_valpolicella",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_valpolicella_reserve",
+      "name": "Age Valpolicella Reserve",
+      "output": "corrino_valpolicella_reserve",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_valpolicella_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_pinot_grigio_cellared",
+      "name": "Age Pinot Grigio Cellared",
+      "output": "corrino_pinot_grigio_cellared",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_pinot_grigio",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_pinot_grigio_reserve",
+      "name": "Age Pinot Grigio Reserve",
+      "output": "corrino_pinot_grigio_reserve",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_pinot_grigio_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_cava_base",
+      "name": "Age Cava Base Wine",
+      "output": "corrino_cava_base",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "corrino_cava_must",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1200,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "age_corrino_cava_cellared",
+      "name": "Age Cava Cellared",
+      "output": "corrino_cava_cellared",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "corrino_cava",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 12000,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "age_corrino_cava_reserve",
+      "name": "Age Cava Reserve",
+      "output": "corrino_cava_reserve",
+      "worlds": [
+        "kaitain"
+      ],
+      "station": "sparkling_ager",
+      "inputs": [
+        {
+          "id": "corrino_cava_cellared",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 36000,
+      "machine": "champenoise_barrel"
+    },
+    {
+      "id": "distill_white_beet_vodka",
+      "name": "Distill White Beet Vodka",
+      "output": "white_beet_vodka",
+      "worlds": [
+        "sigma_draconis_iv",
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "white_beet_vodka_wash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1200,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "distill_red_beet_vodka",
+      "name": "Distill Red Beet Vodka",
+      "output": "red_beet_vodka",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "red_beet_vodka_wash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1200,
+      "machine": "wine_aging_barrel"
     }
   ],
   "workshops": {
-    "fuel": [
-      "minecraft:coal",
-      "minecraft:lava_bucket"
-    ],
+    "fuel": "Any native furnace fuel without a custom item identity.",
     "flourPerSack": 6,
     "millWorlds": [
       "caladan"
     ],
     "fermenterWorlds": [
       "caladan",
-      "kaitain"
+      "kaitain",
+      "sigma_draconis_iv"
     ],
-    "emptyBuckets": "Returned once by native cooking completion; lava fuel retains its normal bucket remainder."
+    "emptyBuckets": "Returned once by native cooking completion; lava fuel retains its normal bucket remainder.",
+    "agerWorlds": [
+      "caladan",
+      "kaitain",
+      "sigma_draconis_iv"
+    ],
+    "wineAgerWorlds": [
+      "caladan",
+      "kaitain",
+      "sigma_draconis_iv"
+    ],
+    "sparklingAgerWorlds": [
+      "caladan",
+      "kaitain",
+      "sigma_draconis_iv"
+    ],
+    "wineAgeTiers": [
+      {
+        "tier": "young",
+        "hydration": 5
+      },
+      {
+        "tier": "cellared",
+        "hydration": 12,
+        "additionalTicks": 12000
+      },
+      {
+        "tier": "reserve",
+        "hydration": 22,
+        "additionalTicks": 36000
+      }
+    ],
+    "cellarFuel": "Native burnable Cherry wood items; unmarked charcoal is not accepted."
   }
 }

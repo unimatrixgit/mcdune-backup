@@ -6,7 +6,7 @@ import {itemLoreModel} from '../control-panel/public/item-lore-model.mjs';
 
 test('all Cookbook outputs have source-bound grades or explicitly preserve input metadata',()=>{
  const recipes=recipeCatalogue(),metadata=JSON.parse(readFileSync(new URL('../data/cookbook/item-grades.json',import.meta.url)));
- assert.equal(recipes.length,151);assert.equal(new Set(recipes.map(r=>r.output.id)).size,141);
+ assert.equal(recipes.length,333);assert.equal(new Set(recipes.map(r=>r.output.id)).size,323);
  assert.deepEqual(metadata.extensions[0].items,['flour_sack','flour_mill','fermenter']);
  assert.match(metadata.extensions[0].sourceCommit,/^[a-f0-9]{40}$/);
  assert.equal(metadata.sourceRepository,'unimatrix/plugins');assert.match(metadata.sourceCommit,/^[a-f0-9]{40}$/);

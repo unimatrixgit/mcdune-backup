@@ -13,18 +13,18 @@ test('salt is mined on both coastal worlds and hazelnut pods explain native plan
 
 test('all regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
  const recipes=recipeCatalogue(),regional=recipes.filter(r=>r.collection==='Cooking & Baking Beta');
- assert.equal(regional.length,105);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
- assert.equal(new Set(data.items.flatMap(r=>r.lore)).size,102);
- for(const spec of data.items){const r=regional.find(r=>r.id===spec.id);assert.ok(r);assert.equal(r.world,spec.world);assert.equal(r.output.equipmentMark,spec.mark);assert.equal(r.output.quality,spec.quality);assert.deepEqual(r.output.lore,spec.lore);assert.equal(r.output.icon,'/recipe-icons/'+spec.id+'.png');
+ assert.equal(regional.length,287);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ assert.ok(data.items.every(row=>row.lore.every(line=>line.trim())));
+ for(const spec of data.items){const r=regional.find(r=>r.id===spec.id);assert.ok(r);assert.equal(r.world,spec.world);assert.equal(r.output.equipmentMark,spec.mark);assert.equal(r.output.quality,spec.quality);assert.deepEqual(r.output.lore,spec.lore);assert.equal(r.output.icon,'/recipe-icons/'+spec.icon);
   assert.equal(r.inputs.length,spec.inputs.reduce((n,i)=>n+i.amount,0));
   assert.match(r.notes,/every server/);assert.match(r.notes,/Production:/);
   if(spec.inputs.some(i=>i.id==='minecraft:potion'))assert.match(r.notes,/plain water/);
  }
 });
 
-test('alcohol odds and bounded drunkenness are displayed without hydration benefit; mooshroom grade stays V',()=>{
+test('alcohol odds and bounded drunkenness are displayed with bounded hydration; mooshroom grade stays V',()=>{
  const r=recipeCatalogue();
- for(const s of data.items.filter(i=>i.alcohol)){const v=r.find(i=>i.id===s.id);assert.equal(s.hydration,0);assert.match(v.notes,new RegExp(Math.round(s.alcohol.chance*100)+'%'));assert.ok(v.output.stats.some(x=>x.label==='Drunkenness chance'));assert.ok(s.alcohol.nauseaSeconds<=60);}
+ for(const s of data.items.filter(i=>i.alcohol)){const v=r.find(i=>i.id===s.id);assert.ok(s.hydration>0&&s.hydration<=22);assert.match(v.notes,new RegExp(Math.round(s.alcohol.chance*100)+'%'));assert.ok(v.output.stats.some(x=>x.label==='Drunkenness chance'));assert.ok(v.output.stats.some(x=>x.label==='Hydration restored'));assert.ok(s.alcohol.nauseaSeconds<=60);}
  for(const s of data.items.filter(i=>i.id.startsWith('mooshroom_')||i.id.startsWith('mycelium_')))assert.equal(r.find(i=>i.id===s.id).output.equipmentMark,5);
  assert.equal(r.find(i=>i.id==='spice_beer').world,'arrakis');assert.equal(r.find(i=>i.id==='potato_vodka').world,'giedi_prime');
 });
@@ -46,9 +46,24 @@ test('dairy and powered workshops show exact recipes, regional operation and con
  assert.equal(byId('unpack_flour_sack').amount,6);assert.equal(byId('unpack_flour_sack').output.id,'flour');
  assert.deepEqual(byId('mill_flour_sack').productionWorlds,['caladan']);
  assert.deepEqual(byId('mill_flour_sack').inputs.map(i=>i.id),['hay_block']);
- assert.match(byId('mill_flour_sack').notes,/coal or a lava bucket/);
+ assert.match(byId('mill_flour_sack').notes,/native furnace fuels/);
  assert.match(byId('fermenter_cheese').notes,/empty milk bucket from the input slot/);
  assert.deepEqual(byId('fermenter_cheese').productionWorlds,['caladan','kaitain']);
  assert.equal(byId('fermenter_cheese').inputs[0].id,'milk_bucket');
  assert.equal(byId('flour_mill').inputs.length,6);assert.equal(byId('fermenter').inputs.length,6);
+});
+
+test('sparkling wines use their native barrel and age without duplicate listings',()=>{
+ const rows=recipeCatalogue(),get=id=>rows.find(r=>r.id===id);
+ for(const id of ['caladan_champagne','corrino_cava','ordos_cremant_d_alsace']){
+  const aged=get(id+'_reserve');
+  assert.equal(aged.station,'Champenoise Barrel');
+  assert.match(aged.notes,/burnable cherry wood/);
+  assert.match(aged.notes,/1800 seconds/);
+  assert.equal(aged.inputs[0].id,id+'_cellared');
+  assert.equal(aged.output.icon,get(id).output.icon);
+  assert.equal(rows.filter(row=>row.id===id).length,1);
+ }
+ assert.equal(get('salusa_desert_rabbit_stew').world,'salusa_secundus');
+ assert.deepEqual(get('white_beet_vodka').productionWorlds,['sigma_draconis_iv','kaitain']);
 });

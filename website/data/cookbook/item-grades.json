@@ -776,6 +776,916 @@
       "material": "furnace",
       "quality": "uncommon",
       "equipmentMark": 3
+    },
+    "brie": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "camembert": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cream_cheese": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "washed_rind_cheese": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "belgian_fries": {
+      "material": "baked_potato",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "potato_croquettes": {
+      "material": "baked_potato",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "potato_gratin": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_leek_style_potage": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "coastal_salmon_chowder": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_tomato_bisque": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_harvest_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cherry_charred_steak": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mozzarella": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ricotta": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "provolone": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "parmesan": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mycelium_gorgonzola": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "guanciale": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "porchetta": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "pancetta": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "spaghetti": {
+      "material": "sugar",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "penne": {
+      "material": "sugar",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "tagliatelle": {
+      "material": "sugar",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "tomato_passata": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "pizza_dough": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "margherita_pizza": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "guanciale_pizza": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mycelium_pizza": {
+      "material": "bread",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "spaghetti_carbonara": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "penne_arrabbiata": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "tagliatelle_al_ragu": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "spaghetti_al_pomodoro": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "tagliatelle_ai_funghi": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "kaitain_minestrone": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "kaitain_tomato_brodo": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "kaitain_pork_broth": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "kaitain_mycelium_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "frostwheel": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "cave_blue": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "smoked_mooshroom_cheese": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "cold_aged_mycelium": {
+      "material": "honeycomb",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "bratwurst": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "kassler": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "black_forest_ham": {
+      "material": "cooked_porkchop",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mooshroom_sauerbraten": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "smoked_mooshroom_sausage": {
+      "material": "cooked_beef",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "salted_cabbage": {
+      "material": "dried_kelp",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sauerkraut": {
+      "material": "dried_kelp",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "bratwurst_sauerkraut": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "kassler_sauerkraut": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ham_sauerkraut_pot": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_cabbage_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_sausage_broth": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_creamy_mycelium_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "ordos_berry_root_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "sietch_jerboa_broth": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "chukka_spice_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "desert_grain_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "arrakis_melange_stew": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "giedi_hoglin_broth": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "giedi_potato_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "giedi_industrial_ration_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "giedi_smoked_hoglin_stew": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "salusa_rabbit_broth": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "salusa_roast_rabbit_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "salusa_desert_rabbit_stew": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "salusa_fungal_rabbit_soup": {
+      "material": "mushroom_stew",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "tomato": {
+      "material": "beetroot",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "lettuce": {
+      "material": "kelp",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cabbage": {
+      "material": "dried_kelp",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cheese_ager": {
+      "material": "smoker",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "brie_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "camembert_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cream_cheese_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "washed_rind_cheese_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mozzarella_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ricotta_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "provolone_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "parmesan_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "mycelium_gorgonzola_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "frostwheel_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "cave_blue_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "smoked_mooshroom_cheese_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "cold_aged_mycelium_curd": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "beet_pulp": {
+      "material": "beetroot",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "beetroot_juice": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "beet_sugar": {
+      "material": "sugar",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "beet_syrup": {
+      "material": "honey_bottle",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "white_beet_vodka": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "red_beet_vodka": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "romulan_ale": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "saurian_brandy": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "white_grapes": {
+      "material": "glow_berries",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "red_grapes": {
+      "material": "sweet_berries",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "wine_aging_barrel": {
+      "material": "furnace",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_table_wine_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_table_wine": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_riesling_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_riesling": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "ordos_gewurztraminer_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_gewurztraminer": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "ordos_spatburgunder_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_spatburgunder": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "ordos_eiswein_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_eiswein": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "ordos_cremant_d_alsace_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_cremant_d_alsace": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "caladan_table_wine_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_table_wine": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_chardonnay_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_chardonnay": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "caladan_pinot_noir_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_pinot_noir": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "caladan_sauvignon_blanc_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_sauvignon_blanc": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "caladan_chateau_picard_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_chateau_picard": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "caladan_champagne_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_champagne": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "corrino_table_wine_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_table_wine": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_chianti_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_chianti": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "corrino_barolo_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_barolo": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "corrino_valpolicella_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_valpolicella": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "corrino_pinot_grigio_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_pinot_grigio": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "corrino_cava_must": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_cava": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 5
+    },
+    "champenoise_barrel": {
+      "material": "furnace",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "wine_yeast": {
+      "material": "sugar",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_table_wine_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "ordos_table_wine_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "ordos_riesling_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "ordos_riesling_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "ordos_gewurztraminer_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "ordos_gewurztraminer_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "ordos_spatburgunder_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "ordos_spatburgunder_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "ordos_eiswein_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "ordos_eiswein_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "ordos_cremant_d_alsace_base": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_cremant_d_alsace_tirage": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "ordos_cremant_d_alsace_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "ordos_cremant_d_alsace_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "caladan_table_wine_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "caladan_table_wine_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "caladan_chardonnay_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "caladan_chardonnay_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "caladan_pinot_noir_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "caladan_pinot_noir_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "caladan_sauvignon_blanc_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "caladan_sauvignon_blanc_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "caladan_chateau_picard_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "caladan_chateau_picard_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "caladan_champagne_base": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_champagne_tirage": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "caladan_champagne_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "caladan_champagne_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "corrino_table_wine_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "corrino_table_wine_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "corrino_chianti_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "corrino_chianti_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "corrino_barolo_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "corrino_barolo_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "corrino_valpolicella_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "corrino_valpolicella_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "corrino_pinot_grigio_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "corrino_pinot_grigio_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "corrino_cava_base": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_cava_tirage": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "corrino_cava_cellared": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 6
+    },
+    "corrino_cava_reserve": {
+      "material": "potion",
+      "quality": "rare",
+      "equipmentMark": 8
+    },
+    "white_beet_vodka_wash": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "red_beet_vodka_wash": {
+      "material": "potion",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "tomato_seeds": {
+      "material": "wheat_seeds",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "lettuce_seeds": {
+      "material": "wheat_seeds",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "cabbage_seeds": {
+      "material": "wheat_seeds",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "white_grapes_seeds": {
+      "material": "wheat_seeds",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "red_grapes_seeds": {
+      "material": "wheat_seeds",
+      "quality": "uncommon",
+      "equipmentMark": 3
     }
   },
   "additionalSources": {
