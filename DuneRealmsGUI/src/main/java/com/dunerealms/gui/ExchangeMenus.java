@@ -21,9 +21,9 @@ final class ExchangeMenus implements Listener,AutoCloseable {
  private final Map<UUID,ListingSort> listingSorts=new HashMap<>();
  private final Map<UUID,ListingCategory> listingCategories=new HashMap<>();
  private enum ListingCategory {
-  ALL("all","All categories"), EQUIPMENT("equipment","Equipment"), BUILDING("building","Building"),
+  ALL("all","All categories"), EQUIPMENT("equipment","Equipment"), BUILDING("building","Building"), WOOD("wood","Wood"), COLORED("colored","Colored Blocks"), DESIGNER("designer","Designer Blocks"),
   ORES("ores","Ores"), FARMING("farming","Farming"), FOOD("food","Food"),
-  DRINKS("drinks","Drinks"), SPICE("spice","Spice"), MISC("misc","Miscellaneous");
+  DRINKS("drinks","Drinks"), COFFEE("coffee","Coffee"), SEAFOOD("seafood","Seafood"), SPICE("spice","Spice"), MISC("misc","Miscellaneous");
   final String token,label;
   ListingCategory(String token,String label){this.token=token;this.label=label;}
  }

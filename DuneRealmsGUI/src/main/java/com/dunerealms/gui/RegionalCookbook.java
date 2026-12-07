@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -47,6 +48,10 @@ final class RegionalCookbook {
                 String effect=alcohol==null?(row.get("hydration").getAsInt()>0?"Hydration +"+row.get("hydration").getAsInt():""):
                     "Hydration +"+row.get("hydration").getAsInt()+" / "+Math.round(alcohol.get("chance").getAsFloat()*100)+"% chance of nausea · "+alcohol.get("nauseaSeconds").getAsInt()+" s";
                 String id = row.get("id").getAsString();
+                if (row.has("haste")) {
+                    var haste = row.getAsJsonObject("haste");
+                    effect += " Haste " + ROMAN.get(haste.get("level").getAsInt()) + " for " + haste.get("seconds").getAsInt() + " seconds on all worlds.";
+                }
                 var worlds=new ArrayList<String>();
                 if(row.has("productionWorlds"))row.getAsJsonArray("productionWorlds").forEach(world->worlds.add(world.getAsString()));
                 else worlds.add(row.get("world").getAsString());
@@ -61,6 +66,10 @@ final class RegionalCookbook {
                 if(id.equals("cheese_ager"))effect+=" Uses native furnace fuels.";
                 if(id.equals("wine_aging_barrel")||id.equals("champenoise_barrel"))effect+=" Use burnable cherry wood.";
                 if (id.equals("hazelnuts")) effect = "Plant hazelnuts on oak logs on Caladan. Ripe pods yield 3.";
+                if (id.equals("sandtrout_meat")) effect = "Dropped by genuine sandtrout on Arrakis.";
+                if (row.get("station").getAsString().equals("fish")) effect = "An ocean fishing catch on Caladan and Kaitain.";
+                if (id.equals("coffee_beans")) effect = "Grows on cherry logs and drops from decaying cherry leaves on Caladan and Kaitain.";
+                if (id.equals("coffee_brewer")) effect += " Sneak-use with leaves or furnace fuel to power it.";
                 entries.add(new Entry(id,row.get("name").getAsString(),
                     row.get("world").getAsString(),row.get("station").getAsString(),
                     Material.valueOf(row.get("material").getAsString().toUpperCase(Locale.ROOT)),
@@ -88,6 +97,22 @@ final class RegionalCookbook {
                 if(mainRoute)entries.set(entries.indexOf(product),entry);else entries.add(entry);
                 productionWorlds.put(entry.id(),List.copyOf(worlds));
             }
+            if (document.has("machineRecipes")) for (var element : document.getAsJsonArray("machineRecipes")) {
+                var row = element.getAsJsonObject();
+                String id = row.get("id").getAsString();
+                var worlds = new ArrayList<String>();
+                row.getAsJsonArray("worlds").forEach(world -> worlds.add(world.getAsString()));
+                var grid = new ArrayList<Ingredient>();
+                row.getAsJsonArray("grid").forEach(cell -> grid.add(new Ingredient(
+                    cell.isJsonNull() ? "minecraft:air" : cell.getAsString(), 1)));
+                if (grid.size() != 9 || worlds.isEmpty()) throw new IllegalArgumentException("Invalid machine recipe " + id);
+                productionWorlds.put(id, List.copyOf(worlds));
+                entries.add(new Entry(id, row.get("name").getAsString(), worlds.getFirst(), "machine_craft",
+                    Material.valueOf(row.get("material").getAsString().toUpperCase(Locale.ROOT)), row.has("model") ? NamespacedKey.fromString(row.get("model").getAsString()) : null,
+                    "Workshops & Tools", row.get("notes").getAsString(), List.copyOf(grid),
+                    row.has("shapeless") && row.get("shapeless").getAsBoolean()
+                        ? "Arrange the ingredients in any order." : "Arrange the ingredients exactly as shown."));
+            }
             var rawHydration=new java.util.HashMap<String,Integer>();
             var raw=document.getAsJsonObject("thirst").getAsJsonObject("rawFoodRestore");
             if(raw!=null)raw.entrySet().forEach(food->rawHydration.put(food.getKey(),food.getValue().getAsInt()));
@@ -114,11 +139,17 @@ final class RegionalCookbook {
         return entry.id().equals("cheese")||entry.id().equals("fermenter_cheese")
             ||entry.station().equals("ager")||entry.id().equals("cheese_ager")||entry.id().endsWith("_curd");
     }
+    static boolean workshop(Entry entry) {
+        return entry.station().equals("machine_craft") || entry.id().equals("coffee_brewer")
+            || Set.of("flour_mill", "fermenter", "cheese_ager", "wine_aging_barrel", "champenoise_barrel").contains(entry.id());
+    }
     int rawHydration(String id){return rawHydration.getOrDefault(id,0);}
     Entry entry(String id){return entries.get(id);}
     static String operation(String station){
         return switch(station){
-            case "craft"->"Crafting table";
+            case "craft","machine_craft"->"Crafting table";
+            case "brew"->"Coffee Brewer";
+            case "fish"->"Ocean fishing";
             case "smoker"->"Smoker";
             case "furnace"->"Furnace";
             case "mill"->"Flour Mill";

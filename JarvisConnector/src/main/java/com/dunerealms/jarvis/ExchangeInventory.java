@@ -159,6 +159,20 @@ final class ExchangeInventory {
   for(NamespacedKey key:data.getKeys())if(key.getKey().toLowerCase(Locale.ROOT).contains("admin")||key.getKey().equals("preview_only"))throw new IllegalArgumentException("Administrative and preview items cannot be sold.");
   if("dr_imperial_codex".equals(data.get(new NamespacedKey("executableitems","ei-id"),PersistentDataType.STRING)))throw new IllegalArgumentException("Your Imperial Codex is a personal menu item.");
  }
+ private static String foodCategory(ItemStack item){
+  var tags=item.getItemMeta().getPersistentDataContainer();
+  String id=tags.get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING);
+  if(id==null||!id.equals(tags.get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING)))return "misc";
+  return switch(id){
+   case "coffee_beans","roasted_coffee_beans","ground_coffee","espresso_grounds","brewed_coffee",
+        "orchard_espresso","orchard_latte","pumpkin_spice_latte","caladan_mocha","caladan_cold_brew",
+        "corrino_cappuccino","corrino_macchiato","melange_espresso","light_spice_espresso" -> "coffee";
+   case "rock_lobster","coastal_shrimp","reef_oysters","caladan_buttered_lobster","caladan_shrimp_bisque",
+        "caladan_baked_oysters","corrino_lobster_tagliatelle","corrino_shrimp_pasta","corrino_salt_oysters",
+        "sandtrout_meat","roasted_sandtrout","sietch_sandtrout_stew" -> "seafood";
+   default -> "misc";
+  };
+ }
  long publish(Player p,JsonObject permission,UUID request,ItemStack expected,int slot,int amount,long price,String origin)throws Exception{
   permit(p,permission,"prepare_sale",request);tradeable(expected);
   if(amount<1||amount>64||price<1||price>100000000L||permission.get("amount").getAsInt()!=amount||permission.get("priceMinor").getAsLong()!=price||slot<0||slot>8||!origin.matches("[a-z0-9_-]{1,48}"))throw new IllegalArgumentException("Review the item, amount and price.");
@@ -170,7 +184,7 @@ final class ExchangeInventory {
    tradeable(held);
    String title=unit.hasItemMeta()&&unit.getItemMeta().hasDisplayName()?net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(unit.getItemMeta().displayName()):unit.getType().name();if(title.length()>120)title=title.substring(0,120);
    long id;try(var q=c.prepareStatement("INSERT INTO dune_exchange_listings(seller,seller_name,origin,category,material,quantity,price,payload,display_name) VALUES(?,?,?,?,?,?,?,?,?)",Statement.RETURN_GENERATED_KEYS)){
-    q.setQueryTimeout(5);q.setString(1,p.getUniqueId().toString());q.setString(2,p.getName());q.setString(3,origin);q.setString(4,"misc");q.setString(5,unit.getType().name());q.setInt(6,amount);q.setBigDecimal(7,java.math.BigDecimal.valueOf(price,2));q.setString(8,payload);q.setString(9,title);q.executeUpdate();try(var keys=q.getGeneratedKeys()){if(!keys.next())throw new SQLException("Listing receipt unavailable");id=keys.getLong(1);}
+    q.setQueryTimeout(5);q.setString(1,p.getUniqueId().toString());q.setString(2,p.getName());q.setString(3,origin);q.setString(4,foodCategory(unit));q.setString(5,unit.getType().name());q.setInt(6,amount);q.setBigDecimal(7,java.math.BigDecimal.valueOf(price,2));q.setString(8,payload);q.setString(9,title);q.executeUpdate();try(var keys=q.getGeneratedKeys()){if(!keys.next())throw new SQLException("Listing receipt unavailable");id=keys.getLong(1);}
    }
    record(c,request,p.getUniqueId(),"sell",fingerprint,id);
    ItemStack remainder=held.clone();remainder.setAmount(held.getAmount()-amount);p.getInventory().setItem(slot,remainder.isEmpty()?null:remainder);return id;

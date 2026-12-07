@@ -20,7 +20,7 @@ import org.bukkit.potion.PotionType;
 
 final class RegionalCooking {
     private static volatile Map<String,Drink> hydratingDrinks=Map.of();
-    private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","harvest","forage","milk","crop","ager","ferment");
+    private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","harvest","forage","milk","crop","ager","ferment","brew","fish");
     private static final Map<String,Material> LEGACY=Map.of(
         "spice",Material.ORANGE_DYE,"spice_paste",Material.SLIME_BALL,"spice_dough",Material.WHEAT,
         "spice_bread",Material.BREAD,"jerboa_raw_meat",Material.RABBIT,"jerboa_cooked_meat",Material.COOKED_RABBIT,
@@ -45,6 +45,7 @@ final class RegionalCooking {
         FoodWorkshops.start(plugin,cooking,server);
         new RegionalFoodAcquisition(plugin,cooking);
         HazelnutPods.start(plugin,cooking,server);
+        CoffeeBrewing.start(plugin,cooking,server);
         RegionalCrops.start(plugin,cooking);
         SeaSaltHarvest.start(plugin,cooking,server);
         var drinks=new LinkedHashMap<String,Drink>();
@@ -122,6 +123,10 @@ final class RegionalCooking {
     }
 
     private static String text(JsonObject row,String field){return row.get(field).getAsString();}
+
+    List<Product> brews() {
+        return products.values().stream().filter(product -> product.station().equals("brew")).toList();
+    }
 
     Product product(String id){return products.get(id);}
     ItemStack item(String id){return prototypes.get(id).clone();}

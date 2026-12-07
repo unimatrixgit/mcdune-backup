@@ -1,0 +1,48 @@
+name: The Culinary Update
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/pumpkin-and-coffee-20261207']
+jobs:
+  culinary:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Compile and test only JARVIS, GUI and Terrain
+        shell: bash
+        run: |
+          set -euo pipefail
+          for module in JarvisConnector DuneRealmsGUI DuneTerrain; do
+            gradle --no-daemon -p "$module" test jar
+          done
+          mkdir culinary
+          cp JarvisConnector/build/libs/jarvistranslator.jar culinary/
+          cp DuneRealmsGUI/build/libs/DunerealmsGUI.jar culinary/
+          cp DuneTerrain/build/libs/DuneRealms-Terrain.jar culinary/
+          cp network/content-assets/cookbook/regional-cooking.json culinary/
+          cp -r network/resource-pack/coffee/overlay culinary/
+          cp -r network/worldgen/coffee-cherry-support culinary/
+          cp tools/build_coffee_release.py tools/build_regional_art.py tools/build_regional_bedrock.py tools/RegionalFoodRetainedMerge.java culinary/
+          git rev-parse HEAD > culinary/SOURCE_COMMIT
+          (cd culinary && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Culinary-Update
+          path: culinary/
+          if-no-files-found: error

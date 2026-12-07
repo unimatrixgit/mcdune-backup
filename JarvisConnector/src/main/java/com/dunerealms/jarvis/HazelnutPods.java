@@ -34,51 +34,64 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 final class HazelnutPods implements Listener {
-    private static final String POD = "hazelnut_pod/";
+    private final String podPrefix;
+    private final String product;
+    private final String worldName;
+    private final Material supportLog;
     private static final NamespacedKey DISPLAY = new NamespacedKey("dunerealms", "hazelnut_pod_display");
     private final Plugin plugin;
     private final RegionalCooking cooking;
     private final Map<Block, ItemDisplay> displays = new HashMap<>();
     private final java.util.Set<BlockPlaceEvent> customPlacements = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
-    private HazelnutPods(Plugin plugin, RegionalCooking cooking) {
+    private HazelnutPods(Plugin plugin, RegionalCooking cooking, String product,
+                         String worldName, Material supportLog, String podPrefix) {
         this.plugin = plugin;
         this.cooking = cooking;
+        this.product = product;
+        this.worldName = worldName;
+        this.supportLog = supportLog;
+        this.podPrefix = podPrefix;
     }
 
     static void start(Plugin plugin, RegionalCooking cooking, String server) {
-        if (!server.equals("caladan")) return;
+        if (server.equals("caladan"))
+            new HazelnutPods(plugin, cooking, "hazelnuts", server, Material.OAK_LOG, "hazelnut_pod/").register();
+        if (CoffeeBrewing.WORLDS.contains(server) && cooking.product("coffee_beans") != null)
+            new HazelnutPods(plugin, cooking, "coffee_beans", server, Material.CHERRY_LOG, "coffee_pod/").register();
+    }
+
+    private void register() {
         var support = Bukkit.getTag(Tag.REGISTRY_BLOCKS, NamespacedKey.minecraft("supports_cocoa"), Material.class);
-        if (support == null || !support.isTagged(Material.OAK_LOG)) {
-            plugin.getLogger().warning("Caladan hazelnut pods require the Caladan oak support datapack");
+        if (support == null || !support.isTagged(supportLog)) {
+            plugin.getLogger().warning(worldName + " " + product + " pods require the native cocoa support datapack");
             return;
         }
-        var pods = new HazelnutPods(plugin, cooking);
-        Bukkit.getPluginManager().registerEvents(pods, plugin);
-        World world = Bukkit.getWorld("caladan");
-        if (world != null) for (Chunk chunk : world.getLoadedChunks()) pods.restore(chunk);
-        plugin.getLogger().info("Caladan hazelnut pods ready");
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+        World world = Bukkit.getWorld(worldName);
+        if (world != null) for (Chunk chunk : world.getLoadedChunks()) restore(chunk);
+        plugin.getLogger().info(product.equals("hazelnuts") ? "Caladan hazelnut pods ready" : worldName + " coffee pods ready");
     }
 
-    private static boolean caladan(World world) {
-        return world.getEnvironment() == World.Environment.NORMAL && world.getName().equals("caladan");
+    private boolean local(World world) {
+        return world.getEnvironment() == World.Environment.NORMAL && world.getName().equals(worldName);
     }
 
-    private static NamespacedKey key(Block block) {
-        return new NamespacedKey("dunerealms", POD + (block.getX() & 15) + "/" + block.getY() + "/" + (block.getZ() & 15));
+    private NamespacedKey key(Block block) {
+        return new NamespacedKey("dunerealms", podPrefix + (block.getX() & 15) + "/" + block.getY() + "/" + (block.getZ() & 15));
     }
 
     private static boolean loaded(Block block) {
         return block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4);
     }
 
-    private static boolean marked(Block block) {
-        return caladan(block.getWorld()) && loaded(block)
+    private boolean marked(Block block) {
+        return local(block.getWorld()) && loaded(block)
             && block.getChunk().getPersistentDataContainer().has(key(block), PersistentDataType.BYTE);
     }
 
-    private static boolean support(Block block) {
-        return block.getType() == Material.OAK_LOG;
+    private boolean support(Block block) {
+        return block.getType() == supportLog;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -86,7 +99,7 @@ final class HazelnutPods implements Listener {
         if (customPlacements.contains(event)) return;
         Block block = event.getBlockPlaced();
         if (block.getType() == Material.COCOA && seed(event.getItemInHand())) { event.setCancelled(true); return; }
-        if (caladan(block.getWorld()) && block.getType() == Material.COCOA
+        if (local(block.getWorld()) && block.getType() == Material.COCOA
             && event.getItemInHand().getType() == Material.COCOA_BEANS
             && block.getBlockData() instanceof Directional cocoa
             && support(block.getRelative(cocoa.getFacing()))) event.setCancelled(true);
@@ -97,7 +110,7 @@ final class HazelnutPods implements Listener {
         Block log = event.getClickedBlock();
         ItemStack seed = event.getItem();
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() == null || log == null
-            || !caladan(log.getWorld()) || !support(log) || !event.getBlockFace().isCartesian()
+            || !local(log.getWorld()) || !support(log) || !event.getBlockFace().isCartesian()
             || event.getBlockFace().getModY() != 0 || !seed(seed)
             || event.useInteractedBlock() == org.bukkit.event.Event.Result.DENY
             || event.useItemInHand() == org.bukkit.event.Event.Result.DENY) return;
@@ -132,12 +145,13 @@ final class HazelnutPods implements Listener {
         at.getWorld().playSound(at.getLocation(), Sound.BLOCK_WOOD_PLACE, 0.8f, 1.2f);
     }
 
-    private static boolean seed(ItemStack stack) {
+    private boolean seed(ItemStack stack) {
         if (stack == null || !stack.hasItemMeta()) return false;
         var data = stack.getItemMeta().getPersistentDataContainer();
-        return "hazelnuts".equals(data.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))
-            && "hazelnuts".equals(data.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING))
-            && "caladan".equals(data.get(ItemOrigin.WORLD, PersistentDataType.STRING));
+        return product.equals(data.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))
+            && product.equals(data.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING))
+            && (product.equals("hazelnuts") ? "caladan".equals(data.get(ItemOrigin.WORLD, PersistentDataType.STRING))
+                : CoffeeBrewing.WORLDS.contains(data.getOrDefault(ItemOrigin.WORLD, PersistentDataType.STRING, "")));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -149,7 +163,7 @@ final class HazelnutPods implements Listener {
     public void broken(BlockBreakEvent event) {
         Block block = event.getBlock();
         if (marked(block)) Bukkit.getScheduler().runTask(plugin, () -> render(block));
-        if (!caladan(block.getWorld()) || !support(block)) return;
+        if (!local(block.getWorld()) || !support(block)) return;
         for (BlockFace side : new BlockFace[]{BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST}) {
             Block pod = block.getRelative(side);
             if (marked(pod)) Bukkit.getScheduler().runTask(plugin, () -> render(pod));
@@ -181,18 +195,18 @@ final class HazelnutPods implements Listener {
     private void convert(Item drop) {
         ItemStack original = drop.getItemStack();
         if (original.getType() != Material.COCOA_BEANS || seed(original)) return;
-        ItemStack replacement = cooking.item("hazelnuts");
+        ItemStack replacement = cooking.item(product, worldName);
         replacement.setAmount(original.getAmount());
         drop.setItemStack(replacement);
     }
 
     @EventHandler public void load(ChunkLoadEvent event) {
-        if (caladan(event.getWorld())) restore(event.getChunk());
+        if (local(event.getWorld())) restore(event.getChunk());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void unload(ChunkUnloadEvent event) {
-        if (!caladan(event.getWorld())) return;
+        if (!local(event.getWorld())) return;
         int x = event.getChunk().getX(), z = event.getChunk().getZ();
         displays.entrySet().removeIf(entry -> {
             Block block = entry.getKey();
@@ -204,9 +218,9 @@ final class HazelnutPods implements Listener {
 
     private void restore(Chunk chunk) {
         for (var entry : chunk.getPersistentDataContainer().getKeys()) {
-            if (!entry.getNamespace().equals("dunerealms") || !entry.getKey().startsWith(POD)) continue;
+            if (!entry.getNamespace().equals("dunerealms") || !entry.getKey().startsWith(podPrefix)) continue;
             try {
-                String[] parts = entry.getKey().substring(POD.length()).split("/");
+                String[] parts = entry.getKey().substring(podPrefix.length()).split("/");
                 if (parts.length != 3) continue;
                 int x = Integer.parseInt(parts[0]), y = Integer.parseInt(parts[1]), z = Integer.parseInt(parts[2]);
                 if (x >= 0 && x < 16 && z >= 0 && z < 16 && y >= chunk.getWorld().getMinHeight() && y < chunk.getWorld().getMaxHeight()) {
@@ -232,7 +246,7 @@ final class HazelnutPods implements Listener {
         var at = HazelnutPodVisuals.position(block,side,age.getAge());
         ItemStack model = new ItemStack(Material.COCOA_BEANS);
         var meta = model.getItemMeta();
-        meta.setItemModel(new NamespacedKey("dunerealms", "hazelnut/pod_" + age.getAge()));
+        meta.setItemModel(new NamespacedKey("dunerealms", (product.equals("hazelnuts") ? "hazelnut/pod_" : "coffee/pod_") + age.getAge()));
         model.setItemMeta(meta);
         displays.put(block, block.getWorld().spawn(at, ItemDisplay.class, display -> {
             display.setPersistent(false);

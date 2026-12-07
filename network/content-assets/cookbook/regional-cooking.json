@@ -9154,7 +9154,1085 @@
         "kaitain",
         "sigma_draconis_iv"
       ]
-    }
+    },
+    {
+      "id": "coffee_beans",
+      "name": "Cherry-Grown Coffee Beans",
+      "material": "cocoa_beans",
+      "world": "caladan",
+      "model": "dunerealms:cooking/coffee_beans",
+      "station": "forage",
+      "inputs": [],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "coffee_beans.png",
+      "lore": [
+        "Dark seeds from cherry boughs and orchard pods."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "roasted_coffee_beans",
+      "name": "Roasted Coffee Beans",
+      "material": "clay_ball",
+      "world": "caladan",
+      "model": "dunerealms:cooking/roasted_coffee_beans",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "coffee_beans",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "roasted_coffee_beans.png",
+      "lore": [
+        "Orchard beans toasted until fragrant and dark."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "ground_coffee",
+      "name": "Ground Coffee",
+      "material": "brown_dye",
+      "world": "caladan",
+      "model": "dunerealms:cooking/ground_coffee",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roasted_coffee_beans",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "ground_coffee.png",
+      "lore": [
+        "A fresh grind with a deep, toasted aroma."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "espresso_grounds",
+      "name": "Espresso Grounds",
+      "material": "brown_dye",
+      "world": "caladan",
+      "model": "dunerealms:cooking/espresso_grounds",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ground_coffee",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "espresso_grounds.png",
+      "lore": [
+        "A tightly packed measure of fine orchard coffee."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "pumpkin_spice",
+      "name": "Pumpkin Spice",
+      "material": "orange_dye",
+      "world": "caladan",
+      "model": "dunerealms:cooking/pumpkin_spice",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:pumpkin",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "pumpkin_spice.png",
+      "lore": [
+        "Sweet autumn seasoning mixed with coastal salt."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "roasted_pumpkin",
+      "name": "Roasted Pumpkin",
+      "material": "baked_potato",
+      "world": "caladan",
+      "model": "dunerealms:cooking/roasted_pumpkin",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "minecraft:pumpkin",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "icon": "roasted_pumpkin.png",
+      "lore": [
+        "Caramelized edges and a soft orchard centre."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "pumpkin_cream_soup",
+      "name": "Pumpkin Cream Soup",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/pumpkin_cream_soup",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roasted_pumpkin",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 10,
+      "saturation": 11,
+      "hydration": 22,
+      "icon": "pumpkin_cream_soup.png",
+      "lore": [
+        "Roasted pumpkin whisked into a thick autumn soup."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "spiced_pumpkin_pie",
+      "name": "Spiced Pumpkin Pie",
+      "material": "pumpkin_pie",
+      "world": "caladan",
+      "model": "dunerealms:cooking/spiced_pumpkin_pie",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roasted_pumpkin",
+          "amount": 1
+        },
+        {
+          "id": "pumpkin_spice",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "flour",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 8,
+      "saturation": 9,
+      "hydration": 0,
+      "icon": "spiced_pumpkin_pie.png",
+      "lore": [
+        "A rich custard in an estate kitchen crust."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "coffee_brewer",
+      "name": "Coffee Brewer",
+      "material": "brewing_stand",
+      "world": "caladan",
+      "model": "dunerealms:cooking/coffee_brewer",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:brewing_stand",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:cherry_planks",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:copper_ingot",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "coffee_brewer.png",
+      "lore": [
+        "Cherry housing around a copper brew stand."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "brewed_coffee",
+      "name": "Brewed Coffee",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/brewed_coffee",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "ground_coffee",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 9,
+      "icon": "brewed_coffee.png",
+      "lore": [
+        "A steady pour of warm orchard coffee."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ],
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      }
+    },
+    {
+      "id": "orchard_espresso",
+      "name": "Orchard Espresso",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/orchard_espresso",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "espresso_grounds",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 5,
+      "icon": "orchard_espresso.png",
+      "lore": [
+        "A short, dark shot with a concentrated roast."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ],
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      }
+    },
+    {
+      "id": "orchard_latte",
+      "name": "Orchard Latte",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/orchard_latte",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "brewed_coffee",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 1,
+      "saturation": 2,
+      "hydration": 12,
+      "icon": "orchard_latte.png",
+      "lore": [
+        "A full cup of smooth coffee and fresh cream."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ],
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      }
+    },
+    {
+      "id": "pumpkin_spice_latte",
+      "name": "Pumpkin Spice Latte",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/pumpkin_spice_latte",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "orchard_latte",
+          "amount": 1
+        },
+        {
+          "id": "pumpkin_spice",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 2,
+      "saturation": 3,
+      "hydration": 14,
+      "icon": "pumpkin_spice_latte.png",
+      "lore": [
+        "An orchard latte warmed with sweet pumpkin spice."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ],
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      }
+    },
+    {
+      "id": "caladan_mocha",
+      "name": "Caladan Mocha",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_mocha",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "orchard_latte",
+          "amount": 1
+        },
+        {
+          "id": "dark_chocolate",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 2,
+      "saturation": 3,
+      "hydration": 13,
+      "icon": "caladan_mocha.png",
+      "lore": [
+        "Dark coastal chocolate stirred into the roast."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ],
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      }
+    },
+    {
+      "id": "caladan_cold_brew",
+      "name": "Caladan Cold Brew",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_cold_brew",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "ground_coffee",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:ice",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 16,
+      "icon": "caladan_cold_brew.png",
+      "lore": [
+        "A chilled infusion served at the coastal markets."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ],
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      }
+    },
+    {
+      "id": "corrino_cappuccino",
+      "name": "Corrino Cappuccino",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_cappuccino",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "corrino_macchiato",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 1,
+      "saturation": 2,
+      "hydration": 9,
+      "icon": "corrino_cappuccino.png",
+      "lore": [
+        "A dense espresso under a generous cap of cream."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ],
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      }
+    },
+    {
+      "id": "corrino_macchiato",
+      "name": "Corrino Macchiato",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_macchiato",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "orchard_espresso",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 1,
+      "saturation": 1,
+      "hydration": 7,
+      "icon": "corrino_macchiato.png",
+      "lore": [
+        "A short Corrino espresso marked with cream."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ],
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      }
+    },
+    {
+      "id": "melange_espresso",
+      "name": "Melange-Infused Espresso",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/melange_espresso",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "orchard_espresso",
+          "amount": 1
+        },
+        {
+          "id": "melange_infusion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 8,
+      "haste": {
+        "level": 2,
+        "seconds": 300
+      },
+      "icon": "melange_espresso.png",
+      "lore": [
+        "A dark orchard shot infused with Arrakis melange."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "melange_infusion",
+      "name": "Concentrated Melange Infusion",
+      "material": "orange_dye",
+      "world": "caladan",
+      "model": "dunerealms:cooking/melange_infusion",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice",
+          "amount": 4
+        }
+      ],
+      "amount": 1,
+      "mark": 6,
+      "quality": "rare",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "melange_infusion.png",
+      "lore": [
+        "Four measures of true Arrakis melange, drawn into a single infusion."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "light_spice_espresso",
+      "name": "Light Spice Espresso",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/light_spice_espresso",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "orchard_espresso",
+          "amount": 1
+        },
+        {
+          "id": "light_spice",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 8,
+      "haste": {
+        "level": 1,
+        "seconds": 30
+      },
+      "icon": "light_spice_espresso.png",
+      "lore": [
+        "A long orchard roast with a soft Salusa spice finish."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+  {
+    "id": "rock_lobster",
+    "name": "Rock Lobster",
+    "material": "cod",
+    "world": "caladan",
+    "model": "dunerealms:cooking/rock_lobster",
+    "station": "fish",
+    "inputs": [],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "icon": "rock_lobster.png",
+    "lore": [
+      "A large shellfish from rocky ocean shelves."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "coastal_shrimp",
+    "name": "Coastal Shrimp",
+    "material": "tropical_fish",
+    "world": "caladan",
+    "model": "dunerealms:cooking/coastal_shrimp",
+    "station": "fish",
+    "inputs": [],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "icon": "coastal_shrimp.png",
+    "lore": [
+      "Small shrimp swept in by the coastal currents."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "reef_oysters",
+    "name": "Reef Oysters",
+    "material": "nautilus_shell",
+    "world": "caladan",
+    "model": "dunerealms:cooking/reef_oysters",
+    "station": "fish",
+    "inputs": [],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "icon": "reef_oysters.png",
+    "lore": [
+      "Oysters caught along shallow reef beds."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "caladan_buttered_lobster",
+    "name": "Caladan Buttered Lobster",
+    "material": "cooked_cod",
+    "world": "caladan",
+    "model": "dunerealms:cooking/caladan_buttered_lobster",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "rock_lobster",
+        "amount": 1
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      },
+      {
+        "id": "sea_salt",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 10,
+    "saturation": 11,
+    "hydration": 0,
+    "icon": "caladan_buttered_lobster.png",
+    "lore": [
+      "A warm coastal shellfish dish with cultured butter."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "caladan_shrimp_bisque",
+    "name": "Caladan Shrimp Bisque",
+    "material": "mushroom_stew",
+    "world": "caladan",
+    "model": "dunerealms:cooking/caladan_shrimp_bisque",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "coastal_shrimp",
+        "amount": 1
+      },
+      {
+        "id": "cream",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:potion",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "soup",
+    "nutrition": 10,
+    "saturation": 11,
+    "hydration": 23,
+    "icon": "caladan_shrimp_bisque.png",
+    "lore": [
+      "A rich coastal soup whisked with cream."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "caladan_baked_oysters",
+    "name": "Caladan Baked Oysters",
+    "material": "cooked_cod",
+    "world": "caladan",
+    "model": "dunerealms:cooking/caladan_baked_oysters",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "reef_oysters",
+        "amount": 1
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      },
+      {
+        "id": "flour",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 7,
+    "saturation": 7,
+    "hydration": 0,
+    "icon": "caladan_baked_oysters.png",
+    "lore": [
+      "Oysters with a crisp crumb topping."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "corrino_lobster_tagliatelle",
+    "name": "Corrino Lobster Tagliatelle",
+    "material": "cooked_cod",
+    "world": "kaitain",
+    "model": "dunerealms:cooking/corrino_lobster_tagliatelle",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "rock_lobster",
+        "amount": 1
+      },
+      {
+        "id": "tagliatelle",
+        "amount": 1
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 12,
+    "saturation": 12,
+    "hydration": 0,
+    "icon": "corrino_lobster_tagliatelle.png",
+    "lore": [
+      "Tender shellfish folded through broad Corrino pasta."
+    ],
+    "productionWorlds": [
+      "kaitain"
+    ]
+  },
+  {
+    "id": "corrino_shrimp_pasta",
+    "name": "Corrino Tomato Shrimp Pasta",
+    "material": "cooked_salmon",
+    "world": "kaitain",
+    "model": "dunerealms:cooking/corrino_shrimp_pasta",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "coastal_shrimp",
+        "amount": 1
+      },
+      {
+        "id": "spaghetti",
+        "amount": 1
+      },
+      {
+        "id": "tomato",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 11,
+    "saturation": 11,
+    "hydration": 0,
+    "icon": "corrino_shrimp_pasta.png",
+    "lore": [
+      "Bright garden tomatoes and shrimp over spaghetti."
+    ],
+    "productionWorlds": [
+      "kaitain"
+    ]
+  },
+  {
+    "id": "corrino_salt_oysters",
+    "name": "Corrino Salt-Baked Oysters",
+    "material": "cooked_cod",
+    "world": "kaitain",
+    "model": "dunerealms:cooking/corrino_salt_oysters",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "reef_oysters",
+        "amount": 1
+      },
+      {
+        "id": "sea_salt",
+        "amount": 1
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 7,
+    "saturation": 7,
+    "hydration": 0,
+    "icon": "corrino_salt_oysters.png",
+    "lore": [
+      "Oysters seasoned with a pinch of coastal salt."
+    ],
+    "productionWorlds": [
+      "kaitain"
+    ]
+  },
+  {
+    "id": "sandtrout_meat",
+    "name": "Raw Sandtrout Meat",
+    "material": "rabbit",
+    "world": "arrakis",
+    "model": "dunerealms:cooking/sandtrout_meat",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "icon": "sandtrout_meat.png",
+    "lore": [
+      "Pale meat from the young creatures of the deep desert."
+    ],
+    "productionWorlds": [
+      "arrakis"
+    ]
+  },
+  {
+    "id": "roasted_sandtrout",
+    "name": "Roasted Sandtrout",
+    "material": "cooked_rabbit",
+    "world": "arrakis",
+    "model": "dunerealms:cooking/roasted_sandtrout",
+    "station": "smoker",
+    "inputs": [
+      {
+        "id": "sandtrout_meat",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 9,
+    "saturation": 9,
+    "hydration": 0,
+    "icon": "roasted_sandtrout.png",
+    "lore": [
+      "A simple hot meal shared after a desert march."
+    ],
+    "productionWorlds": [
+      "arrakis"
+    ]
+  },
+  {
+    "id": "sietch_sandtrout_stew",
+    "name": "Sietch Sandtrout Stew",
+    "material": "rabbit_stew",
+    "world": "arrakis",
+    "model": "dunerealms:cooking/sietch_sandtrout_stew",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "roasted_sandtrout",
+        "amount": 1
+      },
+      {
+        "id": "spice",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:potion",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "soup",
+    "nutrition": 11,
+    "saturation": 12,
+    "hydration": 18,
+    "icon": "sietch_sandtrout_stew.png",
+    "lore": [
+      "A little precious water turns the roast into a communal stew."
+    ],
+    "productionWorlds": [
+      "arrakis"
+    ]
+  }
   ],
   "additionalRecipes": [
     {
@@ -10574,5 +11652,312 @@
       }
     ],
     "cellarFuel": "Native burnable Cherry wood items; unmarked charcoal is not accepted."
+  },
+  "machineRecipes": [
+  {
+    "id": "harvester_fremen",
+    "name": "Fremen Harvester",
+    "material": "minecart",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      null,
+      "minecraft:hopper",
+      null,
+      "minecraft:copper_ingot",
+      "minecraft:piston",
+      "minecraft:copper_ingot",
+      "minecraft:sandstone",
+      "minecraft:sandstone",
+      "minecraft:sandstone"
+    ],
+    "notes": "Use a Harvester Wand to mark its home and mining area."
+  },
+  {
+    "id": "harvester_house",
+    "name": "House Harvester",
+    "material": "minecart",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:hopper",
+      "minecraft:iron_ingot",
+      "minecraft:diamond",
+      "minecraft:piston",
+      "minecraft:diamond",
+      "minecraft:iron_block",
+      "minecraft:iron_block",
+      "minecraft:iron_block"
+    ],
+    "notes": "Use a Harvester Wand to mark its home and mining area."
+  },
+  {
+    "id": "refinery_fremen",
+    "name": "Fremen Refinery",
+    "material": "blast_furnace",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:sandstone",
+      "minecraft:cauldron",
+      "minecraft:sandstone",
+      "minecraft:copper_ingot",
+      "minecraft:blast_furnace",
+      "minecraft:copper_ingot",
+      "minecraft:sandstone",
+      "minecraft:sandstone",
+      "minecraft:sandstone"
+    ],
+    "notes": "Place in a clear 15 × 30 yard."
+  },
+  {
+    "id": "refinery_house",
+    "name": "House Refinery",
+    "material": "blast_furnace",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      "minecraft:diamond",
+      "minecraft:blast_furnace",
+      "minecraft:diamond",
+      "minecraft:iron_block",
+      "minecraft:iron_block",
+      "minecraft:iron_block"
+    ],
+    "notes": "Place in a clear 15 × 30 yard."
+  },
+  {
+    "id": "harvester_wand",
+    "name": "Harvester Wand",
+    "material": "blaze_rod",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      null,
+      "minecraft:compass",
+      null,
+      null,
+      "minecraft:stick",
+      null,
+      null,
+      "minecraft:stick",
+      null
+    ],
+    "notes": "Mark a mining area and a home for a harvester."
+  },
+  {
+    "id": "dunechest_ender_chest",
+    "model": "dunerealms:ender_chest",
+    "name": "Ender Chest",
+    "material": "ender_chest",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:obsidian",
+      "minecraft:ender_eye",
+      "minecraft:obsidian",
+      "minecraft:obsidian",
+      "minecraft:barrel",
+      "minecraft:obsidian",
+      "minecraft:obsidian",
+      "minecraft:obsidian",
+      "minecraft:obsidian"
+    ],
+    "notes": "A custom chest with three colour pads. Matching frequencies share storage on the same planet; diamond toggles the supplied private mode.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_speed_hopper_1",
+    "model": "dunerealms:speed_hopper_1",
+    "name": "Ixian sorting devices MK 1",
+    "material": "hopper",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:gold_ingot",
+      "minecraft:redstone",
+      "minecraft:gold_ingot",
+      "minecraft:redstone",
+      "minecraft:hopper",
+      "minecraft:redstone",
+      "minecraft:gold_ingot",
+      "minecraft:redstone",
+      "minecraft:gold_ingot"
+    ],
+    "notes": "A faster hopper with an item filter. Open its settings with a Wrench or sneak-click with an empty hand.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_speed_hopper_2",
+    "model": "dunerealms:speed_hopper_2",
+    "name": "Ixian sorting devices MK 2",
+    "material": "hopper",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:diamond",
+      "minecraft:redstone_block",
+      "minecraft:diamond",
+      "minecraft:redstone_block",
+      "dunechest_speed_hopper_1",
+      "minecraft:redstone_block",
+      "minecraft:diamond",
+      "minecraft:redstone_block",
+      "minecraft:diamond"
+    ],
+    "notes": "The second Ixian sorting device tier. Craft it with a genuine MK 1; an ordinary hopper does not satisfy the upgrade recipe.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_speed_hopper_3",
+    "model": "dunerealms:speed_hopper_3",
+    "name": "Ixian sorting devices MK 3",
+    "material": "hopper",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:netherite_ingot",
+      "minecraft:redstone_block",
+      "minecraft:netherite_ingot",
+      "minecraft:redstone_block",
+      "dunechest_speed_hopper_2",
+      "minecraft:redstone_block",
+      "minecraft:netherite_ingot",
+      "minecraft:redstone_block",
+      "minecraft:netherite_ingot"
+    ],
+    "notes": "The third Ixian sorting device tier. Craft it with a genuine MK 2 and netherite ingots.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_auto_crafter",
+    "name": "Ixian Replicator MK XIV",
+    "material": "crafting_table",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:redstone",
+      "minecraft:iron_ingot",
+      "minecraft:redstone",
+      "minecraft:crafting_table",
+      "minecraft:redstone",
+      "minecraft:iron_ingot",
+      "minecraft:dropper",
+      "minecraft:iron_ingot"
+    ],
+    "notes": "A custom crafting block that takes ingredients from the container above and sends its result to the container below. Right-click to set its recipe.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_wrench",
+    "model": "dunerealms:wrench",
+    "name": "Wrench",
+    "material": "knowledge_book",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:iron_ingot",
+      null,
+      null,
+      "minecraft:stick",
+      null
+    ],
+    "notes": "Left-click a DuneChest, Ixian sorting device or Ixian Replicator to open its settings. Works on Java and Bedrock.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_dune_beacon",
+    "model": "dunerealms:dune_beacon",
+    "name": "Ixian Powercore MK XIV",
+    "material": "sea_lantern",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:beacon",
+      "minecraft:ender_eye",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "notes": "A beamless powercore with beacon effects. Build a beacon pyramid beneath it, then choose effects in its settings. It works indoors without open sky.",
+    "inGameOnly": true,
+    "shapeless": true
   }
+]
 }

@@ -13,7 +13,7 @@ class PlanetProfilesTest {
  @Test void cropsFollowTheirNativePlanetsAndArrakisCannotFarm(){
   for(String world:new String[]{"arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv"}){
    assertEquals(world.equals("caladan"),NativePlants.allowed(world,"MELON_STEM"));
-   assertEquals(world.equals("kaitain"),NativePlants.allowed(world,"PUMPKIN_STEM"));
+   assertEquals(java.util.Set.of("caladan","kaitain").contains(world),NativePlants.allowed(world,"PUMPKIN_STEM"));
   }
   for(String crop:new String[]{"WHEAT","COCOA","POTATOES","SUGAR_CANE","NETHER_WART","CAVE_VINES"})assertFalse(NativePlants.allowed("arrakis",crop));
   assertTrue(NativePlants.allowed("arrakis","OAK_SAPLING"));assertFalse(NativePlants.allowed("arrakis","AZALEA"));assertTrue(NativePlants.allowed("caladan","MANGROVE_PROPAGULE"));
