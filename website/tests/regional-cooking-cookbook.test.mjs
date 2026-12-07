@@ -87,3 +87,18 @@ test('every recipe has a website category and alternate routes keep the same cat
  }
  assert.equal(new Set(rows.map(row=>row.category)).size,15);
 });
+
+test('coffee brewing keeps one base bottle before one ingredient',()=>{
+ const brew=id=>recipeCatalogue().find(row=>row.id===id);
+ assert.deepEqual(brew('brewed_coffee').inputs.map(item=>item.id),['potion','ground_coffee']);
+ assert.deepEqual(brew('orchard_espresso').inputs.map(item=>item.id),['potion','espresso_grounds']);
+ assert.deepEqual(brew('caladan_cold_brew').inputs.map(item=>item.id),['brewed_coffee','ice']);
+ assert.match(brew('caladan_cold_brew').notes,/Coffee Brewer/);
+ assert.deepEqual(brew('melange_espresso').output.stats.find(stat=>stat.label==='Haste on all worlds'),{label:'Haste on all worlds',value:'Level 2 for 300 seconds'});
+ assert.deepEqual(brew('light_spice_espresso').output.stats.find(stat=>stat.label==='Haste on all worlds'),{label:'Haste on all worlds',value:'Level 1 for 30 seconds'});
+ const release=JSON.parse(readFileSync(new URL('../web/release.json',import.meta.url)));
+ assert.deepEqual([release.stage,release.version,release.scope],['beta','1.0.5.0','The Culinary Update']);
+ const invalid=structuredClone(data);
+ invalid.items.find(row=>row.id==='brewed_coffee').inputs.reverse();
+ assert.throws(()=>regionalCookbook(recipeCatalogue().filter(row=>!row.collection),invalid),/Invalid native coffee brew brewed_coffee/);
+});

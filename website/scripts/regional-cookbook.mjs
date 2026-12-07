@@ -40,6 +40,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    return Array.from({length:ing.amount},()=>item(ing.id));
   });
   if(inputs.length>9||row.station==='smoker'&&inputs.length!==1)throw Error('Invalid native recipe '+row.id);
+  if(row.station==='brew'&&(row.inputs.length!==2||row.inputs.some(input=>input.amount!==1)||inputs[0].material!=='potion'))throw Error('Invalid native coffee brew '+row.id);
   const productionWorlds=row.productionWorlds??(row.id==='sea_salt'?['caladan','kaitain']:[row.world]);
   if(!Array.isArray(productionWorlds)||!productionWorlds.length||new Set(productionWorlds).size!==productionWorlds.length||productionWorlds.some(key=>!cookingWorlds[key]))throw Error('Invalid production worlds '+row.id);
   const worldName=productionWorlds.map(key=>cookingWorlds[key]).join(' / ');
