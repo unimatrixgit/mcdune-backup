@@ -66,6 +66,8 @@ final class SandwormModel {
         } catch (RuntimeException ex) { removeNow(); throw ex; }
     }
 
+    double size() { return size; }
+
     private BlockDisplay part(Location at, Material material, Vector3f translation, Vector3f scale) {
         BlockDisplay display = world.spawn(at, BlockDisplay.class, d -> {
             d.setBlock(material.createBlockData());

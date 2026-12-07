@@ -7,7 +7,7 @@ final class CentralItemModelPolicy {
  private static final Set<String> TYPES=Set.of("sword","pickaxe","axe","shovel","hoe","bow","crossbow","mace","trident","helmet","chestplate","leggings","boots","elytra");
  private static final Pattern EQUIPMENT=Pattern.compile("dr_s1_(common|uncommon|rare|very_rare|legendary|mythic)_mk([0-9]+)_(sword|pickaxe|axe|shovel|hoe|bow|crossbow|mace|trident|helmet|chestplate|leggings|boots|elytra)");
  private static final Map<String,String> EXTRAS=Map.ofEntries(
-  Map.entry("spice","spice_common"),Map.entry("refined_spice","spice_refined"),Map.entry("smuggled_spice","spice_smuggled"),
+  Map.entry("spice","spice_common"),Map.entry("refined_spice","spice_refined"),Map.entry("smuggled_spice","spice_smuggled"),Map.entry("refined_smuggled_spice","spice_refined_smuggled"),Map.entry("polluted_refined_smuggled_spice","spice_polluted_refined_smuggled"),Map.entry("spice_refined_smuggled","spice_refined_smuggled"),
   Map.entry("spice_block","spice_block"),Map.entry("smuggled_spice_block","smuggled_spice_block"),Map.entry("contaminated_spice_block","contaminated_spice_block"),
   Map.entry("jerboa_water_vial","water_vial"),Map.entry("smugglers_water_vial","smugglers_water_vial"),Map.entry("dr_imperial_codex","imperial_codex"),
   Map.entry("spice_common","spice_common"),Map.entry("spice_dense","spice_dense"),Map.entry("spice_refined","spice_refined"),Map.entry("spice_smuggled","spice_smuggled"),Map.entry("water_vial","water_vial"),Map.entry("imperial_codex","imperial_codex"));

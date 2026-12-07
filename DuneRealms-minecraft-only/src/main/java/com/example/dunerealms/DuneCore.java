@@ -74,12 +74,19 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         sharedDatabase.transaction(player, selected, operation);
     }
 
+    public UUID freezeBuilderProfile(Player player) throws Exception {
+        if (sharedDatabase == null) throw new java.sql.SQLException("Shared profile unavailable");
+        restoreOrdosArmor(player.getUniqueId());
+        return sharedDatabase.freezeBuilderProfile(player, selected);
+    }
+
     public Politics politics(){return politics;}
     public String factionOf(Player player){return selected.getOrDefault(player.getUniqueId(),"");}
     public void persistPlayers(){savePlayers();}
     private ArrakisWater arrakisWater;
     private ArrakisAnnouncements announcements;
     private SandwormMobs sandwormMobs;
+    private WormEcology wormEcology;
     private DiscordWebFeed discordWebFeed;
     void websiteNews(String message) { if (discordWebFeed != null) discordWebFeed.news(message); }
     Map<String, Object> websiteExchangeSnapshot() {
@@ -158,15 +165,18 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
 
         announcements = new ArrakisAnnouncements(this);
         sandwormMobs = new SandwormMobs(this, wormKey);
+        wormEcology = new WormEcology(this, sandwormMobs);
         World loadedArrakis = Bukkit.getWorld("arrakis");
         if (loadedArrakis != null) for (Entity entity : loadedArrakis.getEntities())
             if (isWorm(entity)) announceArrakisEvent("sandworm", entity.getLocation(), "worm:" + entity.getUniqueId());
         Bukkit.getScheduler().runTaskTimer(this, this::spawnSandworms, 200L, 200L);
                 Bukkit.getScheduler().runTaskTimer(this, this::spawnSpiceRaiders, 200L, 200L);
         getLogger().info("DuneCore enabled. Gameplay, faction travel, Arrakis threats, and spice raiders ready.");
+        HydrationProfiles.start(this);
     }
     @Override public void onDisable() {
         OrdosCold.close(this);
+        if (wormEcology != null) wormEcology.close();
         if (sandwormMobs != null) sandwormMobs.close();
 
         for (UUID playerId : new ArrayList<>(ordosCloakedArmor.keySet())) restoreOrdosArmor(playerId);
@@ -176,6 +186,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
             catch (Exception ex) { getLogger().severe("Shared shutdown save failed for " + p.getName() + ": " + ex.getMessage()); }
             sharedDatabase.close();
         } else if (data != null && dataFile != null) savePlayers();
+        HydrationProfiles.close();
     }
     private void savePlayers() {
         if (sharedDatabase != null) {
@@ -800,17 +811,72 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         World w = Bukkit.getWorld(planets[index]);
         if (w != null) e.setRespawnLocation(w.getSpawnLocation().clone());
     }
-    @EventHandler public void onSpice(BlockBreakEvent e) {
-        Block block = e.getBlock();
-        if (!block.getWorld().getName().equals("arrakis") || block.getType() != Material.SUSPICIOUS_SAND) return;
-        Player p = e.getPlayer();
-        ItemStack held = p.getInventory().getItemInMainHand();
-        if (held.getType() != Material.NETHERITE_SHOVEL || !is(held, "shovel")) {
-            e.setCancelled(true);
-            p.sendMessage(ChatColor.RED + "Only the Spice Harvest Shovel from /dune kit can mine a spice deposit.");
+    private static final Map<UUID,BlockBreakEvent> pendingSpiceHarvests = new HashMap<>();
+
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onSpice(BlockBreakEvent event) {
+        if (event.isCancelled()) return;
+        Block block=event.getBlock();
+        if (!arrakisSpice(block) || event.getPlayer().getGameMode()==org.bukkit.GameMode.CREATIVE) return;
+        Player player=event.getPlayer();
+        ItemStack shovel=player.getInventory().getItemInMainHand();
+        if (!shovel.getType().name().endsWith("_SHOVEL") || !is(shovel,"shovel")) {
+            event.setCancelled(true);
+            player.sendMessage(ChatColor.RED + "Use a registered Spice Harvest Shovel to mine this deposit.");
             return;
         }
-        e.setDropItems(false); e.setExpToDrop(0);
+        event.setExpToDrop(0);
+        UUID id=player.getUniqueId();
+        pendingSpiceHarvests.put(id,event);
+        Bukkit.getScheduler().runTask(this,()->pendingSpiceHarvests.remove(id,event));
+    }
+
+    private static boolean arrakisSpice(Block block) {
+        return block.getWorld().getName().equals("arrakis") && block.getType()==Material.SUSPICIOUS_SAND;
+    }
+
+    @EventHandler(priority=org.bukkit.event.EventPriority.MONITOR)
+    public void resyncDeniedSpice(BlockBreakEvent event) {
+        if (!event.isCancelled() || !arrakisSpice(event.getBlock())) return;
+        Player player=event.getPlayer();
+        Block block=event.getBlock();
+        Bukkit.getScheduler().runTask(this,()->{
+            if (player.isOnline() && player.getWorld()==block.getWorld()
+                && block.getWorld().isChunkLoaded(block.getX()>>4,block.getZ()>>4)) {
+                player.sendBlockChange(block.getLocation(),block.getBlockData());
+            }
+        });
+    }
+
+    @EventHandler(priority=org.bukkit.event.EventPriority.MONITOR,ignoreCancelled=true)
+    public void finishSpiceHarvest(org.bukkit.event.block.BlockDropItemEvent event) {
+        if (event.isCancelled()) return;
+        Player player=event.getPlayer();
+        BlockBreakEvent pending=pendingSpiceHarvests.get(player.getUniqueId());
+        Block block=event.getBlock();
+        Material now=block.getType();
+        if (pending==null || pending.isCancelled() || !pending.getBlock().equals(block)
+            || event.getBlockState().getType()!=Material.SUSPICIOUS_SAND
+            || (now!=Material.AIR&&now!=Material.CAVE_AIR&&now!=Material.VOID_AIR)) return;
+        pendingSpiceHarvests.remove(player.getUniqueId(),pending);
+        harvestWithEvidence(pending,()->dropConfirmedSpice(block,player));
+    }
+
+    private void harvestWithEvidence(BlockBreakEvent pending,Runnable reward) {
+        var jarvis=Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if (jarvis==null || !jarvis.isEnabled()) { reward.run(); return; }
+        java.lang.reflect.Method observer;
+        try {
+            observer=jarvis.getClass().getMethod("withConfirmedSpiceHarvest",BlockBreakEvent.class,Runnable.class);
+        } catch(NoSuchMethodException absent) { reward.run(); return; }
+        try {
+            observer.invoke(jarvis,pending,reward);
+        } catch(ReflectiveOperationException problem) {
+            getLogger().warning("Confirmed spice harvest failed: "+problem.getClass().getSimpleName());
+        }
+    }
+
+    private void dropConfirmedSpice(Block block,Player p) {
         int amount = selected.getOrDefault(p.getUniqueId(), "").equals("Fremen") ? 2 : 1;
         serverJobs.harvest(p, amount);
         UUID sponsor = activeWorkers.get(p.getUniqueId());
@@ -835,19 +901,12 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
                 p.sendMessage(ChatColor.GOLD + "Job spice: +" + workerPay + " Solaris (15% share).");
                 // Contract spice is sold automatically, not dropped as a second payout.
                 if (credited == amount) {
-                    scheduleSpiceRespawn(block.getLocation());
                     return;
                 }
                 amount -= credited;
             }
         }
         block.getWorld().dropItemNaturally(block.getLocation(), spiceDrop(p, amount));
-        scheduleSpiceRespawn(block.getLocation());
-    }
-    private void scheduleSpiceRespawn(Location location) {
-        Location loc = location.clone();
-        long delay = 20L * getConfig().getLong("spice-respawn-seconds", 120);
-        Bukkit.getScheduler().runTaskLater(this, () -> { if (loc.getChunk().isLoaded() && loc.getBlock().getType() == Material.AIR) loc.getBlock().setType(Material.SUSPICIOUS_SAND); }, delay);
     }
     private void migrateLegacyData() {
         File legacy = new File(getDataFolder().getParentFile(), "DuneRealms");
@@ -886,7 +945,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         // cannot split its stack metadata. Mining provenance stays in CoreProtect.
         return spiceDrop(miner,amount);
     }
-    private boolean isWorm(Entity entity) {
+    boolean isWorm(Entity entity) {
         return entity.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE);
     }
     @EventHandler public void onWormLoaded(com.destroystokyo.paper.event.entity.EntityAddToWorldEvent event) {
@@ -904,7 +963,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         if (count >= max) return;
         Random random = java.util.concurrent.ThreadLocalRandom.current();
         for (Player player : world.getPlayers()) {
-            if (count >= max) break;
+            if (max > 0 && count >= max) break;
             boolean nearRichField = nearHighValueSpice(player);
             double chance = getConfig().getDouble(nearRichField ? "spice-raiders.chance-near-rich-field" : "spice-raiders.chance-per-player-check", 0.01);
             if (random.nextDouble() >= Math.max(0, Math.min(1, chance))) continue;
@@ -965,7 +1024,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         if (now < getConfig().getLong("sandworms.next-spawn-at", 0L)) return;
         World world = Bukkit.getWorld("arrakis");
         if (world == null) return;
-        int max = Math.max(0, getConfig().getInt("sandworms.max-per-world", 12));
+        int max = Math.max(0, getConfig().getInt("sandworms.max-per-world", 0)); // 0 = no cap
         int count = (int) world.getEntitiesByClass(Sniffer.class).stream().filter(this::isWorm).count();
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
         for (Player player : world.getPlayers()) {
@@ -989,9 +1048,11 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         }
     }
 
-    private Sniffer spawnSandworm(Location location, Player target) {
+    private Sniffer spawnSandworm(Location location, Player target) { return spawnSandworm(location, target, 0L); }
+
+    Sniffer spawnSandworm(Location location, Player target, long birthMillis) {
             World world = Objects.requireNonNull(location.getWorld());
-            Sniffer worm = sandwormMobs.spawn(location, target);
+            Sniffer worm = sandwormMobs.spawn(location, target, birthMillis);
             world.spawnParticle(Particle.CLOUD, location, 45, 2, 1, 2, 0.1);
             world.playSound(location, Sound.ENTITY_WARDEN_ROAR, 2f, 0.6f);
             announceArrakisEvent("sandworm", location, "worm:" + worm.getUniqueId());
@@ -1039,10 +1100,10 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     @EventHandler public void onWormDeath(EntityDeathEvent e) {
         if (isWorm(e.getEntity())) {
             e.getDrops().clear(); e.setDroppedExp(0);
-            generateWormSpiceField(e.getEntity().getLocation());
+            generateWormSpiceField(e.getEntity().getLocation(), true);
         }
     }
-    private void generateWormSpiceField(Location center) {
+    void generateWormSpiceField(Location center, boolean fallen) {
         World w = center.getWorld();
         if (w == null || !w.getName().equals("arrakis")) return;
         int price = spiceSellPrice();
@@ -1061,9 +1122,11 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
                     placed++;
                 }
             }
-        w.strikeLightningEffect(center);
+        if (fallen) w.strikeLightningEffect(center);
         if (placed > 0) announceArrakisEvent("spicebloom", center, "worm-bloom:" + UUID.randomUUID());
-        for (Player player : w.getPlayers()) player.sendMessage(ChatColor.GOLD + "Shai-Hulud has fallen at X " + center.getBlockX() + ", Y " + center.getBlockY() + ", Z " + center.getBlockZ() + "! " + placed + " spice deposits surfaced, worth up to " + (placed * price) + " Solaris at base yield.");
+        int makers = wormEcology == null ? 0 : wormEcology.releaseMakers(center);
+        if (!fallen) { for (Player player : w.getPlayers()) player.sendMessage(ChatColor.GOLD + "A spice bloom has risen at X " + center.getBlockX() + ", Z " + center.getBlockZ() + ": " + placed + " deposits and " + makers + " sandtrout."); return; }
+        for (Player player : w.getPlayers()) player.sendMessage(ChatColor.GOLD + "Shai-Hulud has fallen at X " + center.getBlockX() + ", Y " + center.getBlockY() + ", Z " + center.getBlockZ() + "! " + placed + " spice deposits surfaced, worth up to " + (placed * price) + " Solaris at base yield. " + makers + " sandtrout hatched from the bloom.");
     }
     @EventHandler public void onCombat(EntityDamageByEntityEvent e) {
         if (e.getDamager() instanceof Player p && selected.getOrDefault(p.getUniqueId(), "").equals("Harkonnen")) e.setDamage(e.getDamage() * 1.15);
