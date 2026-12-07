@@ -242,7 +242,14 @@ final class SandwormMobs implements Listener, AutoCloseable {
             body.teleport(brain.getLocation());
             body.setRotation(brain.getLocation().getYaw(), 0);
             SandwormModel model = models.get(entry.getKey());
-            if (model != null) model.tick(brain.getLocation());
+            if (model != null) {
+                // Travel beneath the dunes; erupt to strike when a target is close (or after being hit).
+                var target = brain.getTarget();
+                boolean striking = target != null && target.getLocation().distanceSquared(brain.getLocation()) < 12 * 12;
+                if (striking) model.surfaceFor(60);
+                model.burrow(plugin.getConfig().getDouble("sandworms.burrow-depth", 0.85));
+                model.tick(brain.getLocation());
+            }
             WormHitboxes boxes=hitboxes.get(entry.getKey());if(boxes!=null)boxes.tick();
         }
     }
@@ -250,7 +257,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
     /** Hits on the Sniffer body flash the visible model red. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onBodyDamage(EntityDamageEvent event) {
         SandwormModel model = models.get(event.getEntity().getUniqueId());
-        if (model != null) model.flash();
+        if (model != null) { model.flash(); model.surfaceFor(100); }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST) public void onBrainDamage(EntityDamageEvent event) {

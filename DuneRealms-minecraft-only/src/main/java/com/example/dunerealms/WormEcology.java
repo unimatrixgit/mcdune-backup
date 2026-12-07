@@ -29,20 +29,25 @@ final class WormEcology implements Listener, AutoCloseable {
     private final Map<UUID, Long> cooldown = new HashMap<>();
     private final Set<UUID> summoning = new HashSet<>();
     private final List<org.bukkit.scheduler.BukkitTask> tasks = new ArrayList<>();
+    private final Map<UUID, MakerSkin> skins = new HashMap<>();
+    private final NamespacedKey skinKey;
 
     WormEcology(DuneCore plugin, SandwormMobs worms) {
         this.plugin = plugin; this.worms = worms;
         makerKey = new NamespacedKey(plugin, "little_maker_birth");
         spiceKey = new NamespacedKey(plugin, "makers_spice");
+        skinKey = new NamespacedKey(plugin, "sandworm_model");
         Bukkit.getPluginManager().registerEvents(this, plugin);
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::growMakers, 200L, 200L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::naturalBloom, 6000L, 6000L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::tickSkins, 2L, 2L));
     }
 
     @Override public void close() {
         HandlerList.unregisterAll(this);
         tasks.forEach(org.bukkit.scheduler.BukkitTask::cancel);
         tasks.clear();
+        skins.values().forEach(MakerSkin::remove); skins.clear();
     }
 
     private World arrakis() { return Bukkit.getWorld("arrakis"); }
@@ -83,11 +88,30 @@ final class WormEcology implements Listener, AutoCloseable {
         return spawned;
     }
 
+    /** Keeps one skin glued to every loaded sandtrout / Little Maker and swaps it when the creature changes stage. */
+    private void tickSkins() {
+        World w = arrakis();
+        if (w == null) return;
+        boolean sweep = Bukkit.getCurrentTick() % 20 < 2;
+        if (sweep) for (Armadillo a : w.getEntitiesByClass(Armadillo.class)) {
+            if (!isMaker(a) || !a.isValid()) continue;
+            boolean grown = a.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG) != null
+                && WormLifeCycle.stage(worms.timing(), System.currentTimeMillis() - a.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG)) == WormLifeCycle.Stage.LITTLE_MAKER;
+            MakerSkin skin = skins.get(a.getUniqueId());
+            if (skin != null && skin.isMaker() != grown) { skin.remove(); skin = null; }
+            if (skin == null) {
+                try { skins.put(a.getUniqueId(), new MakerSkin(a, grown, skinKey)); a.setInvisible(true); }
+                catch (RuntimeException ex) { a.setInvisible(false); }
+            }
+        }
+        skins.values().removeIf(skin -> !skin.tick());
+    }
+
     private void style(Armadillo maker, WormLifeCycle.Stage stage) {
         boolean trout = stage == WormLifeCycle.Stage.SANDTROUT;
         maker.setCustomName(ChatColor.GOLD + (trout ? "Sandtrout" : "Little Maker"));
         var scale = maker.getAttribute(Attribute.SCALE);
-        if (scale != null) scale.setBaseValue(trout ? 0.35 : 0.8);
+        if (scale != null) scale.setBaseValue(trout ? 0.8 : 1.0);
     }
 
     private void growMakers() {

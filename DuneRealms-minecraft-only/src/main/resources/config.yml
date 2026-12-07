@@ -15,6 +15,9 @@ sandworms:
   spawn-chance: 0.35
   spawn-interval-seconds: 3600
   # Life cycle: bloom -> 10 sandtrout -> Little Makers -> worm (grows from 25% to full size) -> dies as an ancient -> bloom.
+  # How far worms travel under the sand while wandering (0 = on the surface, 0.9 = nearly hidden).
+  # They erupt to strike a target within 12 blocks and for 5 seconds after being hit.
+  burrow-depth: 0.85
   life:
     sandtrout-hours: 1
     little-maker-hours: 6
