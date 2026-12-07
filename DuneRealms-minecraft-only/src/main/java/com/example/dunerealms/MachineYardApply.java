@@ -55,6 +55,16 @@ final class MachineYardApply {
         return Result.DONE;
     }
 
+    Result restoreMissingHome(Player actor, MachineYard.Cell cell, MachineHome.Binding binding, ItemStack crate) {
+        var block = cell.block(actor.getWorld());
+        if (block == null) return Result.RETRY;
+        String oldOwner = marker(block);
+        if (!block.getType().isAir() || !cell.original().getMaterial().isAir() || cell.placed().getMaterial() != Material.BARREL
+            || oldOwner != null && !oldOwner.equals(binding.machine().toString())) return Result.EDITED;
+        if (!protection.allowed(actor, block, MachineProtection.Edit.PLACE)) return Result.DENIED;
+        if (oldOwner != null) disown(block);
+        return place(actor, cell, binding, crate);
+    }
     Result restore(Player actor, MachineYard.Cell cell, MachineHome.Binding binding) {
         Block block = cell.block(actor.getWorld());
         if (block == null) return Result.RETRY;

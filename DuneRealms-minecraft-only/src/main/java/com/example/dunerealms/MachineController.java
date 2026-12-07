@@ -142,12 +142,16 @@ final class MachineController implements Listener, AutoCloseable {
             else for (var site : sites) player.sendMessage(site.kind() + " " + site.phase() + " at " + site.x() + "," + site.y() + "," + site.z() + " " + site.id());
             return;
         }
-        if (args.length < 3) throw new IllegalArgumentException("Use /dune machine <resume|retire|take|load|pause> <machine ID> [quantity].");
+        if (args.length < 3) throw new IllegalArgumentException("Use /dune machine <resume|retire|recover|take|load|pause> <machine ID> [quantity].");
         UUID id = UUID.fromString(args[2]);
         switch (action) {
             case "resume", "retire" -> {
                 if (!yardWorker.resume(player, id, action.equals("retire"))) throw new IllegalStateException("No unfinished owned machine site is available nearby.");
                 if (action.equals("retire")) harvestWorker.stop(id);
+            }
+            case "recover" -> {
+                if (!yardWorker.recoverHome(player, id)) throw new IllegalStateException("No owned missing machine home can be recovered here.");
+                player.sendMessage("Machine home restored. Its stock remains in the machine.");
             }
             case "take" -> transfers.withdrawAll(player, id, locateHome(player, id));
             case "load" -> {
@@ -159,7 +163,7 @@ final class MachineController implements Listener, AutoCloseable {
                 harvestWorker.stop(id);
                 player.sendMessage("Harvester paused.");
             }
-            default -> throw new IllegalArgumentException("Use /dune machine <resume|retire|take|load|pause> <machine ID> [quantity].");
+            default -> throw new IllegalArgumentException("Use /dune machine <resume|retire|recover|take|load|pause> <machine ID> [quantity].");
         }
     }
 

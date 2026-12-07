@@ -128,7 +128,7 @@ final class WormEcology implements Listener, AutoCloseable {
             Location at = new Location(w, x + 0.5, w.getHighestBlockYAt(x, z) + 1, z + 0.5);
             Frog maker = w.spawn(at, Frog.class, a -> {
                 a.getPersistentDataContainer().set(makerKey, PersistentDataType.LONG, System.currentTimeMillis());
-                a.setRemoveWhenFarAway(false); a.setCustomNameVisible(true);
+                a.setRemoveWhenFarAway(false); a.setCustomNameVisible(true); a.setInvisible(true);
             });
             if (maker == null || !maker.isValid() || maker.isDead()) continue;
             style(maker, WormLifeCycle.Stage.SANDTROUT);

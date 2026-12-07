@@ -71,6 +71,32 @@ final class MachineYardWorker implements AutoCloseable {
         return found[0] != null && enqueue(found[0]);
     }
 
+    boolean recoverHome(Player owner, UUID id) throws Exception {
+        if (!eligibleProfileWorld(owner)) return false;
+        var found = new MachineDeployment.Reservation[1];
+        core.transactNetworkInventory(owner, connection -> {
+            try {
+                var stock = MachineLedger.lock(connection, id, owner.getUniqueId());
+                if (stock == null || !near(owner, stock.home())) return;
+                var plan = MachineYardJournal.lock(connection, stock);
+                if (plan != null && plan.phase() == MachineYardJournal.Phase.ACTIVE)
+                    found[0] = new MachineDeployment.Reservation(stock, plan);
+            } catch (SQLException failure) {
+                throw new IllegalStateException("Machine home could not be located", failure);
+            }
+        });
+        var reservation = found[0];
+        if (reservation == null) return false;
+        var home = reservation.stock().home();
+        var cell = reservation.yard().cells().stream().filter(c -> c.x() == home.x() && c.y() == home.y() && c.z() == home.z())
+            .findFirst().orElseThrow(() -> new IllegalStateException("Machine site has no recorded home cell"));
+        if (!cell.original().getMaterial().isAir() || cell.placed().getMaterial() != org.bukkit.Material.BARREL) return false;
+        // A missing physical block must match the exact pre-placement state. A foreign block is not erased.
+        var block = cell.block(owner.getWorld());
+        if (block == null || !block.getBlockData().equals(cell.original())) return false;
+        var crate = supplies.crate(reservation.stock().kind(), reservation.stock().type());
+        return nativeEdits.restoreMissingHome(owner, cell, reservation.binding(), crate) == MachineYardApply.Result.DONE;
+    }
     private void tick() {
         int remaining = CELLS_PER_TICK;
         while (remaining > 0 && !jobs.isEmpty()) {

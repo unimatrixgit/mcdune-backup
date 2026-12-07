@@ -128,6 +128,42 @@ public final class WormMachinesRetainedMerge implements Opcodes {
         require(replaced == expected, "Unexpected number of retained native spice producer sites: " + replaced);
     }
 
+    private static Set<String> crawlPredation(ClassNode node) {
+        var tick = exact(node, "tick", "()V");
+        int patched = 0;
+        for (var instruction : tick.instructions.toArray()) {
+            if (!(instruction instanceof MethodInsnNode old) || !old.owner.equals("com/destroystokyo/paper/entity/Pathfinder")
+                || !old.name.equals("moveTo") || !old.desc.equals("(Lorg/bukkit/entity/LivingEntity;D)Z")) continue;
+            var speed = old.getPrevious();
+            var target = speed.getPrevious();
+            var path = target.getPrevious();
+            var discard = old.getNext();
+            require(speed instanceof LdcInsnNode constant && Double.valueOf(1.3).equals(constant.cst)
+                && target.getOpcode() == ALOAD && path instanceof MethodInsnNode getter
+                && getter.owner.equals("org/bukkit/entity/Frog") && getter.name.equals("getPathfinder") && discard.getOpcode() == POP,
+                "Unexpected retained Little Maker pursuit instructions");
+            tick.instructions.remove(path);
+            tick.instructions.remove(speed);
+            tick.instructions.set(old, call("MakerCrawl", "hunt", "(Lorg/bukkit/entity/Frog;Lorg/bukkit/entity/LivingEntity;)V"));
+            tick.instructions.remove(discard);
+            patched++;
+        }
+        require(patched == 1, "Expected one retained Little Maker pursuit call");
+        return Set.of("tick()V");
+    }
+    private static String hideNewborn(ClassNode node) {
+        String name = "lambda$releaseMakers$2";
+        String desc = "(Lorg/bukkit/entity/Frog;)V";
+        var method = exact(node, name, desc);
+        var returns = Arrays.stream(method.instructions.toArray()).filter(i -> i.getOpcode() == RETURN).toList();
+        require(returns.size() == 1, "Unexpected newborn carrier initialization paths");
+        var hidden = new InsnList();
+        hidden.add(new VarInsnNode(ALOAD, 1));
+        hidden.add(new InsnNode(ICONST_1));
+        hidden.add(new MethodInsnNode(INVOKEINTERFACE, "org/bukkit/entity/Frog", "setInvisible", "(Z)V", true));
+        method.instructions.insertBefore(returns.getFirst(), hidden);
+        return name + desc;
+    }
     private static byte[] merge(byte[] retained, byte[] donorBytes, boolean arrakis) {
         var node = read(retained);
         var donor = read(donorBytes);
@@ -141,7 +177,9 @@ public final class WormMachinesRetainedMerge implements Opcodes {
         } else if (node.name.equals(nativeEcology)) {
             producer(exact(node, "markMakersSpice", BLOCK_ARG + "V"), 1);
             ignoreAutomation(node, "onMakersSpiceBreak");
-            touched = Set.of("markMakersSpice" + BLOCK_ARG + "V", "onMakersSpiceBreak" + BREAK);
+            touched = Set.of("markMakersSpice" + BLOCK_ARG + "V", "onMakersSpiceBreak" + BREAK, hideNewborn(node));
+        } else if (node.name.equals(P + (arrakis ? "MakerEcologyActions" : "SalusaV2MakerEcologyActions"))) {
+            touched = crawlPredation(node);
         } else if (node.name.equals(nativeEcology + "$Bloom")) {
             producer(exact(node, "run", "()V"), arrakis ? 1 : 2);
             touched = Set.of("run()V");

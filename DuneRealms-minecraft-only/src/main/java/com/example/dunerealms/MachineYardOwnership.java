@@ -19,6 +19,28 @@ import org.bukkit.event.world.StructureGrowEvent;
 
 /** Native edits revoke machine ownership so a subsequent yard teardown cannot overwrite them. */
 final class MachineYardOwnership implements Listener {
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void protectHome(BlockBreakEvent event) {
+        if (!(event instanceof MachineYardApply.Removal) && MachineHome.identify(event.getBlock()) != null) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("Withdraw all contents and retire the machine through /dune machine.");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void protectHome(BlockBurnEvent event) {
+        if (MachineHome.identify(event.getBlock()) != null) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void protectHome(BlockExplodeEvent event) {
+        event.blockList().removeIf(block -> MachineHome.identify(block) != null);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void protectHome(EntityExplodeEvent event) {
+        event.blockList().removeIf(block -> MachineHome.identify(block) != null);
+    }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void breakBlock(BlockBreakEvent event) {
         if (!(event instanceof MachineYardApply.Removal)) external(event.getBlock());
