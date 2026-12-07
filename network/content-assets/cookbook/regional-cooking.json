@@ -6163,14 +6163,10 @@
       "material": "potion",
       "world": "sigma_draconis_iv",
       "model": "dunerealms:cooking/white_beet_vodka",
-      "station": "craft",
+      "station": "ager",
       "inputs": [
         {
-          "id": "beet_sugar",
-          "amount": 2
-        },
-        {
-          "id": "minecraft:potion",
+          "id": "white_beet_vodka_wash",
           "amount": 1
         }
       ],
@@ -6200,15 +6196,11 @@
       "material": "potion",
       "world": "sigma_draconis_iv",
       "model": "dunerealms:cooking/red_beet_vodka",
-      "station": "craft",
+      "station": "ager",
       "inputs": [
         {
-          "id": "beetroot_juice",
+          "id": "red_beet_vodka_wash",
           "amount": 1
-        },
-        {
-          "id": "beet_sugar",
-          "amount": 2
         }
       ],
       "amount": 1,
@@ -8868,6 +8860,68 @@
         "nauseaSeconds": 30
       },
       "cellarAgeTier": "reserve"
+    },
+    {
+      "id": "white_beet_vodka_wash",
+      "name": "White Beet Vodka Wash",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/white_beet_vodka",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beet_sugar",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "white_beet_vodka.png",
+      "lore": [
+        "A beet wash prepared for cherry-fired distillation."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "red_beet_vodka_wash",
+      "name": "Red Beet Vodka Wash",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/red_beet_vodka",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beetroot_juice",
+          "amount": 1
+        },
+        {
+          "id": "beet_sugar",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "red_beet_vodka.png",
+      "lore": [
+        "A beet wash prepared for cherry-fired distillation."
+      ]
     }
   ],
   "additionalRecipes": [
@@ -10205,6 +10259,43 @@
       "amount": 1,
       "cookTicks": 36000,
       "machine": "champenoise_barrel"
+    },
+    {
+      "id": "distill_white_beet_vodka",
+      "name": "Distill White Beet Vodka",
+      "output": "white_beet_vodka",
+      "worlds": [
+        "sigma_draconis_iv",
+        "kaitain"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "white_beet_vodka_wash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1200,
+      "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "distill_red_beet_vodka",
+      "name": "Distill Red Beet Vodka",
+      "output": "red_beet_vodka",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "station": "wine_ager",
+      "inputs": [
+        {
+          "id": "red_beet_vodka_wash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 1200,
+      "machine": "wine_aging_barrel"
     }
   ],
   "workshops": {
@@ -10249,6 +10340,7 @@
         "hydration": 22,
         "additionalTicks": 36000
       }
-    ]
+    ],
+    "cellarFuel": "Native burnable Cherry wood items; unmarked charcoal is not accepted."
   }
 }

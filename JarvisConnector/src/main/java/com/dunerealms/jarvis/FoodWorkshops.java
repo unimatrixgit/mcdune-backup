@@ -13,6 +13,7 @@ import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -31,6 +32,7 @@ final class FoodWorkshops implements Listener {
     private final RegionalCooking cooking;
     private final Map<NamespacedKey,RegionalFoodStations.Production> machineRecipes=new HashMap<>();
     private final Map<NamespacedKey,String> recipeMachines=new HashMap<>();
+    private final Set<Location> cherryBurns=new HashSet<>();
     private final Map<Location,ItemDisplay> skins=new HashMap<>();
     private final Deque<Chunk> chunks=new ArrayDeque<>();
     private final Deque<Location> checking=new ArrayDeque<>();
@@ -144,23 +146,48 @@ final class FoodWorkshops implements Listener {
             &&RegionalFoodStations.matches(row.ingredients(),new ItemStack[]{input}))return row;
         return null;
     }
+    private static boolean cherryOnly(String machine){
+        return "wine_aging_barrel".equals(machine)||"champenoise_barrel".equals(machine);
+    }
+    static boolean acceptsFuel(String machine,Material fuel){
+        return fuel.isFuel()&&(!cherryOnly(machine)
+            ||fuel.name().startsWith("CHERRY_")||fuel.name().startsWith("STRIPPED_CHERRY_"));
+    }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void fuel(FurnaceBurnEvent event){
         if(!(event.getBlock().getState()instanceof Furnace furnace))return;
         var input=furnace.getInventory().getSmelting();String type=machine(event.getBlock());
         if(type!=null){
             // The native furnace decides whether this material burns and for how long.
             if(matching(event.getBlock(),input)==null||!plain(event.getFuel())
+                ||cherryOnly(type)&&!acceptsFuel(type,event.getFuel().getType())
                 ||event.getFuel().getItemMeta().getPersistentDataContainer().has(new NamespacedKey("dunerealms","item"))
                 ||!finalizerReady)event.setCancelled(true);
         }else if(input!=null&&(input.getType()==Material.HAY_BLOCK||input.getType()==Material.MILK_BUCKET)
             &&!machineRecipes.isEmpty())event.setCancelled(true);
+    }
+    @EventHandler(priority=EventPriority.MONITOR)
+    public void acceptedFuel(FurnaceBurnEvent event){
+        String type=machine(event.getBlock());
+        if(!cherryOnly(type))return;
+        Location at=event.getBlock().getLocation();
+        cherryBurns.remove(at);
+        if(!event.isCancelled()&&event.isBurning()&&event.getBurnTime()>0
+            &&acceptsFuel(type,event.getFuel().getType())&&plain(event.getFuel())) cherryBurns.add(at);
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void clearBurn(BlockBreakEvent event){cherryBurns.remove(event.getBlock().getLocation());}
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void clearBurn(ChunkUnloadEvent event){
+        var chunk=event.getChunk();
+        for(var tile:chunk.getTileEntities()) if(tile instanceof Furnace)cherryBurns.remove(tile.getLocation());
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void cooking(BlockCookEvent event){
         var key=event.getRecipe()instanceof Keyed keyed?keyed.getKey():null;
         String type=machine(event.getBlock());var row=machineRecipes.get(key);
         if(type==null&&row==null)return;
         if(row==null||!Objects.equals(type,recipeMachines.get(key))||!permitted(type,event.getBlock().getWorld())
-            ||matching(event.getBlock(),event.getSource())!=row||!finalizerReady)event.setCancelled(true);
+            ||matching(event.getBlock(),event.getSource())!=row||!finalizerReady
+            ||cherryOnly(type)&&!cherryBurns.contains(event.getBlock().getLocation()))event.setCancelled(true);
     }
     private void complete(BlockCookEvent event){
         if(event.isCancelled()||!(event.getRecipe()instanceof Keyed keyed))return;
@@ -203,6 +230,7 @@ final class FoodWorkshops implements Listener {
         if(!tile.update(false,false))event.setCancelled(true);
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void placed(BlockPlaceEvent event){
+        cherryBurns.remove(event.getBlock().getLocation());
         var item=event.getItemInHand();String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING);
         if(!MACHINES.contains(id==null?"":id)||!permitted(id,event.getBlock().getWorld()))return;
         if(!(event.getBlock().getState()instanceof Furnace tile))return;

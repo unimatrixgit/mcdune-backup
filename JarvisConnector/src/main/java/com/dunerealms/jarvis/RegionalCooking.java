@@ -86,6 +86,8 @@ final class RegionalCooking {
         int mark=row.get("mark").getAsInt(),amount=row.get("amount").getAsInt();
         var material=Material.valueOf(text(row,"material").toUpperCase(Locale.ROOT));
         boolean validModel=model.equals("dunerealms:cooking/"+id)
+            ||kind.equals("resource")&&(id.equals("white_beet_vodka_wash")||id.equals("red_beet_vodka_wash"))
+                &&model.equals("dunerealms:cooking/"+id.substring(0,id.lastIndexOf('_')))
             ||id.equals("salted_cabbage")&&kind.equals("resource")&&model.equals("dunerealms:cooking/cabbage")
             || (id.endsWith("_must")||id.endsWith("_base")||id.endsWith("_tirage"))&&kind.equals("resource")&&model.equals("dunerealms:cooking/wine_must")
             ||kind.equals("wine")&&(id.endsWith("_cellared")||id.endsWith("_reserve"))
