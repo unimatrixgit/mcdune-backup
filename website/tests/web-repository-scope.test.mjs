@@ -7,7 +7,7 @@ import {MAIN_MENU_GROUPS} from '../scripts/main-menu.mjs';
 import {PORTAL_NAV} from '../scripts/portal-navigation.mjs';
 import {SHARED_FOOTER} from '../scripts/site-chrome.mjs';
 
-test('website-only inputs preserve all 32 published recipes and icons apart from verified grade enrichment',()=>{
+test('website-only inputs preserve all 32 published recipes and icons apart from verified grade enrichment and browse categories',()=>{
  const baseline=JSON.parse(readFileSync(new URL('./fixtures/cookbook-before-repository-split.json',import.meta.url)));
  const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),recipes=recipeCatalogue();
  const additionalIds=['spice_furnace','spice_smoker','spice_blast_furnace','spice_campfire','spice_soul_campfire','spice_coal','spice_tender'];
@@ -18,9 +18,10 @@ test('website-only inputs preserve all 32 published recipes and icons apart from
  const original=recipes.filter(recipe=>recipe.collection!=='Cooking & Baking Beta'&&!recipe.id.startsWith('dunechest_')&&!additionalIds.includes(recipe.id));
  const enriched=new Set(['jerboa_leather','spice_bread','spice_block','smuggled_spice_block','crafted_elytra','jerboa_water_vial','water_of_life','spice_boosted_potion']);
  const previous=original.map(recipe=>{
-  if(!enriched.has(recipe.output.id))return recipe;
+  const {category,categoryLabel,...originalRecipe}=recipe;
+  if(!enriched.has(recipe.output.id))return originalRecipe;
   const output={...recipe.output};delete output.quality;delete output.equipmentMark;delete output.metadataMode;
-  return {...recipe,output};
+  return {...originalRecipe,output};
  });
  assert.equal(original.length,baseline.recipes);assert.equal(hash(JSON.stringify(previous)),baseline.catalogueSha256);
  assert.deepEqual(Object.fromEntries(recipeIcons(original).map(([name,bytes])=>[name,hash(bytes)])),baseline.icons);
