@@ -28,6 +28,7 @@ final class FoodWorkshops implements Listener {
     private static final NamespacedKey TYPE=new NamespacedKey("dunerealms","food_workshop"),
         ORIGINAL=new NamespacedKey("dunerealms","food_workshop_item"),
         SKIN=new NamespacedKey("dunerealms","food_workshop_skin");
+    private static final NamespacedKey MILK_BATCH=new NamespacedKey("dunerealms","fermenter_pending_milk");
     private final Plugin plugin;
     private final RegionalCooking cooking;
     private final Map<NamespacedKey,RegionalFoodStations.Production> machineRecipes=new HashMap<>();
@@ -201,13 +202,41 @@ final class FoodWorkshops implements Listener {
         }
         ItemStack input=event.getSource();
         if(!input.getClass().getName().equals("org.bukkit.craftbukkit.inventory.CraftItemStack")
-            ||input.getType()!=Material.MILK_BUCKET||input.getAmount()!=1||!event.getResult().isSimilar(row.result())
-            ||event.getResult().getAmount()!=row.result().getAmount()){
+            ||input.getType()!=Material.MILK_BUCKET||input.getAmount()<1||input.getAmount()>64
+            ||!event.getResult().isSimilar(row.result())||event.getResult().getAmount()!=row.result().getAmount()
+            ||!(event.getBlock().getState(false) instanceof Furnace furnace)
+            ||furnace.getPersistentDataContainer().has(MILK_BATCH)){
             event.setCancelled(true);return;
+        }
+        if(input.getAmount()>1){
+            ItemStack remainder=input.asQuantity(input.getAmount()-1);
+            furnace.getPersistentDataContainer().set(MILK_BATCH,PersistentDataType.BYTE_ARRAY,remainder.serializeAsBytes());
+            // The live block entity stores the rest of the batch beside the native input slot.
+            // Taking the empty bucket frees that slot for exactly one continuation of the saved batch.
         }
         // Paper 26.2 passes the real input mirror, then performs exactly one native shrink after this event.
         // Two empty buckets here become one native input-slot remainder; no separate item grant or delayed task.
         input.setType(Material.BUCKET);input.setItemMeta(new ItemStack(Material.BUCKET).getItemMeta());input.setAmount(2);
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void preservePendingMilk(BlockBreakEvent event){
+        if(!"fermenter".equals(machine(event.getBlock())))return;
+        if(event.getBlock().getState(false) instanceof Furnace furnace
+            &&furnace.getPersistentDataContainer().has(MILK_BATCH)){
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("Collect the empty bucket and finish or remove the remaining milk before breaking this fermenter.");
+        }
+    }
+
+    private void continueMilk(Location at){
+        if(!"fermenter".equals(machine(at.getBlock()))||!(at.getBlock().getState(false) instanceof Furnace furnace))return;
+        var tags=furnace.getPersistentDataContainer();
+        byte[] raw=tags.get(MILK_BATCH,PersistentDataType.BYTE_ARRAY);
+        if(raw==null||furnace.getInventory().getSmelting()!=null&&!furnace.getInventory().getSmelting().isEmpty())return;
+        ItemStack pending=ItemStack.deserializeBytes(raw);
+        if(pending.getType()!=Material.MILK_BUCKET||pending.getAmount()<1||pending.getAmount()>63)return;
+        furnace.getInventory().setSmelting(pending);
+        tags.remove(MILK_BATCH);
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placing(BlockPlaceEvent event){
         var item=event.getItemInHand();String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING);
@@ -249,13 +278,16 @@ final class FoodWorkshops implements Listener {
     private void visualTick(){
         for(int budget=Math.min(4,chunks.size());budget>0;budget--){
             var chunk=chunks.removeFirst();if(chunk.isLoaded())for(var tile:chunk.getTileEntities())
-                if(tile instanceof Furnace furnace&&furnace.getPersistentDataContainer().has(TYPE))show(tile.getLocation());
+                if(tile instanceof Furnace furnace&&furnace.getPersistentDataContainer().has(TYPE)){
+                    continueMilk(tile.getLocation());
+                    show(tile.getLocation());
+                }
         }
         for(int budget=Math.min(64,checking.size());budget>0;budget--){
             Location at=checking.removeFirst();var display=skins.get(at);if(display==null)continue;
             if(!at.getWorld().isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4)||machine(at.getBlock())==null){
                 if(display.isValid())display.remove();skins.remove(at);
-            }else checking.addLast(at);
+            }else {continueMilk(at);checking.addLast(at);}
         }
     }
     private void show(Location at){

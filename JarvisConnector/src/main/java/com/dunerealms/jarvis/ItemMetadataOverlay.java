@@ -52,9 +52,12 @@ final class ItemMetadataOverlay implements Listener {
  boolean stamp(ItemStack item){
   if(item==null||item.isEmpty()||!item.getType().isItem())return false;
   var meta=item.getItemMeta();if(meta==null)return false;var data=meta.getPersistentDataContainer();
-  if(RegionalCooking.plainWater(item))meta.setMaxStackSize(64);
-  if(item.getType()==Material.BLAZE_ROD&&data.has(new NamespacedKey("dunecore","admin_rod"),PersistentDataType.BYTE)){item.setAmount(0);return true;}
   String engine=data.get(ENGINE_ID,PersistentDataType.STRING),legacy=data.get(LEGACY_ID,PersistentDataType.STRING);
+  if(RegionalCooking.plainWater(item))meta.setMaxStackSize(64);
+  if(item.getType()==Material.MILK_BUCKET&&!data.has(new NamespacedKey("dunerealms","preview_only"))
+      &&!data.has(LEGACY_ID)&&(engine==null||"mooshroom_milk".equals(engine)
+          &&"mooshroom_milk".equals(data.get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING))))meta.setMaxStackSize(64);
+  if(item.getType()==Material.BLAZE_ROD&&data.has(new NamespacedKey("dunecore","admin_rod"),PersistentDataType.BYTE)){item.setAmount(0);return true;}
   // Bind custom art to registered native definitions, never to every vanilla
   // rabbit/potion. Apply during recipe stamping too so furnace outputs stack.
   if(engine!=null){String expected=switch(engine){case "jerboa_raw_meat"->"RABBIT";case "jerboa_cooked_meat"->"COOKED_RABBIT";case "jerboa_hide"->"RABBIT_HIDE";case "jerboa_stew"->"RABBIT_STEW";case "jerboa_water_vial","blood_vial","water_of_life"->"POTION";case "farmers_bucket"->"WATER_BUCKET";case "dunesponge"->"SPONGE";case "dunesponge_filled"->"WET_SPONGE";case "jerboa_egg","chukka_egg"->"EGG";case "chukka_raw_meat"->"CHICKEN";case "chukka_cooked_meat"->"COOKED_CHICKEN";default->null;};if(item.getType().name().equals(expected))meta.setItemModel(new NamespacedKey("dunerealms","ecology/"+engine));}
