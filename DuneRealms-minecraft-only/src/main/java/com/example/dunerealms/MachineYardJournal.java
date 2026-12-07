@@ -14,7 +14,7 @@ final class MachineYardJournal {
     private static final String TABLE = "dune_spice_machine_yards";
     static final int MAX_CELLS = 1800;
 
-    enum Phase { BUILDING, ACTIVE, RETIRING }
+    enum Phase { BUILDING, ACTIVE, RETIRING, LOST, CLEARING_LOST }
 
     record Plan(UUID machine, Phase phase, List<MachineYard.Cell> cells) {
         Plan {
@@ -37,7 +37,7 @@ final class MachineYardJournal {
         try (var statement = connection.createStatement()) {
             statement.setQueryTimeout(5);
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + TABLE
-                + " (machine_uuid CHAR(36) NOT NULL PRIMARY KEY, phase VARCHAR(12) NOT NULL, plan "
+                + " (machine_uuid CHAR(36) NOT NULL PRIMARY KEY, phase VARCHAR(16) NOT NULL, plan "
                 + (engine.isEmpty() ? "TEXT" : "MEDIUMTEXT") + " NOT NULL)" + engine);
         }
     }
@@ -86,8 +86,13 @@ final class MachineYardJournal {
         }
     }
     static void phase(Connection connection, Plan plan, Phase next) throws SQLException {
-        if (next != Phase.ACTIVE && next != Phase.RETIRING || plan.phase() == Phase.RETIRING || next == plan.phase())
-            throw new IllegalArgumentException("Invalid yard phase transition");
+        boolean permitted = switch (plan.phase()) {
+            case BUILDING -> next == Phase.ACTIVE || next == Phase.RETIRING;
+            case ACTIVE -> next == Phase.RETIRING || next == Phase.LOST;
+            case LOST -> next == Phase.CLEARING_LOST;
+            case RETIRING, CLEARING_LOST -> false;
+        };
+        if (!permitted) throw new IllegalArgumentException("Invalid yard phase transition");
         try (var statement = prepare(connection, "UPDATE " + TABLE + " SET phase=? WHERE machine_uuid=? AND phase=?")) {
             statement.setString(1, next.name());
             statement.setString(2, plan.machine().toString());
@@ -97,7 +102,7 @@ final class MachineYardJournal {
     }
 
     static void remove(Connection connection, Plan plan) throws SQLException {
-        if (plan.phase() != Phase.RETIRING) throw new IllegalArgumentException("Machine yard has not retired");
+        if (plan.phase() != Phase.RETIRING && plan.phase() != Phase.CLEARING_LOST) throw new IllegalArgumentException("Machine yard has not retired");
         try (var statement = prepare(connection, "DELETE FROM " + TABLE + " WHERE machine_uuid=? AND phase=?")) {
             statement.setString(1, plan.machine().toString());
             statement.setString(2, plan.phase().name());

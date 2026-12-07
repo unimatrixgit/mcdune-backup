@@ -55,12 +55,13 @@ final class MachineController implements Listener, AutoCloseable {
             if (ACTIVE.containsKey(core) || core.sharedDatabase() == null) return;
             try {
                 var protection = new MachineProtection();
+                var worms = new MachineWormLinks(core, planet.equals("kaitain"));
                 try (var connection = core.sharedDatabase().connect()) {
                     MachineLedger.migrate(connection);
                     MachineYardJournal.migrate(connection);
                     MachineRoutes.migrate(connection);
                 }
-                var controller = new MachineController(core, protection);
+                var controller = new MachineController(core, protection, worms);
                 ACTIVE.put(core, controller);
                 core.getLogger().info("Protected spice machines ready");
             } catch (Exception failure) {
@@ -81,7 +82,7 @@ final class MachineController implements Listener, AutoCloseable {
         return controller.command(sender, args);
     }
 
-    private MachineController(DuneCore core, MachineProtection protection) {
+    private MachineController(DuneCore core, MachineProtection protection, MachineWormLinks worms) {
         this.core = core;
         this.protection = protection;
         try {
@@ -95,7 +96,7 @@ final class MachineController implements Listener, AutoCloseable {
         this.yardWorker = new MachineYardWorker(core, protection, supplies);
         this.depositRecovery = new MachineDepositRecovery(core, harvest);
         this.transfers = new MachineStockTransfers(core);
-        this.harvestWorker = new MachineHarvesterWorker(core, new MachineHarvestCycle(core, harvest, depositRecovery), transfers, protection);
+        this.harvestWorker = new MachineHarvesterWorker(core, new MachineHarvestCycle(core, harvest, depositRecovery), transfers, protection, worms);
         Bukkit.getPluginManager().registerEvents(yardOwnership, core);
         Bukkit.getPluginManager().registerEvents(this, core);
         Bukkit.getWorlds().forEach(this::startWorld);

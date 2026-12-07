@@ -4,10 +4,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -15,6 +19,12 @@ import org.bukkit.potion.PotionType;
 
 /** Uses the owned inventory checkpoint so machine withdrawals and player inventory commit together. */
 final class MachineStockTransfers {
+    private static final NamespacedKey ITEM = new NamespacedKey("dunerealms", "item");
+    private static final NamespacedKey ORIGIN = new NamespacedKey("dunerealms", "origin_world");
+    private static final NamespacedKey PREVIEW = new NamespacedKey("dunerealms", "preview_only");
+    private static final NamespacedKey LIGHT = new NamespacedKey("dunerealms", "salusa_light_spice");
+    private static final Set<String> ORDINARY_BOTTLE_METADATA = Set.of("origin_world", "quality", "equipment_mark", "item_class",
+        "metadata_policy", "metadata_lore_header");
     private final DuneCore core;
 
     MachineStockTransfers(DuneCore core) {
@@ -34,7 +44,7 @@ final class MachineStockTransfers {
             if (refinery.raw() > 0) append(outputs, raw(player, stock.type()), refinery.raw());
             if (refinery.refined() > 0) append(outputs, refined(player), refinery.refined());
             if (refinery.water() > 0) {
-                take(player, new ItemStack(Material.GLASS_BOTTLE), refinery.water());
+                take(player, MachineStockTransfers::ordinaryBottle, refinery.water());
                 var water = new ItemStack(Material.POTION);
                 var meta = (PotionMeta) water.getItemMeta();
                 meta.setBasePotionType(PotionType.WATER);
@@ -51,7 +61,7 @@ final class MachineStockTransfers {
             var before = stock.refinery();
             if (quantity < 1 || quantity > MachineRules.RefineryStock.CAPACITY - before.raw())
                 throw new IllegalArgumentException("Invalid refinery load");
-            take(owner, raw(owner, stock.type()), quantity);
+            take(owner, stack -> authenticRaw(stack, stock.type()), quantity);
             return stock.advance(new MachineRules.RefineryStock(before.raw() + quantity, before.refined(), before.water(), before.progress()));
         });
     }
@@ -65,6 +75,39 @@ final class MachineStockTransfers {
         });
     }
 
+    int cargo(Player owner, MachineRoutes.Route route) throws Exception {
+        int[] stock = {-1};
+        core.transactNetworkInventory(owner, connection -> {
+            try {
+                var current = MachineLedger.lock(connection, route.machine(), owner.getUniqueId());
+                if (current != null && current.kind() == MachineLedger.Kind.HARVESTER && current.home().equals(route.home())
+                    && MachineYardJournal.active(connection, route.machine())) stock[0] = current.cargo().units();
+            } catch (SQLException failure) {
+                throw new IllegalStateException("Harvester cargo could not be read", failure);
+            }
+        });
+        return stock[0];
+    }
+
+    boolean swallow(Player owner, MachineRoutes.Route route) throws Exception {
+        boolean[] lost = {false};
+        core.transactNetworkInventory(owner, connection -> {
+            try {
+                var stock = MachineLedger.lock(connection, route.machine(), owner.getUniqueId());
+                if (stock == null || stock.kind() != MachineLedger.Kind.HARVESTER || !stock.home().equals(route.home())) return;
+                var yard = MachineYardJournal.lock(connection, stock);
+                if (yard == null || yard.phase() != MachineYardJournal.Phase.ACTIVE) return;
+                int units = stock.cargo().units();
+                if (units > 0) MachineLedger.write(connection, stock, stock.advance(stock.cargo().unload(units)));
+                MachineRoutes.remove(connection, route.machine());
+                MachineYardJournal.phase(connection, yard, MachineYardJournal.Phase.LOST);
+                lost[0] = true;
+            } catch (SQLException failure) {
+                throw new IllegalStateException("Harvester loss could not be saved", failure);
+            }
+        });
+        return lost[0];
+    }
     void deliverToRefinery(Player owner, MachineRoutes.Route route, MachineProtection protection) throws Exception {
         UUID receiverId = route.refinery();
         if (receiverId == null || route.machine().equals(receiverId)) return;
@@ -126,19 +169,40 @@ final class MachineStockTransfers {
         });
     }
 
-    private static void take(Player player, ItemStack prototype, int quantity) {
+    private static void take(Player player, Predicate<ItemStack> input, int quantity) {
         var inventory = player.getInventory();
         var storage = inventory.getStorageContents();
         int remaining = quantity;
         for (int slot = 0; slot < storage.length && remaining > 0; slot++) {
             var stack = storage[slot];
-            if (stack == null || !stack.isSimilar(prototype)) continue;
+            if (stack == null || !input.test(stack)) continue;
             int amount = Math.min(remaining, stack.getAmount());
             storage[slot] = stack.getAmount() == amount ? null : stack.asQuantity(stack.getAmount() - amount);
             remaining -= amount;
         }
         if (remaining > 0) throw new IllegalStateException("You need " + quantity + " matching items in your inventory");
         inventory.setStorageContents(storage);
+    }
+    static boolean ordinaryBottle(ItemStack stack) {
+        if (stack.getType() != Material.GLASS_BOTTLE) return false;
+        var meta = stack.getItemMeta();
+        if (meta == null) return true;
+        if (meta.hasItemModel() || meta.hasCustomModelData()) return false;
+        return meta.getPersistentDataContainer().getKeys().stream()
+            .allMatch(key -> key.getNamespace().equals("dunerealms") && ORDINARY_BOTTLE_METADATA.contains(key.getKey()));
+    }
+
+    static boolean authenticRaw(ItemStack stack, MachineRules.Type type) {
+        if (!stack.hasItemMeta()) return false;
+        var data = stack.getItemMeta().getPersistentDataContainer();
+        if (data.has(PREVIEW) || data.has(new NamespacedKey("executableitems", "ei-id"))) return false;
+        String id = data.get(ITEM, PersistentDataType.STRING);
+        String origin = data.get(ORIGIN, PersistentDataType.STRING);
+        if (type == MachineRules.Type.SARDAUKAR) {
+            return stack.getType() == Material.YELLOW_DYE && "light_spice".equals(id) && "salusa_secundus".equals(origin)
+                && Byte.valueOf((byte) 1).equals(data.get(LIGHT, PersistentDataType.BYTE));
+        }
+        return stack.getType() == Material.ORANGE_DYE && "spice".equals(id) && "arrakis".equals(origin) && !data.has(LIGHT);
     }
     private ItemStack raw(Player actor, MachineRules.Type type) {
         try {
@@ -165,6 +229,8 @@ final class MachineStockTransfers {
         var stack = (ItemStack) itemType.getMethod("buildItem", int.class, Optional.class, Optional.class)
             .invoke(definition.orElseThrow(), 1, Optional.empty(), Optional.of(actor));
         if (stack.getType() != Material.ORANGE_DYE) throw new IllegalStateException("Refined Spice definition changed");
+        stack.editMeta(meta -> meta.getPersistentDataContainer().set(ORIGIN,
+            PersistentDataType.STRING, actor.getWorld().getName()));
         return stack;
         } catch (ReflectiveOperationException | LinkageError failure) {
             throw new IllegalStateException("Refined Spice definition is unavailable", failure);

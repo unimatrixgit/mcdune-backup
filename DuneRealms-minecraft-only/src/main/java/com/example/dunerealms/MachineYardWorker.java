@@ -19,7 +19,10 @@ final class MachineYardWorker implements AutoCloseable {
         int cursor;
 
         Job(MachineDeployment.Reservation reservation) { this.reservation = reservation; }
-        boolean retiring() { return reservation.yard().phase() == MachineYardJournal.Phase.RETIRING; }
+        boolean retiring() {
+            return reservation.yard().phase() == MachineYardJournal.Phase.RETIRING
+                || reservation.yard().phase() == MachineYardJournal.Phase.CLEARING_LOST;
+        }
     }
 
     private final DuneCore core;
@@ -38,7 +41,7 @@ final class MachineYardWorker implements AutoCloseable {
 
     boolean enqueue(MachineDeployment.Reservation reservation) {
         UUID id = reservation.stock().id();
-        if (reservation.yard().phase() == MachineYardJournal.Phase.ACTIVE || jobs.size() >= MAX_PENDING || !scheduled.add(id)) return false;
+        if (reservation.yard().phase() == MachineYardJournal.Phase.ACTIVE || reservation.yard().phase() == MachineYardJournal.Phase.LOST || jobs.size() >= MAX_PENDING || !scheduled.add(id)) return false;
         jobs.addLast(new Job(reservation));
         return true;
     }
@@ -52,12 +55,13 @@ final class MachineYardWorker implements AutoCloseable {
                 if (stock == null || !near(owner, stock.home())) return;
                 var plan = MachineYardJournal.lock(connection, stock);
                 if (plan == null) return;
-                if (retire && plan.phase() != MachineYardJournal.Phase.RETIRING) {
+                if (retire && plan.phase() != MachineYardJournal.Phase.RETIRING && plan.phase() != MachineYardJournal.Phase.CLEARING_LOST) {
                     if (stock.cargo().units() != 0 || stock.refinery().raw() != 0 || stock.refinery().refined() != 0 || stock.refinery().water() != 0)
                         throw new IllegalStateException("Withdraw all machine stock before retiring it");
                     if (scheduled.contains(id)) throw new IllegalStateException("Wait for the current site operation to pause or finish");
-                    MachineYardJournal.phase(connection, plan, MachineYardJournal.Phase.RETIRING);
-                    plan = new MachineYardJournal.Plan(plan.machine(), MachineYardJournal.Phase.RETIRING, plan.cells());
+                    var next = plan.phase() == MachineYardJournal.Phase.LOST ? MachineYardJournal.Phase.CLEARING_LOST : MachineYardJournal.Phase.RETIRING;
+                    MachineYardJournal.phase(connection, plan, next);
+                    plan = new MachineYardJournal.Plan(plan.machine(), next, plan.cells());
                 }
                 found[0] = new MachineDeployment.Reservation(stock, plan);
             } catch (SQLException failure) {
@@ -115,8 +119,10 @@ final class MachineYardWorker implements AutoCloseable {
                     if (plan == null || plan.phase() != job.reservation.yard().phase())
                         throw new IllegalStateException("Machine phase changed");
                     if (job.retiring()) {
-                        var crate = supplies.crate(current.kind(), current.type());
-                        if (!owner.getInventory().addItem(crate).isEmpty()) throw new IllegalStateException("Free an inventory slot for the machine crate");
+                        if (plan.phase() != MachineYardJournal.Phase.CLEARING_LOST) {
+                            var crate = supplies.crate(current.kind(), current.type());
+                            if (!owner.getInventory().addItem(crate).isEmpty()) throw new IllegalStateException("Free an inventory slot for the machine crate");
+                        }
                         MachineRoutes.remove(connection, id);
                         MachineYardJournal.remove(connection, plan);
                         MachineLedger.removeEmpty(connection, current);
@@ -127,7 +133,8 @@ final class MachineYardWorker implements AutoCloseable {
                     throw new IllegalStateException("Machine site checkpoint failed", failure);
                 }
             });
-            owner.sendMessage(job.retiring() ? "Machine retired. Your crate was returned." : "Machine ready.");
+            if (job.reservation.yard().phase() == MachineYardJournal.Phase.CLEARING_LOST) owner.sendMessage("Lost harvester site cleared.");
+            else owner.sendMessage(job.retiring() ? "Machine retired. Your crate was returned." : "Machine ready.");
         } catch (Exception failure) {
             owner.sendMessage("Machine site needs to be resumed. Its construction state is saved.");
         }

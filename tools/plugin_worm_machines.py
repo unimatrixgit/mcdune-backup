@@ -18,7 +18,7 @@ NEW = {
     "MachineController", "MachineDepositGeneration", "MachineDepositRecovery", "MachineDeployment",
     "MachineHarvest", "MachineHarvestCycle", "MachineHarvesterWorker", "MachineHome", "MachineLedger",
     "MachineProtection", "MachineRefineryWorker", "MachineRoutes", "MachineRules", "MachineStockTransfers",
-    "MachineSupplies", "MachineYard", "MachineYardApply", "MachineYardJournal", "MachineYardOwnership",
+    "MachineRig", "MachineWormLinks", "MachineSupplies", "MachineYard", "MachineYardApply", "MachineYardJournal", "MachineYardOwnership",
     "MachineYardWorker", "RefineryBlueprint",
 }
 
