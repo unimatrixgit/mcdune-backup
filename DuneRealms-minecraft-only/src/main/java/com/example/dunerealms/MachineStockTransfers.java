@@ -78,6 +78,7 @@ final class MachineStockTransfers {
                     || !world.isChunkLoaded(home.x() >> 4, home.z() >> 4))
                     throw new IllegalStateException("Machine is unavailable in this world");
                 var block = world.getBlockAt(home.x(), home.y(), home.z());
+                if (!MachineHome.matches(block, before)) throw new IllegalStateException("Machine home identity is unavailable");
                 if (player.getLocation().distanceSquared(block.getLocation()) > 36)
                     throw new IllegalStateException("Stand next to your machine");
                 var outputs = new ArrayList<ItemStack>();

@@ -48,6 +48,15 @@ final class MachineHarvest {
             && (deposit.origin().equals("arrakis") ? arrakisDeposit(block) : salusaDeposit(block));
     }
 
+    boolean authentic(Block block, String origin) {
+        if (!MachineProtection.loaded(block) || block.getWorld().getEnvironment() != org.bukkit.World.Environment.NORMAL
+            || !block.getWorld().getName().equals(origin)) return false;
+        return switch (origin) {
+            case "arrakis" -> block.getType() == Material.SUSPICIOUS_SAND && emptyBrushable(block) && arrakisDeposit(block);
+            case "salusa_secundus" -> block.getType() == Material.SUSPICIOUS_GRAVEL && emptyBrushable(block) && salusaDeposit(block);
+            default -> false;
+        };
+    }
     private static boolean emptyBrushable(Block block) {
         return block.getState() instanceof BrushableBlock state && state.getLootTable() == null
             && (state.getItem() == null || state.getItem().isEmpty());

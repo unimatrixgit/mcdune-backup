@@ -3,6 +3,8 @@ package com.example.dunerealms;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /** Persistent machine stock. Call from the existing owned-profile transaction, never from a second connection. */
@@ -11,6 +13,8 @@ final class MachineLedger {
     private static final String DEPOSITS = "dune_spice_machine_deposits";
 
     enum Kind { HARVESTER, REFINERY }
+
+    record ConfirmedClaim(Position position, String origin) {}
 
     record Position(UUID world, int x, int y, int z) {
         Position {
@@ -59,9 +63,13 @@ final class MachineLedger {
             if (postgres) statement.executeUpdate("CREATE INDEX IF NOT EXISTS dune_machine_actor_idx ON " + STOCK + " (actor_uuid)");
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS " + DEPOSITS + " ("
                 + "world_uuid CHAR(36) NOT NULL, block_x INT NOT NULL, block_y INT NOT NULL, block_z INT NOT NULL,"
-                + "machine_uuid CHAR(36) NOT NULL, actor_uuid CHAR(36) NOT NULL, native_origin VARCHAR(20) NOT NULL,"
+                + "chunk_x INT NOT NULL, chunk_z INT NOT NULL, machine_uuid CHAR(36) NOT NULL,"
+                + "actor_uuid CHAR(36) NOT NULL, native_origin VARCHAR(20) NOT NULL,"
                 + "yield_units INT NOT NULL, confirmed BIGINT NOT NULL,"
+                + (postgres ? "" : "INDEX dune_machine_deposit_chunk_idx (world_uuid,chunk_x,chunk_z), ")
                 + "PRIMARY KEY (world_uuid,block_x,block_y,block_z))" + engine);
+            if (postgres) statement.executeUpdate("CREATE INDEX IF NOT EXISTS dune_machine_deposit_chunk_idx ON "
+                + DEPOSITS + " (world_uuid,chunk_x,chunk_z)");
         }
     }
 
@@ -125,13 +133,15 @@ final class MachineLedger {
         boolean postgres = postgres(connection);
         String ignoreDuplicate = postgres ? " ON CONFLICT (world_uuid,block_x,block_y,block_z) DO NOTHING" : "";
         try (var statement = prepare(connection, "INSERT INTO " + DEPOSITS
-                + " (world_uuid,block_x,block_y,block_z,machine_uuid,actor_uuid,native_origin,yield_units,confirmed) VALUES (?,?,?,?,?,?,?,?,?)" + ignoreDuplicate)) {
+                + " (world_uuid,block_x,block_y,block_z,chunk_x,chunk_z,machine_uuid,actor_uuid,native_origin,yield_units,confirmed) VALUES (?,?,?,?,?,?,?,?,?,?,?)" + ignoreDuplicate)) {
             bindPosition(statement, 1, deposit);
-            statement.setString(5, stock.id().toString());
-            statement.setString(6, stock.owner().toString());
-            statement.setString(7, nativeOrigin);
-            statement.setInt(8, units);
-            statement.setLong(9, happenedAt);
+            statement.setInt(5, deposit.x() >> 4);
+            statement.setInt(6, deposit.z() >> 4);
+            statement.setString(7, stock.id().toString());
+            statement.setString(8, stock.owner().toString());
+            statement.setString(9, nativeOrigin);
+            statement.setInt(10, units);
+            statement.setLong(11, happenedAt);
             return statement.executeUpdate() == 1;
         } catch (SQLException failure) {
             if (!postgres && failure.getErrorCode() == 1062 && "23000".equals(failure.getSQLState())) return false;
@@ -139,6 +149,32 @@ final class MachineLedger {
         }
     }
 
+    /** Read the journal on an isolated read connection, off the Bukkit thread. */
+    static List<ConfirmedClaim> confirmedInChunk(Connection connection, UUID world, int chunkX, int chunkZ) throws SQLException {
+        final int max = 4096;
+        try (var query = connection.prepareStatement("SELECT block_x,block_y,block_z,native_origin FROM " + DEPOSITS
+            + " WHERE world_uuid=? AND chunk_x=? AND chunk_z=?")) {
+            query.setQueryTimeout(5);
+            query.setMaxRows(max + 1);
+            query.setString(1, world.toString());
+            query.setInt(2, chunkX);
+            query.setInt(3, chunkZ);
+            try (var rows = query.executeQuery()) {
+                var claims = new ArrayList<ConfirmedClaim>();
+                while (rows.next()) {
+                    if (claims.size() == max) throw new SQLException("Machine deposit journal exceeds safe chunk recovery limit");
+                    var position = new Position(world, rows.getInt(1), rows.getInt(2), rows.getInt(3));
+                    if (position.x() >> 4 != chunkX || position.z() >> 4 != chunkZ)
+                        throw new SQLException("Machine deposit journal chunk identity mismatch");
+                    String origin = rows.getString(4);
+                    if (!origin.equals("arrakis") && !origin.equals("salusa_secundus"))
+                        throw new SQLException("Machine deposit journal origin mismatch");
+                    claims.add(new ConfirmedClaim(position, origin));
+                }
+                return List.copyOf(claims);
+            }
+        }
+    }
     static void removeEmpty(Connection connection, Stock stock) throws SQLException {
         if (stock.cargo().units() != 0 || stock.refinery().raw() != 0 || stock.refinery().refined() != 0 || stock.refinery().water() != 0)
             throw new IllegalArgumentException("Recover stored contents first");
