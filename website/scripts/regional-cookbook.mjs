@@ -57,5 +57,10 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    product.alcohol?'Each successful serving has a '+Math.round(product.alcohol.chance*100)+'% chance of temporary drunkenness for '+product.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
   return {id:primaryRoute?row.output:row.id,station:stations[row.station],inputs,output:item(row.output),amount:row.amount,shaped:false,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels:Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:false,notes};
  });
- return [...primary,...extra];
+ return [...primary,...extra].map(recipe=>{
+  const product=byId.get(recipe.output.id);
+  const cheese=['cheese','cheese_ager'].includes(product.id)||product.id.endsWith('_curd')
+   ||product.inputs.some(input=>input.id===product.id+'_curd');
+  return cheese?{...recipe,category:'cheese'}:recipe;
+ });
 }

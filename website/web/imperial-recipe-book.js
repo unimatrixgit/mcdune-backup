@@ -2,10 +2,12 @@ import { itemLoreCard } from './item-lore-view.mjs';
 const get = id => document.getElementById(id);
 const node = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
 const worldFilter = get('recipe-world');
+const categoryFilter = get('recipe-category');
 const recipeUrl = (recipe, world) => {
   const params = new URLSearchParams();
   if (recipe) params.set('recipe', recipe.id);
   if (world) params.set('world', world);
+  if (categoryFilter.value) params.set('category', categoryFilter.value);
   return '?' + params;
 };
 const link = (recipe, name = recipe.output.name) =>
@@ -29,9 +31,10 @@ try {
   function matchingRecipes() {
     const world = worldFilter.value;
     const query = search.value.trim().toLowerCase();
+    const category = categoryFilter.value;
     const results = new Map();
     for (const recipe of recipes) {
-      if ((!world || (recipe.productionWorlds??[recipe.world]).includes(world)) && recipe.output.name.toLowerCase().includes(query)
+      if ((!world || (recipe.productionWorlds??[recipe.world]).includes(world)) && (!category || recipe.category===category) && recipe.output.name.toLowerCase().includes(query)
         && !results.has(recipe.output.id)) results.set(recipe.output.id, recipe);
     }
     return [...results.values()].sort((a, b) => a.output.name.localeCompare(b.output.name));
@@ -85,7 +88,7 @@ try {
     }));
 
     get('recipe-name').textContent = selected.output.name;
-    const station = { 'Crafting table': 'crafting_table', Furnace: 'furnace', Smoker: 'smoker', 'Brewing stand': 'brewing_stand', Harvest:'iron_sword', Milking:'bucket', Foraging:'oak_leaves', 'Flour Mill':'furnace', Fermenter:'furnace' }[selected.station];
+    const station = { 'Crafting table': 'crafting_table', Furnace: 'furnace', Smoker: 'smoker', 'Brewing stand': 'brewing_stand', Harvest:'iron_sword', Milking:'bucket', Foraging:'oak_leaves', 'Flour Mill':'furnace', Fermenter:'furnace', 'Cheese Ager':'smoker', 'Wine Aging Barrel':'barrel', 'Champenoise Barrel':'barrel', 'Plant on farmland':'wheat_seeds' }[selected.station];
     get('recipe-station').replaceChildren(icon({ material: station }), node('span', (selected.acquisition?'Source: ':'Use a ') + selected.station.toLowerCase() + '.'+(selected.worldName?' Production: '+selected.worldName+'.':'')));
     get('recipe-result').replaceChildren(icon(selected.output));
     get('recipe-result').setAttribute('aria-label', selected.output.name);
@@ -98,7 +101,7 @@ try {
     get('recipe-item-card').replaceChildren(card);
     get('recipe-output').textContent = (selected.possible ? 'Possible result' : 'Makes') + ' · ' + selected.amount + ' × ' + selected.output.name;
     const crafting = selected.station === 'Crafting table';
-    const cooking = ['Furnace','Smoker','Flour Mill','Fermenter'].includes(selected.station);
+    const cooking = ['Furnace','Smoker','Flour Mill','Fermenter','Cheese Ager','Wine Aging Barrel','Champenoise Barrel'].includes(selected.station);
     get('recipe-station-layout').classList.toggle('recipe-station--crafting', crafting);
     get('recipe-station-layout').classList.toggle('recipe-station--cooking', cooking);
     const slots = crafting ? selected.grid ?? Array.from({ length: 9 }, (_, index) => selected.inputs[index]) : selected.inputs;
@@ -144,15 +147,18 @@ try {
   function restoreLocation() {
     const world = new URLSearchParams(location.search).get('world');
     worldFilter.value = worlds.has(world) ? world : '';
+    categoryFilter.value = new URLSearchParams(location.search).get('category')==='cheese'?'cheese':'';
     render(recipeId());
   }
   search.addEventListener('input', () => selected ? renderIndex() : render(recipeId()));
-  worldFilter.addEventListener('change', () => {
+  function changeFilters() {
     const matches = matchingRecipes();
     const target = matches.find(recipe => recipe.id === selected?.id) ?? matches[0];
     history.pushState(null, '', recipeUrl(target, worldFilter.value));
     render(target?.id);
-  });
+  }
+  worldFilter.addEventListener('change', changeFilters);
+  categoryFilter.addEventListener('change', changeFilters);
   get('main').addEventListener('click', event => {
     const anchor = event.target.closest('a[href^="?recipe="]');
     if (!anchor || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
