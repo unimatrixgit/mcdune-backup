@@ -89,6 +89,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
         try {
             Sniffer body = spawnBody(location, -1.0, birthMillis);
             link(body, brain);
+            applyStats(body, brain);
             return body;
         } catch (RuntimeException ex) { brain.remove(); throw ex; }
     }
@@ -111,7 +112,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
     private Sniffer spawnBody(Location location, double health, long birthMillis) {
         long birth = birthMillis > 0 ? birthMillis : System.currentTimeMillis() - WormLifeCycle.adultAge(timing());
         double size = Math.max(WormLifeCycle.MIN_SIZE, WormLifeCycle.size(timing(), System.currentTimeMillis() - birth));
-        double maxHealth = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
+        double maxHealth = plugin.getConfig().getDouble("sandworms.health", 500.0) * WormLifeCycle.healthFactor(size);
         return location.getWorld().spawn(location, Sniffer.class, body -> {
             body.getPersistentDataContainer().set(wormKey, PersistentDataType.BYTE, (byte)1);
             body.getPersistentDataContainer().set(birthKey, PersistentDataType.LONG, birth);
@@ -193,20 +194,50 @@ final class SandwormMobs implements Listener, AutoCloseable {
             if (!(Bukkit.getEntity(entry.getValue()) instanceof Husk brain) || !brain.isValid()) continue;
             var stage = WormLifeCycle.stage(timing(), ageOf(body));
             if (stage == WormLifeCycle.Stage.EXPIRED) { body.setHealth(0.0); continue; }
-            body.setCustomName(ChatColor.GOLD + "Shai-Hulud | " + switch (stage) {
-                case JUVENILE -> "Young Worm"; case ANCIENT -> "Ancient Worm"; default -> "Sandworm"; });
             double size = sizeOf(body);
+            applyStats(body, brain);
             SandwormModel model = models.get(body.getUniqueId());
             if (model == null || Math.abs(model.size() - size) < 1e-9) continue;
             double ratio = body.getHealth() / body.getAttribute(Attribute.MAX_HEALTH).getValue();
             WormHitboxes oldBoxes = hitboxes.remove(body.getUniqueId());
             if (oldBoxes != null) oldBoxes.close();
             model.removeNow(); models.remove(body.getUniqueId());
-            double max = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
+            double max = plugin.getConfig().getDouble("sandworms.health", 500.0) * WormLifeCycle.healthFactor(size);
             body.getAttribute(Attribute.MAX_HEALTH).setBaseValue(max);
             body.setHealth(Math.max(1.0, Math.min(max, max * ratio)));
             body.getAttribute(Attribute.SCALE).setBaseValue(plugin.getConfig().getDouble("sandworms.scale", 3.5) * size);
             attachModel(body, brain);
+        }
+    }
+
+    /** Sends worms within {@code range} blocks toward a thumper; returns how many are coming. */
+    int lure(Location source, double range) {
+        int coming = 0;
+        for (UUID brainId : new ArrayList<>(pairs.values())) {
+            if (!(Bukkit.getEntity(brainId) instanceof Husk brain) || !brain.isValid() || brain.getWorld() != source.getWorld()) continue;
+            if (brain.getLocation().distanceSquared(source) > range * range) continue;
+            brain.setTarget(null);
+            brain.getPathfinder().moveTo(source, 1.0);
+            coming++;
+        }
+        return coming;
+    }
+
+    /** Distance from {@code source} to the nearest worm head on its world, or infinity. */
+    double nearestWorm(Location source) {
+        double best = Double.POSITIVE_INFINITY;
+        for (UUID brainId : pairs.values())
+            if (Bukkit.getEntity(brainId) instanceof Husk brain && brain.isValid() && brain.getWorld() == source.getWorld())
+                best = Math.min(best, brain.getLocation().distance(source));
+        return best;
+    }
+
+    /** Makes the nearest worms within {@code range} surface (e.g. to swallow a thumper). */
+    void surfaceNear(Location source, double range) {
+        for (UUID bodyId : pairs.keySet()) {
+            SandwormModel model = models.get(bodyId);
+            if (model != null && Bukkit.getEntity(pairs.get(bodyId)) instanceof Husk brain && brain.getWorld() == source.getWorld()
+                && brain.getLocation().distanceSquared(source) <= range * range) model.surfaceFor(80);
         }
     }
 
@@ -221,8 +252,28 @@ final class SandwormMobs implements Listener, AutoCloseable {
         return turned;
     }
 
+    /** Age-scaled attack damage on the brain and a name plate with the worm's stage and a health bar. */
+    private void applyStats(Sniffer body, Husk brain) {
+        double size = sizeOf(body);
+        var damage = brain.getAttribute(Attribute.ATTACK_DAMAGE);
+        if (damage != null) damage.setBaseValue(plugin.getConfig().getDouble("sandworms.attack-damage", 8.0) * WormLifeCycle.damageFactor(size));
+        refreshName(body);
+    }
+
+    private void refreshName(Sniffer body) {
+        var stage = WormLifeCycle.stage(timing(), ageOf(body));
+        var maxAttr = body.getAttribute(Attribute.MAX_HEALTH);
+        double max = maxAttr == null ? 0 : maxAttr.getValue();
+        String title = switch (stage) { case JUVENILE -> "Young Worm"; case ANCIENT -> "Ancient Worm"; default -> "Sandworm"; };
+        String bar = WormLifeCycle.healthBar(body.getHealth(), max, 20);
+        body.setCustomName(ChatColor.GOLD + "Shai-Hulud | " + title + ChatColor.GRAY + " [" + ChatColor.RED + bar + ChatColor.GRAY + "] "
+            + ChatColor.WHITE + (int) Math.ceil(body.getHealth()) + "/" + (int) max);
+        body.setCustomNameVisible(true);
+    }
+
     private void tick() {
         if (++ticks % 200 == 0) growAll();
+        if (ticks % 10 == 0) for (UUID id : pairs.keySet()) if (Bukkit.getEntity(id) instanceof Sniffer worm && worm.isValid()) refreshName(worm);
         transport.tick();fading.removeIf(model -> !model.tick(null));
         for (var entry : new ArrayList<>(pairs.entrySet())) {
             Entity bodyEntity = Bukkit.getEntity(entry.getKey()), brainEntity = Bukkit.getEntity(entry.getValue());

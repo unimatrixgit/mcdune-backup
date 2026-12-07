@@ -9,13 +9,15 @@ import org.bukkit.event.*;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.NotePlayEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.world.GenericGameEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * The Arrakis life cycle around the worm: spice blooms release ten sandtrout (Armadillo bodies), sandtrout become
+ * The Arrakis life cycle around the worm: spice blooms release ten sandtrout (Frog bodies), sandtrout become
  * Little Makers, a surviving Little Maker hatches into a young worm and leaves maker's spice behind, and rhythmic
  * vibration on open sand calls a worm the way vibration calls the Warden. Spice therefore has three forms:
  * spice blocks, suspicious sand deposits and maker's spice (eight spice when broken).
@@ -41,6 +43,7 @@ final class WormEcology implements Listener, AutoCloseable {
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::growMakers, 200L, 200L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::naturalBloom, 6000L, 6000L));
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::tickSkins, 2L, 2L));
+        tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::hunt, 10L, 10L));
     }
 
     @Override public void close() {
@@ -55,7 +58,7 @@ final class WormEcology implements Listener, AutoCloseable {
         Material m = b.getType();
         return m == Material.SAND || m == Material.RED_SAND || m == Material.SUSPICIOUS_SAND;
     }
-    private boolean isMaker(Entity e) { return e instanceof Armadillo && e.getPersistentDataContainer().has(makerKey, PersistentDataType.LONG); }
+    private boolean isMaker(Entity e) { return e instanceof Frog && e.getPersistentDataContainer().has(makerKey, PersistentDataType.LONG); }
     private Material makersSpiceMaterial() {
         Material m = Material.matchMaterial(plugin.getConfig().getString("sandworms.blooms.makers-spice-block", "RAW_GOLD_BLOCK"));
         return m != null && m.isBlock() ? m : Material.RAW_GOLD_BLOCK;
@@ -68,14 +71,14 @@ final class WormEcology implements Listener, AutoCloseable {
         World w = center.getWorld();
         if (w == null || !w.getName().equals("arrakis")) return 0;
         int cap = plugin.getConfig().getInt("sandworms.blooms.makers-max", 400);
-        long existing = w.getEntitiesByClass(Armadillo.class).stream().filter(this::isMaker).count();
+        long existing = w.getEntitiesByClass(Frog.class).stream().filter(this::isMaker).count();
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
         int spawned = 0;
         for (int i = 0; i < WormLifeCycle.MAKERS_PER_BLOOM && existing + spawned < cap; i++) {
             double angle = rng.nextDouble() * Math.PI * 2, dist = 1 + rng.nextDouble() * 5;
             int x = center.getBlockX() + (int) Math.round(Math.cos(angle) * dist), z = center.getBlockZ() + (int) Math.round(Math.sin(angle) * dist);
             Location at = new Location(w, x + 0.5, w.getHighestBlockYAt(x, z) + 1, z + 0.5);
-            Armadillo maker = w.spawn(at, Armadillo.class, a -> {
+            Frog maker = w.spawn(at, Frog.class, a -> {
                 a.getPersistentDataContainer().set(makerKey, PersistentDataType.LONG, System.currentTimeMillis());
                 a.setRemoveWhenFarAway(false); a.setCustomNameVisible(true);
             });
@@ -93,7 +96,7 @@ final class WormEcology implements Listener, AutoCloseable {
         World w = arrakis();
         if (w == null) return;
         boolean sweep = Bukkit.getCurrentTick() % 20 < 2;
-        if (sweep) for (Armadillo a : w.getEntitiesByClass(Armadillo.class)) {
+        if (sweep) for (Frog a : w.getEntitiesByClass(Frog.class)) {
             if (!isMaker(a) || !a.isValid()) continue;
             boolean grown = a.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG) != null
                 && WormLifeCycle.stage(worms.timing(), System.currentTimeMillis() - a.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG)) == WormLifeCycle.Stage.LITTLE_MAKER;
@@ -107,7 +110,97 @@ final class WormEcology implements Listener, AutoCloseable {
         skins.values().removeIf(skin -> !skin.tick());
     }
 
-    private void style(Armadillo maker, WormLifeCycle.Stage stage) {
+    // ---- predation: sandtrout eat jerboas and Chukka, and eating speeds their growth --------------------------------
+
+    private static final NamespacedKey JERBOA = new NamespacedKey("dunerealms", "jerboa"), CHUKKA = new NamespacedKey("dunerealms", "chukka");
+    private final Map<UUID, Integer> drowning = new HashMap<>();
+
+    private static boolean isPrey(Entity e) {
+        var pdc = e.getPersistentDataContainer();
+        return e instanceof LivingEntity && (pdc.has(JERBOA, PersistentDataType.BYTE) || pdc.has(CHUKKA, PersistentDataType.BYTE));
+    }
+
+    private void hunt() {
+        World w = arrakis();
+        if (w == null) return;
+        var timing = worms.timing();
+        for (Frog maker : new ArrayList<>(w.getEntitiesByClass(Frog.class))) {
+            Long born = maker.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG);
+            if (born == null || !maker.isValid()) continue;
+            var stage = WormLifeCycle.stage(timing, System.currentTimeMillis() - born);
+            boolean grown = stage == WormLifeCycle.Stage.LITTLE_MAKER;
+            // Little Makers left in water drown, and the drowned maker gives up the Water of Life.
+            if (grown && maker.getLocation().getBlock().getType() == Material.WATER) {
+                if (drowning.merge(maker.getUniqueId(), 1, Integer::sum) >= 5) { drown(maker, null); continue; }
+            } else drowning.remove(maker.getUniqueId());
+            if (stage != WormLifeCycle.Stage.SANDTROUT && !grown) continue;
+            double reach = grown ? 14 : 8;
+            LivingEntity prey = null; double best = Double.MAX_VALUE;
+            for (Entity near : maker.getNearbyEntities(reach, 4, reach)) {
+                if (!isPrey(near) || !near.isValid()) continue;
+                double d = near.getLocation().distanceSquared(maker.getLocation());
+                if (d < best) { best = d; prey = (LivingEntity) near; }
+            }
+            if (prey == null) continue;
+            if (best <= 2.5) {
+                prey.damage(grown ? 5 : 2, maker);
+                if (prey.isDead() || !prey.isValid()) feed(maker, born);
+            } else maker.getPathfinder().moveTo(prey, 1.3);
+        }
+    }
+
+    /** A meal ages the creature by a quarter of an hour, so well-fed makers hatch sooner. */
+    private void feed(Frog maker, long born) {
+        maker.getPersistentDataContainer().set(makerKey, PersistentDataType.LONG, born - 15L * 60_000L);
+        maker.getWorld().playSound(maker.getLocation(), Sound.ENTITY_FROG_EAT, 1f, 0.6f);
+        maker.getWorld().spawnParticle(Particle.CRIMSON_SPORE, maker.getLocation().add(0, 0.5, 0), 12, 0.3, 0.2, 0.3, 0);
+    }
+
+    // ---- Water of Life: a drowned Little Maker -----------------------------------------------------------------
+
+    ItemStack waterOfLife() {
+        ItemStack item = new ItemStack(Material.POTION);
+        if (item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta meta) {
+            meta.setDisplayName(ChatColor.AQUA + "Water of Life");
+            meta.setLore(List.of(ChatColor.GRAY + "The bile of a drowned Little Maker.", ChatColor.DARK_RED + "Fatal to all but the one who can change it."));
+            meta.setColor(Color.fromRGB(0x7fe8ff));
+            meta.setEnchantmentGlintOverride(true);
+            meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "water_of_life"), PersistentDataType.BYTE, (byte) 1);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private void drown(Frog maker, Player by) {
+        Location at = maker.getLocation();
+        drowning.remove(maker.getUniqueId());
+        MakerSkin skin = skins.remove(maker.getUniqueId());
+        if (skin != null) skin.remove();
+        maker.remove();
+        World w = at.getWorld();
+        w.dropItemNaturally(at.clone().add(0, 0.5, 0), waterOfLife());
+        w.spawnParticle(Particle.BUBBLE_POP, at, 40, 0.5, 0.4, 0.5, 0.05);
+        w.spawnParticle(Particle.END_ROD, at, 20, 0.4, 0.5, 0.4, 0.02);
+        w.playSound(at, Sound.ENTITY_GENERIC_SPLASH, 1.2f, 0.5f);
+        if (by != null) by.sendMessage(ChatColor.AQUA + "The Little Maker drowns, and the Water of Life gathers.");
+    }
+
+    /** Pouring a bucket of water over a Little Maker drowns it on the spot. */
+    @EventHandler public void onDrownRitual(PlayerInteractEntityEvent event) {
+        if (!(event.getRightClicked() instanceof Frog maker) || !isMaker(maker)) return;
+        Player p = event.getPlayer();
+        var held = p.getInventory().getItem(event.getHand());
+        if (held == null || held.getType() != Material.WATER_BUCKET) return;
+        Long born = maker.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG);
+        event.setCancelled(true);
+        if (born == null || WormLifeCycle.stage(worms.timing(), System.currentTimeMillis() - born) != WormLifeCycle.Stage.LITTLE_MAKER) {
+            p.sendMessage(ChatColor.GRAY + "Only a Little Maker yields the Water of Life; this one is too small."); return;
+        }
+        if (p.getGameMode() != GameMode.CREATIVE) p.getInventory().setItem(event.getHand(), new ItemStack(Material.BUCKET));
+        drown(maker, p);
+    }
+
+    private void style(Frog maker, WormLifeCycle.Stage stage) {
         boolean trout = stage == WormLifeCycle.Stage.SANDTROUT;
         maker.setCustomName(ChatColor.GOLD + (trout ? "Sandtrout" : "Little Maker"));
         var scale = maker.getAttribute(Attribute.SCALE);
@@ -120,7 +213,7 @@ final class WormEcology implements Listener, AutoCloseable {
         var timing = worms.timing();
         double survival = plugin.getConfig().getDouble("sandworms.blooms.survival-chance", 0.1);
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
-        for (Armadillo maker : new ArrayList<>(w.getEntitiesByClass(Armadillo.class))) {
+        for (Frog maker : new ArrayList<>(w.getEntitiesByClass(Frog.class))) {
             Long born = maker.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG);
             if (born == null || !maker.isValid() || !w.isChunkLoaded(maker.getLocation().getBlockX() >> 4, maker.getLocation().getBlockZ() >> 4)) continue;
             long age = System.currentTimeMillis() - born;

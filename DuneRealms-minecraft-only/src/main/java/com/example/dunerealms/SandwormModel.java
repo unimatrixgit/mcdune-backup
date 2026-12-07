@@ -42,7 +42,7 @@ final class SandwormModel {
         this(start,awayFrom,partKey,1.0);
     }
     SandwormModel(Location start, Location awayFrom, NamespacedKey partKey,double size) {
-        if(!Double.isFinite(size)||size<=0||size>1)throw new IllegalArgumentException("Invalid worm model scale");
+        if(!Double.isFinite(size)||size<=0||size>2)throw new IllegalArgumentException("Invalid worm model scale");
         this.size=size;
         if(size<1)age=RISE_TICKS;
         this.world = start.getWorld();

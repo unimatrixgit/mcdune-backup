@@ -29,6 +29,10 @@ sandworms:
     makers-max: 400
     makers-spice-block: RAW_GOLD_BLOCK   # byproduct block of a hatching; drops 8 spice
   # Warden-style summon: rhythmic vibration on open sand builds a score; at the threshold a worm rises.
+  thumper:
+    seconds: 120              # how long a planted thumper beats before it winds down
+    lure-range: 160           # worms within this many blocks head for it
+    summon-after-thuds: 5     # if no worm is in range, one is called after this many thuds (2 s each)
   vibration:
     enabled: true
     threshold: 120

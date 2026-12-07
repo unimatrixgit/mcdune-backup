@@ -87,6 +87,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     private ArrakisAnnouncements announcements;
     private SandwormMobs sandwormMobs;
     private WormEcology wormEcology;
+    private Thumper thumper;
     private DiscordWebFeed discordWebFeed;
     void websiteNews(String message) { if (discordWebFeed != null) discordWebFeed.news(message); }
     Map<String, Object> websiteExchangeSnapshot() {
@@ -166,6 +167,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         announcements = new ArrakisAnnouncements(this);
         sandwormMobs = new SandwormMobs(this, wormKey);
         wormEcology = new WormEcology(this, sandwormMobs);
+        thumper = new Thumper(this, sandwormMobs);
         World loadedArrakis = Bukkit.getWorld("arrakis");
         if (loadedArrakis != null) for (Entity entity : loadedArrakis.getEntities())
             if (isWorm(entity)) announceArrakisEvent("sandworm", entity.getLocation(), "worm:" + entity.getUniqueId());
@@ -176,6 +178,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     }
     @Override public void onDisable() {
         OrdosCold.close(this);
+        if (thumper != null) thumper.close();
         if (wormEcology != null) wormEcology.close();
         if (sandwormMobs != null) sandwormMobs.close();
 
@@ -1100,14 +1103,17 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     @EventHandler public void onWormDeath(EntityDeathEvent e) {
         if (isWorm(e.getEntity())) {
             e.getDrops().clear(); e.setDroppedExp(0);
-            generateWormSpiceField(e.getEntity().getLocation(), true);
+            generateWormSpiceField(e.getEntity().getLocation(), true, WormLifeCycle.spiceFactor(sandwormMobs.sizeOf(e.getEntity())));
         }
     }
-    void generateWormSpiceField(Location center, boolean fallen) {
+    void generateWormSpiceField(Location center, boolean fallen) { generateWormSpiceField(center, fallen, 1.0); }
+
+    /** {@code yield} scales the field: young worms leave little, ancient ones a great deal. */
+    void generateWormSpiceField(Location center, boolean fallen, double yield) {
         World w = center.getWorld();
         if (w == null || !w.getName().equals("arrakis")) return;
         int price = spiceSellPrice();
-        int target = Math.max(1, (int)Math.ceil(100000.0 / price));
+        int target = Math.max(1, (int)Math.ceil(100000.0 / price * Math.max(0.05, yield)));
         int placed = 0;
         int radius = Math.max(8, (int)Math.ceil(Math.sqrt(target / Math.PI)) + 5);
         Random random = java.util.concurrent.ThreadLocalRandom.current();

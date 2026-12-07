@@ -10,7 +10,8 @@ import java.util.Map;
 final class WormLifeCycle {
     /** Little Makers released by every spice bloom. */
     static final int MAKERS_PER_BLOOM = 10;
-    static final double MIN_SIZE = 0.25, MAX_SIZE = 1.0, SIZE_STEP = 0.05;
+    /** 1.0 is a mature worm; a young worm starts at a quarter of that and an ancient one grows to 1.6 times it. */
+    static final double MIN_SIZE = 0.25, ADULT_SIZE = 1.0, MAX_SIZE = 1.6, SIZE_STEP = 0.05;
     private static final long HOUR = 3_600_000L, DAY = 24 * HOUR;
 
     enum Stage { SANDTROUT, LITTLE_MAKER, JUVENILE, ADULT, ANCIENT, EXPIRED }
@@ -44,7 +45,10 @@ final class WormLifeCycle {
         if (age < t.wormStart()) return 0;
         double x = Math.min(1.0, (double) (age - t.wormStart()) / t.growth());
         double eased = x * x * (3 - 2 * x);
-        return MIN_SIZE + (MAX_SIZE - MIN_SIZE) * eased;
+        if (age < t.wormStart() + t.growth()) return MIN_SIZE + (ADULT_SIZE - MIN_SIZE) * eased;
+        // Worms never stop growing: "specimens over 400 metres" are the old ones, so size keeps rising to the end of life.
+        double y = Math.min(1.0, (double) (age - t.wormStart() - t.growth()) / (t.lifespan() - t.wormStart() - t.growth()));
+        return ADULT_SIZE + (MAX_SIZE - ADULT_SIZE) * y * y * (3 - 2 * y);
     }
 
     /** Growth snapped to {@link #SIZE_STEP} so the block-display model is only rebuilt when the step changes. */
@@ -56,7 +60,24 @@ final class WormLifeCycle {
     }
 
     /** Age to give a worm that has no recorded birth: a grown adult in the middle of its life. */
-    static long adultAge(Timing t) { return t.wormStart() + t.growth() + (t.lifespan() - t.wormStart() - t.growth()) / 4; }
+    static long adultAge(Timing t) { return t.wormStart() + t.growth(); }
+
+    // ---- what size means: older worms are tougher, hit harder and leave more spice -----------------------------
+
+    /** Multiplier on configured health: a young worm is fragile, an ancient one is far harder to kill. */
+    static double healthFactor(double size) { return Math.pow(size, 1.4); }
+    /** Multiplier on configured attack damage. */
+    static double damageFactor(double size) { return Math.pow(size, 1.1); }
+    /** Multiplier on the spice a dying worm leaves in its bloom (square of size: volume of spice grows with the worm). */
+    static double spiceFactor(double size) { return Math.max(0.1, size * size); }
+
+    /** Text health bar such as {@code ||||||....}, always {@code width} characters. */
+    static String healthBar(double health, double max, int width) {
+        double ratio = max <= 0 ? 0 : Math.max(0, Math.min(1, health / max));
+        int full = (int) Math.ceil(ratio * width - 1e-9);
+        if (health > 0 && full == 0) full = 1;
+        return "|".repeat(full) + ".".repeat(width - full);
+    }
 
     // ---- warden-style vibration ------------------------------------------------------------------------------
 
