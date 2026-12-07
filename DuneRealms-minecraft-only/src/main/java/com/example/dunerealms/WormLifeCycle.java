@@ -18,11 +18,14 @@ final class WormLifeCycle {
     /** Durations in milliseconds. A worm's whole lifespan is {@code lifespan}; it is ancient for its last fifth. */
     record Timing(long trout, long maker, long growth, long lifespan) {
         Timing {
-            if (trout <= 0 || maker <= 0 || growth <= 0 || lifespan <= trout + maker + growth)
+            if (trout <= 0 || maker <= 0 || growth <= 0 || lifespan <= 0
+                || trout >= lifespan || maker >= lifespan - trout || growth >= lifespan - trout - maker)
                 throw new IllegalArgumentException("Lifespan must exceed sandtrout + maker + growth time");
         }
         static Timing defaults() { return new Timing(HOUR, 6 * HOUR, 14 * DAY, 60 * DAY); }
         static Timing ofHours(double trout, double maker, double growthDays, double lifespanDays) {
+            if (!Double.isFinite(trout) || !Double.isFinite(maker) || !Double.isFinite(growthDays) || !Double.isFinite(lifespanDays))
+                throw new IllegalArgumentException("Life durations must be finite");
             return new Timing((long) (trout * HOUR), (long) (maker * HOUR), (long) (growthDays * DAY), (long) (lifespanDays * DAY));
         }
         long wormStart() { return trout + maker; }

@@ -862,7 +862,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         harvestWithEvidence(pending,()->dropConfirmedSpice(block,player));
     }
 
-    private void harvestWithEvidence(BlockBreakEvent pending,Runnable reward) {
+    void harvestWithEvidence(BlockBreakEvent pending,Runnable reward) {
         var jarvis=Bukkit.getPluginManager().getPlugin("JarvisTranslator");
         if (jarvis==null || !jarvis.isEnabled()) { reward.run(); return; }
         java.lang.reflect.Method observer;
@@ -963,7 +963,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         if (count >= max) return;
         Random random = java.util.concurrent.ThreadLocalRandom.current();
         for (Player player : world.getPlayers()) {
-            if (max > 0 && count >= max) break;
+            if (count >= max) break;
             boolean nearRichField = nearHighValueSpice(player);
             double chance = getConfig().getDouble(nearRichField ? "spice-raiders.chance-near-rich-field" : "spice-raiders.chance-per-player-check", 0.01);
             if (random.nextDouble() >= Math.max(0, Math.min(1, chance))) continue;
@@ -1028,7 +1028,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         int count = (int) world.getEntitiesByClass(Sniffer.class).stream().filter(this::isWorm).count();
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
         for (Player player : world.getPlayers()) {
-            if (count >= max) break;
+            if (max > 0 && count >= max) break;
             if (rng.nextDouble() > getConfig().getDouble("sandworms.spawn-chance", 0.35)) continue;
             boolean nearby = world.getNearbyEntities(player.getLocation(), 48, 32, 48).stream().anyMatch(this::isWorm);
             if (nearby) continue;
@@ -1053,6 +1053,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     Sniffer spawnSandworm(Location location, Player target, long birthMillis) {
             World world = Objects.requireNonNull(location.getWorld());
             Sniffer worm = sandwormMobs.spawn(location, target, birthMillis);
+            if (worm == null || !worm.isValid() || worm.isDead()) return null;
             world.spawnParticle(Particle.CLOUD, location, 45, 2, 1, 2, 0.1);
             world.playSound(location, Sound.ENTITY_WARDEN_ROAR, 2f, 0.6f);
             announceArrakisEvent("sandworm", location, "worm:" + worm.getUniqueId());
@@ -1108,26 +1109,9 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         if (w == null || !w.getName().equals("arrakis")) return;
         int price = spiceSellPrice();
         int target = Math.max(1, (int)Math.ceil(100000.0 / price));
-        int placed = 0;
-        int radius = Math.max(8, (int)Math.ceil(Math.sqrt(target / Math.PI)) + 5);
-        Random random = java.util.concurrent.ThreadLocalRandom.current();
-        for (int dx = -radius; dx <= radius && placed < target; dx++)
-            for (int dz = -radius; dz <= radius && placed < target; dz++) {
-                if (dx*dx + dz*dz > radius*radius || random.nextDouble() > 0.85) continue;
-                int x = center.getBlockX()+dx, z = center.getBlockZ()+dz;
-                int y = w.getHighestBlockYAt(x,z);
-                Block b = w.getBlockAt(x,y,z);
-                if (b.getType() == Material.SAND || b.getType() == Material.RED_SAND) {
-                    b.setType(Material.SUSPICIOUS_SAND);
-                    placed++;
-                }
-            }
-        if (fallen) w.strikeLightningEffect(center);
-        if (placed > 0) announceArrakisEvent("spicebloom", center, "worm-bloom:" + UUID.randomUUID());
-        int makers = wormEcology == null ? 0 : wormEcology.releaseMakers(center);
-        if (!fallen) { for (Player player : w.getPlayers()) player.sendMessage(ChatColor.GOLD + "A spice bloom has risen at X " + center.getBlockX() + ", Z " + center.getBlockZ() + ": " + placed + " deposits and " + makers + " sandtrout."); return; }
-        for (Player player : w.getPlayers()) player.sendMessage(ChatColor.GOLD + "Shai-Hulud has fallen at X " + center.getBlockX() + ", Y " + center.getBlockY() + ", Z " + center.getBlockZ() + "! " + placed + " spice deposits surfaced, worth up to " + (placed * price) + " Solaris at base yield. " + makers + " sandtrout hatched from the bloom.");
+        if (wormEcology != null) wormEcology.bloom(center, fallen, price, target);
     }
+    void announceWormBloom(Location center) { announceArrakisEvent("spicebloom", center, "worm-bloom:" + UUID.randomUUID()); }
     @EventHandler public void onCombat(EntityDamageByEntityEvent e) {
         if (e.getDamager() instanceof Player p && selected.getOrDefault(p.getUniqueId(), "").equals("Harkonnen")) e.setDamage(e.getDamage() * 1.15);
         if (e.getEntity() instanceof Player p && selected.getOrDefault(p.getUniqueId(), "").equals("Corrino")) e.setDamage(e.getDamage() * 0.85);

@@ -39,6 +39,7 @@ class SandwormModelTest {
         if (model != null) config.set("sandworms.model", model);
         when(plugin.getConfig()).thenReturn(config);
         World world = mock(World.class); when(world.getName()).thenReturn("arrakis");
+        when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         Location location = new Location(world, 12, 75, 34);
         Husk brain = mock(Husk.class); Sniffer body = mock(Sniffer.class); BlockDisplay display = mock(BlockDisplay.class);
         when(brain.getUniqueId()).thenReturn(UUID.randomUUID()); when(body.getUniqueId()).thenReturn(UUID.randomUUID());
@@ -104,6 +105,7 @@ class SandwormModelTest {
 
     @Test void verticalOnlyMovementHasBoundedHistoryAndDoesNotLoadTerrain() throws Exception {
         Rig r=rig("display");
+        when(r.world().isChunkLoaded(anyInt(), anyInt())).thenReturn(false);
         try(MockedStatic<Bukkit> ignored=mockStatic(Bukkit.class)) {
             SandwormModel model=new SandwormModel(r.location(),r.location().clone().add(1,0,0),new NamespacedKey("dunecore","sandworm_model"));
             for(int i=0;i<600;i++) model.tick(r.location().clone().add(0,i%2,0));

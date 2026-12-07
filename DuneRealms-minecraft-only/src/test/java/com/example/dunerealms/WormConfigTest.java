@@ -23,7 +23,7 @@ class WormConfigTest {
 
     @Test void bloomAndVibrationDefaultsArePresent() {
         var c = config();
-        assertTrue(c.getDouble("sandworms.blooms.survival-chance") > 0 && c.getDouble("sandworms.blooms.survival-chance") <= 1);
+        assertEquals(0.2, c.getDouble("sandworms.blooms.survival-chance"));
         assertTrue(c.getBoolean("sandworms.vibration.enabled"));
         assertTrue(c.getDouble("sandworms.vibration.threshold") > 10);
         assertNotNull(org.bukkit.Material.matchMaterial(c.getString("sandworms.blooms.makers-spice-block")));

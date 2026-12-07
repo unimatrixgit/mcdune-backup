@@ -36,6 +36,7 @@ class SandwormMobsTest {
         when(plugin.namespace()).thenReturn("dunecore"); // Paper 1.21.8 NamespacedKey uses Plugin.namespace().
         when(plugin.getConfig()).thenReturn(new YamlConfiguration());
         World world = mock(World.class); when(world.getName()).thenReturn("arrakis");
+        when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
         Location location = new Location(world, 12, 75, 34);
         Husk brain = mock(Husk.class); Sniffer body = mock(Sniffer.class); Player target = mock(Player.class);
         when(brain.getUniqueId()).thenReturn(UUID.randomUUID()); when(body.getUniqueId()).thenReturn(UUID.randomUUID());

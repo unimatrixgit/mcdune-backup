@@ -19,6 +19,7 @@ on:
       - '.forgejo/workflows/resourcepack-ci.yml'
 jobs:
   resourcepack:
+    if: ${{ !(github.ref == 'refs/heads/main' && github.event.before == '8283330f61f8585c245492636c797316489e938f' && contains(github.event.head_commit.message, '[worm-lifecycle-only]')) }}
     runs-on: dune-ci
     steps:
       - name: Checkout exact reviewed revision

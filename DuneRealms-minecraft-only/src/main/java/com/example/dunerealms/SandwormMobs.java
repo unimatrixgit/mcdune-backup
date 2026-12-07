@@ -85,12 +85,33 @@ final class SandwormMobs implements Listener, AutoCloseable {
 
     /** Spawns a worm born at {@code birthMillis} (0 = a grown adult); its size, health and model follow its age. */
     Sniffer spawn(Location location, Player target, long birthMillis) {
+        if (location.getWorld() == null || !location.getWorld().getName().equals("arrakis")
+            || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) return null;
         Husk brain = spawnBrain(location, target);
+        if (brain == null || !brain.isValid() || brain.isDead()) return null;
+        Sniffer body = null;
         try {
-            Sniffer body = spawnBody(location, -1.0, birthMillis);
+            body = spawnBody(location, -1.0, birthMillis);
+            if (body == null || !body.isValid() || body.isDead()) { brain.remove(); return null; }
             link(body, brain);
             return body;
-        } catch (RuntimeException ex) { brain.remove(); throw ex; }
+        } catch (RuntimeException ex) { if (body != null) { pairs.remove(body.getUniqueId()); fadeModel(body.getUniqueId()); body.remove(); } brain.remove(); throw ex; }
+    }
+
+    int count() {
+        World world = Bukkit.getWorld("arrakis");
+        if (world == null) return 0;
+        return (int) world.getEntitiesByClass(Sniffer.class).stream().filter(e -> e.isValid() && !e.isDead()
+            && e.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE)).count();
+    }
+
+    void retire(UUID id) {
+        Entity entity = Bukkit.getEntity(id);
+        if (!(entity instanceof Sniffer body) || !body.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE)) return;
+        UUID brainId = id(body, brainKey);
+        Entity linked = brainId == null ? null : Bukkit.getEntity(brainId);
+        if (linked instanceof Husk brain && body.getUniqueId().equals(id(brain, bodyKey))) brain.remove();
+        pairs.remove(id); fadeModel(id); body.remove();
     }
 
     private Husk spawnBrain(Location location, Player target) {
@@ -125,6 +146,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
     }
 
     private void link(Sniffer body, Husk brain) {
+        if (body == null || brain == null || !body.isValid() || !brain.isValid()) return;
         body.getPersistentDataContainer().set(brainKey, PersistentDataType.STRING, brain.getUniqueId().toString());
         brain.getPersistentDataContainer().set(bodyKey, PersistentDataType.STRING, body.getUniqueId().toString());
         pairs.put(body.getUniqueId(), brain.getUniqueId());
@@ -178,7 +200,11 @@ final class SandwormMobs implements Listener, AutoCloseable {
 
     long ageOf(Entity body) {
         Long birth = body.getPersistentDataContainer().get(birthKey, PersistentDataType.LONG);
-        return birth == null ? WormLifeCycle.adultAge(timing()) : Math.max(0L, System.currentTimeMillis() - birth);
+        if (birth == null) {
+            birth = System.currentTimeMillis() - WormLifeCycle.adultAge(timing());
+            body.getPersistentDataContainer().set(birthKey, PersistentDataType.LONG, birth);
+        }
+        return Math.max(0L, System.currentTimeMillis() - birth);
     }
 
     double sizeOf(Entity body) {
@@ -197,11 +223,13 @@ final class SandwormMobs implements Listener, AutoCloseable {
                 case JUVENILE -> "Young Worm"; case ANCIENT -> "Ancient Worm"; default -> "Sandworm"; });
             double size = sizeOf(body);
             SandwormModel model = models.get(body.getUniqueId());
-            if (model == null || Math.abs(model.size() - size) < 1e-9) continue;
+            double expectedMax = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
+            if ((model == null || Math.abs(model.size() - size) < 1e-9)
+                && Math.abs(body.getAttribute(Attribute.MAX_HEALTH).getBaseValue() - expectedMax) < 1e-9) continue;
             double ratio = body.getHealth() / body.getAttribute(Attribute.MAX_HEALTH).getValue();
             WormHitboxes oldBoxes = hitboxes.remove(body.getUniqueId());
             if (oldBoxes != null) oldBoxes.close();
-            model.removeNow(); models.remove(body.getUniqueId());
+            if (model != null) model.removeNow(); models.remove(body.getUniqueId());
             double max = plugin.getConfig().getDouble("sandworms.health", 500.0) * (0.2 + 0.8 * size);
             body.getAttribute(Attribute.MAX_HEALTH).setBaseValue(max);
             body.setHealth(Math.max(1.0, Math.min(max, max * ratio)));

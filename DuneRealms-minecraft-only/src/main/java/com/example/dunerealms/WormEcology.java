@@ -7,10 +7,17 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.NotePlayEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.world.GenericGameEvent;
+import org.bukkit.event.world.ChunkPopulateEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -28,6 +35,9 @@ final class WormEcology implements Listener, AutoCloseable {
     private final Map<UUID, WormLifeCycle.VibrationMeter> meters = new HashMap<>();
     private final Map<UUID, Long> cooldown = new HashMap<>();
     private final Set<UUID> summoning = new HashSet<>();
+    private final Map<UUID, BlockBreakEvent> harvests = new HashMap<>();
+    private final Map<UUID, org.bukkit.scheduler.BukkitTask> delayed = new HashMap<>();
+    private final List<Bloom> blooms = new ArrayList<>();
     private final List<org.bukkit.scheduler.BukkitTask> tasks = new ArrayList<>();
 
     WormEcology(DuneCore plugin, SandwormMobs worms) {
@@ -36,13 +46,21 @@ final class WormEcology implements Listener, AutoCloseable {
         spiceKey = new NamespacedKey(plugin, "makers_spice");
         Bukkit.getPluginManager().registerEvents(this, plugin);
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::growMakers, 200L, 200L));
-        tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::naturalBloom, 6000L, 6000L));
+    }
+
+    static void closeIfPresent(WormEcology ecology) { if (ecology != null) ecology.close(); }
+    static int naturalCap(DuneCore plugin) {
+        int max = plugin.getConfig().getInt("sandworms.max-per-world", 0);
+        return max <= 0 ? Integer.MAX_VALUE : max;
     }
 
     @Override public void close() {
         HandlerList.unregisterAll(this);
         tasks.forEach(org.bukkit.scheduler.BukkitTask::cancel);
         tasks.clear();
+        delayed.values().forEach(org.bukkit.scheduler.BukkitTask::cancel); delayed.clear();
+        blooms.forEach(org.bukkit.scheduler.BukkitRunnable::cancel); blooms.clear();
+        meters.clear(); cooldown.clear(); summoning.clear(); harvests.clear();
     }
 
     private World arrakis() { return Bukkit.getWorld("arrakis"); }
@@ -53,7 +71,7 @@ final class WormEcology implements Listener, AutoCloseable {
     private boolean isMaker(Entity e) { return e instanceof Armadillo && e.getPersistentDataContainer().has(makerKey, PersistentDataType.LONG); }
     private Material makersSpiceMaterial() {
         Material m = Material.matchMaterial(plugin.getConfig().getString("sandworms.blooms.makers-spice-block", "RAW_GOLD_BLOCK"));
-        return m != null && m.isBlock() ? m : Material.RAW_GOLD_BLOCK;
+        return m != null && m.isBlock() && !m.isAir() && m != Material.SUSPICIOUS_SAND && m != Material.SUSPICIOUS_GRAVEL ? m : Material.RAW_GOLD_BLOCK;
     }
 
     // ---- spice bloom -> ten little makers ---------------------------------------------------------------------
@@ -62,6 +80,7 @@ final class WormEcology implements Listener, AutoCloseable {
     int releaseMakers(Location center) {
         World w = center.getWorld();
         if (w == null || !w.getName().equals("arrakis")) return 0;
+        if (!WormHabitat.unclaimed(w, center.getBlockX() - 6, center.getBlockZ() - 6, center.getBlockX() + 6, center.getBlockZ() + 6)) return 0;
         int cap = plugin.getConfig().getInt("sandworms.blooms.makers-max", 400);
         long existing = w.getEntitiesByClass(Armadillo.class).stream().filter(this::isMaker).count();
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
@@ -69,12 +88,13 @@ final class WormEcology implements Listener, AutoCloseable {
         for (int i = 0; i < WormLifeCycle.MAKERS_PER_BLOOM && existing + spawned < cap; i++) {
             double angle = rng.nextDouble() * Math.PI * 2, dist = 1 + rng.nextDouble() * 5;
             int x = center.getBlockX() + (int) Math.round(Math.cos(angle) * dist), z = center.getBlockZ() + (int) Math.round(Math.sin(angle) * dist);
+            if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
             Location at = new Location(w, x + 0.5, w.getHighestBlockYAt(x, z) + 1, z + 0.5);
             Armadillo maker = w.spawn(at, Armadillo.class, a -> {
                 a.getPersistentDataContainer().set(makerKey, PersistentDataType.LONG, System.currentTimeMillis());
                 a.setRemoveWhenFarAway(false); a.setCustomNameVisible(true);
             });
-            if (maker == null) continue;
+            if (maker == null || !maker.isValid() || maker.isDead()) continue;
             style(maker, WormLifeCycle.Stage.SANDTROUT);
             spawned++;
         }
@@ -94,7 +114,7 @@ final class WormEcology implements Listener, AutoCloseable {
         World w = arrakis();
         if (w == null) return;
         var timing = worms.timing();
-        double survival = plugin.getConfig().getDouble("sandworms.blooms.survival-chance", 0.1);
+        double survival = plugin.getConfig().getDouble("sandworms.blooms.survival-chance", 0.2);
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
         for (Armadillo maker : new ArrayList<>(w.getEntitiesByClass(Armadillo.class))) {
             Long born = maker.getPersistentDataContainer().get(makerKey, PersistentDataType.LONG);
@@ -103,21 +123,30 @@ final class WormEcology implements Listener, AutoCloseable {
             var stage = WormLifeCycle.stage(timing, age);
             if (stage == WormLifeCycle.Stage.SANDTROUT || stage == WormLifeCycle.Stage.LITTLE_MAKER) { style(maker, stage); continue; }
             Location at = maker.getLocation();
-            maker.remove();
-            if (rng.nextDouble() <= survival) hatch(at, born + timing.wormStart());
-            else w.spawnParticle(Particle.CLOUD, at, 8, 0.3, 0.2, 0.3, 0.02); // returned to the sand
+            if (stage == WormLifeCycle.Stage.EXPIRED) { maker.remove(); continue; }
+            Byte selected = maker.getPersistentDataContainer().get(new NamespacedKey(plugin, "maker_survivor"), PersistentDataType.BYTE);
+            if (selected == null) {
+                selected = (byte) (rng.nextDouble() < Math.max(0, Math.min(1, survival)) ? 1 : 0);
+                maker.getPersistentDataContainer().set(new NamespacedKey(plugin, "maker_survivor"), PersistentDataType.BYTE, selected);
+            }
+            if (selected == 1) { if (hatch(at, born)) maker.remove(); }
+            else { maker.remove(); w.spawnParticle(Particle.CLOUD, at, 8, 0.3, 0.2, 0.3, 0.02); }
         }
     }
 
     /** A Little Maker becomes a young worm and leaves maker's spice behind. */
-    private void hatch(Location at, long birth) {
+    private boolean hatch(Location at, long birth) {
         World w = at.getWorld();
+        if (w == null || !w.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return false;
+        if (!WormHabitat.unclaimed(w, at.getBlockX() - 2, at.getBlockZ() - 2, at.getBlockX() + 2, at.getBlockZ() + 2)) return false;
         int x = at.getBlockX(), z = at.getBlockZ(), y = w.getHighestBlockYAt(x, z);
         Block ground = w.getBlockAt(x, y, z);
-        if (sand(ground)) markMakersSpice(ground);
         Player nearest = w.getPlayers().stream().filter(p -> p.getLocation().distanceSquared(at) < 96 * 96)
             .min(Comparator.comparingDouble(p -> p.getLocation().distanceSquared(at))).orElse(null);
-        plugin.spawnSandworm(new Location(w, x + 0.5, y + 2, z + 0.5), nearest, birth);
+        Sniffer worm = plugin.spawnSandworm(new Location(w, x + 0.5, y + 2, z + 0.5), nearest, birth);
+        if (worm == null || !worm.isValid() || worm.isDead()) return false;
+        if (sand(ground)) markMakersSpice(ground);
+        return true;
     }
 
     // ---- maker's spice: marked blocks that drop eight spice ---------------------------------------------------
@@ -144,14 +173,41 @@ final class WormEcology implements Listener, AutoCloseable {
         return had;
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onMakersSpiceBreak(BlockBreakEvent event) {
         Block b = event.getBlock();
         if (!b.getWorld().getName().equals("arrakis") || !isMakersSpice(b)) return;
-        unmark(b);
-        event.setDropItems(false); event.setExpToDrop(0);
         Player p = event.getPlayer();
-        b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), plugin.createMinedSpice(p, MAKERS_SPICE_DROP, b.getLocation()));
+        if (p.getGameMode() != GameMode.SURVIVAL && p.getGameMode() != GameMode.ADVENTURE) return;
+        harvests.put(p.getUniqueId(), event);
+        Bukkit.getScheduler().runTask(plugin, () -> harvests.remove(p.getUniqueId(), event));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void finishMakersSpice(BlockDropItemEvent event) {
+        Player p = event.getPlayer();
+        BlockBreakEvent original = harvests.get(p.getUniqueId());
+        Block b = event.getBlock();
+        if (original == null || original.isCancelled() || !original.getBlock().equals(b)
+            || event.getBlockState().getType() != makersSpiceMaterial() || !b.getType().isAir()
+            || !marks(b.getChunk()).contains(code(b))) return;
+        harvests.remove(p.getUniqueId(), original);
+        event.getItems().clear();
+        unmark(b);
+        plugin.harvestWithEvidence(original, () -> b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), plugin.createMinedSpice(p, MAKERS_SPICE_DROP, b.getLocation())));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void placed(BlockPlaceEvent event) { if (event.getBlock().getWorld().getName().equals("arrakis")) unmark(event.getBlock()); }
+    @EventHandler(ignoreCancelled = true)
+    public void exploded(BlockExplodeEvent event) { event.blockList().removeIf(this::isMakersSpice); }
+    @EventHandler(ignoreCancelled = true)
+    public void piston(BlockPistonExtendEvent event) { if (event.getBlocks().stream().anyMatch(this::isMakersSpice)) event.setCancelled(true); }
+    @EventHandler(ignoreCancelled = true)
+    public void piston(BlockPistonRetractEvent event) { if (event.getBlocks().stream().anyMatch(this::isMakersSpice)) event.setCancelled(true); }
+    @EventHandler public void quit(PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId(); meters.remove(id); cooldown.remove(id); summoning.remove(id); harvests.remove(id);
+        var task = delayed.remove(id); if (task != null) task.cancel();
     }
 
     @EventHandler(ignoreCancelled = true) public void onExplode(EntityExplodeEvent event) {
@@ -164,24 +220,69 @@ final class WormEcology implements Listener, AutoCloseable {
 
     // ---- blooms ------------------------------------------------------------------------------------------------
 
-    /** Blooms also rise on their own, not only where a worm has fallen. */
-    private void naturalBloom() {
-        World w = arrakis();
-        if (w == null || w.getPlayers().isEmpty()) return;
-        Random rng = java.util.concurrent.ThreadLocalRandom.current();
-        if (rng.nextDouble() > plugin.getConfig().getDouble("sandworms.blooms.natural-chance", 0.15)) return;
-        Player player = w.getPlayers().get(rng.nextInt(w.getPlayers().size()));
-        for (int attempt = 0; attempt < 8; attempt++) {
-            double angle = rng.nextDouble() * Math.PI * 2;
-            int dist = 60 + rng.nextInt(60);
-            int x = player.getLocation().getBlockX() + (int) (Math.cos(angle) * dist), z = player.getLocation().getBlockZ() + (int) (Math.sin(angle) * dist);
-            if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
-            int y = w.getHighestBlockYAt(x, z);
-            Material m = w.getBlockAt(x, y, z).getType();
-            if (m != Material.SAND && m != Material.RED_SAND) continue;
-            plugin.generateWormSpiceField(new Location(w, x + 0.5, y + 1, z + 0.5), false);
-            return;
+    void bloom(Location center, boolean fallen, int price, int target) {
+        if (center.getWorld() == null || !center.getWorld().getName().equals("arrakis") || blooms.size() >= 4) return;
+        Bloom bloom = new Bloom(center.clone(), fallen, price, Math.min(100000, Math.max(1, target)));
+        blooms.add(bloom); bloom.runTaskTimer(plugin, 1, 1);
+    }
+
+    /** Bounded loaded-only surface edits; existing claims and structures are never replaced. */
+    private final class Bloom extends org.bukkit.scheduler.BukkitRunnable {
+        final Location center;
+        final boolean fallen;
+        final int price, target, radius;
+        final Map<Long, Boolean> permitted = new HashMap<>();
+        int dx, dz, placed;
+        Bloom(Location center, boolean fallen, int price, int target) {
+            this.center = center; this.fallen = fallen; this.price = price; this.target = target;
+            radius = Math.max(8, (int) Math.ceil(Math.sqrt(target / Math.PI)) + 5);
+            dx = -radius; dz = -radius;
         }
+        @Override public void run() {
+            World w = center.getWorld();
+            permitted.clear(); // Claims may change while this bounded operation is running.
+            for (int checked = 0; checked < 256 && dx <= radius && placed < target; checked++) {
+                int ox = dx, oz = dz;
+                if (++dz > radius) { dz = -radius; dx++; }
+                if (ox * ox + oz * oz > radius * radius || java.util.concurrent.ThreadLocalRandom.current().nextDouble() > 0.85) continue;
+                int x = center.getBlockX() + ox, z = center.getBlockZ() + oz, cx = x >> 4, cz = z >> 4;
+                if (!w.isChunkLoaded(cx, cz)) continue;
+                long key = ((long) cx << 32) ^ (cz & 0xffffffffL);
+                if (!permitted.computeIfAbsent(key, ignored -> WormHabitat.unclaimed(w, cx * 16, cz * 16, cx * 16 + 15, cz * 16 + 15))) continue;
+                Block block = w.getHighestBlockAt(x, z);
+                if (!w.getWorldBorder().isInside(block.getLocation())) continue;
+                if (block.getType() == Material.SAND || block.getType() == Material.RED_SAND) {
+                    block.setType(Material.SUSPICIOUS_SAND); placed++;
+                }
+            }
+            if (dx <= radius && placed < target) return;
+            cancel(); blooms.remove(this);
+            if (placed == 0) return;
+            plugin.announceWormBloom(center);
+            if (fallen) w.strikeLightningEffect(center);
+            int makers = releaseMakers(center);
+            String message = (fallen ? "Shai-Hulud has fallen" : "A spice bloom has risen") + " at X " + center.getBlockX() + ", Z " + center.getBlockZ()
+                + ": " + placed + " spice deposits and " + makers + " sandtrout.";
+            for (Player p : w.getPlayers()) p.sendMessage(ChatColor.GOLD + message);
+        }
+    }
+
+    /** Blooms also rise on their own, not only where a worm has fallen. */
+    @EventHandler public void naturalBloom(ChunkPopulateEvent event) {
+        World w = event.getWorld();
+        int cx = event.getChunk().getX(), cz = event.getChunk().getZ();
+        if (!w.getName().equals("arrakis") || !WormBloomPlacement.candidate(w.getSeed(), cx, cz)) return;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!w.isChunkLoaded(cx, cz)) return;
+            NamespacedKey done = new NamespacedKey(plugin, "natural_bloom_processed");
+            var pdc = w.getChunkAt(cx, cz).getPersistentDataContainer();
+            if (pdc.has(done)) return;
+            pdc.set(done, PersistentDataType.BYTE, (byte) 1);
+            int x = cx * 16 + 8, z = cz * 16 + 8;
+            Block ground = w.getHighestBlockAt(x, z);
+            if (ground.getType() == Material.SAND || ground.getType() == Material.RED_SAND)
+                plugin.generateWormSpiceField(ground.getLocation().add(0.5, 1, 0.5), false);
+        });
     }
 
     // ---- warden-style vibration summon --------------------------------------------------------------------------
@@ -195,7 +296,7 @@ final class WormEcology implements Listener, AutoCloseable {
     /** A note block played on the sand acts as a thumper. */
     @EventHandler(ignoreCancelled = true) public void onThump(NotePlayEvent event) {
         Block b = event.getBlock();
-        if (!b.getWorld().getName().equals("arrakis")) return;
+        if (!b.getWorld().getName().equals("arrakis") || !sand(b.getRelative(0, -1, 0))) return;
         for (Player p : b.getWorld().getPlayers())
             if (p.getLocation().distanceSquared(b.getLocation()) <= 100) feel(p, WormLifeCycle.weight("note_block_play"));
     }
@@ -203,7 +304,8 @@ final class WormEcology implements Listener, AutoCloseable {
     private void feel(Player player, int weight) {
         var cfg = plugin.getConfig();
         if (!cfg.getBoolean("sandworms.enabled", true) || !cfg.getBoolean("sandworms.vibration.enabled", true)) return;
-        if (!player.getWorld().getName().equals("arrakis") || player.getGameMode() == GameMode.SPECTATOR) return;
+        if (!player.getWorld().getName().equals("arrakis") || player.isSneaking()
+            || (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE)) return;
         // Only open sand carries the rhythm; rock and sneaking (which makes no vibration) keep a player safe.
         if (!sand(player.getLocation().clone().subtract(0, 0.5, 0).getBlock())) return;
         var meter = meters.computeIfAbsent(player.getUniqueId(), id -> new WormLifeCycle.VibrationMeter());
@@ -228,8 +330,9 @@ final class WormEcology implements Listener, AutoCloseable {
         w.playSound(player.getLocation(), Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, 1.5f, 0.5f);
         w.playSound(player.getLocation(), Sound.ENTITY_WARDEN_LISTENING_ANGRY, 1.5f, 0.6f);
         w.spawnParticle(Particle.SCULK_SOUL, player.getLocation(), 30, 1.5, 0.2, 1.5, 0.02);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            summoning.remove(id);
+        delayed.put(id, Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            delayed.remove(id);
+            if (!summoning.remove(id)) return;
             if (!player.isOnline() || !player.getWorld().equals(w)) return;
             Random rng = java.util.concurrent.ThreadLocalRandom.current();
             for (int attempt = 0; attempt < 12; attempt++) {
@@ -237,12 +340,13 @@ final class WormEcology implements Listener, AutoCloseable {
                 int dist = 24 + rng.nextInt(17);
                 int x = player.getLocation().getBlockX() + (int) (Math.cos(angle) * dist), z = player.getLocation().getBlockZ() + (int) (Math.sin(angle) * dist);
                 if (!w.isChunkLoaded(x >> 4, z >> 4)) continue;
+                if (!WormHabitat.unclaimed(w, x - 2, z - 2, x + 2, z + 2)) continue;
                 int y = w.getHighestBlockYAt(x, z);
                 Material m = w.getBlockAt(x, y, z).getType();
                 if (m != Material.SAND && m != Material.RED_SAND) continue;
                 plugin.spawnSandworm(new Location(w, x + 0.5, y + 1, z + 0.5), player, 0L);
                 return;
             }
-        }, 60L);
+        }, 60L));
     }
 }

@@ -21,8 +21,9 @@ sandworms:
     growth-days: 14
     lifespan-days: 60
   blooms:
-    natural-chance: 0.15      # chance per 5 minutes that a bloom rises near a random Arrakis player
-    survival-chance: 0.1      # share of Little Makers that hatch into worms (the rest return to the sand)
+    # Natural blooms use outpost-scale world generation: spacing 32 chunks, separation 8,
+    # one candidate per region with a 20% chance. Existing chunks are not retroactively changed.
+    survival-chance: 0.2      # share of Little Makers that hatch into worms (the rest return to the sand)
     makers-max: 400
     makers-spice-block: RAW_GOLD_BLOCK   # byproduct block of a hatching; drops 8 spice
   # Warden-style summon: rhythmic vibration on open sand builds a score; at the threshold a worm rises.

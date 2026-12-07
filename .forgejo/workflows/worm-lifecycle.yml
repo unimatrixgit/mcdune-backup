@@ -1,0 +1,51 @@
+name: Arrakis Worm Lifecycle
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/worm-lifecycle-20261207']
+jobs:
+  worm-lifecycle:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test and compile only the two changed plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
+          gradle --no-daemon -p DuneRealmsGUI test jar
+          mkdir worm-lifecycle-artifacts
+          python3 tools/plugin_worm_lifecycle.py package DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar worm-lifecycle-artifacts/worm-lifecycle-classes.zip
+      - name: Build additive artwork against the exact published pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv worm-art-venv
+          worm-art-venv/bin/python -m pip install Pillow==11.3.0
+          worm-art-venv/bin/python network/resource-pack/central/generator/build_pack.py worm-generated-art
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Network-330721d0d7daa055f7144edda0634c6b37fabfce.zip -o worm-baseline.zip
+          python3 tools/worm_lifecycle_artwork.py worm-baseline.zip worm-generated-art worm-lifecycle-artifacts
+          cp tools/plugin_worm_lifecycle.py tools/WormLifeCycleCoreMerge.java tools/worm_lifecycle_artwork.py tools/plugin_wild_update.py worm-lifecycle-artifacts/
+          git rev-parse HEAD > worm-lifecycle-artifacts/SOURCE_COMMIT
+          (cd worm-lifecycle-artifacts && sha256sum -- *.zip *.mcpack *.json *.py *.java SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Worm-Lifecycle
+          path: worm-lifecycle-artifacts/
+          if-no-files-found: error
