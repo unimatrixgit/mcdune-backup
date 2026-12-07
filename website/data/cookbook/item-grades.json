@@ -761,6 +761,21 @@
       "material": "potion",
       "quality": "uncommon",
       "equipmentMark": 3
+    },
+    "flour_sack": {
+      "material": "paper",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "flour_mill": {
+      "material": "furnace",
+      "quality": "uncommon",
+      "equipmentMark": 3
+    },
+    "fermenter": {
+      "material": "furnace",
+      "quality": "uncommon",
+      "equipmentMark": 3
     }
   },
   "additionalSources": {
@@ -818,5 +833,19 @@
     "files": {
       "network/content-assets/cookbook/regional-cooking.json": "c6147f88425894b69a8b7990b0d84a77eb128833ecefddf601bcad96d290eed4"
     }
-  }
+  },
+  "extensions": [
+    {
+      "sourceRepository": "unimatrix/plugins",
+      "sourceCommit": "6f7d2db1cc810478f4534dfb6e82180522c9cd64",
+      "files": {
+        "JarvisConnector/src/main/resources/item-templates.json": "6169ae59759404659e57c9d9144baecfec27b2374e67c051f56f9bc415514d1d"
+      },
+      "items": [
+        "flour_sack",
+        "flour_mill",
+        "fermenter"
+      ]
+    }
+  ]
 }
