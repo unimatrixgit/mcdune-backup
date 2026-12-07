@@ -39,6 +39,7 @@ try {
     const results = new Map();
     for (const recipe of recipes) {
       if ((!world || (recipe.productionWorlds??[recipe.world]).includes(world)) && (!category || recipe.category===category) && recipe.output.name.toLowerCase().includes(query)
+        && (category || query || recipe.presentationRole !== "ingredient")
         && !results.has(recipe.output.id)) results.set(recipe.output.id, recipe);
     }
     return [...results.values()].sort((a, b) => a.output.name.localeCompare(b.output.name));
@@ -55,6 +56,17 @@ try {
       const anchor = link(recipe);
       if (recipe.output.id === selected?.output.id) anchor.setAttribute('aria-current', 'page');
       index.append(anchor);
+      if (recipe.output.id === selected?.output.id && recipe.inputs.length) {
+        const subgroup = node('ul');
+        subgroup.className = 'recipe-subgroup';
+        subgroup.setAttribute('aria-label', recipe.output.name + ' ingredients');
+        for (const ingredient of new Map(recipe.inputs.map(item => [item.id,item])).values()) {
+          const child = node('li');
+          child.append(icon(ingredient), label(ingredient));
+          subgroup.append(child);
+        }
+        index.append(subgroup);
+      }
     }
     if (!index.childElementCount) index.append(node('p', 'No recipes match these filters.'));
   }
@@ -72,11 +84,39 @@ try {
     return image;
   }
 
+  function renderProduction() {
+    const chain = get('recipe-production');
+    chain.replaceChildren();
+    const seen = new Set([selected.output.id]);
+    function addIngredient(ingredient) {
+      if (seen.has(ingredient.id)) return;
+      seen.add(ingredient.id);
+      const source = items.get(ingredient.id);
+      if (source) for (const input of source.inputs) addIngredient(input);
+      const step = node('li');
+      const detail = node('div');
+      detail.append(source ? link(source) : node('strong', ingredient.name));
+      detail.append(node('p', source
+        ? (source.acquisition ? 'Gather · ' : 'Make · ') + source.station + (source.worldName ? ' · ' + source.worldName : '')
+        : 'Raw ingredient'));
+      step.append(icon(ingredient), detail);
+      chain.append(step);
+    }
+    for (const ingredient of selected.inputs) addIngredient(ingredient);
+    const step = node('li');
+    step.className = 'recipe-production-result';
+    const detail = node('div');
+    detail.append(node('strong', selected.output.name), node('p', (selected.acquisition ? 'Gather · ' : 'Finish · ') + selected.station));
+    step.append(icon(selected.output), detail);
+    chain.append(step);
+  }
+
   function render(id) {
     selected = recipes.find(recipe => recipe.id === id) ?? matchingRecipes()[0];
     renderIndex();
     get('recipe').hidden = !selected;
     if (!selected) return;
+    renderProduction();
     const ingredients = new Map();
     for (const item of selected.inputs) {
       const row = ingredients.get(item.id) ?? { item, count: 0 };
@@ -92,7 +132,7 @@ try {
     }));
 
     get('recipe-name').textContent = selected.output.name;
-    const station = { 'Crafting table': 'crafting_table', Furnace: 'furnace', Smoker: 'smoker', 'Brewing stand': 'brewing_stand', Harvest:'iron_sword', Milking:'bucket', Foraging:'oak_leaves', 'Flour Mill':'furnace', Fermenter:'furnace', 'Cheese Ager':'smoker', 'Wine Aging Barrel':'barrel', 'Champenoise Barrel':'barrel', 'Plant on farmland':'wheat_seeds' }[selected.station];
+    const station = { 'Crafting table': 'crafting_table', Furnace: 'furnace', Smoker: 'smoker', 'Brewing stand': 'brewing_stand', 'Coffee Brewer': 'brewing_stand', 'Ocean fishing': 'fishing_rod', Harvest:'iron_sword', Milking:'bucket', Foraging:'oak_leaves', 'Flour Mill':'furnace', Fermenter:'furnace', 'Cheese Ager':'smoker', 'Wine Aging Barrel':'barrel', 'Champenoise Barrel':'barrel', 'Plant on farmland':'wheat_seeds' }[selected.station];
     get('recipe-station').replaceChildren(icon({ material: station }), node('span', (selected.acquisition?'Source: ':'Use a ') + selected.station.toLowerCase() + '.'+(selected.worldName?' Production: '+selected.worldName+'.':'')));
     get('recipe-result').replaceChildren(icon(selected.output));
     get('recipe-result').setAttribute('aria-label', selected.output.name);
@@ -137,6 +177,7 @@ try {
     const directions = crafting
       ? selected.shaped ? 'Arrange the ingredients exactly as shown.' : 'Place one ingredient in each occupied slot. The arrangement can vary.'
       : selected.acquisition ? 'Gather this ingredient from its authentic regional source.'
+      : selected.station === 'Coffee Brewer' ? 'Place the base bottle below and the next ingredient above. Sneak-use leaves or furnace fuel on the Coffee Brewer to power it.'
       : selected.station === 'Brewing stand' ? 'Add the vial or potion below, place the spice above, and fuel the stand with blaze powder.'
       : 'Place the ingredient in the input slot and supply fuel.';
     get('recipe-directions').textContent = [directions, selected.notes].filter(Boolean).join(' ');
@@ -170,7 +211,9 @@ try {
     event.preventDefault();
     history.pushState(null, '', anchor.href);
     restoreLocation();
-    get('recipe-name').focus({ preventScroll: true });
+    const heading = get('recipe-name');
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
   });
   window.addEventListener('popstate', restoreLocation);
   restoreLocation();

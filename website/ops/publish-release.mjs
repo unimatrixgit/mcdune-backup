@@ -25,7 +25,7 @@ async function main(){
  const release=await realpath(fileURLToPath(new URL('..',import.meta.url)));
  if(!release.endsWith('/releases/ci-'+source))throw Error('Run only the exact immutable reviewed release helper');
  const manifest=JSON.parse(await readFile(resolve(release,'web/release.json'),'utf8'));
- if(manifest.stage!=='beta'||manifest.version!=='1.0.4.0'||manifest.scope!=='Cooking & Baking Beta')throw Error('Reviewed Cooking & Baking release metadata required');
+ if(manifest.stage!=='beta'||manifest.version!=='1.0.5.0'||manifest.scope!=='The Culinary Update')throw Error('Reviewed Culinary Update release metadata required');
  process.loadEnvFile('/home/dunerealms/.config/dunerealms.env');const e=process.env;
  const c=await mysql.createConnection({host:e.DB_HOST||'127.0.0.1',port:Number(e.DB_PORT||3306),user:e.DB_USER,password:e.DB_PASSWORD,database:e.DB_NAME,multipleStatements:false});
  const db={query:async(sql,v=[])=> (await c.execute(sql,v))[0],prepare(sql){let values=[];return {bind(...v){values=v;return this;},async first(){return (await c.execute(sql,values))[0][0]||null;},async run(){return {meta:{changes:(await c.execute(sql,values))[0].affectedRows}};}};}};
