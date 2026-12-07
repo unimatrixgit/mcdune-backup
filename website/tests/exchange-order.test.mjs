@@ -17,3 +17,8 @@ test('colored construction materials are separated from building stock',()=>{
  assert.equal(exchangeCategory({material:'RED_CONCRETE_POWDER',category:'building'}),'colored');
  assert.equal(exchangeCategory({material:'TERRACOTTA',category:'building'}),'building');
 });
+test('ornamental building items have a distinct designer category',()=>{
+ assert.equal(exchangeCategory({material:'CHISELED_SANDSTONE',category:'building'}),'designer');
+ assert.equal(exchangeCategory({material:'WAXED_OXIDIZED_COPPER_GRATE',category:'building'}),'designer');
+ assert.equal(exchangeCategory({material:'SANDSTONE',category:'building'}),'building');
+});

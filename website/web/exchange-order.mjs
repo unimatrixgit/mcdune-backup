@@ -1,6 +1,6 @@
 /** Shared presentation order. These fields never authorize payment or item issuance. */
 export const EXCHANGE_SORTS=Object.freeze([['newest','Newest first'],['oldest','Oldest first'],['mk_desc','MK: high to low'],['mk_asc','MK: low to high'],['rarity_desc','Rarity: high to low'],['rarity_asc','Rarity: low to high'],['price_asc','Unit price: low to high'],['price_desc','Unit price: high to low']]);
-export const EXCHANGE_CATEGORIES=Object.freeze([['all','All categories'],['equipment','Equipment'],['building','Building blocks'],['wood','Wood'],['colored','Colored Blocks'],['ores','Ores & minerals'],['farming','Farming'],['food','Food'],['drinks','Drinks & alcohol'],['coffee','Coffee'],['seafood','Seafood'],['spice','Spice'],['misc','Other goods']]);
+export const EXCHANGE_CATEGORIES=Object.freeze([['all','All categories'],['equipment','Equipment'],['building','Building blocks'],['wood','Wood'],['colored','Colored Blocks'],['designer','Designer Blocks'],['ores','Ores & minerals'],['farming','Farming'],['food','Food'],['drinks','Drinks & alcohol'],['coffee','Coffee'],['seafood','Seafood'],['spice','Spice'],['misc','Other goods']]);
 export const validExchangeSort=v=>EXCHANGE_SORTS.some(([id])=>id===v);
 export const validExchangeCategory=v=>EXCHANGE_CATEGORIES.some(([id])=>id===v);
 const rarities=['common','uncommon','rare','very_rare','legendary','mythic','relic'];
@@ -10,6 +10,7 @@ export function exchangeCategory(row){
  const m=String(row.material||'').replace(/^minecraft:/,'').toLowerCase();
  if(['potion','splash_potion','lingering_potion','milk_bucket','honey_bottle'].includes(m))return 'drinks';
  if(food.has(m))return 'food';
+ if(/^(?:chiseled_|(?:waxed_)?(?:exposed_|weathered_|oxidized_)?copper_grate$)/.test(m)||["decorated_pot","flower_pot","bookshelf","chiseled_bookshelf","gilded_blackstone","amethyst_block"].includes(m))return "designer";
  if(/^(?:white|orange|magenta|light_blue|yellow|lime|pink|gray|light_gray|cyan|purple|blue|brown|green|red|black)_(?:wool|carpet|concrete|concrete_powder|terracotta|glazed_terracotta|stained_glass|stained_glass_pane)$/.test(m))return "colored";
  if(/(?:_log|_wood|_stem|_hyphae|_planks)$/.test(m)||["bamboo_block","stripped_bamboo_block","bamboo_mosaic"].includes(m))return "wood";
  if(/(?:_sword|_axe|_pickaxe|_shovel|_hoe|_helmet|_chestplate|_leggings|_boots)$/.test(m)||['bow','crossbow','shield','trident','elytra','mace','fishing_rod','shears','flint_and_steel'].includes(m))return 'equipment';
