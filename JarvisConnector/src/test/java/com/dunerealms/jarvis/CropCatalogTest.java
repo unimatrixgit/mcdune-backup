@@ -38,8 +38,14 @@ class CropCatalogTest {
     }
 
     @Test
-    void noVanillaBlockStateIsReplaced() {
-        assertFalse(Files.exists(pack().resolve("minecraft/blockstates")));
+    void onlyTheCarrierBlocksAreReskinnedAndWheatStaysVanilla() throws Exception {
+        var states = pack().resolve("minecraft/blockstates");
+        var names = new java.util.TreeSet<String>();
+        try (var list = Files.list(states)) { list.forEach(path -> names.add(path.getFileName().toString())); }
+        var expected = new java.util.TreeSet<String>();
+        for (String id : CropCatalog.ids()) expected.add(CropCatalog.carrier(id).name().toLowerCase(java.util.Locale.ROOT) + ".json");
+        assertEquals(expected, names);
+        assertFalse(names.contains("wheat.json"));
     }
 
     @Test
