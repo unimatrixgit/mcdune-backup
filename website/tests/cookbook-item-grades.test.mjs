@@ -7,7 +7,10 @@ import {itemLoreModel} from '../control-panel/public/item-lore-model.mjs';
 test('all Cookbook outputs have source-bound grades or explicitly preserve input metadata',()=>{
  const recipes=recipeCatalogue(),metadata=JSON.parse(readFileSync(new URL('../data/cookbook/item-grades.json',import.meta.url)));
  const published=recipes.filter(recipe=>Object.hasOwn(metadata.items,recipe.output.id));
- assert.equal(published.length,333);assert.equal(new Set(published.map(r=>r.output.id)).size,323);
+ const doughMaker=published.find(r=>r.id==="knead_dough");
+ assert.equal(doughMaker?.output.id,"baking_dough");
+ assert.equal(published.filter(r=>r.id!==doughMaker.id).length,333);
+ assert.equal(new Set(published.map(r=>r.output.id)).size,323);
  assert(recipes.filter(r=>r.collection==="Spice Machines").every(r=>r.shaped&&r.grid.length===9));
  assert.deepEqual(metadata.extensions[0].items,['flour_sack','flour_mill','fermenter']);
  assert.match(metadata.extensions[0].sourceCommit,/^[a-f0-9]{40}$/);
