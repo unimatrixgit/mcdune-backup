@@ -45,7 +45,10 @@ class CropBlockAtlasTests(unittest.TestCase):
         before = {p.relative_to(self.assets):p.read_bytes() for p in self.assets.rglob("*.png")}
         files = self.build()
         self.assertEqual(before, {p.relative_to(self.assets):p.read_bytes() for p in self.assets.rglob("*.png")})
-        self.assertEqual(len([p for p in files if p.endswith(".png")]), 32)
+        block_textures = [p for p in files if "/textures/block/" in p and p.endswith(".png")]
+        seed_textures = {Path(p).stem for p in files if "/textures/item/cooking/" in p and p.endswith(".png")}
+        self.assertEqual(len(block_textures), 32)
+        self.assertEqual(seed_textures, {f"{name}_seeds" for name in (*crop.CARRIERS, "white_grapes")})
         self.assertFalse(any("/models/item/" in p or "/textures/item/" in p for p in files))
 
     def test_common_crops_and_berry_bushes_stay_vanilla(self):
