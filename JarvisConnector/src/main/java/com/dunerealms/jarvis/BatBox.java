@@ -217,8 +217,12 @@ final class BatBox implements Listener {
                 var fuel = cooker.getInventory().getFuel();
                 if (cooker.getBurnTime() > 0 && (fuel == null || fuel.isEmpty())) working = true;
             }
-            if (working && stored(box) > 0) { // one burn pays for every machine it touches, however many
+            boolean burning = working && stored(box) > 0;
+            entry.getValue().setBrightness(burning ? new org.bukkit.entity.Display.Brightness(15, 15)
+                : new org.bukkit.entity.Display.Brightness(13, 0)); // glows while it burns
+            if (burning) { // one burn pays for every machine it touches, however many
                 box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, Math.max(0, stored(box) - 5));
+                box.setBurnTime((short) 40); // a burning furnace block is lit: real light, like a furnace
                 box.update(false, false);
                 for (var viewer : box.getInventory().getViewers()) viewer.sendActionBar(chargeStatus(box));
             }
