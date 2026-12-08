@@ -94,12 +94,21 @@ class CompletePackTests(unittest.TestCase):
      from plugin_spice_cookers import ASSETS as COOKER_ASSETS
      for asset in COOKER_ASSETS:
       self.assertEqual(files[asset],(pack.SOURCE/'overlay'/asset).read_bytes())
+     spice_assets={
+      'assets/minecraft/items/orange_dye.json',
+      'assets/minecraft/items/yellow_dye.json',
+      'assets/dunerealms/items/light_spice.json',
+      'assets/dunerealms/models/item/light_spice.json',
+      'assets/dunerealms/textures/item/light_spice.png',
+     }
+     for asset in spice_assets:
+      self.assertEqual(files[asset],(pack.SOURCE/'overlay'/asset).read_bytes(),asset)
      from quest_arc_artwork import artwork as quest_artwork
      quest_assets=quest_artwork(pack.ROOT)
      self.assertEqual(len(quest_assets),42)
      for asset,payload in quest_assets.items():
       self.assertEqual(files[asset],payload,asset)
-     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'}|native_items|ASSETS|COOKER_ASSETS|set(quest_assets))
+     self.assertEqual(set(files),set(baseline)|set(changes)|{'CREDITS-Excalibur.txt'}|native_items|ASSETS|COOKER_ASSETS|spice_assets|set(quest_assets))
     else:self.assertEqual(set(files),set(baseline))
     # Only the approved redesigned jerboa models and texture replace the owner baseline.
     changes.update({
