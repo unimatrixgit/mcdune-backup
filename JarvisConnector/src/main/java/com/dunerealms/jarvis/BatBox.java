@@ -42,7 +42,7 @@ final class BatBox implements Listener {
 
     private final FoodWorkshops workshops;
     private final Map<Block, ItemDisplay> boxes = new HashMap<>();
-    private final List<BlastingRecipe> blasting = new ArrayList<>();
+    private final List<org.bukkit.inventory.CookingRecipe<?>> blasting = new ArrayList<>();
 
     BatBox(Plugin plugin, FoodWorkshops workshops) {
         this.workshops = workshops;
@@ -56,7 +56,8 @@ final class BatBox implements Listener {
         Bukkit.getPluginManager().registerEvents(new NativePowerSlots(), plugin);
         Bukkit.getScheduler().runTask(plugin, () -> {
             Bukkit.recipeIterator().forEachRemaining(registered -> {
-                if (registered instanceof BlastingRecipe blast) blasting.add(blast);
+                if (registered instanceof org.bukkit.inventory.CookingRecipe<?> cooking
+                    && !(registered instanceof org.bukkit.inventory.CampfireRecipe)) blasting.add(cooking);
             });
             Bukkit.getWorlds().forEach(world -> {
                 for (var chunk : world.getLoadedChunks()) track(chunk);
@@ -117,7 +118,23 @@ final class BatBox implements Listener {
                 charge += ExtraFuels.ALCHEMICAL_TICKS;
             }
             box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, charge - ticks);
+            box.update(false, false);
             return true;
+        }
+        return false;
+    }
+
+    /** True when a touching BatBox is burning alchemical coal (or loads the next one); the burn is paid by time in tick(). */
+    static boolean lit(Block machine) {
+        for (var face : FACES) {
+            var box = battery(machine.getRelative(face));
+            if (box == null) continue;
+            if (stored(box) > 0) return true;
+            if (loadCoal(box)) {
+                box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, ExtraFuels.ALCHEMICAL_TICKS);
+                box.update(false, false);
+                return true;
+            }
         }
         return false;
     }
@@ -147,6 +164,7 @@ final class BatBox implements Listener {
         if (tags.has(CONVERTED, PersistentDataType.BYTE)) return;
         furnace.setBurnTime((short) 0);
         tags.set(CONVERTED, PersistentDataType.BYTE, (byte) 1);
+        furnace.update(false, false);
     }
 
     static void pulse(Furnace furnace, ItemStack result, int cookTicks) {
@@ -155,7 +173,7 @@ final class BatBox implements Listener {
         if (output != null && !output.isEmpty()
             && (!output.isSimilar(result) || output.getAmount() + result.getAmount() > output.getMaxStackSize())) return;
         int remaining = Math.min(Short.MAX_VALUE, Math.max(1, cookTicks - furnace.getCookTime() + 1));
-        if (!draw(furnace.getBlock(), remaining)) return;
+        if (!lit(furnace.getBlock())) return;
         furnace.setCookTimeTotal(cookTicks);
         furnace.setBurnTime((short) remaining);
     }
@@ -169,15 +187,35 @@ final class BatBox implements Listener {
                 it.remove();
                 continue;
             }
-            if (stored(box) == 0 && loadCoal(box)) {
-                box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, ExtraFuels.ALCHEMICAL_TICKS);
-                for (var viewer : box.getInventory().getViewers()) viewer.sendActionBar(chargeStatus(box));
-            }
+            boolean working = false;
             for (var face : FACES) {
                 var near = entry.getKey().getRelative(face);
                 if (!near.getWorld().isChunkLoaded(near.getX() >> 4, near.getZ() >> 4)) continue;
-                if (near.getState(false) instanceof BlastFurnace blast) powerBlast(blast);
-                else if (near.getState(false) instanceof Furnace workshop) workshops.power(workshop);
+                if (!(near.getState(false) instanceof Furnace cooker) || marked(cooker)) continue;
+                if (cooker instanceof BlastFurnace blast) powerBlast(blast);
+                else if (workshops.poweredWorkshop(cooker)) workshops.power(cooker);
+                else if (!workshops.doughMaker(cooker)) powerCooker(cooker);
+                var fuel = cooker.getInventory().getFuel();
+                if (cooker.getBurnTime() > 0 && (fuel == null || fuel.isEmpty())) working = true;
+            }
+            if (working && stored(box) > 0) { // one burn pays for every machine it touches, however many
+                box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, Math.max(0, stored(box) - 5));
+                box.update(false, false);
+                for (var viewer : box.getInventory().getViewers()) viewer.sendActionBar(chargeStatus(box));
+            }
+        }
+    }
+
+    private void powerCooker(Furnace furnace) {
+        var input = furnace.getInventory().getSmelting();
+        var fuel = furnace.getInventory().getFuel();
+        if (input == null || input.isEmpty() || furnace.getBurnTime() > 0 || (fuel != null && !fuel.isEmpty())) return;
+        for (var recipe : blasting) {
+            boolean kind = furnace instanceof org.bukkit.block.Smoker ? recipe instanceof org.bukkit.inventory.SmokingRecipe
+                : recipe instanceof org.bukkit.inventory.FurnaceRecipe;
+            if (kind && recipe.getInputChoice().test(input)) {
+                pulse(furnace, recipe.getResult(), recipe.getCookingTime());
+                return;
             }
         }
     }
@@ -186,8 +224,8 @@ final class BatBox implements Listener {
         externalOnly(furnace);
         var input = furnace.getInventory().getSmelting();
         if (input == null || input.isEmpty() || furnace.getBurnTime() > 0) return;
-        for (BlastingRecipe recipe : blasting)
-            if (recipe.getInputChoice().test(input)) {
+        for (var recipe : blasting)
+            if (recipe instanceof BlastingRecipe && recipe.getInputChoice().test(input)) {
                 pulse(furnace, recipe.getResult(), recipe.getCookingTime());
                 return;
             }
@@ -219,6 +257,7 @@ final class BatBox implements Listener {
         furnace.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER,
             tags.getOrDefault(CHARGE, PersistentDataType.INTEGER, 0));
         furnace.customName(Component.text("BatBox"));
+        furnace.update(false, false); // tile-entity tags are only written by update()
         render(event.getBlock());
     }
 
