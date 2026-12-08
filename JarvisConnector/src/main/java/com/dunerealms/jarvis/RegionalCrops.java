@@ -37,6 +37,7 @@ import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerHarvestBlockEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -520,13 +521,24 @@ final class RegionalCrops implements Listener {
     @EventHandler
     public void packLoaded(PlayerResourcePackStatusEvent event) {
         if (event.getStatus()!=PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) return;
-        var player=event.getPlayer();
-        Bukkit.getScheduler().runTask(plugin,()->{
-            if (!player.isOnline() || !world(player.getWorld())) return;
-            for (var chunk:player.getWorld().getLoadedChunks())
-                if (chunk.getWorld().getPlayersSeeingChunk(chunk).contains(player))
-                    forEachCrop(chunk,at->visual(at,player));
-        });
+        var player = event.getPlayer();
+        Bukkit.getScheduler().runTask(plugin, () -> repaintVisibleCrops(player));
+    }
+
+    @EventHandler
+    public void joined(PlayerJoinEvent event) {
+        var player = event.getPlayer();
+        Bukkit.getScheduler().runTaskLater(plugin, () -> repaintVisibleCrops(player), 60L);
+    }
+
+    private void repaintVisibleCrops(org.bukkit.entity.Player player) {
+        if (!player.isOnline() || !world(player.getWorld())) return;
+        var world = player.getWorld();
+        for (var chunk : world.getLoadedChunks()) {
+            if (world.getPlayersSeeingChunk(chunk).contains(player)) {
+                forEachCrop(chunk, at -> visual(at, player));
+            }
+        }
     }
 
     @EventHandler public void load(ChunkLoadEvent event) {
@@ -573,8 +585,10 @@ final class RegionalCrops implements Listener {
         String id=marked(at);
         if(id==null)return;
         int index=VISUAL_IDS.indexOf(id);
-        if(index<0 || !cropBlock(id,at.getType()) || player.getUniqueId().getMostSignificantBits()==0
-            || !player.hasResourcePack()) return;
+        // The proxy delivers the Java pack during configuration, before backend pack status is available.
+        // Keep native plant carriers for Floodgate players, including proxy-only Floodgate UUIDs.
+        if (index < 0 || !cropBlock(id, at.getType()) || player.getUniqueId().getMostSignificantBits() == 0
+            || FloodgateViewer.bedrock(player)) return;
         boolean vertical=tallCrop(id) && stalkSegment(at.getType());
         int stage=at.getBlockData() instanceof Ageable age?age.getAge()*3/age.getMaximumAge():3;
         boolean bare=vertical && grape(id) && !ripe(at);
