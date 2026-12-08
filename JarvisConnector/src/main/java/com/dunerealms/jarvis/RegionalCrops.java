@@ -50,6 +50,7 @@ import org.joml.Vector3f;
 /** Regional crop identity, native growth, stage models, and confirmed regional harvests. */
 final class RegionalCrops implements Listener {
     private static final String PREFIX = "regional_crop_";
+    private static RegionalCrops active;
     private static final NamespacedKey PREVIEW = new NamespacedKey("dunerealms", "preview_only");
     private static final Map<String, Set<String>> WORLDS = Map.of(
         "tomato", Set.of("caladan","kaitain"),
@@ -81,7 +82,30 @@ final class RegionalCrops implements Listener {
 
     static void start(Plugin plugin, RegionalCooking cooking) {
         if (WORLDS.keySet().stream().allMatch(id -> cooking.product(id)!=null&&cooking.product(id+"_seeds")!=null))
-            new RegionalCrops(plugin,cooking);
+            active=new RegionalCrops(plugin,cooking);
+    }
+
+    static ItemStack ixianHarvest(Plugin caller,Block target,ItemStack seed,boolean replant) {
+        var crops=active;
+        if (crops==null || crops.plugin!=caller || !Bukkit.isPrimaryThread() || !loaded(target) || !hasUpperSpace(target)) return null;
+        String identity=crop(seed,target.getWorld());
+        if (identity==null || !identity.equals(marked(target)) || target.getType()!=growthBlock(identity)
+            || !(target.getBlockData() instanceof Ageable growth)) return null;
+        if (!seed.getItemMeta().getPersistentDataContainer().has(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING)
+            || !seed.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING).equals(identity+"_seeds")) return null;
+        Block soil=target.getRelative(BlockFace.DOWN);
+        if (!(soil.getBlockData() instanceof org.bukkit.block.data.type.Farmland farmland) || farmland.getMoisture()==0) return null;
+        Block upper=target.getRelative(BlockFace.UP);
+        boolean vertical=tallCrop(identity);
+        if (vertical ? upper.getType()!=target.getType() || !target.canPlace(growth) : growth.getAge()!=growth.getMaximumAge()) return null;
+        var result=crops.cooking.item(identity,target.getWorld().getName()).asQuantity(3);
+        if (replant) {
+            if (vertical) upper.setType(Material.AIR,false);
+            growth.setAge(0);
+            target.setBlockData(growth,false);
+            crops.render(target);
+        }
+        return result;
     }
 
     private RegionalCrops(Plugin plugin, RegionalCooking cooking) {

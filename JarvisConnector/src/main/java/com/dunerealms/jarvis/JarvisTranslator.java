@@ -21,6 +21,10 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public int hydrationRestoration(org.bukkit.inventory.ItemStack item){
         return RegionalCooking.hydrationRestoration(item);
     }
+    public org.bukkit.inventory.ItemStack ixianCropHarvest(org.bukkit.block.Block target,
+            org.bukkit.inventory.ItemStack seed, boolean replant) {
+        return RegionalCrops.ixianHarvest(this,target,seed,replant);
+    }
     private SharedGameApi api;
     private NativeActions actions;
     private NativeKeys nativeKeys;
