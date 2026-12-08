@@ -1,7 +1,7 @@
 """Build the Java overlay for regional crops: crop models, textures and item definitions.
 
-Regional crops are real crop blocks (plugin: RegionalCrops/CropCatalog.carrier). This overlay re-skins the blocks that carry them:
-sweet berry bush, pitcher crop, pumpkin stem, melon stem, potatoes, carrots and beetroots. Wheat is left vanilla."""
+Regional crops are real crop blocks (plugin: RegionalCrops/CropCatalog.carrier). Each crop is its own plant block, re-skinned here: sweet berry bush, pitcher crop,
+pumpkin stem, melon stem, mangrove propagule, torchflower crop and acacia sapling. Common field crops are left vanilla."""
 
 import argparse
 import json
@@ -15,11 +15,13 @@ SIDES = ("north", "east", "south", "west")
 BLOCK_ATLAS = "assets/minecraft/atlases/blocks.json"
 MODEL_ROOT = "assets/dunerealms/models/block/crops"
 STATE_ROOT = "assets/minecraft/blockstates"
-# crop -> (carrier block, highest age); must match CropCatalog.carrier and migratedAge
+# crop -> (plant block, growth property, highest value); must match CropCatalog.carrier/maxAge/migratedAge.
+# No common field crop is used, so vanilla wheat, carrots, potatoes and beetroots are never re-skinned.
 CARRIERS = {
-    "white_grapes": ("sweet_berry_bush", 3), "red_grapes": ("pitcher_crop", 4), "tomato": ("pumpkin_stem", 7),
-    "brussels_sprouts": ("melon_stem", 7), "lettuce": ("potatoes", 7), "cabbage": ("carrots", 7),
-    "witloof": ("beetroots", 3),
+    "white_grapes": ("sweet_berry_bush", "age", 3), "red_grapes": ("pitcher_crop", "age", 4),
+    "tomato": ("pumpkin_stem", "age", 7), "brussels_sprouts": ("melon_stem", "age", 7),
+    "witloof": ("mangrove_propagule", "age", 4), "lettuce": ("torchflower_crop", "age", 1),
+    "cabbage": ("acacia_sapling", "stage", 1),
 }
 GRAPES = ("white_grapes", "red_grapes")
 
@@ -92,6 +94,8 @@ def model_for(crop, age, maximum, upper=False):
     """Model shown for a crop block at an age; mirrors CropCatalog.migratedAge."""
     if upper:
         return "empty"
+    if maximum == 1:  # two-state plants: seedling and ripe
+        return f"{crop}_3" if age == maximum else f"{crop}_0"
     if crop in GRAPES:
         if age <= 1:
             return f"{crop}_{age}"
@@ -104,15 +108,21 @@ def model_for(crop, age, maximum, upper=False):
 
 def block_states():
     states = {}
-    for crop, (block, maximum) in CARRIERS.items():
+    for crop, (block, prop, maximum) in CARRIERS.items():
         variants = {}
-        for age in range(maximum + 1):
+        for value in range(maximum + 1):
+            def model(upper=False, value=value, crop=crop, maximum=maximum):
+                return {"model": "dunerealms:block/crops/" + model_for(crop, value, maximum, upper)}
             if block == "pitcher_crop":
                 for half in ("lower", "upper"):
-                    variants[f"age={age},half={half}"] = {
-                        "model": "dunerealms:block/crops/" + model_for(crop, age, maximum, half == "upper")}
+                    variants[f"age={value},half={half}"] = model(half == "upper")
+            elif block == "mangrove_propagule":
+                for hanging in ("false", "true"):
+                    for stage in (0, 1):
+                        for wet in ("false", "true"):
+                            variants[f"age={value},hanging={hanging},stage={stage},waterlogged={wet}"] = model()
             else:
-                variants[f"age={age}"] = {"model": "dunerealms:block/crops/" + model_for(crop, age, maximum)}
+                variants[f"{prop}={value}"] = model()
         states[f"{STATE_ROOT}/{block}.json"] = {"variants": variants}
     return states
 
@@ -162,16 +172,6 @@ def models():
     return stages + grown + bare + witloof, overlay
 
 
-ITEM_ROOT = "assets/dunerealms/items/crops"
-
-
-def item_definitions(models):
-    """One item definition per crop model file, named exactly as CropCatalog requests it."""
-    return {f"{ITEM_ROOT}/{Path(path).stem}.json":
-            {"model": {"type": "minecraft:model", "model": f"dunerealms:block/crops/{Path(path).stem}"}}
-            for path in models if path.startswith(MODEL_ROOT + "/")}
-
-
 def build(client=None, output=None, asset_roots=None):
     stages, overlay = models()
     repo = Path(__file__).resolve().parents[1]
@@ -192,7 +192,6 @@ def build(client=None, output=None, asset_roots=None):
         if not found[0].startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError("Invalid crop PNG: " + source)
         pngs[target] = found[0]
-    overlay.update(item_definitions(list(overlay)))
     pngs.update(crop_growth_art.growth_pngs())
     # Cuboid item models use the block atlas so the vine fruit, wood and leaves share one atlas.
     overlay[BLOCK_ATLAS] = {"sources": [

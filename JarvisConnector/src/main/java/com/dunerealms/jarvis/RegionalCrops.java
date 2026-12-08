@@ -19,7 +19,9 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Bisected;
+import org.bukkit.block.data.type.Sapling;
 import org.bukkit.block.data.type.Farmland;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -40,20 +42,20 @@ import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.LootGenerateEvent;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Regional crops as real crop blocks. Each crop is planted as a vanilla crop block (see CropCatalog.carrier) that the
- * resource pack re-skins, so growth speed, light and farmland rules, bone meal, sounds and breaking are all vanilla.
+ * Regional crops as real plant blocks. Each crop is planted as its own vanilla plant (see CropCatalog.carrier) that the
+ * resource pack re-skins; no common field crop is used, so growth speed, light and farmland rules, bone meal, sounds and breaking are all vanilla.
  * Which regional crop stands at a position is a record in the chunk's persistent data (the block alone cannot say).
  * Grapes and tomatoes are picked by hand like sweet berries and keep growing; the others are harvested by breaking them.
  */
 final class RegionalCrops implements Listener {
     private static final String PREFIX = "custom_crop_";
-    private static final String LEGACY_PREFIX = "regional_crop_";
     private static RegionalCrops active;
     private static final NamespacedKey PREVIEW = new NamespacedKey("dunerealms", "preview_only");
     private static final Map<String, Set<String>> WORLDS = Map.of(
@@ -142,15 +144,26 @@ final class RegionalCrops implements Listener {
         return CropCatalog.carrier(value) == base.getType() ? value : null;
     }
 
-    private boolean ripe(Block at) {
-        var base = root(at);
-        return base.getBlockData() instanceof Ageable crop && crop.getAge() >= crop.getMaximumAge();
+    /** Growth value of a plant block: its age, or the stage of a sapling. */
+    private static int growth(BlockData data) {
+        return data instanceof Ageable crop ? crop.getAge() : data instanceof Sapling sapling ? sapling.getStage() : 0;
     }
 
-    private org.bukkit.block.data.BlockData age(Block at, int age) {
+    private static void grow(BlockData data, int value) {
+        int clamped = Math.max(0, Math.min(CropCatalog.maxAge(data.getMaterial()), value));
+        if (data instanceof Ageable crop) crop.setAge(clamped);
+        else if (data instanceof Sapling sapling) sapling.setStage(clamped);
+    }
+
+    private boolean ripe(Block at) {
+        var data = root(at).getBlockData();
+        return growth(data) >= CropCatalog.maxAge(data.getMaterial());
+    }
+
+    private BlockData age(Block at, int age) {
         var base = root(at);
-        var data = (Ageable) base.getBlockData();
-        data.setAge(Math.max(0, Math.min(data.getMaximumAge(), age)));
+        var data = base.getBlockData();
+        grow(data, age);
         base.setBlockData(data, false);
         return data;
     }
@@ -276,6 +289,10 @@ final class RegionalCrops implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void fruit(BlockGrowEvent event) {
         var grown = event.getNewState().getType();
+        if (grown == Material.TORCHFLOWER && recorded(event.getBlock()) != null) {
+            event.setCancelled(true); // a grown torchflower crop would turn into the flower
+            return;
+        }
         if (grown != Material.MELON && grown != Material.PUMPKIN) return;
         for (var face : new BlockFace[] {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST}) {
             var side = event.getBlock().getRelative(face);
@@ -284,6 +301,11 @@ final class RegionalCrops implements Listener {
                 return;
             }
         }
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
+    public void notATree(StructureGrowEvent event) {
+        if (recorded(event.getLocation().getBlock()) != null) event.setCancelled(true); // saplings and propagules must not become trees
     }
 
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
@@ -317,7 +339,7 @@ final class RegionalCrops implements Listener {
         var picked = new PlayerHarvestBlockEvent(player, base, event.getHand(), items);
         Bukkit.getPluginManager().callEvent(picked);
         if (picked.isCancelled() || picked.getItemsHarvested().isEmpty() || recorded(base) == null || !ripe(base)) return;
-        int back = CropCatalog.regrowAge(id, ((Ageable) base.getBlockData()).getMaximumAge());
+        int back = CropCatalog.regrowAge(id, CropCatalog.maxAge(base.getType()));
         if (base.getBlockData() instanceof Bisected && base.getRelative(BlockFace.UP).getType() == Material.PITCHER_CROP)
             base.getRelative(BlockFace.UP).setType(Material.AIR, false);
         age(base, back);
@@ -340,7 +362,6 @@ final class RegionalCrops implements Listener {
     }
 
     private void loadChunk(Chunk chunk) {
-        migrateLegacy(chunk);
         var tags = chunk.getPersistentDataContainer();
         for (NamespacedKey key : new ArrayList<>(tags.getKeys())) {
             if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)) continue;
@@ -357,12 +378,12 @@ final class RegionalCrops implements Listener {
                 long ripeAt = Long.parseLong(data[3]);
                 boolean fruiting = chunk.getWorld().getFullTime() >= ripeAt;
                 var carrier = CropCatalog.carrier(id);
-                var block = (Ageable) carrier.createBlockData();
-                int age = CropCatalog.migratedAge(id, block.getMaximumAge(), stage, fruiting);
+                var block = carrier.createBlockData();
+                int age = CropCatalog.migratedAge(id, CropCatalog.maxAge(carrier), stage, fruiting);
                 var above = at.getRelative(BlockFace.UP);
                 boolean tall = carrier == Material.PITCHER_CROP && age >= 3;
                 if (tall && !above.getType().isAir() && above.getType() != Material.PITCHER_CROP) age = 2;
-                block.setAge(age);
+                grow(block, age);
                 at.setBlockData(block, false);
                 if (carrier == Material.PITCHER_CROP && age >= 3) {
                     var upper = (Bisected) carrier.createBlockData();
@@ -373,64 +394,5 @@ final class RegionalCrops implements Listener {
                 tags.set(key, PersistentDataType.STRING, id);
             } catch (RuntimeException invalid) { /* leave unreadable records untouched */ }
         }
-    }
-
-    /** One-time conversion of crops planted by the old carrier-block system into plain crop records. */
-    private void migrateLegacy(Chunk chunk) {
-        var tags = chunk.getPersistentDataContainer();
-        for (NamespacedKey key : new ArrayList<>(tags.getKeys())) {
-            if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(LEGACY_PREFIX)) continue;
-            String[] where = key.getKey().substring(LEGACY_PREFIX.length()).split("_");
-            String id = tags.get(key, PersistentDataType.STRING);
-            if (where.length != 3 || id == null || !CropCatalog.known(id) || !allowed(id, chunk.getWorld())) continue;
-            try {
-                int x = Integer.parseInt(where[0]), y = Integer.parseInt(where[1]), z = Integer.parseInt(where[2]);
-                if (x < 0 || x >= 16 || z < 0 || z >= 16 || y < chunk.getWorld().getMinHeight()
-                    || y >= chunk.getWorld().getMaxHeight()) continue;
-                var at = chunk.getBlock(x, y, z);
-                var carrier = at.getType();
-                if (!legacyCarrier(id, carrier) || tags.has(key(at), PersistentDataType.STRING)) continue;
-                var fruitKey = new NamespacedKey("dunerealms", "grape_ripe_" + x + "_" + y + "_" + z);
-                long ripeAt = tags.getOrDefault(fruitKey, PersistentDataType.LONG, 0L);
-                int stage = at.getBlockData() instanceof Ageable age ? age.getAge() * CropCatalog.RIPE / age.getMaximumAge() : CropCatalog.RIPE;
-                var upper = y + 1 < chunk.getWorld().getMaxHeight() ? at.getRelative(BlockFace.UP) : null;
-                boolean upperHalf = upper != null && CropCatalog.tall(id) && upper.getType() == carrier
-                    && (carrier == Material.SUGAR_CANE && !tags.has(new NamespacedKey("dunerealms",
-                            LEGACY_PREFIX + x + "_" + (y + 1) + "_" + z), PersistentDataType.STRING)
-                        || at.getBlockData() instanceof org.bukkit.block.data.Bisected base
-                            && base.getHalf() == org.bukkit.block.data.Bisected.Half.BOTTOM
-                            && upper.getBlockData() instanceof org.bukkit.block.data.Bisected top
-                            && top.getHalf() == org.bukkit.block.data.Bisected.Half.TOP);
-                var oldLower = at.getBlockData();
-                var oldUpper = upperHalf ? upper.getBlockData() : null;
-                var record = id + "|" + stage + "|0|" + ripeAt;
-                try {
-                    tags.set(key(at), PersistentDataType.STRING, record);
-                    at.setType(Material.AIR, false);
-                    if (upperHalf) upper.setType(Material.AIR, false);
-                } catch (RuntimeException failed) {
-                    at.setBlockData(oldLower, false);
-                    if (upperHalf) upper.setBlockData(oldUpper, false);
-                    tags.remove(key(at));
-                    throw failed;
-                }
-                tags.remove(fruitKey);
-                tags.remove(key);
-            } catch (IllegalArgumentException invalid) {
-                // Keep legacy records that could not be converted.
-            }
-        }
-    }
-
-    private static boolean legacyCarrier(String id, Material material) {
-        if (material == Material.BEETROOTS) return true;
-        return switch (id) {
-            case "tomato" -> material == Material.WHEAT || material == Material.SUGAR_CANE || material == Material.ROSE_BUSH;
-            case "white_grapes" -> material == Material.WHEAT || material == Material.SUGAR_CANE || material == Material.PEONY;
-            case "red_grapes" -> material == Material.WHEAT || material == Material.SUGAR_CANE || material == Material.LILAC;
-            case "lettuce" -> material == Material.POTATOES;
-            case "witloof", "cabbage" -> material == Material.CARROTS;
-            default -> false;
-        };
     }
 }
