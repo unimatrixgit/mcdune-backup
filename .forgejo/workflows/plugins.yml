@@ -26,31 +26,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Build and verify break-only regional harvesting
-        if: ${{ github.ref == 'refs/heads/fix/break-only-regional-crops' || (github.ref == 'refs/heads/main' && github.event.before == '3b728d7e9345dddb7410c481fa13223faf357e8e' && contains(github.event.head_commit.message, '[break-only-regional-crops-only]')) }}
+      - name: Build and verify vanilla coffee fuel
+        if: ${{ github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]')) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          base=3b728d7e9345dddb7410c481fa13223faf357e8e
+          base=ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$base"
           paths_sha=$(git diff --name-only "$base" HEAD | LC_ALL=C sort | sha256sum | cut -d" " -f1)
-          test "$paths_sha" = 'd326a8a65eda3366c2b90b1e2682e8b4cc70d714a7cc9511ebd62d308dfcd582'
+          test "$paths_sha" = 'f8a4e79c1406a7353143d953f227d4cdc4e43f9247b365910e4dfb84c915daa1'
           gradle --no-daemon -p JarvisConnector test jar
-          gradle --no-daemon -p DuneRealms-minecraft-only test jar
           mkdir final-batches-artifacts
-          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar final-batches-artifacts/
+          cp JarvisConnector/build/libs/jarvistranslator.jar final-batches-artifacts/
           git rev-parse HEAD > final-batches-artifacts/SOURCE_COMMIT
           (cd final-batches-artifacts && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ github.ref == 'refs/heads/fix/break-only-regional-crops' || (github.ref == 'refs/heads/main' && github.event.before == '3b728d7e9345dddb7410c481fa13223faf357e8e' && contains(github.event.head_commit.message, '[break-only-regional-crops-only]')) }}
+        if: ${{ github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]')) }}
         with:
-          name: DuneRealms-Break-Only-Crops
+          name: DuneRealms-Coffee-Fuel
           path: final-batches-artifacts/
           if-no-files-found: error
       - name: Test and build first-party plugins
-        if: ${{ !(github.ref == 'refs/heads/fix/break-only-regional-crops' || (github.ref == 'refs/heads/main' && github.event.before == '3b728d7e9345dddb7410c481fa13223faf357e8e' && contains(github.event.head_commit.message, '[break-only-regional-crops-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]'))) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -72,7 +71,7 @@ jobs:
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - name: Validate rollout contract and build stacked menu overlay
-        if: ${{ !(github.ref == 'refs/heads/fix/break-only-regional-crops' || (github.ref == 'refs/heads/main' && github.event.before == '3b728d7e9345dddb7410c481fa13223faf357e8e' && contains(github.event.head_commit.message, '[break-only-regional-crops-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]'))) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -111,7 +110,7 @@ jobs:
           cp DuneMenus/docs/CENTRAL-PACK-INTEGRATION.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ !(github.ref == 'refs/heads/fix/break-only-regional-crops' || (github.ref == 'refs/heads/main' && github.event.before == '3b728d7e9345dddb7410c481fa13223faf357e8e' && contains(github.event.head_commit.message, '[break-only-regional-crops-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]'))) }}
         with:
           name: DuneRealms-Plugins
           path: plugin-artifacts/

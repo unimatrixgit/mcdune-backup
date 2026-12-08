@@ -10,27 +10,20 @@ import java.util.Locale;
 import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
-import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.BrewingStand;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.BrewEvent;
-import org.bukkit.event.inventory.BrewingStandFuelEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.persistence.PersistentDataType;
@@ -185,38 +178,6 @@ final class CoffeeBrewing implements Listener {
                 break;
             }
         }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void standardFuel(BrewingStandFuelEvent event) {
-        if (event.getBlock().getState() instanceof BrewingStand stand && marked(stand)) event.setCancelled(true);
-    }
-
-    static boolean acceptsFuel(Material material) {
-        return material != Material.BLAZE_POWDER && (material.isFuel() || Tag.LEAVES.isTagged(material));
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void addFuel(PlayerInteractEvent event) {
-        var block = event.getClickedBlock();
-        var player = event.getPlayer();
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND
-            || !player.isSneaking() || block == null || block.getType() != Material.BREWING_STAND
-            || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY
-            || !allowed(block.getWorld()) || !(block.getState() instanceof BrewingStand stand) || !marked(stand)) return;
-        var held = player.getInventory().getItemInMainHand();
-        if (held.isEmpty() || !acceptsFuel(held.getType()) || stand.getFuelLevel() > 0) return;
-        if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.CREATIVE) return;
-        var tags = held.getItemMeta().getPersistentDataContainer();
-        if (tags.has(RegionalFoodItem.ENGINE_ID) || tags.has(RegionalFoodItem.FOOD_ID)
-            || tags.has(new NamespacedKey("dunerealms", "preview_only"))) return;
-        event.setCancelled(true);
-        stand.setFuelLevel(held.getType() == Material.LAVA_BUCKET ? 20
-            : held.getType() == Material.COAL || held.getType() == Material.CHARCOAL ? 8 : 1);
-        if (!stand.update(false, false) || player.getGameMode() == GameMode.CREATIVE) return;
-        ItemStack replacement = held.getType() == Material.LAVA_BUCKET ? new ItemStack(Material.BUCKET)
-            : held.getAmount() > 1 ? held.asQuantity(held.getAmount() - 1) : null;
-        player.getInventory().setItemInMainHand(replacement);
     }
 
     static boolean authorized(BrewEvent event) {
