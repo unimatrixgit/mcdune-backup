@@ -40,6 +40,11 @@ final class BatBox implements Listener {
         BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN
     };
 
+    /** Faces of a machine that may touch a BatBox: the box on top of the machine's underside is fine, but a machine sitting on top of a BatBox is not powered, since that side is the hopper input. */
+    private static final BlockFace[] FEED = {
+        BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP
+    };
+
     private final FoodWorkshops workshops;
     private final Map<Block, ItemDisplay> boxes = new HashMap<>();
     private final List<org.bukkit.inventory.CookingRecipe<?>> blasting = new ArrayList<>();
@@ -101,7 +106,7 @@ final class BatBox implements Listener {
     }
 
     static boolean available(Block machine, int ticks) {
-        for (var face : FACES) {
+        for (var face : FEED) {
             var box = battery(machine.getRelative(face));
             if (box != null && (stored(box) >= ticks || fuel(box.getInventory().getFuel()))) return true;
         }
@@ -109,7 +114,7 @@ final class BatBox implements Listener {
     }
 
     static boolean draw(Block machine, int ticks) {
-        for (var face : FACES) {
+        for (var face : FEED) {
             var box = battery(machine.getRelative(face));
             if (box == null) continue;
             int charge = stored(box);
@@ -126,7 +131,7 @@ final class BatBox implements Listener {
 
     /** True when a touching BatBox is burning alchemical coal (or loads the next one); the burn is paid by time in tick(). */
     static boolean lit(Block machine) {
-        for (var face : FACES) {
+        for (var face : FEED) {
             var box = battery(machine.getRelative(face));
             if (box == null) continue;
             if (stored(box) > 0) return true;
@@ -142,9 +147,22 @@ final class BatBox implements Listener {
     private static boolean loadCoal(Furnace box) {
         var inv = box.getInventory();
         var coal = inv.getFuel();
-        if (!fuel(coal)) return false;
-        inv.setFuel(coal.getAmount() == 1 ? null : coal.asQuantity(coal.getAmount() - 1));
+        if (fuel(coal)) {
+            inv.setFuel(coal.getAmount() == 1 ? null : coal.asQuantity(coal.getAmount() - 1));
+            return true;
+        }
+        var fed = inv.getSmelting(); // a hopper above the BatBox drops items into the input slot
+        if (!fuel(fed)) return false;
+        inv.setSmelting(fed.getAmount() == 1 ? null : fed.asQuantity(fed.getAmount() - 1));
         return true;
+    }
+
+    /** Hoppers may only feed a BatBox alchemical coal. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void hopper(org.bukkit.event.inventory.InventoryMoveItemEvent event) {
+        if (event.getDestination() instanceof FurnaceInventory inventory
+            && inventory.getHolder() != null && marked(inventory.getHolder()) && !fuel(event.getItem()))
+            event.setCancelled(true);
     }
 
     private static Component chargeStatus(Furnace box) {
@@ -189,6 +207,7 @@ final class BatBox implements Listener {
             }
             boolean working = false;
             for (var face : FACES) {
+                if (face == BlockFace.UP) continue; // top is the hopper input
                 var near = entry.getKey().getRelative(face);
                 if (!near.getWorld().isChunkLoaded(near.getX() >> 4, near.getZ() >> 4)) continue;
                 if (!(near.getState(false) instanceof Furnace cooker) || marked(cooker)) continue;
