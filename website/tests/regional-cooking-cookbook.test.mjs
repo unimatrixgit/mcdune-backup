@@ -58,7 +58,7 @@ test('sparkling wines use their native barrel and age without duplicate listings
  for(const id of ['caladan_champagne','corrino_cava','ordos_cremant_d_alsace']){
   const aged=get(id+'_reserve');
   assert.equal(aged.station,'Champenoise Barrel');
-  assert.match(aged.notes,/burnable cherry wood/);
+  assert.match(aged.notes,/native furnace fuels/);
   assert.match(aged.notes,/1800 seconds/);
   assert.equal(aged.inputs[0].id,id+'_cellared');
   assert.equal(aged.output.icon,get(id).output.icon);
