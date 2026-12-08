@@ -124,18 +124,19 @@ final class RegionalFoodStations implements Listener {
         if (!(Bukkit.getRecipe(NamespacedKey.minecraft("cake")) instanceof ShapedRecipe original)) return;
         var shape = original.getShape().clone();
         var choices = original.getChoiceMap();
-        if (shape.length != 3 || shape[1].length() != 3 || !shape[1].equals(new StringBuilder(shape[1]).reverse().toString())
-            || !sugarSlot(choices.get(shape[1].charAt(0))) || sugarSlot(choices.get(shape[1].charAt(1)))) return;
-        char sugar = shape[1].charAt(0);
-        if (shape[0].indexOf(sugar) >= 0 || shape[2].indexOf(sugar) >= 0) return;
+        if (shape.length != 3 || shape[1].length() != 3
+            || !sugarSlot(choices.get(shape[1].charAt(0))) || !sugarSlot(choices.get(shape[1].charAt(2)))) return;
+        String originalGrid = String.join("", shape);
+        if (originalGrid.chars().filter(symbol -> sugarSlot(choices.get((char) symbol))).count() != 2) return;
         char firstHoney = '#';
         while (choices.containsKey(firstHoney)) firstHoney++;
         shape[1] = firstHoney + shape[1].substring(1);
         var alternative = new ShapedRecipe(honeyRecipeKey("cake"), original.getResult()).shape(shape);
         alternative.setIngredient(firstHoney, honey);
+        String newGrid = String.join("", shape);
         for (var entry : choices.entrySet()) {
-            if (entry.getValue() == null) continue;
-            var choice = entry.getKey() == sugar ? cooking.craftIngredient(Material.SUGAR, null, "kaitain").choice()
+            if (entry.getValue() == null || newGrid.indexOf(entry.getKey()) < 0) continue;
+            var choice = sugarSlot(entry.getValue()) ? cooking.craftIngredient(Material.SUGAR, null, "kaitain").choice()
                 : plainVanillaChoice(cooking, entry.getValue());
             alternative.setIngredient(entry.getKey(), choice);
         }
