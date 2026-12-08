@@ -914,10 +914,10 @@
         },
         {
           "id": "minecraft:glass_bottle",
-          "amount": 1
+          "amount": 4
         }
       ],
-      "amount": 1,
+      "amount": 4,
       "material": "honey_bottle",
       "mark": 3,
       "quality": "uncommon",
