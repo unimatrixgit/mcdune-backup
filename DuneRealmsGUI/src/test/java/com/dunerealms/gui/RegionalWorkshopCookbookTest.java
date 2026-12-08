@@ -21,7 +21,7 @@ class RegionalWorkshopCookbookTest {
   assertEquals("Champenoise Barrel",RegionalCookbook.operation(book.entry("caladan_champagne").station()));
   assertTrue(book.entry("caladan_champagne_reserve").effect().contains("Hydration +22"));
   assertTrue(book.entry("caladan_champagne_reserve").effect().contains("1800 seconds"));
-  assertTrue(book.entry("caladan_champagne_reserve").effect().contains("cherry wood"));
+  assertTrue(book.entry("caladan_champagne_reserve").effect().contains("furnace fuel"));
   assertNull(book.entry("age_caladan_champagne_reserve"));
   assertTrue(book.region("salusa_secundus").stream().anyMatch(row->row.id().equals("salusa_desert_rabbit_stew")));
  }

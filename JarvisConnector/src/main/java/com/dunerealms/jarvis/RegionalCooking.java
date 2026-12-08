@@ -43,6 +43,7 @@ final class RegionalCooking {
         recipes.addAll(FoodWorkshops.additionalRecipes(plugin,cooking,server));
         new RegionalFoodStations(plugin,server,recipes);
         FoodWorkshops.start(plugin,cooking,server);
+        ExtraFuels.start(plugin);
         new RegionalFoodAcquisition(plugin,cooking);
         HazelnutPods.start(plugin,cooking,server);
         CoffeeBrewing.start(plugin,cooking,server);

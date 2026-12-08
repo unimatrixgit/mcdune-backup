@@ -68,7 +68,7 @@ final class RegionalCookbook {
                 else if(row.get("station").getAsString().equals("crop"))effect+=" Plant its seeds on farmland.";
                 if(id.endsWith("_seeds"))effect+=" Also found in local structure chests.";
                 if(id.equals("cheese_ager"))effect+=" Uses native furnace fuels.";
-                if(id.equals("wine_aging_barrel")||id.equals("champenoise_barrel"))effect+=" Use burnable cherry wood.";
+                if(id.equals("wine_aging_barrel")||id.equals("champenoise_barrel"))effect+=" Uses native furnace fuels.";
                 if (id.equals("hazelnuts")) effect = "Plant hazelnuts on oak logs on Caladan. Ripe pods yield 3.";
                 if (id.equals("sandtrout_meat")) effect = "Dropped by genuine sandtrout on Arrakis.";
                 if (row.get("station").getAsString().equals("fish")) effect = "An ocean fishing catch on Caladan and Kaitain.";
@@ -91,8 +91,7 @@ final class RegionalCookbook {
                 String id=row.get("id").getAsString(),station=row.get("station").getAsString();
                 String effect="Yield: "+row.get("amount").getAsInt()+" "+product.name()+". Available on "+worlds.stream().map(REGIONS::get).collect(Collectors.joining(", "))+".";
                 if(row.has("cookTicks"))effect+=" "+(row.get("cookTicks").getAsInt()/20)+" seconds of active cooking.";
-                if(station.equals("wine_ager")||station.equals("sparkling_ager"))effect+=" Fuel: burnable cherry wood.";
-                else if(!station.equals("craft"))effect+=" Fuel: native furnace fuels.";
+                if(!station.equals("craft"))effect+=" Fuel: native furnace fuels.";
                 if(id.equals("fermenter_cheese"))effect+=" Collect the empty milk bucket from the input slot.";
                 boolean mainRoute=product.station().equals("ager")||product.station().equals("ferment");
                 if(mainRoute&&!product.effect().isBlank())effect=product.effect()+" "+effect;
