@@ -33,6 +33,312 @@
   },
   "items": [
     {
+      "id": "witloof_soup",
+      "name": "Caladan Cream of Witloof Soup",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "witloof",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 11,
+      "saturation": 13,
+      "hydration": 16,
+      "model": "dunerealms:cooking/witloof_soup",
+      "icon": "witloof_soup.png",
+      "lore": [
+        "Coastal endive simmers with potato.",
+        "Cream softens the bitter edge."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_roasted_malt",
+      "name": "Caladan Roasted Malt",
+      "world": "caladan",
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "wheat",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_roasted_malt",
+      "icon": "caladan_roasted_malt.png",
+      "lore": [
+        "Roasted grain darkens the island brew."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_dark_beer",
+      "name": "Caladan Dark Beer",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "caladan_roasted_malt",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "beer",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "model": "dunerealms:cooking/caladan_dark_beer",
+      "icon": "caladan_dark_beer.png",
+      "lore": [
+        "A mild dark beer with a toasted finish.",
+        "Caladan cooks use it to braise beef."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ],
+      "alcohol": {
+        "chance": 0.1,
+        "nauseaSeconds": 20,
+        "strength": 1
+      }
+    },
+    {
+      "id": "caladan_beef_stew_fries",
+      "name": "Flemish Beef Stew with Fries",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roast_beef",
+          "amount": 2
+        },
+        {
+          "id": "caladan_dark_beer",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "belgian_fries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 16,
+      "saturation": 18,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_beef_stew_fries",
+      "icon": "caladan_beef_stew_fries.png",
+      "lore": [
+        "Dark beer braises the beef until tender.",
+        "Salted fries scoop up the rich gravy."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_beef_stew_mash",
+      "name": "Flemish Beef Stew with Mashed Potatoes",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roast_beef",
+          "amount": 2
+        },
+        {
+          "id": "caladan_dark_beer",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 2
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 16,
+      "saturation": 18,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_beef_stew_mash",
+      "icon": "caladan_beef_stew_mash.png",
+      "lore": [
+        "Dark beer braises the beef until tender.",
+        "Buttered mash soaks up the gravy."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "witloof",
+      "name": "Caladan Witloof",
+      "world": "caladan",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "carrot",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 2,
+      "hydration": 3,
+      "model": "dunerealms:cooking/witloof",
+      "icon": "witloof.png",
+      "lore": [
+        "Pale endive from the Caladan coast."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "witloof_seeds",
+      "name": "Witloof Seeds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "witloof",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/witloof_seeds",
+      "icon": "witloof_seeds.png",
+      "lore": [
+        "Sow in tilled farmland on Caladan.",
+        "Found in local structure chests."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "witloof_ham_cheese",
+      "name": "Witloof and Ham Gratin with Purée",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "witloof",
+          "amount": 2
+        },
+        {
+          "id": "cured_ham",
+          "amount": 1
+        },
+        {
+          "id": "cheese",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 2
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 15,
+      "saturation": 17,
+      "hydration": 0,
+      "model": "dunerealms:cooking/witloof_ham_cheese",
+      "icon": "witloof_ham_cheese.png",
+      "lore": [
+        "Ham wraps the tender witloof.",
+        "Cheese sauce and mash fill the plate."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
       "id": "pork_mince",
       "name": "Pork Mince",
       "world": "sigma_draconis_iv",
@@ -710,7 +1016,7 @@
           "amount": 1
         },
         {
-          "id": "minecraft:kelp",
+          "id": "witloof",
           "amount": 1
         },
         {
@@ -1612,7 +1918,7 @@
           "amount": 1
         },
         {
-          "id": "minecraft:kelp",
+          "id": "witloof",
           "amount": 1
         },
         {
@@ -11650,6 +11956,99 @@
     "cellarFuel": "Native burnable Cherry wood items; unmarked charcoal is not accepted."
   },
   "machineRecipes": [
+    {
+      "id": "ixian_farm_dock",
+      "name": "Ixian Farm Harvester Dock",
+      "material": "barrel",
+      "worlds": [
+        "caladan",
+        "kaitain",
+        "arrakis",
+        "giedi_prime",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:iron_hoe",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot",
+        "minecraft:barrel",
+        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
+        "minecraft:comparator",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Select one crop with its planting stock. Place a double chest behind the dock for output and a trapped chest to its right for seeds. The dock turns 15% of harvested produce into biofuel for the turtle."
+    },
+    {
+      "id": "machine_wrench",
+      "name": "Machine Wrench",
+      "material": "shears",
+      "worlds": [
+        "arrakis",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:iron_ingot",
+        null,
+        "minecraft:iron_ingot",
+        null,
+        "minecraft:copper_ingot",
+        null,
+        null,
+        "minecraft:iron_ingot",
+        null
+      ],
+      "notes": "Link two Landmark Torches, then use the wrench on the home block to preview and confirm the work area."
+    },
+    {
+      "id": "landmark_torch",
+      "name": "Landmark Torch",
+      "material": "redstone_torch",
+      "worlds": [
+        "arrakis",
+        "salusa_secundus"
+      ],
+      "grid": [
+        null,
+        "minecraft:redstone_torch",
+        null,
+        null,
+        "minecraft:copper_ingot",
+        null,
+        null,
+        "minecraft:quartz",
+        null
+      ],
+      "notes": "Crafts two Landmark Torches. Place them at opposite corners of the work area."
+    },
+    {
+      "id": "redstone_timer",
+      "name": "Redstone Timer",
+      "material": "lectern",
+      "model": "dunerealms:redstone_timer",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:repeater",
+        "minecraft:copper_ingot",
+        "minecraft:quartz",
+        "minecraft:clock",
+        "minecraft:quartz",
+        "minecraft:smooth_stone",
+        "minecraft:smooth_stone",
+        "minecraft:smooth_stone"
+      ],
+      "notes": "Place and right-click to set an interval from 1 second to 1 hour. Sends a four-tick redstone pulse each interval. Starts paused at 5 seconds."
+    },
   {
     "id": "harvester_fremen",
     "name": "Fremen Harvester",

@@ -45,7 +45,13 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   if(!Array.isArray(productionWorlds)||!productionWorlds.length||new Set(productionWorlds).size!==productionWorlds.length||productionWorlds.some(key=>!cookingWorlds[key]))throw Error('Invalid production worlds '+row.id);
   const worldName=productionWorlds.map(key=>cookingWorlds[key]).join(' / ');
   const acquisition=row.id==='sandtrout_meat'?'Dropped by genuine sandtrout on Arrakis.':row.station==='fish'?'Catch while ocean fishing on Caladan or Kaitain.':row.id==='coffee_beans'?'Plant genuine coffee beans on the side of cherry logs. Beans also drop from naturally decaying cherry leaves on both worlds.':row.id==='sea_salt'?'Mine a marked coastal salt deposit: each block drops 9 salt. Common in newly generated Caladan and Kaitain ocean seabeds; the old water-bucket recipe is removed.':row.id==='hazelnuts'?'Plant genuine hazelnuts on oak logs on Caladan. Pods grow like cocoa and ripe pods yield 3 hazelnuts. Natural oak and birch leaf decay also rarely yields hazelnuts.':{harvest:'Harvest the genuine animal in its native region; ordinary vanilla meat cannot replace the species-tagged ingredient.',milk:'Use a bucket on a real red or brown mooshroom on Kaitain.',forage:'Rarely gathered from naturally decaying oak or birch leaves on Caladan.',crop:'Plant genuine seeds on farmland. Eligible local structure chests and grass can supply seeds.'}[row.station];
-  const notes=[acquisition,'Production: '+worldName+(row.id==='hoglin_cuts'?' Nether.':' overworld only.'),'Products can be carried, consumed and traded on every server.',inputs.some(i=>i.id==='potion')?'Use plain water; other potions are not accepted.':'',row.station==='brew'?'Add the second ingredient to the bottle in the Coffee Brewer. Sneak-use leaves or furnace fuel to power it.':'',row.alcohol?'Each successful serving has a '+Math.round(row.alcohol.chance*100)+'% chance of temporary drunkenness for '+row.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
+  const cropNotes={
+   white_grapes:'Plant on hydrated farmland. Pick ripe grapes by hand and leave the vine to regrow.',
+   red_grapes:'Plant on hydrated farmland. Pick ripe grapes by hand and leave the vine to regrow.',
+   tomato:'Plant on hydrated farmland with room for a second block.',
+   witloof:'Sow on Caladan farmland. The Ixian Farm Harvester can replant it.',
+  };
+  const notes=[cropNotes[row.id]??acquisition,'Production: '+worldName+(row.id==='hoglin_cuts'?' Nether.':' overworld only.'),'Products can be carried, consumed and traded on every server.',inputs.some(i=>i.id==='potion')?'Use plain water; other potions are not accepted.':'',row.station==='brew'?'Add the second ingredient to the bottle in the Coffee Brewer. Sneak-use leaves or furnace fuel to power it.':'',row.alcohol?'Each successful serving has a '+Math.round(row.alcohol.chance*100)+'% chance of temporary drunkenness for '+row.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
   return {id:row.id,presentationRole,station:stations[row.station],inputs,output:item(row.id),amount:row.amount,shaped:false,world:row.world,productionWorlds,productionWorldLabels:Object.fromEntries(productionWorlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:Boolean(acquisition),notes:notes+(row.id==='flour_mill'?' Milling operates on Caladan and uses native furnace fuels.':row.id==='fermenter'?' Fermentation operates on Caladan and Kaitain and uses native furnace fuels.':'')};
  });
  const extraIds=new Set(primary.map(row=>row.id));
@@ -69,9 +75,10 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   const grid=row.grid.map(id=>id===null?null:item(id));
   const productionWorldLabels=Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]]));
   return {id:row.id,station:stations.craft,inputs:grid.filter(Boolean),grid,
-   output:{id:row.id,name:row.name,material:row.material,custom:true,summary:row.notes},
+   output:{id:row.id,name:row.name,material:row.material,custom:true,summary:row.notes,
+    ...(row.id==='redstone_timer'?{icon:'/recipe-icons/redstone_timer.png'}:{})},
    amount:1,shaped:true,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels,
-   worldName:Object.values(productionWorldLabels).join(' / '),collection:'Spice Machines',
+   worldName:Object.values(productionWorldLabels).join(' / '),collection:row.id==='redstone_timer'?'Redstone':'Spice Machines',
    category:'workshops',categoryLabel:'Workshops & Tools',notes:row.notes};
  });
  return [...primary,...extra].map(recipe=>cookbookCategory(recipe,byId.get(recipe.output.id))).concat(machines);
