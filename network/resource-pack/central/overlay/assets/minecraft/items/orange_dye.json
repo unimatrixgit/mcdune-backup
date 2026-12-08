@@ -1,0 +1,20 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:component",
+    "predicate": "minecraft:custom_data",
+    "value": {
+      "PublicBukkitValues": {
+        "dunerealms:item": "spice"
+      }
+    },
+    "on_true": {
+      "model": "dunerealms:item/spice_common",
+      "type": "minecraft:model"
+    },
+    "on_false": {
+      "model": "minecraft:item/orange_dye",
+      "type": "minecraft:model"
+    }
+  }
+}

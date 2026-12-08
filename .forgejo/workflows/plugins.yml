@@ -51,9 +51,11 @@ jobs:
           name: DuneRealms-Dough-Texture-BatBox-Charge
           path: final-batches-artifacts/
           if-no-files-found: error
-      - name: Test and build only Jarvis and the in-game cookbook
+      - name: Build the scoped Dough Maker, spice and baking release
         if: ${{ github.ref == 'refs/heads/feat/dough-maker-cauldron' || (github.ref == 'refs/heads/main' && github.event.before == 'e364daf32da0521f1b3981c7ab26d7b0bfa81c6e' && contains(github.event.head_commit.message, '[dough-maker-only]')) }}
         shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           gradle --no-daemon -p JarvisConnector test jar
@@ -61,7 +63,11 @@ jobs:
           mkdir dough-artifacts
           cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar dough-artifacts/
           git rev-parse HEAD > dough-artifacts/SOURCE_COMMIT
-          (cd dough-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git 3109f6dc662f4846a0c532649d7698bc76627f74
+          curl --fail --location --retry 3 https://www.dunerealms.com/downloads/DuneRealms-Network-458ff847d3704f444b5ac0774810714d306aab0d.zip -o live-java-baseline.zip
+          python3 tools/build_dough_spice_release.py --base live-java-baseline.zip --output dough-artifacts --source "$GITHUB_SHA"
+          cp tools/update_dough_spice_bedrock.py dough-artifacts/
+          (cd dough-artifacts && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         if: ${{ github.ref == 'refs/heads/feat/dough-maker-cauldron' || (github.ref == 'refs/heads/main' && github.event.before == 'e364daf32da0521f1b3981c7ab26d7b0bfa81c6e' && contains(github.event.head_commit.message, '[dough-maker-only]')) }}
         with:

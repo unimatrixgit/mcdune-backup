@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dunerealms:item/cooking/strawberry_sponge_cake_mix"
+  }
+}

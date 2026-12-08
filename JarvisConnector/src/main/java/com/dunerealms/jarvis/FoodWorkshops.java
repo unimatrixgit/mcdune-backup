@@ -64,9 +64,10 @@ final class FoodWorkshops implements Listener {
         return new RegionalCooking.Product(row.id(),local,row.material(),row.model(),row.station(),row.mark(),
             row.amount(),row.lore(),row.serving(),row.inputs());
     }
-    static boolean portable(String id){return DAIRY.contains(id)||id.equals("flour_sack");}
+    static boolean portable(String id){return DAIRY.contains(id)||id.equals("flour_sack")||id.equals("strawberries");}
     static List<ItemStack> variants(RegionalCooking cooking,String id){
-        var origins=DAIRY.contains(id)?List.of("kaitain","caladan"):WORLDS;
+        var origins=id.equals("strawberries")?RegionalFoodAcquisition.STRAWBERRY_WORLDS:
+            DAIRY.contains(id)?List.of("kaitain","caladan"):WORLDS;
         return origins.stream().flatMap(origin->cooking.ingredientVariants(id,origin).stream()).toList();
     }
     private static JsonObject catalogue(Plugin plugin){

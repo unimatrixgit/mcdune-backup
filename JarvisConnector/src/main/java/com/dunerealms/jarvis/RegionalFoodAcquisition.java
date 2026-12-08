@@ -3,6 +3,7 @@ package com.dunerealms.jarvis;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
@@ -10,6 +11,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.block.data.type.Leaves;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Frog;
@@ -19,10 +21,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.LeavesDecayEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -33,6 +37,9 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 final class RegionalFoodAcquisition implements Listener {
+    static final List<String> STRAWBERRY_WORLDS = List.of(
+        "arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv", "salusa_secundus"
+    );
     private final Plugin plugin;
     private final RegionalCooking cooking;
     private final Map<UUID,Milk> milking=new HashMap<>();
@@ -125,6 +132,35 @@ final class RegionalFoodAcquisition implements Listener {
         if(intent==null||intent.hand()!=event.getHand()||!intent.source().isValid()
             ||!intent.source().getLocation().getBlock().equals(event.getBlockClicked()))return;
         event.setItemStack(cooking.item("mooshroom_milk",intent.source().getWorld().getName()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void harvestStrawberries(PlayerHarvestBlockEvent event) {
+        Block bush = event.getHarvestedBlock();
+        if (bush.getType() == Material.SWEET_BERRY_BUSH && !RegionalCrops.managedCrop(bush)
+            && event.getItemsHarvested().stream().anyMatch(RegionalFoodAcquisition::sweetBerry)) {
+            ItemStack strawberry = strawberryDrop(bush.getWorld());
+            if (strawberry != null) event.getItemsHarvested().add(strawberry);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void breakBerryBush(BlockDropItemEvent event) {
+        if (event.getBlockState().getType() != Material.SWEET_BERRY_BUSH
+            || event.getItems().stream().noneMatch(drop -> sweetBerry(drop.getItemStack()))) return;
+        ItemStack strawberry = strawberryDrop(event.getBlock().getWorld());
+        if (strawberry != null) event.getBlock().getWorld().dropItemNaturally(
+            event.getBlock().getLocation().add(.5, .3, .5), strawberry);
+    }
+
+    private static boolean sweetBerry(ItemStack stack) {
+        return stack.getType() == Material.SWEET_BERRIES && !stack.hasItemMeta();
+    }
+
+    private ItemStack strawberryDrop(World world) {
+        if (world.getEnvironment() != World.Environment.NORMAL || !STRAWBERRY_WORLDS.contains(world.getName())
+            || cooking.product("strawberries") == null || !ThreadLocalRandom.current().nextBoolean()) return null;
+        return cooking.item("strawberries", world.getName()).asOne();
     }
 
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)

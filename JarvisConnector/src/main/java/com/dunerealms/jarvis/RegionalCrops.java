@@ -139,6 +139,10 @@ final class RegionalCrops implements Listener {
             && half.getHalf() == Bisected.Half.TOP ? at.getRelative(BlockFace.DOWN) : at;
     }
 
+    static boolean managedCrop(Block block) {
+        return active != null && active.recorded(block) != null;
+    }
+
     /** Regional crop id recorded for this block, or null if it is not (or no longer) one of ours. */
     private String recorded(Block at) {
         if (!loaded(at)) return null;
