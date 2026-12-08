@@ -60,8 +60,9 @@ jobs:
           set -euo pipefail
           gradle --no-daemon -p JarvisConnector test jar
           gradle --no-daemon -p DuneRealmsGUI test jar
+          gradle --no-daemon -p DuneTerrain test jar
           mkdir dough-artifacts
-          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar dough-artifacts/
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar DuneTerrain/build/libs/DuneRealms-Terrain.jar dough-artifacts/
           git rev-parse HEAD > dough-artifacts/SOURCE_COMMIT
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git 3109f6dc662f4846a0c532649d7698bc76627f74
           curl --fail --location --retry 3 https://www.dunerealms.com/downloads/DuneRealms-Network-458ff847d3704f444b5ac0774810714d306aab0d.zip -o live-java-baseline.zip

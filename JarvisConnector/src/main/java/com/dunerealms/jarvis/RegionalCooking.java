@@ -42,10 +42,13 @@ final class RegionalCooking {
             plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName());
         var recipes=new ArrayList<>(cooking.recipes());
         recipes.addAll(FoodWorkshops.additionalRecipes(plugin,cooking,server));
-        new RegionalFoodStations(plugin,server,recipes);
+        var stations = new RegionalFoodStations(plugin,server,recipes);
+        if ("kaitain".equals(server) && cooking.product(RegionalFoodStations.KAITAIN_HONEY) != null)
+            stations.addKaitainSugarRecipes(cooking);
         FoodWorkshops.start(plugin,cooking,server);
         ExtraFuels.start(plugin);
         new RegionalFoodAcquisition(plugin,cooking);
+        new KaitainHoney(plugin,cooking);
         HazelnutPods.start(plugin,cooking,server);
         CoffeeBrewing.start(plugin,cooking,server);
         RegionalCrops.start(plugin,cooking);
@@ -171,7 +174,7 @@ final class RegionalCooking {
         return variants;
     }
 
-    RecipeChoice plainIngredient(Material material) {
+    private RecipeChoice.ExactChoice plainIngredient(Material material) {
         var plain = RegionalFoodStations.plainCraft(material).getItemStack();
         var variants = new LinkedHashSet<ItemStack>();
         variants.add(plain);
@@ -187,6 +190,16 @@ final class RegionalCooking {
             variants.add(decorated);
         }
         return new RecipeChoice.ExactChoice(new ArrayList<>(variants));
+    }
+
+    RegionalFoodStations.Ingredient craftIngredient(Material material, String origin, String world) {
+        var plain = plainIngredient(material);
+        if (material != Material.SUGAR || !"kaitain".equals(world)
+            || !products.containsKey(RegionalFoodStations.KAITAIN_HONEY))
+            return new RegionalFoodStations.Ingredient(plain, null, origin);
+        var choices = new LinkedHashSet<>(plain.getChoices());
+        choices.addAll(ingredientVariants(RegionalFoodStations.KAITAIN_HONEY));
+        return new RegionalFoodStations.Ingredient(new RecipeChoice.ExactChoice(new ArrayList<>(choices)), null, origin, true);
     }
 
     private List<RegionalFoodStations.Production> recipes() {
@@ -207,7 +220,12 @@ final class RegionalCooking {
                 RecipeChoice choice;
                 if(id.startsWith("minecraft:")){
                     var material=Material.valueOf(id.substring("minecraft:".length()).toUpperCase(Locale.ROOT));
-                    choice=station==RegionalFoodStations.Station.CRAFTING?plainIngredient(material):new RecipeChoice.MaterialChoice(material);
+                    if (station == RegionalFoodStations.Station.CRAFTING) {
+                        var ingredient = craftIngredient(material, origin, row.world());
+                        for (int n = 0; n < input.amount(); n++) inputs.add(ingredient);
+                        continue;
+                    }
+                    choice=new RecipeChoice.MaterialChoice(material);
                     id=null;
                 }else if(id.equals("mooshroom_cuts")||id.equals("mooshroom_milk")){
                     origin=row.world().equals("sigma_draconis_iv")?"sigma_draconis_iv":"kaitain";

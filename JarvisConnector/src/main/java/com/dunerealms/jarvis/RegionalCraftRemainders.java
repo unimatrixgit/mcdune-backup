@@ -55,21 +55,23 @@ final class RegionalCraftRemainders {
                     int slots=(Integer)size.invoke(input);
                     int reusedBottles=filledGlass(result.getType())?result.getAmount():0;
                     var sources=new Material[slots];
+                    var sweetenerBottles = new boolean[slots];
                     for(int i=0;i<slots;i++){
                         var source=(ItemStack)toBukkit.invoke(null,stackAt.invoke(input,i));
                         sources[i]=source.getType();
+                        sweetenerBottles[i] = RegionalFoodStations.kaitainHoney(source);
                         if(sources[i]==Material.GLASS_BOTTLE&&reusedBottles>0)reusedBottles--;
                     }
                     for(int i=0;i<slots;i++){
                         var nativeRemainder=(ItemStack)toBukkit.invoke(null,remainder.get(i));
-                        if(reusedBottles>0&&filledGlass(sources[i])
+                        if(reusedBottles>0&&!sweetenerBottles[i]&&filledGlass(sources[i])
                             &&(nativeRemainder.isEmpty()||nativeRemainder.getType()==Material.GLASS_BOTTLE)){
                             remainder.set(i,toNative.invoke(null,new ItemStack(Material.AIR)));
                             reusedBottles--;
                             continue;
                         }
                         if(!nativeRemainder.isEmpty())continue;
-                        Material container=container(sources[i]);
+                        Material container = sweetenerBottles[i] ? Material.GLASS_BOTTLE : container(sources[i]);
                         if(container!=null)remainder.set(i,toNative.invoke(null,new ItemStack(container)));
                     }
                 }

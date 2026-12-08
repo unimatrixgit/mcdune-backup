@@ -71,6 +71,7 @@ final class RegionalCookbook {
                 if(id.endsWith("_seeds"))effect+=" Also found in local structure chests.";
                 if(id.equals("cheese_ager"))effect+=" Uses native furnace fuels.";
                 if(id.equals("wine_aging_barrel")||id.equals("champenoise_barrel"))effect+=" Uses native furnace fuels.";
+                if (id.equals("kaitain_honey")) effect = "Use an empty glass bottle on a full beehive or bee nest on Kaitain.";
                 if (id.equals("strawberries")) effect = "Harvest a mature sweet berry bush for a 50% chance of an extra strawberry.";
                 if (id.equals("hazelnuts")) effect = "Plant hazelnuts on oak logs on Caladan. Ripe pods yield 3.";
                 if (id.equals("sandtrout_meat")) effect = "Dropped by genuine sandtrout on Arrakis.";
@@ -78,7 +79,7 @@ final class RegionalCookbook {
                 if (id.equals("coffee_beans")) effect = "Grows on cherry logs and drops from decaying cherry leaves on Caladan and Kaitain.";
                 if (id.equals("coffee_brewer")) effect += " Sneak-use with leaves or furnace fuel to power it.";
                 entries.add(new Entry(id,row.get("name").getAsString(),
-                    row.get("world").getAsString(),id.equals("strawberries")?"strawberry_harvest":row.get("station").getAsString(),
+                    row.get("world").getAsString(),id.equals("strawberries")?"strawberry_harvest":id.equals("kaitain_honey")?"honey_harvest":row.get("station").getAsString(),
                     Material.valueOf(row.get("material").getAsString().toUpperCase(Locale.ROOT)),
                     NamespacedKey.fromString(row.get("model").getAsString()),
                     row.get("quality").getAsString().replace('_',' ').toUpperCase(Locale.ROOT)+" · MK "+ROMAN.get(row.get("mark").getAsInt()),
@@ -167,6 +168,7 @@ final class RegionalCookbook {
             case "wine_ager"->"Wine Aging Barrel";
             case "sparkling_ager"->"Champenoise Barrel";
             case "crop"->"Plant on farmland";
+            case "honey_harvest"->"Full beehive or bee nest";
             case "strawberry_harvest"->"Mature sweet berry bush";
             case "forage"->"Natural oak or birch leaf decay";
             case "milk"->"Milk an adult mooshroom";
