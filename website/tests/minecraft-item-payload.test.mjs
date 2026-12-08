@@ -26,3 +26,18 @@ test('text is plain data and public whitelist cannot carry authority or arbitrar
 test('organisation gear retains its public purple designation without exposing item revision or identity',()=>{const payload=itemPayload({'minecraft:custom_name':JSON.stringify({text:'Old faithful'}),'minecraft:custom_data':{PublicBukkitValues:{'dunerealms:quality':'uncommon','dunerealms:equipment_mark':'2','dunerealms:refit_organisation':JSON.stringify({kind:'clan',id:'11111111-1111-4111-8111-111111111111',tag:'UART'}),'dunerealms:refit_instance':'private-item-instance'}}}),metadata=minecraftItemMetadata(payload,'WOODEN_SHOVEL'),out=publicItemMetadata(metadata),view=itemLoreModel(out);assert.deepEqual(view.organisationGear,{kind:'clan',tag:'UART'});assert.equal(view.title,'Old faithful');assert.equal(view.markLabel,'MK II');assert(!JSON.stringify(out).includes('private-item-instance'));assert(!JSON.stringify(out).includes('11111111-1111'));assert.equal(publicItemMetadata({organisationGear:{kind:'clan',tag:'<script>'}}).organisationGear,undefined);});
 
 test('native ecology item models select original website icons through both public boundaries',()=>{for(const [id,material]of [['jerboa_raw_meat','rabbit'],['jerboa_cooked_meat','cooked_rabbit'],['jerboa_hide','rabbit_hide'],['jerboa_stew','rabbit_stew'],['jerboa_water_vial','potion']]){const payload=itemPayload({'minecraft:item_model':'dunerealms:ecology/'+id},material),out=publicItemMetadata(minecraftItemMetadata(payload,material));assert.equal(out.image,'/assets/minecraft-items/'+id+'.png');assert.equal(itemLoreModel(out).icon,'https://www.dunerealms.com'+out.image);}});
+
+test('Exchange uses Cookbook art for matching registered native goods',()=>{
+ const id='caladan_buttered_lobster',image='/recipe-icons/'+id+'.png';
+ const native={'dunerealms:regional_food':id,'executableitems:ei-id':id};
+ const listing=(values,material='cooked_cod')=>publicMinecraftListing({id:42,material,payload:itemPayload({'minecraft:custom_data':{PublicBukkitValues:values}},material)});
+ const row=listing(native);
+ assert.equal(row.image,image);
+ assert.equal(row.cookbookCategory,'seafood');
+ assert.equal(publicItemMetadata(row).image,image);
+ assert.equal(itemLoreModel(publicItemMetadata(row)).icon,'https://www.dunerealms.com'+image);
+ assert.equal(listing({...native,'executableitems:ei-id':'other'}).image,undefined);
+ assert.equal(listing(native,'cod').image,undefined);
+ assert.equal(listing({}).image,undefined);
+ assert.equal(publicItemMetadata({image:'/recipe-icons/../lobster.png'}).image,undefined);
+});

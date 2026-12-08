@@ -7,7 +7,7 @@ export function itemIdentity(record){const kit=['kit','kits'].includes(record?.t
 export function itemHref(record){const identity=itemIdentity(record);return identity?'/item.html?kind='+identity.kind+'&id='+encodeURIComponent(identity.id):null;}
 export function itemPublicHref(record){const href=itemHref(record);return href?'https://www.dunerealms.com'+href:null;}
 export function safeItemArt(value,fallback='/assets/imperial-atelier-v1.webp'){
- try{const url=new URL(value,'https://www.dunerealms.com');if(url.protocol==='https:'&&url.hostname==='www.dunerealms.com'&&url.port===''&&url.pathname.startsWith('/assets/')&&!url.username&&!url.password)return url.href;}catch{}return fallback;
+ try{const url=new URL(value,'https://www.dunerealms.com');if(url.protocol==='https:'&&url.hostname==='www.dunerealms.com'&&url.port===''&&(url.pathname.startsWith('/assets/')||/^\/recipe-icons\/[a-z0-9_]+\.png$/.test(url.pathname))&&!url.username&&!url.password)return url.href;}catch{}return fallback;
 }
 export function itemMaterialIcon(value){const material=clean(value,80).toLowerCase().replace(/^minecraft:/,'');return /^[a-z0-9_]+$/.test(material)?'https://www.dunerealms.com/assets/minecraft-items/'+material+'.png':null;}
 export function itemLoreModel(record){

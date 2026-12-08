@@ -7,13 +7,13 @@ import {NATIVE_ITEM_GRADES,MATERIAL_ITEM_GRADES} from '../control-panel/public/i
 import {tradeWorld} from '../control-panel/public/world-trade-policy.mjs';
 
 let cookbookProducts;
-function listingCookbookCategory(id,material){
+function listingCookbookProduct(id,material){
  if(!cookbookProducts){
   const doc=JSON.parse(readFileSync(new URL('../data/cookbook/regional-cooking.json',import.meta.url),'utf8'));
   cookbookProducts=new Map(doc.items.map(row=>[row.id,row]));
  }
  const row=cookbookProducts.get(id);
- return row?.material===material?cookbookCategory({output:{id},acquisition:['fish','forage','harvest','crop'].includes(row.station)},row).category:undefined;
+ return row?.material===material?row:undefined;
 }
 
 /** Read Bukkit's compressed item NBT. Presentation only, never item authority. */
@@ -87,7 +87,13 @@ export function minecraftItemMetadata(payload,expectedMaterial,{hqSecret=''}={})
   const custom=Object.keys(pdc).some(key=>key.startsWith("dunechest:")) || ["executableitems:ei-id","dunerealms:item","dunerealms:regional_food","dunerealms:machine_supply","dunerealms:refit_instance"].some(key=>Object.hasOwn(pdc,key));
   const result={nativeMetadata:true,goodsFamily:custom?"dunerealms":"minecraft"};
   const regionalId=pdc["dunerealms:regional_food"];
-  if(typeof regionalId==="string"&&regionalId===pdc["executableitems:ei-id"]){const category=listingCookbookCategory(regionalId,material);if(category)result.cookbookCategory=category;}
+  if(typeof regionalId==="string"&&regionalId===pdc["executableitems:ei-id"]){
+   const row=listingCookbookProduct(regionalId,material);
+   if(row){
+    result.cookbookCategory=cookbookCategory({output:{id:regionalId},acquisition:['fish','forage','harvest','crop'].includes(row.station)},row).category;
+    if(/^[a-z0-9_]+[.]png$/.test(row.icon))result.image='/recipe-icons/'+row.icon;
+   }
+  }
   let quality=pdc['dunerealms:quality'],mark=pdc['dunerealms:equipment_mark'];
   const resource=MATERIAL_ITEM_GRADES[material.toUpperCase()];
   if(resource&&!pdc['executableitems:ei-id']&&!pdc['dunerealms:item']&&!pdc['dunerealms:refit_instance']
@@ -116,7 +122,7 @@ export function minecraftItemMetadata(payload,expectedMaterial,{hqSecret=''}={})
    else if(section==='story'&&story.length<8)story.push(line);
   }
   if(story.length)result.lore=story;if(stats.length)result.stats=stats;
-  if(typeof c['minecraft:item_model']==='string'){
+  if(!result.image&&typeof c['minecraft:item_model']==='string'){
    const known={'dunerealms:spice_refined':'refined_spice','dunerealms:imperial_codex':'compass'};if(known[c['minecraft:item_model']])result.image='/assets/minecraft-items/'+known[c['minecraft:item_model']]+'.png';
    for(const id of ['jerboa_raw_meat','jerboa_cooked_meat','jerboa_hide','jerboa_stew','jerboa_water_vial'])if(c['minecraft:item_model']==='dunerealms:ecology/'+id)result.image='/assets/minecraft-items/'+id+'.png';
   }
