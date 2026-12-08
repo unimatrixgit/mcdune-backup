@@ -11953,7 +11953,7 @@
         "additionalTicks": 36000
       }
     ],
-    "cellarFuel": "Native burnable Cherry wood items; unmarked charcoal is not accepted."
+    "cellarFuel": "Any native furnace fuel without a custom item identity."
   },
   "machineRecipes": [
     {
