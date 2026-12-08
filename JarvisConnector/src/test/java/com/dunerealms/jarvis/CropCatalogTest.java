@@ -22,7 +22,8 @@ class CropCatalogTest {
     @Test
     void everyRequestedModelHasAnItemDefinitionBlockModelAndAtlasEntry() throws Exception {
         Path assets = pack();
-        String atlas = Files.readString(assets.resolve("minecraft/atlases/items.json"));
+        String atlas = Files.readString(assets.resolve("minecraft/atlases/blocks.json"));
+        assertFalse(Files.exists(assets.resolve("minecraft/atlases/items.json")));
         for (String model : CropCatalog.allModels()) {
             Path item = assets.resolve("dunerealms/items/crops/" + model + ".json");
             assertTrue(Files.isRegularFile(item), "missing item definition " + model);

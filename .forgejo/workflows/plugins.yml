@@ -36,12 +36,14 @@ jobs:
           base=56da461d582fffde0703414c0764e9e08171973a
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$base"
           paths_sha=$(git diff --name-only "$base" HEAD | LC_ALL=C sort | sha256sum | cut -d" " -f1)
-          test "$paths_sha" = 'a71188983c377210f200f4e0798090080ff8a639d40282863d1b78168e6465f6'
+          $18c2911a3d954b59970689c8029ba24588ff32a0c4723ee8a87bdc5d1289c0363'
+          gradle --no-daemon -p JarvisConnector test jar
           apt-get update -qq
           apt-get install -y --no-install-recommends python3-pil
           PYTHONPATH=tools /usr/bin/python3 -m unittest test_regional_crop_blocks test_isolate_vanilla_item_sprites
           test ! -e network/resource-pack/regional-crop-blocks/overlay/assets/minecraft/atlases/items.json
           mkdir final-batches-artifacts
+          cp JarvisConnector/build/libs/jarvistranslator.jar final-batches-artifacts/
           cp -r network/resource-pack/regional-crop-blocks/overlay final-batches-artifacts/
           git rev-parse HEAD > final-batches-artifacts/SOURCE_COMMIT
           (cd final-batches-artifacts && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)

@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -159,6 +160,24 @@ final class RegionalCooking {
         return List.of(current,original,older);
     }
 
+    RecipeChoice plainIngredient(Material material) {
+        var plain = RegionalFoodStations.plainCraft(material).getItemStack();
+        var variants = new LinkedHashSet<ItemStack>();
+        variants.add(plain);
+        var stamped = plain.clone();
+        metadata.stamp(stamped);
+        variants.add(stamped);
+        for (String origin : PlanetItemArtwork.recipeOrigins()) {
+            var sourced = plain.clone();
+            ItemOrigin.created(sourced, origin);
+            variants.add(sourced);
+            var decorated = sourced.clone();
+            metadata.stamp(decorated);
+            variants.add(decorated);
+        }
+        return new RecipeChoice.ExactChoice(new ArrayList<>(variants));
+    }
+
     private List<RegionalFoodStations.Production> recipes() {
         var rows=new ArrayList<RegionalFoodStations.Production>();
         for(Product row:products.values()){
@@ -177,7 +196,7 @@ final class RegionalCooking {
                 RecipeChoice choice;
                 if(id.startsWith("minecraft:")){
                     var material=Material.valueOf(id.substring("minecraft:".length()).toUpperCase(Locale.ROOT));
-                    choice=station==RegionalFoodStations.Station.CRAFTING?RegionalFoodStations.plainCraft(material):new RecipeChoice.MaterialChoice(material);
+                    choice=station==RegionalFoodStations.Station.CRAFTING?plainIngredient(material):new RecipeChoice.MaterialChoice(material);
                     id=null;
                 }else if(id.equals("mooshroom_cuts")||id.equals("mooshroom_milk")){
                     origin=row.world().equals("sigma_draconis_iv")?"sigma_draconis_iv":"kaitain";
