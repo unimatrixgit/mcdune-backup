@@ -31,8 +31,15 @@ jobs:
           gradle --no-daemon -p JarvisConnector test jar
           mkdir crops
           unzip -p JarvisConnector/build/libs/jarvistranslator.jar com/dunerealms/jarvis/RegionalCrops.class > crops/RegionalCrops.class
+          assets=network/resource-pack/regional-foods
+          for crop in cabbage tomato red_grapes white_grapes; do
+            for age in 0 1 2 3; do
+              cp "$assets/overlay/assets/dunerealms/textures/item/crops/${crop}_${age}.png" crops/
+            done
+          done
+          cp "$assets/"{CROP-TEXTURE-CREDITS,FARMERS-DELIGHT-LICENSE,VINTNER-CC0}.txt crops/
           git rev-parse HEAD > crops/SOURCE_COMMIT
-          (cd crops && sha256sum RegionalCrops.class SOURCE_COMMIT > SHA256SUMS)
+          (cd crops && sha256sum *.class *.png *.txt SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
           name: DuneRealms-Crop-Supports
