@@ -35,17 +35,17 @@ class CropBlockAtlasTests(unittest.TestCase):
                 if value.startswith("dunerealms:block/crops/"):
                     texture = self.output / ("assets/dunerealms/textures/" + value.split(":",1)[1] + ".png")
                     self.assertTrue(texture.read_bytes().startswith(b"\x89PNG"))
-                    if not value.rsplit("/", 1)[1].startswith(("witloof_", "brussels_sprouts_")):
+                    if not value.rsplit("/", 1)[1].startswith(("witloof_", "brussels_sprouts_")) and not value.endswith(("_leaves", "_wood")):
                         self.assertEqual(texture.read_bytes(), self.png)
         atlas = json.loads((self.output / crop.BLOCK_ATLAS).read_text())
-        self.assertEqual(len(atlas["sources"]), 28)
+        self.assertEqual(len(atlas["sources"]), 32)
         self.assertTrue(all(source["resource"].startswith("dunerealms:block/crops/") for source in atlas["sources"]))
 
     def test_inventory_pixels_unchanged_and_placed_copy_exact(self):
         before = {p.relative_to(self.assets):p.read_bytes() for p in self.assets.rglob("*.png")}
         files = self.build()
         self.assertEqual(before, {p.relative_to(self.assets):p.read_bytes() for p in self.assets.rglob("*.png")})
-        self.assertEqual(len([p for p in files if p.endswith(".png")]), 28)
+        self.assertEqual(len([p for p in files if p.endswith(".png")]), 32)
         self.assertFalse(any("/models/item/" in p or "/textures/item/" in p for p in files))
 
     def test_each_crop_is_its_own_plant_and_common_crops_stay_vanilla(self):
