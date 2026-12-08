@@ -11651,6 +11651,32 @@
   },
   "machineRecipes": [
     {
+      "id": "redstone_timer",
+      "name": "Redstone Timer",
+      "material": "lectern",
+      "model": "dunerealms:redstone_timer",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:repeater",
+        "minecraft:copper_ingot",
+        "minecraft:quartz",
+        "minecraft:clock",
+        "minecraft:quartz",
+        "minecraft:smooth_stone",
+        "minecraft:smooth_stone",
+        "minecraft:smooth_stone"
+      ],
+      "notes": "Place and right-click to set an interval from 1 second to 1 hour. Sends a four-tick redstone pulse each interval. Starts paused at 5 seconds."
+    },
+    {
       "id": "ixian_farm_dock",
       "name": "Ixian Farm Harvester Dock",
       "material": "barrel",
