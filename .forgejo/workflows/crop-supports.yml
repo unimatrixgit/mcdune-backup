@@ -37,6 +37,9 @@ jobs:
               cp "$assets/overlay/assets/dunerealms/textures/item/crops/${crop}_${age}.png" crops/
             done
           done
+          for item in cabbage cabbage_seeds tomato tomato_seeds red_grapes red_grapes_seeds white_grapes white_grapes_seeds; do
+            cp "$assets/overlay/assets/dunerealms/textures/item/cooking/$item.png" crops/
+          done
           cp "$assets/"{CROP-TEXTURE-CREDITS,FARMERS-DELIGHT-LICENSE,VINTNER-CC0}.txt crops/
           git rev-parse HEAD > crops/SOURCE_COMMIT
           (cd crops && sha256sum *.class *.png *.txt SOURCE_COMMIT > SHA256SUMS)

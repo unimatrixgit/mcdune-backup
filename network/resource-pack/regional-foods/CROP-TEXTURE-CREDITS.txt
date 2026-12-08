@@ -6,3 +6,4 @@ Cabbage stages: 1, 3, 5 and 7.
 Red and white grapevine stages 0 through 3 come from Vintner v1.0.1
 by Zenithgb, source revision 818f2f0946999bc1c894c93c52c909e3dce53472.
 These are the assets from the historical CC0 release.
+Produce and seed icons use the matching upstream item textures. Young Vintner growth sprites illustrate the existing grape seed entries.
