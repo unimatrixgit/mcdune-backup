@@ -1,6 +1,6 @@
 package com.dunerealms.jarvis;
 
-import io.papermc.paper.event.block.BlockDestroyEvent;
+import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
