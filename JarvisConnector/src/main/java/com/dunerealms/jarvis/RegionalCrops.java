@@ -263,6 +263,24 @@ final class RegionalCrops implements Listener {
             && WORLDS.get(id).contains(origin==null?"":origin)?id:null;
     }
 
+    private static String seedIdentity(ItemStack item) {
+        if (item == null || item.getType() != Material.WHEAT_SEEDS || !item.hasItemMeta()) return null;
+        String identity = item.getItemMeta().getPersistentDataContainer()
+            .get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
+        if (identity == null || !identity.endsWith("_seeds")) return null;
+        String id = identity.substring(0, identity.length() - "_seeds".length());
+        return WORLDS.containsKey(id) ? id : null;
+    }
+
+    private static String plantingCrop(ItemStack item, World world) {
+        String id = seedIdentity(item);
+        if (id == null) return crop(item, world);
+        var data = item.getItemMeta().getPersistentDataContainer();
+        if (data.has(PREVIEW) || !allowed(id, world)) return null;
+        if (data.has(RegionalFoodItem.FOOD_ID) || data.has(ItemOrigin.WORLD)) return crop(item, world);
+        // EI's native give path supplies the registered seed identity without regional metadata.
+        return id;
+    }
     @EventHandler(priority=EventPriority.HIGHEST)
     public void plant(PlayerInteractEvent event) {
         var soil=event.getClickedBlock();
@@ -275,7 +293,8 @@ final class RegionalCrops implements Listener {
             || soil.getType()!=Material.FARMLAND || event.useInteractedBlock()==Event.Result.DENY || event.useItemInHand()==Event.Result.DENY)
             return;
         var seed=event.getItem();
-        String id=crop(seed,soil.getWorld());
+        if (seedIdentity(seed) != null) event.setUseItemInHand(Event.Result.DENY);
+        String id=plantingCrop(seed,soil.getWorld());
         if (id==null) return;
         var actor=event.getPlayer();
         if (actor.getGameMode()!=GameMode.SURVIVAL && actor.getGameMode()!=GameMode.CREATIVE) return;
@@ -301,7 +320,7 @@ final class RegionalCrops implements Listener {
         try { Bukkit.getPluginManager().callEvent(place); }
         finally { customPlaces.remove(place); }
         var held=actor.getInventory().getItem(event.getHand());
-        if (place.isCancelled() || !place.canBuild() || !id.equals(crop(held,soil.getWorld()))
+        if (place.isCancelled() || !place.canBuild() || !id.equals(plantingCrop(held,soil.getWorld()))
             || !at.getBlockData().equals(cropData) || soil.getType()!=Material.FARMLAND
             || (tallCrop(id) && (!hasUpperClearance(at) || !hydrated(soil)))) {
             tags.remove(key(at));
