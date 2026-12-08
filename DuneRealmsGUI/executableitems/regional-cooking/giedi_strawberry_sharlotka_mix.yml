@@ -1,6 +1,6 @@
 {
-  "name": "&fHoney Pryaniki",
-  "material": "COOKIE",
+  "name": "&fStrawberry Sharlotka Mix",
+  "material": "CLAY_BALL",
   "lore": [],
   "glow": false,
   "disableStack": false,
@@ -23,5 +23,5 @@
   },
   "activators": {},
   "variables": {},
-  "itemModel": "dunerealms:cooking/giedi_honey_pryaniki"
+  "itemModel": "dunerealms:cooking/giedi_strawberry_sharlotka_mix"
 }

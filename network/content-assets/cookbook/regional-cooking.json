@@ -11892,7 +11892,7 @@
           "amount": 1
         },
         {
-          "id": "minecraft:egg",
+          "id": "minecraft:sweet_berries",
           "amount": 1
         },
         {
@@ -12008,8 +12008,8 @@
           "amount": 1
         },
         {
-          "id": "minecraft:egg",
-          "amount": 2
+          "id": "minecraft:milk_bucket",
+          "amount": 1
         },
         {
           "id": "minecraft:sugar",
@@ -12066,11 +12066,7 @@
           "amount": 1
         },
         {
-          "id": "minecraft:honey_bottle",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sweet_berries",
+          "id": "berry_cordial",
           "amount": 1
         },
         {
@@ -12118,8 +12114,8 @@
       ]
     },
     {
-      "id": "giedi_apple_sharlotka_mix",
-      "name": "Apple Sharlotka Mix",
+      "id": "giedi_strawberry_sharlotka_mix",
+      "name": "Strawberry Sharlotka Mix",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -12128,15 +12124,11 @@
           "amount": 1
         },
         {
-          "id": "minecraft:apple",
-          "amount": 1
+          "id": "strawberries",
+          "amount": 2
         },
         {
-          "id": "minecraft:egg",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
+          "id": "minecraft:potato",
           "amount": 1
         }
       ],
@@ -12148,20 +12140,20 @@
       "nutrition": 0,
       "saturation": 0,
       "hydration": 0,
-      "model": "dunerealms:cooking/giedi_apple_sharlotka_mix",
-      "icon": "giedi_apple_sharlotka_mix.png",
+      "model": "dunerealms:cooking/giedi_strawberry_sharlotka_mix",
+      "icon": "giedi_strawberry_sharlotka_mix.png",
       "lore": [
         "Prepared dough ready for the smoker."
       ]
     },
     {
-      "id": "giedi_apple_sharlotka",
-      "name": "Apple Sharlotka",
+      "id": "giedi_strawberry_sharlotka",
+      "name": "Strawberry Sharlotka",
       "world": "giedi_prime",
       "station": "smoker",
       "inputs": [
         {
-          "id": "giedi_apple_sharlotka_mix",
+          "id": "giedi_strawberry_sharlotka_mix",
           "amount": 1
         }
       ],
@@ -12173,15 +12165,15 @@
       "nutrition": 7,
       "saturation": 7,
       "hydration": 0,
-      "model": "dunerealms:cooking/giedi_apple_sharlotka",
-      "icon": "giedi_apple_sharlotka.png",
+      "model": "dunerealms:cooking/giedi_strawberry_sharlotka",
+      "icon": "giedi_strawberry_sharlotka.png",
       "lore": [
-        "A light apple sponge baked in the kitchens of Giedi Prime."
+        "A Giedi Prime adaptation of sharlotka with foraged strawberries and local potato."
       ]
     },
     {
-      "id": "giedi_honey_pryaniki_mix",
-      "name": "Honey Pryaniki Mix",
+      "id": "giedi_berry_pryaniki_mix",
+      "name": "Berry Pryaniki Mix",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -12190,15 +12182,11 @@
           "amount": 1
         },
         {
-          "id": "minecraft:honey_bottle",
+          "id": "strawberries",
           "amount": 1
         },
         {
-          "id": "minecraft:sugar",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:cocoa_beans",
+          "id": "rendered_hoglin_fat",
           "amount": 1
         }
       ],
@@ -12210,20 +12198,20 @@
       "nutrition": 0,
       "saturation": 0,
       "hydration": 0,
-      "model": "dunerealms:cooking/giedi_honey_pryaniki_mix",
-      "icon": "giedi_honey_pryaniki_mix.png",
+      "model": "dunerealms:cooking/giedi_berry_pryaniki_mix",
+      "icon": "giedi_berry_pryaniki_mix.png",
       "lore": [
         "Prepared dough ready for the smoker."
       ]
     },
     {
-      "id": "giedi_honey_pryaniki",
-      "name": "Honey Pryaniki",
+      "id": "giedi_berry_pryaniki",
+      "name": "Berry Pryaniki",
       "world": "giedi_prime",
       "station": "smoker",
       "inputs": [
         {
-          "id": "giedi_honey_pryaniki_mix",
+          "id": "giedi_berry_pryaniki_mix",
           "amount": 1
         }
       ],
@@ -12235,10 +12223,10 @@
       "nutrition": 5,
       "saturation": 6,
       "hydration": 0,
-      "model": "dunerealms:cooking/giedi_honey_pryaniki",
-      "icon": "giedi_honey_pryaniki.png",
+      "model": "dunerealms:cooking/giedi_berry_pryaniki",
+      "icon": "giedi_berry_pryaniki.png",
       "lore": [
-        "Honey biscuits with a dark cocoa finish, pressed in a local bakery stamp."
+        "Stamped pryaniki-style biscuits with a local strawberry glaze."
       ]
     },
     {
@@ -12260,7 +12248,7 @@
           "amount": 1
         },
         {
-          "id": "minecraft:egg",
+          "id": "rendered_hoglin_fat",
           "amount": 1
         }
       ],
@@ -12300,7 +12288,7 @@
       "model": "dunerealms:cooking/giedi_mushroom_pirozhki",
       "icon": "giedi_mushroom_pirozhki.png",
       "lore": [
-        "A sealed golden bun filled with mushrooms and potato."
+        "A sealed golden bun filled with local mushrooms and potato."
       ]
     },
     {
@@ -12314,15 +12302,11 @@
           "amount": 1
         },
         {
-          "id": "minecraft:sweet_berries",
+          "id": "strawberries",
           "amount": 1
         },
         {
-          "id": "minecraft:milk_bucket",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
+          "id": "minecraft:baked_potato",
           "amount": 1
         }
       ],
@@ -12362,7 +12346,7 @@
       "model": "dunerealms:cooking/giedi_berry_vatrushka",
       "icon": "giedi_berry_vatrushka.png",
       "lore": [
-        "An open bun baked with sweet berries and a soft milk filling."
+        "An open bun with a filling of foraged berries and soft potato."
       ]
     }
   ],

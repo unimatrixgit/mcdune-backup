@@ -71,9 +71,28 @@ def valid_entries(pack):
         yield entry
 
 
+def register_item_sprites(base_pack, overlay):
+    atlas_path = "assets/minecraft/atlases/items.json"
+    with zipfile.ZipFile(base_pack) as pack:
+        atlas = json.loads(pack.read(atlas_path))
+    sources = atlas["sources"]
+    registered = {entry.get("sprite", entry.get("resource")) for entry in sources
+                  if entry.get("type") == "minecraft:single"}
+    texture_prefix = "assets/dunerealms/textures/"
+    for name in sorted(overlay):
+        if not (name.startswith(texture_prefix + "item/") and name.endswith(".png")):
+            continue
+        sprite = "dunerealms:" + name.removeprefix(texture_prefix).removesuffix(".png")
+        if sprite not in registered:
+            sources.append({"type": "minecraft:single", "resource": sprite, "sprite": sprite})
+            registered.add(sprite)
+    overlay[atlas_path] = enc(atlas)
+
+
 def write_java(base, output, overlay):
     if digest(base) != JAVA_BASE_SHA256:
         raise ValueError("The live Java baseline failed the pinned SHA-256 check")
+    register_item_sprites(base, overlay)
     pending = dict(overlay)
     with zipfile.ZipFile(base) as old, zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED,
                                                     compresslevel=4) as new:

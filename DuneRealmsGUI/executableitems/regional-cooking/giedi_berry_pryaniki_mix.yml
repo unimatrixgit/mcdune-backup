@@ -1,5 +1,5 @@
 {
-  "name": "&fApple Sharlotka Mix",
+  "name": "&fBerry Pryaniki Mix",
   "material": "CLAY_BALL",
   "lore": [],
   "glow": false,
@@ -23,5 +23,5 @@
   },
   "activators": {},
   "variables": {},
-  "itemModel": "dunerealms:cooking/giedi_apple_sharlotka_mix"
+  "itemModel": "dunerealms:cooking/giedi_berry_pryaniki_mix"
 }

@@ -1,6 +1,6 @@
 {
-  "name": "&fApple Sharlotka",
-  "material": "PUMPKIN_PIE",
+  "name": "&fBerry Pryaniki",
+  "material": "COOKIE",
   "lore": [],
   "glow": false,
   "disableStack": false,
@@ -23,5 +23,5 @@
   },
   "activators": {},
   "variables": {},
-  "itemModel": "dunerealms:cooking/giedi_apple_sharlotka"
+  "itemModel": "dunerealms:cooking/giedi_berry_pryaniki"
 }
