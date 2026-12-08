@@ -157,7 +157,6 @@ final class RegionalCrops implements Listener {
     private void pickGrapes(Block root) {
         root.getChunk().getPersistentDataContainer().set(fruitKey(root),PersistentDataType.LONG,
             root.getWorld().getFullTime()+GRAPE_REGROWTH);
-        render(root);
         Bukkit.getScheduler().runTaskLater(plugin,()->{
             if(loaded(root)&&grape(marked(root)))render(root);
         },GRAPE_REGROWTH);
@@ -189,6 +188,8 @@ final class RegionalCrops implements Listener {
         var picked=new PlayerHarvestBlockEvent(player,at,event.getHand(),items);
         Bukkit.getPluginManager().callEvent(picked);
         event.setCancelled(true);
+        // Paper resends native blocks after a cancelled interaction. Repaint after that resend.
+        Bukkit.getScheduler().runTask(plugin, () -> render(root));
         if(picked.isCancelled() || picked.getItemsHarvested().isEmpty() || !identity.equals(marked(root))
             || !ripe(root) || root.getType()!=upper.getType() || !stalkSegment(root.getType())) return;
         pickGrapes(root);
