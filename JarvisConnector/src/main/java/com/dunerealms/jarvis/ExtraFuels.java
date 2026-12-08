@@ -53,7 +53,14 @@ final class ExtraFuels implements Listener {
     private final Set<Location> watched = new HashSet<>();
     private final List<CookingRecipe<?>> recipes = new ArrayList<>();
 
-    static void start(Plugin plugin) { new ExtraFuels(plugin); }
+    private static ExtraFuels active;
+
+    static void start(Plugin plugin) { active = new ExtraFuels(plugin); }
+
+    static void refreshFuelSlot(Furnace furnace) {
+        if (active != null && plainRedstone(furnace.getInventory().getFuel()))
+            active.watch(furnace.getLocation());
+    }
 
     private ExtraFuels(Plugin plugin) {
         this.plugin = plugin;

@@ -26,30 +26,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Build and verify vanilla coffee fuel
-        if: ${{ github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]')) }}
+      - name: Build and verify the Dough Maker menu
+        if: ${{ github.ref == 'refs/heads/fix/dough-maker-water-slot' || (github.ref == 'refs/heads/main' && github.event.before == '6f88cfbfe46359e67a2a10594eef89094652f7c9' && contains(github.event.head_commit.message, '[dough-maker-water-slot-only]')) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          base=ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e
+          base=6f88cfbfe46359e67a2a10594eef89094652f7c9
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$base"
           paths_sha=$(git diff --name-only "$base" HEAD | LC_ALL=C sort | sha256sum | cut -d" " -f1)
-          test "$paths_sha" = 'f8a4e79c1406a7353143d953f227d4cdc4e43f9247b365910e4dfb84c915daa1'
+          test "$paths_sha" = 'a480044bae78221e74abf21c9c19dc559e8be6592e28a56b0192a87ece048cc5'
           gradle --no-daemon -p JarvisConnector test jar
           mkdir final-batches-artifacts
           cp JarvisConnector/build/libs/jarvistranslator.jar final-batches-artifacts/
           git rev-parse HEAD > final-batches-artifacts/SOURCE_COMMIT
           (cd final-batches-artifacts && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]')) }}
+        if: ${{ github.ref == 'refs/heads/fix/dough-maker-water-slot' || (github.ref == 'refs/heads/main' && github.event.before == '6f88cfbfe46359e67a2a10594eef89094652f7c9' && contains(github.event.head_commit.message, '[dough-maker-water-slot-only]')) }}
         with:
-          name: DuneRealms-Coffee-Fuel
+          name: DuneRealms-Dough-Maker
           path: final-batches-artifacts/
           if-no-files-found: error
       - name: Test and build first-party plugins
-        if: ${{ !(github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/dough-maker-water-slot' || (github.ref == 'refs/heads/main' && github.event.before == '6f88cfbfe46359e67a2a10594eef89094652f7c9' && contains(github.event.head_commit.message, '[dough-maker-water-slot-only]'))) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -71,7 +71,7 @@ jobs:
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - name: Validate rollout contract and build stacked menu overlay
-        if: ${{ !(github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/dough-maker-water-slot' || (github.ref == 'refs/heads/main' && github.event.before == '6f88cfbfe46359e67a2a10594eef89094652f7c9' && contains(github.event.head_commit.message, '[dough-maker-water-slot-only]'))) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -110,7 +110,7 @@ jobs:
           cp DuneMenus/docs/CENTRAL-PACK-INTEGRATION.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ !(github.ref == 'refs/heads/fix/coffee-vanilla-fuel' || (github.ref == 'refs/heads/main' && github.event.before == 'ab6b78e63c1dbc6a87f0cc4803c1e3e9b941159e' && contains(github.event.head_commit.message, '[coffee-vanilla-fuel-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/dough-maker-water-slot' || (github.ref == 'refs/heads/main' && github.event.before == '6f88cfbfe46359e67a2a10594eef89094652f7c9' && contains(github.event.head_commit.message, '[dough-maker-water-slot-only]'))) }}
         with:
           name: DuneRealms-Plugins
           path: plugin-artifacts/

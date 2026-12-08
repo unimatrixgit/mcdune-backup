@@ -12,7 +12,6 @@ import org.bukkit.event.*;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.*;
@@ -120,6 +119,7 @@ final class FoodWorkshops implements Listener {
             });
         }
         Bukkit.getPluginManager().registerEvents(this,plugin);
+        new DoughMakerMenu(plugin, this);
         // The native source mirror is changed only after every other cooking listener has accepted completion.
         Bukkit.getScheduler().runTask(plugin,()->{
             Bukkit.getPluginManager().registerEvent(BlockCookEvent.class,this,EventPriority.MONITOR,
@@ -241,32 +241,36 @@ final class FoodWorkshops implements Listener {
         tile.getPersistentDataContainer().set(WATER,PersistentDataType.INTEGER,left);
     }
     static int refill(int charges,int add){return charges+add>WATER_CAPACITY?-1:charges+add;}
-    @EventHandler(priority=EventPriority.HIGHEST) public void pour(PlayerInteractEvent event){
-        var block=event.getClickedBlock();
-        if(block==null||event.getAction()!=Action.RIGHT_CLICK_BLOCK||event.getHand()!=EquipmentSlot.HAND
-            ||!"dough_maker".equals(machine(block))||!permitted("dough_maker",block.getWorld()))return;
-        var held=event.getItem();
-        int add;Material left;
-        if(held!=null&&held.getType()==Material.WATER_BUCKET&&plain(held)){add=BUCKET_CHARGES;left=Material.BUCKET;}
-        else if(held!=null&&held.getType()==Material.POTION&&RegionalCooking.plainWater(held)){add=BOTTLE_CHARGES;left=Material.GLASS_BOTTLE;}
-        else return;
-        event.setCancelled(true);
-        var player=event.getPlayer();
-        if(!(block.getState(false)instanceof Furnace tile))return;
-        int next=refill(tile.getPersistentDataContainer().getOrDefault(WATER,PersistentDataType.INTEGER,0),add);
-        if(next<0){player.sendActionBar(net.kyori.adventure.text.Component.text("The Dough Maker's tank is full."));return;}
-        tile.getPersistentDataContainer().set(WATER,PersistentDataType.INTEGER,next);
-        if(player.getGameMode()!=org.bukkit.GameMode.CREATIVE){
-            var emptied=new ItemStack(left);
-            if(held.getAmount()==1)player.getInventory().setItemInMainHand(emptied);
-            else{
-                held.setAmount(held.getAmount()-1);
-                player.getInventory().addItem(emptied).values().forEach(extra->player.getWorld().dropItemNaturally(player.getLocation(),extra));
-            }
-        }
-        block.getWorld().playSound(block.getLocation().add(.5,.5,.5),org.bukkit.Sound.ITEM_BUCKET_EMPTY,1,1);
-        player.sendActionBar(net.kyori.adventure.text.Component.text("Dough Maker water: "+next+"/"+WATER_CAPACITY));
+    boolean doughMaker(Furnace furnace) {
+        return "dough_maker".equals(furnace.getPersistentDataContainer().get(TYPE, PersistentDataType.STRING))
+            && permitted("dough_maker", furnace.getWorld());
     }
+
+    boolean doughInput(Furnace furnace, ItemStack input) {
+        return matching(furnace.getBlock(), input) != null;
+    }
+
+    int doughWater(Furnace furnace) {
+        return furnace.getPersistentDataContainer().getOrDefault(WATER, PersistentDataType.INTEGER, 0);
+    }
+
+    Material waterContainer(ItemStack item) {
+        if (item == null || item.isEmpty()) return null;
+        if (item.getType() == Material.WATER_BUCKET && plain(item)) return Material.BUCKET;
+        if (item.getType() == Material.POTION && RegionalCooking.plainWater(item)) return Material.GLASS_BOTTLE;
+        return null;
+    }
+
+    ItemStack addDoughWater(Furnace furnace, ItemStack item) {
+        var container = waterContainer(item);
+        if (container == null) return null;
+        int next = refill(doughWater(furnace), container == Material.BUCKET ? BUCKET_CHARGES : BOTTLE_CHARGES);
+        if (next < 0) return null;
+        furnace.getPersistentDataContainer().set(WATER, PersistentDataType.INTEGER, next);
+        furnace.getWorld().playSound(furnace.getLocation(), Sound.ITEM_BUCKET_EMPTY, 1, 1);
+        return new ItemStack(container);
+    }
+
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placing(BlockPlaceEvent event){
         var item=event.getItemInHand();String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING);
         if(!MACHINES.contains(id==null?"":id))return;
