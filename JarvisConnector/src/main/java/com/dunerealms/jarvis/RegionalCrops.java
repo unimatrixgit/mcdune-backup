@@ -13,6 +13,8 @@ import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -20,8 +22,6 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.block.data.MultipleFacing;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.Cancellable;
@@ -36,6 +36,7 @@ import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.event.world.LootGenerateEvent;
@@ -63,17 +64,16 @@ final class RegionalCrops implements Listener {
     private record Pos(UUID world, int x, int y, int z) {
         static Pos at(Block b) { return new Pos(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ()); }
     }
-    private record Skin(ItemDisplay display, BlockDisplay support, int age, String crop, float height) {
-        void remove() {
-            display.remove();
-            if (support != null) support.remove();
-        }
+    private record Skin(ItemDisplay display, int age, String crop) {
+        void remove() { display.remove(); }
     }
+    private record UpperCollapse(Block root, BlockBreakEvent event) {}
 
     private final BlockData hiddenCrop = Material.STRUCTURE_VOID.createBlockData();
     private final Plugin plugin;
     private final RegionalCooking cooking;
     private final Map<Pos,Skin> skins = new HashMap<>();
+    private final Map<Pos,UpperCollapse> collapsing = new HashMap<>();
     private final Set<BlockPlaceEvent> customPlaces=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private final ArrayDeque<Chunk> queued = new ArrayDeque<>();
 
@@ -104,7 +104,7 @@ final class RegionalCrops implements Listener {
 
     private static Material growthBlock(String id) {
         return switch (id) {
-            case "tomato", "white_grapes", "red_grapes" -> Material.WHEAT;
+            case "tomato", "white_grapes", "red_grapes" -> Material.SUGAR_CANE;
             case "cabbage" -> Material.CARROTS;
             case "lettuce" -> Material.POTATOES;
             default -> throw new IllegalArgumentException("Unknown regional crop " + id);
@@ -112,11 +112,12 @@ final class RegionalCrops implements Listener {
     }
 
     private static boolean cropBlock(String id, Material material) {
-        return material == Material.BEETROOTS || material == growthBlock(id);
+        return material == Material.BEETROOTS || material == growthBlock(id) || tallCrop(id) && material == Material.WHEAT;
     }
 
     private static boolean carrierDrop(Material block, Material drop) {
         return switch (block) {
+            case SUGAR_CANE -> drop == Material.SUGAR_CANE;
             case WHEAT -> drop == Material.WHEAT || drop == Material.WHEAT_SEEDS;
             case CARROTS -> drop == Material.CARROT;
             case POTATOES -> drop == Material.POTATO || drop == Material.POISONOUS_POTATO;
@@ -141,6 +142,13 @@ final class RegionalCrops implements Listener {
         if (!loaded(at) || !world(at.getWorld())) return null;
         String id=at.getChunk().getPersistentDataContainer().get(key(at),PersistentDataType.STRING);
         return allowed(id,at.getWorld())?id:null;
+    }
+
+    private static Block stalkRoot(Block at) {
+        if (at.getY()<=at.getWorld().getMinHeight()) return null;
+        if (tallCrop(marked(at)) && at.getType()==Material.SUGAR_CANE) return at;
+        var below=at.getRelative(BlockFace.DOWN);
+        return below.getType()==Material.SUGAR_CANE && tallCrop(marked(below)) ? below : null;
     }
 
     private static String crop(ItemStack item, World world) {
@@ -175,6 +183,11 @@ final class RegionalCrops implements Listener {
         }
         var prior=at.getState();
         var cropData=growthBlock(id).createBlockData();
+        if (tallCrop(id) && !at.canPlace(cropData)) {
+            event.setCancelled(true);
+            actor.sendMessage("Plant this crop on farmland directly beside water.");
+            return;
+        }
         var tags=at.getChunk().getPersistentDataContainer();
         tags.set(key(at),PersistentDataType.STRING,id);
         at.setBlockData(cropData,false);
@@ -194,12 +207,19 @@ final class RegionalCrops implements Listener {
             actor.getInventory().setItem(event.getHand(),held.getAmount()==1?null:held.asQuantity(held.getAmount()-1));
         event.setCancelled(true);
         actor.swingHand(event.getHand());
+        if (tallCrop(id)) at.getWorld().playSound(at.getLocation().add(.5,.5,.5),Sound.ITEM_CROP_PLANT,SoundCategory.BLOCKS,1,.95f);
         render(at);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void blockNativeSeeds(BlockPlaceEvent event) {
         if(customPlaces.contains(event)) return;
+        var at=event.getBlock();
+        if (at.getType()==Material.SUGAR_CANE &&
+            (at.getRelative(BlockFace.DOWN).getType()==Material.FARMLAND || stalkRoot(at.getRelative(BlockFace.DOWN))!=null)) {
+            event.setCancelled(true);
+            return;
+        }
         var item=event.getItemInHand();
         if(item.getType()!=Material.WHEAT_SEEDS||!item.hasItemMeta()) return;
         String identity=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID,PersistentDataType.STRING);
@@ -231,26 +251,37 @@ final class RegionalCrops implements Listener {
             at.getChunk().getPersistentDataContainer().remove(key(at));
     }
 
-    private void refreshTallCropBelow(Block changed, Cancellable event) {
-        if (changed.getY() <= changed.getWorld().getMinHeight()) return;
-        Block root = changed.getRelative(BlockFace.DOWN);
-        if (tallCrop(marked(root))) {
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (!event.isCancelled()) render(root);
-            });
-        }
-    }
-
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
-    public void tallCropClearancePlace(BlockPlaceEvent event) {
-        refreshTallCropBelow(event.getBlock(), event);
-    }
-
     @EventHandler(priority=EventPriority.MONITOR)
     public void breakBlock(BlockBreakEvent event) {
         var at=event.getBlock();
-        refreshTallCropBelow(at, event);
-        if (marked(at) != null) Bukkit.getScheduler().runTask(plugin, () -> render(at));
+        String id=marked(at);
+        Block root=at.getType()==Material.SUGAR_CANE?stalkRoot(at):null;
+        if (id!=null) Bukkit.getScheduler().runTask(plugin, () -> render(at));
+        if (root==null || event.isCancelled()) return;
+        boolean base=root.equals(at);
+        Block upper=base&&hasUpperSpace(root)?root.getRelative(BlockFace.UP):null;
+        if (upper!=null&&upper.getType()==Material.SUGAR_CANE) {
+            var collapse=new UpperCollapse(root,event);
+            collapsing.put(Pos.at(upper),collapse);
+            Bukkit.getScheduler().runTaskLater(plugin,()->collapsing.remove(Pos.at(upper),collapse),3);
+        }
+        Bukkit.getScheduler().runTask(plugin,()->{
+            if (!event.isCancelled()&&loaded(at)&&at.getType()!=Material.SUGAR_CANE)
+                at.getWorld().playSound(at.getLocation().add(.5,.5,.5),Sound.BLOCK_CROP_BREAK,SoundCategory.BLOCKS,.8f,1);
+        });
+    }
+
+    private static boolean hasUpperSpace(Block root) {
+        return root.getY()+1<root.getWorld().getMaxHeight();
+    }
+
+    @EventHandler(priority=EventPriority.LOWEST,ignoreCancelled=true)
+    public void preventDuplicateUpperDrop(ItemSpawnEvent event) {
+        var item=event.getEntity();
+        if (item.getItemStack().getType()!=Material.SUGAR_CANE||item.getThrower()!=null) return;
+        var collapse=collapsing.get(Pos.at(event.getLocation().getBlock()));
+        if (collapse!=null&&!collapse.event().isCancelled()&&collapse.root().getType()!=Material.SUGAR_CANE)
+            event.setCancelled(true);
     }
 
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
@@ -258,6 +289,17 @@ final class RegionalCrops implements Listener {
         var at=event.getBlock();
         if (marked(at) != null) Bukkit.getScheduler().runTask(plugin, () -> render(at));
     }
+
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void capStalkGrowth(BlockGrowEvent event) {
+        var at=event.getBlock();
+        if (event.getNewState().getType()!=Material.SUGAR_CANE||at.getY()<=at.getWorld().getMinHeight()) return;
+        var below=at.getRelative(BlockFace.DOWN);
+        if (below.getType()!=Material.SUGAR_CANE) return;
+        var root=stalkRoot(below);
+        if (root!=null&&!root.equals(below)) event.setCancelled(true);
+    }
+
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void grow(BlockGrowEvent event) {
         var at=event.getBlock();
@@ -269,7 +311,11 @@ final class RegionalCrops implements Listener {
         var at=event.getBlock();
         String id=marked(at);
         Material carrier = event.getBlockState().getType();
+        Block root=carrier==Material.SUGAR_CANE?stalkRoot(at):null;
+        if (id==null&&root!=null) id=marked(root);
         if (id==null || !cropBlock(id, carrier) || !(event.getBlockState().getBlockData() instanceof Ageable crop)) return;
+        final boolean matureStalk=carrier==Material.SUGAR_CANE&&(
+            root!=null&&!root.equals(at) || hasUpperSpace(at)&&collapsing.containsKey(Pos.at(at.getRelative(BlockFace.UP))));
         // Reuse the accepted native drop entity, then remove the remaining native crop drops.
         Item product=null;
         for (Item drop : event.getItems()) {
@@ -277,7 +323,7 @@ final class RegionalCrops implements Listener {
             if (carrierDrop(carrier, type)) { product=drop; break; }
         }
         if (product!=null) {
-            int amount=crop.getAge()==crop.getMaximumAge()?3:1;
+            int amount=(carrier==Material.SUGAR_CANE?matureStalk:crop.getAge()==crop.getMaximumAge())?3:1;
             var output=cooking.item(id,at.getWorld().getName()).asQuantity(amount);
             final Item selected=product;
             event.getItems().removeIf(drop -> drop != selected && carrierDrop(carrier, drop.getItemStack().getType()));
@@ -312,7 +358,7 @@ final class RegionalCrops implements Listener {
                 || !chunk.getWorld().getPlayersSeeingChunk(chunk).contains(player)) return;
             forEachCrop(chunk, at -> {
                 String id = marked(at);
-                if (id != null && cropBlock(id, at.getType()))
+                if (id != null && !tallCrop(id) && cropBlock(id, at.getType()))
                     player.sendBlockChange(at.getLocation(), hiddenCrop);
             });
         });
@@ -367,24 +413,26 @@ final class RegionalCrops implements Listener {
             if(id!=null)at.getChunk().getPersistentDataContainer().remove(key(at));
             return;
         }
+        if (tallCrop(id)) {
+            if (old!=null) { old.remove(); skins.remove(position); }
+            return;
+        }
         int stage = age.getAge() * 3 / age.getMaximumAge();
         showCarrier(at, hiddenCrop);
-        float height = tallCrop(id) && hasUpperClearance(at) ? 2 : 1;
-        if(old!=null&&old.age()==stage&&old.crop().equals(id)&&old.height()==height&&old.display().isValid())return;
+        if(old!=null&&old.age()==stage&&old.crop().equals(id)&&old.display().isValid())return;
         if(old!=null)old.remove();
         var stack=new ItemStack(Material.WHEAT_SEEDS);
         stack.editMeta(meta->meta.setItemModel(new NamespacedKey("dunerealms","crops/"+id+"_"+stage)));
-        double y = at.getY() + height * .5;
+        double y = at.getY() + .5;
         var location=new Location(at.getWorld(),at.getX()+.5,y,at.getZ()+.5);
         var display=at.getWorld().spawn(location,ItemDisplay.class,entity->{
             entity.setItemStack(stack);
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            entity.setTransformation(new Transformation(new Vector3f(),new Quaternionf(),new Vector3f(1,height,1),new Quaternionf()));
+            entity.setTransformation(new Transformation(new Vector3f(),new Quaternionf(),new Vector3f(1,1,1),new Quaternionf()));
             entity.setPersistent(false);
             entity.setViewRange(.6f);
         });
-        BlockDisplay support = height == 2 ? spawnSupport(at, id) : null;
-        skins.put(position,new Skin(display,support,stage,id,height));
+        skins.put(position,new Skin(display,stage,id));
     }
 
     private void showCarrier(Block at, BlockData visual) {
@@ -392,28 +440,4 @@ final class RegionalCrops implements Listener {
             player.sendBlockChange(at.getLocation(), visual);
     }
 
-    private BlockDisplay spawnSupport(Block root, String id) {
-        boolean tomato = "tomato".equals(id);
-        BlockData support;
-        Vector3f scale;
-        Location origin = root.getLocation();
-        if (tomato) {
-            support = Material.SCAFFOLDING.createBlockData();
-            scale = new Vector3f(.42f, 1.65f, .42f);
-            origin.add(.29, 0, .29);
-        } else {
-            var vine = (MultipleFacing) Material.VINE.createBlockData();
-            vine.setFace(BlockFace.NORTH, true);
-            support = vine;
-            scale = new Vector3f(.9f, 1.85f, 1);
-            origin.add(.05, 0, .46);
-        }
-        return root.getWorld().spawn(origin, BlockDisplay.class, display -> {
-            display.setBlock(support);
-            display.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
-                scale, new Quaternionf()));
-            display.setPersistent(false);
-            display.setViewRange(.6f);
-        });
-    }
 }
