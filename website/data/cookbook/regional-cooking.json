@@ -10534,6 +10534,553 @@
     "productionWorlds": [
       "arrakis"
     ]
+  },
+  {
+    "id": "infused_charcoal",
+    "name": "Infused Charcoal",
+    "world": "caladan",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "material": "charcoal",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/infused_charcoal",
+    "icon": "infused_charcoal.png",
+    "lore": [
+      "Charcoal veined with redstone burns long enough to smelt a hundred and fifty loads."
+    ],
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ]
+  },
+  {
+    "id": "alchemical_coal",
+    "name": "Alchemical Coal",
+    "world": "caladan",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "material": "coal",
+    "mark": 5,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/alchemical_coal",
+    "icon": "alchemical_coal.png",
+    "lore": [
+      "Infused charcoal refined in a blast furnace burns long enough to smelt five hundred loads."
+    ],
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ]
+  },
+  {
+    "world": "caladan",
+    "station": "craft",
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ],
+    "id": "dough_maker",
+    "name": "Dough Maker",
+    "material": "furnace",
+    "inputs": [
+      {
+        "id": "minecraft:furnace",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:cauldron",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:iron_ingot",
+        "amount": 2
+      },
+      {
+        "id": "minecraft:oak_planks",
+        "amount": 2
+      }
+    ],
+    "model": "dunerealms:cooking/dough_maker",
+    "icon": "dough_maker.png",
+    "lore": [
+      "Copper and clean water turn a sack of flour into six batches of dough."
+    ]
+  },
+  {
+    "id": "brussels_sprouts",
+    "name": "Brussels Sprouts",
+    "world": "caladan",
+    "station": "crop",
+    "inputs": [],
+    "amount": 1,
+    "material": "melon_slice",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "produce",
+    "nutrition": 3,
+    "saturation": 2,
+    "hydration": 3,
+    "model": "dunerealms:cooking/brussels_sprouts",
+    "icon": "brussels_sprouts.png",
+    "lore": [
+      "Tight green buds from the Caladan and Kaitain kitchen gardens."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "brussels_sprouts_seeds",
+    "name": "Brussels Sprouts Seeds",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "brussels_sprouts",
+        "amount": 1
+      }
+    ],
+    "amount": 2,
+    "material": "wheat_seeds",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/brussels_sprouts_seeds",
+    "icon": "brussels_sprouts_seeds.png",
+    "lore": [
+      "Plant on farmland in its native region.",
+      "Found in regional structure chests."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "venison_cuts",
+    "name": "Venison Cuts",
+    "world": "sigma_draconis_iv",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "material": "mutton",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_cuts",
+    "icon": "venison_cuts.png",
+    "lore": [
+      "Lean game meat from the reindeer herds of the Ordos tundra."
+    ]
+  },
+  {
+    "id": "sprouts_bacon_potato",
+    "name": "Stoemp with Sprouts and Bacon",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "brussels_sprouts",
+        "amount": 3
+      },
+      {
+        "id": "minecraft:baked_potato",
+        "amount": 2
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:cooked_porkchop",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "cooked_porkchop",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 14,
+    "saturation": 16,
+    "hydration": 0,
+    "model": "dunerealms:cooking/sprouts_bacon_potato",
+    "icon": "sprouts_bacon_potato.png",
+    "lore": [
+      "Mashed potato and sprouts, Belgian style.",
+      "Smoked bacon is stirred through the stoemp."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "sprouts_cheese_gratin",
+    "name": "Gratinated Sprouts in Cheese Sauce",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "brussels_sprouts",
+        "amount": 3
+      },
+      {
+        "id": "cheese",
+        "amount": 1
+      },
+      {
+        "id": "cream",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 12,
+    "saturation": 14,
+    "hydration": 0,
+    "model": "dunerealms:cooking/sprouts_cheese_gratin",
+    "icon": "sprouts_cheese_gratin.png",
+    "lore": [
+      "Sprouts baked under a golden cheese crust."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "braised_witloof",
+    "name": "Butter-Braised Witloof",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "witloof",
+        "amount": 2
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:sugar",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "food",
+    "nutrition": 9,
+    "saturation": 11,
+    "hydration": 0,
+    "model": "dunerealms:cooking/braised_witloof",
+    "icon": "braised_witloof.png",
+    "lore": [
+      "A spoon of sugar tames the bitter chicons.",
+      "Braised slowly in butter."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "liege_salad",
+    "name": "Salade Li\u00e9geoise",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "lettuce",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:baked_potato",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:cooked_porkchop",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 10,
+    "saturation": 11,
+    "hydration": 0,
+    "model": "dunerealms:cooking/liege_salad",
+    "icon": "liege_salad.png",
+    "lore": [
+      "Warm potato, crisp bacon and sharp greens.",
+      "A Walloon table favourite."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "witloof_apple_salad",
+    "name": "Witloof and Apple Salad",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "witloof",
+        "amount": 1
+      },
+      {
+        "id": "lettuce",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:apple",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 8,
+    "saturation": 9,
+    "hydration": 0,
+    "model": "dunerealms:cooking/witloof_apple_salad",
+    "icon": "witloof_apple_salad.png",
+    "lore": [
+      "Crisp chicon, lettuce and apple."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "hutsepot",
+    "name": "Hutsepot",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "minecraft:cooked_beef",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:carrot",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:potato",
+        "amount": 1
+      },
+      {
+        "id": "brussels_sprouts",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 14,
+    "saturation": 16,
+    "hydration": 0,
+    "model": "dunerealms:cooking/hutsepot",
+    "icon": "hutsepot.png",
+    "lore": [
+      "Flemish stew of meat, roots and sprouts, simmered in one pot."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "venison_steak",
+    "name": "Venison Steak",
+    "world": "sigma_draconis_iv",
+    "station": "smoker",
+    "inputs": [
+      {
+        "id": "venison_cuts",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "cooked_mutton",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "food",
+    "nutrition": 10,
+    "saturation": 12,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_steak",
+    "icon": "venison_steak.png",
+    "lore": [
+      "Lean reindeer meat, smoked until dark at the edge."
+    ]
+  },
+  {
+    "id": "venison_stew",
+    "name": "Ardennes Venison Stew",
+    "world": "sigma_draconis_iv",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "venison_cuts",
+        "amount": 2
+      },
+      {
+        "id": "minecraft:potato",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:carrot",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 15,
+    "saturation": 17,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_stew",
+    "icon": "venison_stew.png",
+    "lore": [
+      "Game, roots and a long simmer against the cold."
+    ]
+  },
+  {
+    "id": "venison_pie",
+    "name": "Venison and Mushroom Pie",
+    "world": "sigma_draconis_iv",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "venison_cuts",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:brown_mushroom",
+        "amount": 1
+      },
+      {
+        "id": "flour",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:egg",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "pumpkin_pie",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "snack",
+    "nutrition": 9,
+    "saturation": 10,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_pie",
+    "icon": "venison_pie.png",
+    "lore": [
+      "A dark pastry filled with game and forest mushrooms."
+    ]
+  },
+  {
+    "id": "venison_jerky",
+    "name": "Venison Jerky",
+    "world": "sigma_draconis_iv",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "venison_steak",
+        "amount": 1
+      },
+      {
+        "id": "sea_salt",
+        "amount": 1
+      }
+    ],
+    "amount": 2,
+    "material": "cooked_porkchop",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "snack",
+    "nutrition": 4,
+    "saturation": 4,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_jerky",
+    "icon": "venison_jerky.png",
+    "lore": [
+      "Salted and dried for the long road."
+    ]
   }
   ],
   "additionalRecipes": [
@@ -11908,6 +12455,73 @@
       "amount": 1,
       "cookTicks": 1200,
       "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "infuse_charcoal",
+      "name": "Infuse Charcoal",
+      "output": "infused_charcoal",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:charcoal",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:redstone",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "refine_alchemical_coal",
+      "name": "Refine Alchemical Coal",
+      "output": "alchemical_coal",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "station": "blast",
+      "inputs": [
+        {
+          "id": "infused_charcoal",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
+    },
+    {
+      "id": "knead_dough",
+      "name": "Knead Dough",
+      "output": "baking_dough",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "station": "dough",
+      "inputs": [
+        {
+          "id": "flour_sack",
+          "amount": 1
+        }
+      ],
+      "amount": 6,
+      "cookTicks": 200,
+      "machine": "dough_maker"
     }
   ],
   "workshops": {

@@ -3,7 +3,7 @@ import {cookbookCategory} from './cookbook-categories.mjs';
 
 export const cookingWorlds = Object.freeze({sigma_draconis_iv:'Ordos / Sigma Draconis IV',kaitain:'Kaitain',caladan:'Caladan',arrakis:'Arrakis',giedi_prime:'Harkveen / Giedi Prime',salusa_secundus:'Salusa Secundus'});
 const catalogueUrl = new URL('../data/cookbook/regional-cooking.json',import.meta.url);
-const stations={brew:'Coffee Brewer',fish:'Ocean fishing',craft:'Crafting table',smoker:'Smoker',harvest:'Harvest',milk:'Milking',forage:'Foraging',mill:'Flour Mill',fermenter:'Fermenter',furnace:'Furnace',crop:'Plant on farmland',ager:'Cheese Ager',ferment:'Fermenter',wine_ager:'Wine Aging Barrel',sparkling_ager:'Champenoise Barrel'};
+const stations={brew:'Coffee Brewer',fish:'Ocean fishing',craft:'Crafting table',smoker:'Smoker',harvest:'Harvest',milk:'Milking',forage:'Foraging',mill:'Flour Mill',fermenter:'Fermenter',furnace:'Furnace',blast:'Blast Furnace',dough:'Dough Maker',crop:'Plant on farmland',ager:'Cheese Ager',ferment:'Fermenter',wine_ager:'Wine Aging Barrel',sparkling_ager:'Champenoise Barrel'};
 const sharedWorkshops=new Set(['redstone_timer','ixian_farm_dock','machine_wrench','landmark_torch']);
 
 export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueUrl,'utf8'))) {
@@ -51,6 +51,8 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    red_grapes:'Plant on hydrated farmland. Pick ripe grapes by hand and leave the vine to regrow.',
    tomato:'Plant on hydrated farmland with room for a second block.',
    witloof:'Sow on Caladan farmland. The Ixian Farm Harvester can replant it.',
+   brussels_sprouts:'Sow on Caladan or Kaitain farmland. The Ixian Farm Harvester can replant it.',
+   venison_cuts:'Hunt the reindeer herds of the Ordos tundra on Sigmadraken IV.',
   };
   const notes=[cropNotes[row.id]??acquisition,'Production: '+worldName+(row.id==='hoglin_cuts'?' Nether.':' overworld only.'),'Products can be carried, consumed and traded on every server.',inputs.some(i=>i.id==='potion')?'Use plain water; other potions are not accepted.':'',row.station==='brew'?'Add the second ingredient to the bottle in the Coffee Brewer. Sneak-use leaves or furnace fuel to power it.':'',row.alcohol?'Each successful serving has a '+Math.round(row.alcohol.chance*100)+'% chance of temporary drunkenness for '+row.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
   return {id:row.id,presentationRole,station:stations[row.station],inputs,output:item(row.id),amount:row.amount,shaped:false,world:row.world,productionWorlds,productionWorldLabels:Object.fromEntries(productionWorlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:Boolean(acquisition),notes:notes+(row.id==='flour_mill'?' Milling operates on Caladan and uses native furnace fuels.':row.id==='fermenter'?' Fermentation operates on Caladan and Kaitain and uses native furnace fuels.':'')};
