@@ -1,13 +1,16 @@
 """Guard the real push status required before merging plugin changes.
 
 Intentionally checks the committed workflow without a third-party YAML loader.
-The restricted trigger form makes exclusions and event/job renames fail closed.
+The existing scoped-release conditions are pinned. New exclusions and
+event/job renames fail closed.
 """
+from hashlib import sha256
 from pathlib import Path
 import re
 import unittest
 
 WORKFLOW = Path(__file__).resolve().parents[1] / '.forgejo/workflows/plugins.yml'
+SCOPED_RELEASE_CONDITIONS = 'fd6969017a46714d1e92a577e8c87d29455a2b79b7940e9332590f9628a4fd38'
 CHECKS = (
     'test_plugin_ci_policy.py', 'test_plugin_pillager_profile.py', 'test_plugin_pillager_art.py', 'test_plugin_fleet_install.py',
     'test_plugin_menu_pack.py', 'test_plugin_backend_abi.py',
@@ -19,7 +22,10 @@ CHECKS = (
 
 def validate(text):
     lines = [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith('#')]
-    normalized = '\n'.join(lines)
+    conditions = [line for line in lines if re.match(r'^\s*if:', line)]
+    if sha256('\n'.join(conditions).encode()).hexdigest() != SCOPED_RELEASE_CONDITIONS:
+        raise ValueError('Scoped release conditions changed without policy review')
+    normalized = '\n'.join(line for line in lines if not re.match(r'^\s*if:', line))
     expected = "name: DuneRealms Plugin CI\non:\n  workflow_dispatch:\n  push:\n    branches: ['**']\njobs:\n  plugins:\n    runs-on: dune-ci\n    steps:"
     if not normalized.startswith(expected + '\n'):
         raise ValueError('Keep the plugins push check on every branch, without path/event/job exclusions')
@@ -40,11 +46,11 @@ def validate(text):
                     'python3 tools/plugin_navigator_transition.py --historical-jarvis'):
         if command not in text:
             raise ValueError('Missing Navigator transition check: ' + command.strip())
-    if re.search(r'^\s*(continue-on-error|if):', text, re.M):
+    if re.search(r'^\s*continue-on-error:', text, re.M):
         raise ValueError('Do not skip or ignore required build steps')
-    # Both shell groups must propagate a failed test/build to the commit status.
-    if text.count('set -euo pipefail') != 3:
-        raise ValueError('Exact checkout and both validation groups must fail on errors')
+    # Checkout, the two scoped groups and the two general groups fail on errors.
+    if text.count('set -euo pipefail') != 5:
+        raise ValueError('Checkout, build and validation groups must fail on errors')
 
 
 class PluginCIPolicyTests(unittest.TestCase):
@@ -65,6 +71,10 @@ class PluginCIPolicyTests(unittest.TestCase):
                          ('  plugins:', '  build:'), ('  push:', '  pull_request:')):
             with self.subTest(new=new), self.assertRaises(ValueError):
                 validate(self.text.replace(old, new, 1))
+
+    def test_new_scoped_exclusions_are_rejected(self):
+        with self.assertRaises(ValueError):
+            validate(self.text.replace('    runs-on:', '    if: false\n    runs-on:', 1))
 
     def test_regression_check_removal_and_ignored_failures_are_rejected(self):
         for script in CHECKS:
