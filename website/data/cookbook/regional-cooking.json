@@ -12521,7 +12521,8 @@
       ],
       "amount": 6,
       "cookTicks": 200,
-      "machine": "dough_maker"
+      "machine": "dough_maker",
+      "notes": "Place a water-filled cauldron to the left when facing the Dough Maker. It supplies water without draining. Power the machine with a touching BatBox. A hopper directly above feeds flour sacks, and a hopper directly below collects dough."
     }
   ],
   "workshops": {

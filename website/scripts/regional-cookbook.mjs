@@ -67,7 +67,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   const product=byId.get(row.output);
   const primaryRoute=['ager','ferment'].includes(product.station);
   const notes=['Production: '+worldName+' overworld only.','Products can be carried, consumed and traded on every server.',
-   row.machine?'Place the ingredient in the '+stations[row.station]+'. Fuel: '+'native furnace fuels'+'. '+row.cookTicks/20+' seconds of active cooking.':'One sack returns six flour without loss.',
+   row.machine?(row.notes??('Place the ingredient in the '+stations[row.station]+'. Fuel: native furnace fuels.'))+' '+row.cookTicks/20+' seconds of active cooking.':'One sack returns six flour without loss.',
    row.id==='fermenter_cheese'?'Collect the empty milk bucket from the input slot.':'',
    product.alcohol?'Each successful serving has a '+Math.round(product.alcohol.chance*100)+'% chance of temporary drunkenness for '+product.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
   return {id:primaryRoute?row.output:row.id,station:stations[row.station],inputs,output:item(row.output),amount:row.amount,shaped:false,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels:Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:false,notes};
