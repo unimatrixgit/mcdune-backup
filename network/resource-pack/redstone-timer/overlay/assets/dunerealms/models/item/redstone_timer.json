@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/redstone_timer_front",
+    "north": "dunerealms:block/redstone_timer_front",
+    "south": "minecraft:block/cut_copper",
+    "east": "minecraft:block/cut_copper",
+    "west": "minecraft:block/cut_copper",
+    "down": "minecraft:block/polished_deepslate",
+    "up": "minecraft:block/redstone_lamp"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  }
+}

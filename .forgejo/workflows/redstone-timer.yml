@@ -1,0 +1,42 @@
+name: Redstone Timer
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/redstone-timer-20261208']
+jobs:
+  redstone-timer:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Compile the timer and verify its resource assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRedstoneTimer test jar
+          python3 tools/build_redstone_timer_pack.py network/resource-pack/redstone-timer/overlay timer
+          cp DuneRedstoneTimer/build/libs/DuneRedstoneTimer.jar timer/
+          cp -r network/resource-pack/redstone-timer/overlay timer/
+          cp tools/build_redstone_timer_pack.py tools/build_regional_art.py tools/build_regional_bedrock.py timer/
+          git rev-parse HEAD > timer/SOURCE_COMMIT
+          (cd timer && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Redstone-Timer
+          path: timer/
+          if-no-files-found: error
