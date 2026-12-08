@@ -40,9 +40,14 @@ final class BatBox implements Listener {
         BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN
     };
 
+    /** Faces of a machine that may touch a BatBox: the box on top of the machine's underside is fine, but a machine sitting on top of a BatBox is not powered, since that side is the hopper input. */
+    private static final BlockFace[] FEED = {
+        BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP
+    };
+
     private final FoodWorkshops workshops;
     private final Map<Block, ItemDisplay> boxes = new HashMap<>();
-    private final List<BlastingRecipe> blasting = new ArrayList<>();
+    private final List<org.bukkit.inventory.CookingRecipe<?>> blasting = new ArrayList<>();
 
     BatBox(Plugin plugin, FoodWorkshops workshops) {
         this.workshops = workshops;
@@ -56,7 +61,8 @@ final class BatBox implements Listener {
         Bukkit.getPluginManager().registerEvents(new NativePowerSlots(), plugin);
         Bukkit.getScheduler().runTask(plugin, () -> {
             Bukkit.recipeIterator().forEachRemaining(registered -> {
-                if (registered instanceof BlastingRecipe blast) blasting.add(blast);
+                if (registered instanceof org.bukkit.inventory.CookingRecipe<?> cooking
+                    && !(registered instanceof org.bukkit.inventory.CampfireRecipe)) blasting.add(cooking);
             });
             Bukkit.getWorlds().forEach(world -> {
                 for (var chunk : world.getLoadedChunks()) track(chunk);
@@ -100,7 +106,7 @@ final class BatBox implements Listener {
     }
 
     static boolean available(Block machine, int ticks) {
-        for (var face : FACES) {
+        for (var face : FEED) {
             var box = battery(machine.getRelative(face));
             if (box != null && (stored(box) >= ticks || fuel(box.getInventory().getFuel()))) return true;
         }
@@ -108,7 +114,7 @@ final class BatBox implements Listener {
     }
 
     static boolean draw(Block machine, int ticks) {
-        for (var face : FACES) {
+        for (var face : FEED) {
             var box = battery(machine.getRelative(face));
             if (box == null) continue;
             int charge = stored(box);
@@ -117,7 +123,23 @@ final class BatBox implements Listener {
                 charge += ExtraFuels.ALCHEMICAL_TICKS;
             }
             box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, charge - ticks);
+            box.update(false, false);
             return true;
+        }
+        return false;
+    }
+
+    /** True when a touching BatBox is burning alchemical coal (or loads the next one); the burn is paid by time in tick(). */
+    static boolean lit(Block machine) {
+        for (var face : FEED) {
+            var box = battery(machine.getRelative(face));
+            if (box == null) continue;
+            if (stored(box) > 0) return true;
+            if (loadCoal(box)) {
+                box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, ExtraFuels.ALCHEMICAL_TICKS);
+                box.update(false, false);
+                return true;
+            }
         }
         return false;
     }
@@ -125,9 +147,22 @@ final class BatBox implements Listener {
     private static boolean loadCoal(Furnace box) {
         var inv = box.getInventory();
         var coal = inv.getFuel();
-        if (!fuel(coal)) return false;
-        inv.setFuel(coal.getAmount() == 1 ? null : coal.asQuantity(coal.getAmount() - 1));
+        if (fuel(coal)) {
+            inv.setFuel(coal.getAmount() == 1 ? null : coal.asQuantity(coal.getAmount() - 1));
+            return true;
+        }
+        var fed = inv.getSmelting(); // a hopper above the BatBox drops items into the input slot
+        if (!fuel(fed)) return false;
+        inv.setSmelting(fed.getAmount() == 1 ? null : fed.asQuantity(fed.getAmount() - 1));
         return true;
+    }
+
+    /** Hoppers may only feed a BatBox alchemical coal. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void hopper(org.bukkit.event.inventory.InventoryMoveItemEvent event) {
+        if (event.getDestination() instanceof FurnaceInventory inventory
+            && inventory.getHolder() != null && marked(inventory.getHolder()) && !fuel(event.getItem()))
+            event.setCancelled(true);
     }
 
     private static Component chargeStatus(Furnace box) {
@@ -147,6 +182,7 @@ final class BatBox implements Listener {
         if (tags.has(CONVERTED, PersistentDataType.BYTE)) return;
         furnace.setBurnTime((short) 0);
         tags.set(CONVERTED, PersistentDataType.BYTE, (byte) 1);
+        furnace.update(false, false);
     }
 
     static void pulse(Furnace furnace, ItemStack result, int cookTicks) {
@@ -155,7 +191,7 @@ final class BatBox implements Listener {
         if (output != null && !output.isEmpty()
             && (!output.isSimilar(result) || output.getAmount() + result.getAmount() > output.getMaxStackSize())) return;
         int remaining = Math.min(Short.MAX_VALUE, Math.max(1, cookTicks - furnace.getCookTime() + 1));
-        if (!draw(furnace.getBlock(), remaining)) return;
+        if (!lit(furnace.getBlock())) return;
         furnace.setCookTimeTotal(cookTicks);
         furnace.setBurnTime((short) remaining);
     }
@@ -169,15 +205,40 @@ final class BatBox implements Listener {
                 it.remove();
                 continue;
             }
-            if (stored(box) == 0 && loadCoal(box)) {
-                box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, ExtraFuels.ALCHEMICAL_TICKS);
-                for (var viewer : box.getInventory().getViewers()) viewer.sendActionBar(chargeStatus(box));
-            }
+            boolean working = false;
             for (var face : FACES) {
+                if (face == BlockFace.UP) continue; // top is the hopper input
                 var near = entry.getKey().getRelative(face);
                 if (!near.getWorld().isChunkLoaded(near.getX() >> 4, near.getZ() >> 4)) continue;
-                if (near.getState(false) instanceof BlastFurnace blast) powerBlast(blast);
-                else if (near.getState(false) instanceof Furnace workshop) workshops.power(workshop);
+                if (!(near.getState(false) instanceof Furnace cooker) || marked(cooker)) continue;
+                if (cooker instanceof BlastFurnace blast) powerBlast(blast);
+                else if (workshops.poweredWorkshop(cooker)) workshops.power(cooker);
+                else if (!workshops.doughMaker(cooker)) powerCooker(cooker);
+                var fuel = cooker.getInventory().getFuel();
+                if (cooker.getBurnTime() > 0 && (fuel == null || fuel.isEmpty())) working = true;
+            }
+            boolean burning = working && stored(box) > 0;
+            entry.getValue().setBrightness(burning ? new org.bukkit.entity.Display.Brightness(15, 15)
+                : new org.bukkit.entity.Display.Brightness(13, 0)); // glows while it burns
+            if (burning) { // one burn pays for every machine it touches, however many
+                box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, Math.max(0, stored(box) - 5));
+                box.setBurnTime((short) 40); // a burning furnace block is lit: real light, like a furnace
+                box.update(false, false);
+                for (var viewer : box.getInventory().getViewers()) viewer.sendActionBar(chargeStatus(box));
+            }
+        }
+    }
+
+    private void powerCooker(Furnace furnace) {
+        var input = furnace.getInventory().getSmelting();
+        var fuel = furnace.getInventory().getFuel();
+        if (input == null || input.isEmpty() || furnace.getBurnTime() > 0 || (fuel != null && !fuel.isEmpty())) return;
+        for (var recipe : blasting) {
+            boolean kind = furnace instanceof org.bukkit.block.Smoker ? recipe instanceof org.bukkit.inventory.SmokingRecipe
+                : recipe instanceof org.bukkit.inventory.FurnaceRecipe;
+            if (kind && recipe.getInputChoice().test(input)) {
+                pulse(furnace, recipe.getResult(), recipe.getCookingTime());
+                return;
             }
         }
     }
@@ -186,8 +247,8 @@ final class BatBox implements Listener {
         externalOnly(furnace);
         var input = furnace.getInventory().getSmelting();
         if (input == null || input.isEmpty() || furnace.getBurnTime() > 0) return;
-        for (BlastingRecipe recipe : blasting)
-            if (recipe.getInputChoice().test(input)) {
+        for (var recipe : blasting)
+            if (recipe instanceof BlastingRecipe && recipe.getInputChoice().test(input)) {
                 pulse(furnace, recipe.getResult(), recipe.getCookingTime());
                 return;
             }
@@ -219,6 +280,7 @@ final class BatBox implements Listener {
         furnace.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER,
             tags.getOrDefault(CHARGE, PersistentDataType.INTEGER, 0));
         furnace.customName(Component.text("BatBox"));
+        furnace.update(false, false); // tile-entity tags are only written by update()
         render(event.getBlock());
     }
 
