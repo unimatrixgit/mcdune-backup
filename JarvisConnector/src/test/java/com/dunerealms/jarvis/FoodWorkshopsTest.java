@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import org.bukkit.World;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import com.google.gson.JsonParser;
@@ -24,5 +28,23 @@ class FoodWorkshopsTest {
   assertEquals("caladan",FoodWorkshops.localProduct(plugin,row,json).world());
   assertEquals("kaitain",FoodWorkshops.localProduct(plugin,row,JsonParser.parseString("{}").getAsJsonObject()).world());
   assertThrows(IllegalArgumentException.class,()->FoodWorkshops.worlds(JsonParser.parseString("{\"worlds\":[\"caladan\",\"caladan\"]}").getAsJsonObject(),"worlds",List.of()));
+ }
+ @Test void allPoweredWorkshopsAcceptTaggedNativeFuel(){
+  var fuel=mock(ItemStack.class);
+  var burnable=mock(Material.class);
+  var meta=mock(ItemMeta.class);
+  var tags=mock(PersistentDataContainer.class);
+  when(fuel.getType()).thenReturn(burnable);
+  when(burnable.isFuel()).thenReturn(true);
+  when(fuel.hasItemMeta()).thenReturn(true);
+  when(fuel.getItemMeta()).thenReturn(meta);
+  when(meta.getPersistentDataContainer()).thenReturn(tags);
+  when(tags.has(RegionalFoodItem.ENGINE_ID)).thenReturn(true);
+  when(tags.has(RegionalFoodItem.FOOD_ID)).thenReturn(true);
+  for(String workshop:List.of("champenoise_barrel","wine_aging_barrel","fermenter","cheese_ager","dough_maker","flour_mill")){
+   assertTrue(FoodWorkshops.acceptsFuel(workshop,fuel),workshop);
+  }
+  when(tags.has(new NamespacedKey("dunerealms","preview_only"))).thenReturn(true);
+  assertFalse(FoodWorkshops.acceptsFuel("champenoise_barrel",fuel));
  }
 }

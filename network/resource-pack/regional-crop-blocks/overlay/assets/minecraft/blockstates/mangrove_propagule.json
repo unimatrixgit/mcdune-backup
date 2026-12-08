@@ -19,7 +19,7 @@
       "model": "dunerealms:block/crops/witloof_0"
     },
     "age=0,hanging=true,stage=1,waterlogged=false": {
-      "model": "dunerealms:block/crops/witloof_0"
+      "model": "dunerealms:block/crops/white_grapes_0"
     },
     "age=0,hanging=true,stage=1,waterlogged=true": {
       "model": "dunerealms:block/crops/witloof_0"
@@ -43,7 +43,7 @@
       "model": "dunerealms:block/crops/witloof_0"
     },
     "age=1,hanging=true,stage=1,waterlogged=false": {
-      "model": "dunerealms:block/crops/witloof_0"
+      "model": "dunerealms:block/crops/white_grapes_1"
     },
     "age=1,hanging=true,stage=1,waterlogged=true": {
       "model": "dunerealms:block/crops/witloof_0"
@@ -67,7 +67,7 @@
       "model": "dunerealms:block/crops/witloof_1"
     },
     "age=2,hanging=true,stage=1,waterlogged=false": {
-      "model": "dunerealms:block/crops/witloof_1"
+      "model": "dunerealms:block/crops/white_grapes_tall_2"
     },
     "age=2,hanging=true,stage=1,waterlogged=true": {
       "model": "dunerealms:block/crops/witloof_1"
@@ -91,7 +91,7 @@
       "model": "dunerealms:block/crops/witloof_2"
     },
     "age=3,hanging=true,stage=1,waterlogged=false": {
-      "model": "dunerealms:block/crops/witloof_2"
+      "model": "dunerealms:block/crops/white_grapes_tall_2"
     },
     "age=3,hanging=true,stage=1,waterlogged=true": {
       "model": "dunerealms:block/crops/witloof_2"
@@ -115,7 +115,7 @@
       "model": "dunerealms:block/crops/witloof_3"
     },
     "age=4,hanging=true,stage=1,waterlogged=false": {
-      "model": "dunerealms:block/crops/witloof_3"
+      "model": "dunerealms:block/crops/white_grapes_tall_3"
     },
     "age=4,hanging=true,stage=1,waterlogged=true": {
       "model": "dunerealms:block/crops/witloof_3"

@@ -24,14 +24,14 @@ class CropCatalogTest {
     }
 
     @Test
-    void everyCropHasItsOwnPlantAndNoCommonFieldCropIsUsed() {
+    void noCommonFieldCropOrBerryBushIsUsed() {
         Set<Material> seen = new HashSet<>();
         for (String id : CropCatalog.ids()) {
             Material carrier = CropCatalog.carrier(id);
-            assertTrue(seen.add(carrier), id);
+            seen.add(carrier);
             assertTrue(CropCatalog.maxAge(carrier) >= 1, id);
         }
-        for (Material common : new Material[] {Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS})
+        for (Material common : new Material[] {Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS, Material.SWEET_BERRY_BUSH})
             assertFalse(seen.contains(common), common.name());
         assertNull(CropCatalog.carrier("unknown"));
     }

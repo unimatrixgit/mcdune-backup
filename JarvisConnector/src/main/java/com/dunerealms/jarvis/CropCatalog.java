@@ -22,11 +22,10 @@ final class CropCatalog {
 
     static Material carrier(String id) {
         return switch (id) {
-            case "white_grapes" -> Material.SWEET_BERRY_BUSH;
+            case "white_grapes", "witloof" -> Material.MANGROVE_PROPAGULE;
             case "red_grapes" -> Material.PITCHER_CROP;
             case "tomato" -> Material.PUMPKIN_STEM;
             case "brussels_sprouts" -> Material.MELON_STEM;
-            case "witloof" -> Material.MANGROVE_PROPAGULE;
             case "lettuce" -> Material.TORCHFLOWER_CROP;
             case "cabbage" -> Material.ACACIA_SAPLING;
             default -> null;

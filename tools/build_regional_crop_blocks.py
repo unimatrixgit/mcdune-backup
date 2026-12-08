@@ -1,6 +1,6 @@
 """Build the Java overlay for regional crops: crop models, textures and item definitions.
 
-Regional crops are real crop blocks (plugin: RegionalCrops/CropCatalog.carrier). Each crop is its own plant block, re-skinned here: sweet berry bush, pitcher crop,
+Regional crops are real crop blocks (plugin: RegionalCrops/CropCatalog.carrier). Each crop is its own plant block, re-skinned here: pitcher crop,
 pumpkin stem, melon stem, mangrove propagule, torchflower crop and acacia sapling. Common field crops are left vanilla."""
 
 import argparse
@@ -18,7 +18,7 @@ STATE_ROOT = "assets/minecraft/blockstates"
 # crop -> (plant block, growth property, highest value); must match CropCatalog.carrier/maxAge/migratedAge.
 # No common field crop is used, so vanilla wheat, carrots, potatoes and beetroots are never re-skinned.
 CARRIERS = {
-    "white_grapes": ("sweet_berry_bush", "age", 3), "red_grapes": ("pitcher_crop", "age", 4),
+    "red_grapes": ("pitcher_crop", "age", 4),
     "tomato": ("pumpkin_stem", "age", 7), "brussels_sprouts": ("melon_stem", "age", 7),
     "witloof": ("mangrove_propagule", "age", 4), "lettuce": ("torchflower_crop", "age", 1),
     "cabbage": ("acacia_sapling", "stage", 1),
@@ -120,7 +120,12 @@ def block_states():
                 for hanging in ("false", "true"):
                     for stage in (0, 1):
                         for wet in ("false", "true"):
-                            variants[f"age={value},hanging={hanging},stage={stage},waterlogged={wet}"] = model()
+                            key = f"age={value},hanging={hanging},stage={stage},waterlogged={wet}"
+                            if hanging == "true" and stage == 1 and wet == "false":
+                                vine = model_for("white_grapes", value, maximum)
+                                variants[key] = {"model": "dunerealms:block/crops/" + vine}
+                            else:
+                                variants[key] = model()
             else:
                 variants[f"{prop}={value}"] = model()
         states[f"{STATE_ROOT}/{block}.json"] = {"variants": variants}
@@ -193,6 +198,10 @@ def build(client=None, output=None, asset_roots=None):
             raise ValueError("Invalid crop PNG: " + source)
         pngs[target] = found[0]
     pngs.update(crop_growth_art.growth_pngs())
+    seed_art = repo / "network/resource-pack/regional-crop-blocks/overlay"
+    for crop in (*CARRIERS, "white_grapes"):
+        texture = f"assets/dunerealms/textures/item/cooking/{crop}_seeds.png"
+        pngs[texture] = (seed_art / texture).read_bytes()
     # Cuboid item models use the block atlas so the vine fruit, wood and leaves share one atlas.
     overlay[BLOCK_ATLAS] = {"sources": [
         {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{stage}"}

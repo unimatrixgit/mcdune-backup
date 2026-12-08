@@ -26,6 +26,8 @@ public final class NativePlants implements Listener {
   String suffix=(at.getX()&15)+"_"+at.getY()+"_"+(at.getZ()&15);
   var tags=at.getChunk().getPersistentDataContainer();
   String id=tags.get(new org.bukkit.NamespacedKey("dunerealms","custom_crop_"+suffix),org.bukkit.persistence.PersistentDataType.STRING);
+  if(material.equals("MANGROVE_PROPAGULE")&&"white_grapes".equals(id)
+     &&Set.of("caladan","kaitain","sigma_draconis_iv").contains(world.getName()))return true;
   if(world.getName().equals("caladan")&&material.equals("MANGROVE_PROPAGULE")&&"witloof".equals(id))return true;
   if(world.getName().equals("sigma_draconis_iv")&&material.equals("ACACIA_SAPLING")&&"cabbage".equals(id))return true;
   if(!world.getName().equals("giedi_prime"))return false;

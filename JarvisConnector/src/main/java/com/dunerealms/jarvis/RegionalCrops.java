@@ -86,7 +86,7 @@ final class RegionalCrops implements Listener {
     }
 
     /** Harvest for the Ixian farm harvester. {@code target} is the block the crop stands in (above its farmland). */
-    static ItemStack ixianHarvest(Plugin caller, Block target, ItemStack seed, boolean replant) {
+    static java.util.List<ItemStack> ixianHarvest(Plugin caller, Block target, ItemStack seed, boolean replant) {
         var module = active;
         if (module == null || module.plugin != caller || !Bukkit.isPrimaryThread() || !loaded(target)) return null;
         String id = module.recorded(target);
@@ -94,9 +94,8 @@ final class RegionalCrops implements Listener {
         if (seed == null || !seed.hasItemMeta() || !(id + "_seeds").equals(seed.getItemMeta()
             .getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))) return null;
         if (!id.equals(crop(seed, target.getWorld())) || !hydrated(target.getRelative(BlockFace.DOWN))) return null;
-        var result = module.cooking.item(id, target.getWorld().getName()).asQuantity(3);
+        var result = module.drops(id, target);
         if (replant) module.age(target, 0);
-        else module.forget(target, true);
         return result;
     }
 
@@ -136,7 +135,9 @@ final class RegionalCrops implements Listener {
         var base = root(at);
         String value = base.getChunk().getPersistentDataContainer().get(key(base), PersistentDataType.STRING);
         if (value == null || value.indexOf('|') >= 0 || !CropCatalog.known(value)) return null;
-        return CropCatalog.carrier(value) == base.getType() ? value : null;
+        boolean currentCarrier = CropCatalog.carrier(value) == base.getType();
+        boolean previousWhiteVine = "white_grapes".equals(value) && base.getType() == Material.SWEET_BERRY_BUSH;
+        return currentCarrier || previousWhiteVine ? value : null;
     }
 
     /** Growth value of a plant block: its age, or the stage of a sapling. */
@@ -172,14 +173,13 @@ final class RegionalCrops implements Listener {
         base.setType(Material.AIR, false);
     }
 
-    private ItemStack drop(String id, Block base) {
-        return ripe(base) ? cooking.item(id, base.getWorld().getName()).asQuantity(3)
-            : cooking.item(id + "_seeds", base.getWorld().getName()).asOne();
+    private ArrayList<ItemStack> drops(String id, Block base) {
+        var items = new ArrayList<ItemStack>();
+        String world = base.getWorld().getName();
+        items.add(cooking.item(id, world).asQuantity(ripe(base) ? 3 : 1));
+        items.add(cooking.item(id + "_seeds", world).asOne());
+        return items;
     }
-
-    // ---- identity of seeds and products (unchanged trust rules) ----
-
-    // ---- identity of seeds and products (unchanged trust rules) ----
 
     private static String crop(ItemStack item, World world) {
         if (item==null || item.isEmpty() || !item.hasItemMeta()) return null;
@@ -229,29 +229,85 @@ final class RegionalCrops implements Listener {
         }
     }
 
-    // ---- planting: ordinary seed placement, then the placed seedling becomes this crop's own block ----
-
-    @EventHandler(priority=EventPriority.HIGH, ignoreCancelled=true)
-    public void plant(BlockPlaceEvent event) {
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void preventProducePlacement(BlockPlaceEvent event) {
         var item = event.getItemInHand();
-        if (item.getType() != Material.WHEAT_SEEDS || !item.hasItemMeta()) return;
-        String identity = item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING);
-        if (identity == null || !identity.endsWith("_seeds") || !WORLDS.containsKey(identity.substring(0, identity.length() - 6))) return;
-        var placed = event.getBlockPlaced();
-        String id = crop(item, placed.getWorld());
-        if (id == null || placed.getType() != Material.WHEAT || event.getBlockAgainst().getType() != Material.FARMLAND
-            || event.getBlockAgainst().getY() != placed.getY() - 1) {
-            event.setCancelled(true);
-            return;
+        if (!item.hasItemMeta()) return;
+        var tags = item.getItemMeta().getPersistentDataContainer();
+        String id = tags.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
+        if (id == null || item.getType() != CARRIERS.get(id)) return;
+        String regional = tags.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING);
+        if (regional == null || regional.equals(id)) event.setCancelled(true);
+    }
+
+    private static String seedIdentity(ItemStack item) {
+        if (item == null || item.getType() != Material.WHEAT_SEEDS || !item.hasItemMeta()) return null;
+        var data = item.getItemMeta().getPersistentDataContainer();
+        if (data.has(PREVIEW)) return null;
+        String engine = data.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
+        if (engine == null || !engine.endsWith("_seeds")) return null;
+        String id = engine.substring(0, engine.length() - 6);
+        if (!WORLDS.containsKey(id)) return null;
+        String regional = data.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING);
+        return regional == null || regional.equals(engine) ? id : null;
+    }
+
+    private static boolean validSeed(ItemStack item, String id, World world) {
+        if (!id.equals(seedIdentity(item)) || !allowed(id, world)) return false;
+        var data = item.getItemMeta().getPersistentDataContainer();
+        String origin = data.get(ItemOrigin.WORLD, PersistentDataType.STRING);
+        return origin == null ? !data.has(RegionalFoodItem.FOOD_ID) : WORLDS.get(id).contains(origin);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void plant(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() == null) return;
+        var soil = event.getClickedBlock();
+        var seed = event.getItem();
+        String id = seedIdentity(seed);
+        if (soil == null || id == null || soil.getType() != Material.FARMLAND || event.getBlockFace() != BlockFace.UP
+            || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) return;
+        event.setUseItemInHand(Event.Result.DENY);
+        var player = event.getPlayer();
+        if (!validSeed(seed, id, soil.getWorld()) ||
+            player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.CREATIVE) return;
+        var at = soil.getRelative(BlockFace.UP);
+        if (!at.getType().isAir()) return;
+
+        var before = at.getState();
+        var data = plantData(id);
+        var tags = at.getChunk().getPersistentDataContainer();
+        var key = key(at);
+        String previous = tags.get(key, PersistentDataType.STRING);
+        at.setBlockData(data, false);
+        tags.set(key, PersistentDataType.STRING, id);
+        var place = new BlockPlaceEvent(at, before, soil, seed.clone(), player, true, event.getHand());
+        boolean planted = false;
+        try {
+            Bukkit.getPluginManager().callEvent(place);
+            var held = player.getInventory().getItem(event.getHand());
+            if (place.isCancelled() || !place.canBuild() || !validSeed(held, id, at.getWorld())
+                || !at.getBlockData().equals(data) || soil.getType() != Material.FARMLAND) return;
+            if (player.getGameMode() == GameMode.SURVIVAL)
+                player.getInventory().setItem(event.getHand(), held.subtract(1));
+            planted = true;
+        } finally {
+            if (!planted) {
+                if (at.getBlockData().equals(data)) before.update(true, false);
+                if (previous == null) tags.remove(key);
+                else tags.set(key, PersistentDataType.STRING, previous);
+            }
         }
-        placed.setBlockData(plantData(id), false);
-        placed.getChunk().getPersistentDataContainer().set(key(placed), PersistentDataType.STRING, id);
+        player.swingHand(event.getHand());
+        at.getWorld().playSound(at.getLocation(), "item.crop.plant", SoundCategory.BLOCKS, 1, 1);
     }
 
     private static BlockData plantData(String id) {
         BlockData data = CropCatalog.carrier(id).createBlockData();
-        if (data instanceof org.bukkit.block.data.type.MangrovePropagule propagule)
+        if (data instanceof org.bukkit.block.data.type.MangrovePropagule propagule) {
             propagule.setHanging(true);
+            propagule.setStage("white_grapes".equals(id) ? 1 : 0);
+        }
         return data;
     }
 
@@ -276,9 +332,9 @@ final class RegionalCrops implements Listener {
         if (id == null) return;
         event.setDropItems(false);
         boolean survival = event.getPlayer().getGameMode() == GameMode.SURVIVAL;
-        var item = drop(id, base);
+        var items = drops(id, base);
         forget(base, false);
-        if (survival) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
+        if (survival) for (var item : items) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
@@ -287,9 +343,9 @@ final class RegionalCrops implements Listener {
         String id = recorded(base);
         if (id == null) return;
         event.setWillDrop(false);
-        var item = drop(id, base);
+        var items = drops(id, base);
         forget(base, false);
-        base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
+        for (var item : items) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
@@ -340,16 +396,16 @@ final class RegionalCrops implements Listener {
         var player = event.getPlayer();
         var held = player.getInventory().getItemInMainHand();
         if (held.getType() == Material.BONE_MEAL) return;
+        boolean permitted = event.useInteractedBlock() != Event.Result.DENY;
         event.setCancelled(true);
-        if (player.getGameMode() != GameMode.SURVIVAL || !ripe(clicked)) return;
+        if (!permitted || player.getGameMode() != GameMode.SURVIVAL || !ripe(clicked)) return;
         var base = root(clicked);
         if (guards == null) {
             try { guards = new RaidWorldGuard(); }
             catch (Exception unavailable) { return; }
         }
         if (!guards.harvest(player, base)) return;
-        var items = new ArrayList<ItemStack>();
-        items.add(cooking.item(id, base.getWorld().getName()).asQuantity(3));
+        var items = drops(id, base);
         var picked = new PlayerHarvestBlockEvent(player, base, event.getHand(), items);
         Bukkit.getPluginManager().callEvent(picked);
         if (picked.isCancelled() || picked.getItemsHarvested().isEmpty() || recorded(base) == null || !ripe(base)) return;

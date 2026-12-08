@@ -407,11 +407,11 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 if (!selection.equals(regionalCrop(target)+"_seeds")) continue;
                 if ((target.getType()==Material.SUGAR_CANE || target.getBlockData() instanceof org.bukkit.block.data.Bisected)
                     && !protection.allowed(player,target.getRelative(BlockFace.UP),MachineProtection.Edit.BREAK)) continue;
-                var produce=regionalHarvest(target,seed,false);
-                if (produce==null) continue;
+                var drops=regionalHarvest(target,seed,false);
+                if (drops==null || drops.isEmpty()) continue;
                 if (!approach(key,target,current)) return;
                 harvestAttempted=true;
-                storeHarvest(dock,target,java.util.List.of(produce),produce.getType(),
+                storeHarvest(dock,target,drops,drops.getFirst().getType(),
                     contents,seeds,seedSlot,seed,()->regionalHarvest(target,seed,true)!=null,journal);
                 return;
             } else if (target.getType()==crop.plant() && regionalCrop(target)==null
@@ -450,16 +450,28 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private static String regionalCrop(Block block) {
-        return block.getChunk().getPersistentDataContainer().get(new NamespacedKey("dunerealms",
-            "regional_crop_"+(block.getX()&15)+"_"+block.getY()+"_"+(block.getZ()&15)),PersistentDataType.STRING);
+        var tags = block.getChunk().getPersistentDataContainer();
+        String position = (block.getX() & 15) + "_" + block.getY() + "_" + (block.getZ() & 15);
+        String current = tags.get(new NamespacedKey("dunerealms", "custom_crop_" + position), PersistentDataType.STRING);
+        return current != null ? current
+            : tags.get(new NamespacedKey("dunerealms", "regional_crop_" + position), PersistentDataType.STRING);
     }
 
-    private static ItemStack regionalHarvest(Block target,ItemStack seed,boolean replant) {
-        var jarvis=Bukkit.getPluginManager().getPlugin("JarvisTranslator");
-        if (jarvis==null || !jarvis.isEnabled()) return null;
+    private static java.util.List<ItemStack> regionalHarvest(Block target, ItemStack seed, boolean replant) {
+        var jarvis = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if (jarvis == null || !jarvis.isEnabled()) return null;
         try {
-            return (ItemStack)jarvis.getClass().getMethod("ixianCropHarvest",Block.class,ItemStack.class,boolean.class)
-                .invoke(jarvis,target,seed,replant);
+            var method = jarvis.getClass().getMethod("ixianCropDrops", Block.class, ItemStack.class, boolean.class);
+            if (!(method.invoke(jarvis, target, seed, replant) instanceof java.util.List<?> drops)) return null;
+            return drops.stream().map(ItemStack.class::cast).toList();
+        } catch (NoSuchMethodException olderJarvis) {
+            try {
+                var oldMethod = jarvis.getClass().getMethod("ixianCropHarvest", Block.class, ItemStack.class, boolean.class);
+                return oldMethod.invoke(jarvis, target, seed, replant) instanceof ItemStack produce
+                    ? java.util.List.of(produce) : null;
+            } catch (ReflectiveOperationException inconsistent) {
+                return null;
+            }
         } catch (ReflectiveOperationException inconsistent) {
             return null;
         }

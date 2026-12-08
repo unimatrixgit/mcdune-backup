@@ -27,34 +27,35 @@ jobs:
         with:
           gradle-version: '9.2.1'
       - name: Build and verify real crop blocks
-        if: ${{ github.ref == 'refs/heads/fix/real-crops-v2' || (github.ref == 'refs/heads/main' && github.event.before == 'e8869eaa4fe6f721adf485909965ef44064fb261' && contains(github.event.head_commit.message, '[real-crops-v2-only]')) }}
+        if: ${{ github.ref == 'refs/heads/fix/regional-seeds-and-fuel' || (github.ref == 'refs/heads/main' && github.event.before == '9286596dcc3c07433aeb13839c68438f9a1ead35' && contains(github.event.head_commit.message, '[regional-seeds-and-fuel-only]')) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          base=e8869eaa4fe6f721adf485909965ef44064fb261
+          base=9286596dcc3c07433aeb13839c68438f9a1ead35
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$base"
           paths_sha=$(git diff --name-only "$base" HEAD | LC_ALL=C sort | sha256sum | cut -d" " -f1)
-          test "$paths_sha" = '4c5338e6efa404cfd8b400f17f5601ed88b442d6a97c6dc643ac083b45e7f0b6'
+          test "$paths_sha" = 'c9095340812a7d0a13ca30a741f24c27ef588f78ab2cd0ce8ba36729af1bed30'
           gradle --no-daemon -p JarvisConnector test jar
           gradle --no-daemon -p DuneTerrain test jar
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
           apt-get update -qq
           apt-get install -y --no-install-recommends python3-pil
           PYTHONPATH=tools /usr/bin/python3 -m unittest test_regional_crop_blocks test_isolate_vanilla_item_sprites
           mkdir final-batches-artifacts
-          cp JarvisConnector/build/libs/jarvistranslator.jar DuneTerrain/build/libs/*.jar final-batches-artifacts/
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneTerrain/build/libs/*.jar DuneRealms-minecraft-only/build/libs/*.jar final-batches-artifacts/
           cp -r network/resource-pack/regional-crop-blocks/overlay final-batches-artifacts/
           git rev-parse HEAD > final-batches-artifacts/SOURCE_COMMIT
           (cd final-batches-artifacts && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ github.ref == 'refs/heads/fix/real-crops-v2' || (github.ref == 'refs/heads/main' && github.event.before == 'e8869eaa4fe6f721adf485909965ef44064fb261' && contains(github.event.head_commit.message, '[real-crops-v2-only]')) }}
+        if: ${{ github.ref == 'refs/heads/fix/regional-seeds-and-fuel' || (github.ref == 'refs/heads/main' && github.event.before == '9286596dcc3c07433aeb13839c68438f9a1ead35' && contains(github.event.head_commit.message, '[regional-seeds-and-fuel-only]')) }}
         with:
           name: DuneRealms-Real-Crops-V2
           path: final-batches-artifacts/
           if-no-files-found: error
       - name: Test and build first-party plugins
-        if: ${{ !(github.ref == 'refs/heads/fix/real-crops-v2' || (github.ref == 'refs/heads/main' && github.event.before == 'e8869eaa4fe6f721adf485909965ef44064fb261' && contains(github.event.head_commit.message, '[real-crops-v2-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/regional-seeds-and-fuel' || (github.ref == 'refs/heads/main' && github.event.before == '9286596dcc3c07433aeb13839c68438f9a1ead35' && contains(github.event.head_commit.message, '[regional-seeds-and-fuel-only]'))) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -76,7 +77,7 @@ jobs:
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - name: Validate rollout contract and build stacked menu overlay
-        if: ${{ !(github.ref == 'refs/heads/fix/real-crops-v2' || (github.ref == 'refs/heads/main' && github.event.before == 'e8869eaa4fe6f721adf485909965ef44064fb261' && contains(github.event.head_commit.message, '[real-crops-v2-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/regional-seeds-and-fuel' || (github.ref == 'refs/heads/main' && github.event.before == '9286596dcc3c07433aeb13839c68438f9a1ead35' && contains(github.event.head_commit.message, '[regional-seeds-and-fuel-only]'))) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -115,7 +116,7 @@ jobs:
           cp DuneMenus/docs/CENTRAL-PACK-INTEGRATION.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ !(github.ref == 'refs/heads/fix/real-crops-v2' || (github.ref == 'refs/heads/main' && github.event.before == 'e8869eaa4fe6f721adf485909965ef44064fb261' && contains(github.event.head_commit.message, '[real-crops-v2-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/regional-seeds-and-fuel' || (github.ref == 'refs/heads/main' && github.event.before == '9286596dcc3c07433aeb13839c68438f9a1ead35' && contains(github.event.head_commit.message, '[regional-seeds-and-fuel-only]'))) }}
         with:
           name: DuneRealms-Plugins
           path: plugin-artifacts/

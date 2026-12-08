@@ -48,13 +48,12 @@ class CropBlockAtlasTests(unittest.TestCase):
         self.assertEqual(len([p for p in files if p.endswith(".png")]), 32)
         self.assertFalse(any("/models/item/" in p or "/textures/item/" in p for p in files))
 
-    def test_each_crop_is_its_own_plant_and_common_crops_stay_vanilla(self):
+    def test_common_crops_and_berry_bushes_stay_vanilla(self):
         files = self.build()
         states = {Path(p).stem for p in files if "/blockstates/" in p}
-        self.assertEqual(states, {"sweet_berry_bush", "pitcher_crop", "pumpkin_stem", "melon_stem",
+        self.assertEqual(states, {"pitcher_crop", "pumpkin_stem", "melon_stem",
                                   "mangrove_propagule", "torchflower_crop", "acacia_sapling"})
-        self.assertEqual(len({block for block, _, _ in crop.CARRIERS.values()}), 7)
-        for common in ("wheat", "carrots", "potatoes", "beetroots"):
+        for common in ("wheat", "carrots", "potatoes", "beetroots", "sweet_berry_bush"):
             self.assertNotIn(common, states)
         self.assertFalse(any("/items/" in p for p in files))
 
@@ -70,6 +69,11 @@ class CropBlockAtlasTests(unittest.TestCase):
             else:
                 expected = {f"{prop}={a}" for a in range(maximum + 1)}
             self.assertEqual(set(variants), expected, block)
+            if block == "mangrove_propagule":
+                for age in range(maximum + 1):
+                    prefix = f"age={age},hanging=true,stage="
+                    self.assertIn("/white_grapes_", variants[prefix + "1,waterlogged=false"]["model"])
+                    self.assertIn("/witloof_", variants[prefix + "0,waterlogged=false"]["model"])
             for variant in variants.values():
                 name = variant["model"].split("/")[-1]
                 self.assertIn(f"{crop.MODEL_ROOT}/{name}.json", files, (block, name))

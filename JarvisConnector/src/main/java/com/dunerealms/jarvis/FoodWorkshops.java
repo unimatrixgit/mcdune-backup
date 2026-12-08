@@ -151,19 +151,18 @@ final class FoodWorkshops implements Listener {
             &&RegionalFoodStations.matches(row.ingredients(),new ItemStack[]{input}))return row;
         return null;
     }
-    /** Every workshop machine, barrels included, burns every native furnace fuel and every extra fuel ExtraFuels
-     *  prices (infused charcoal, alchemical coal, plain redstone, and any fuel added there later); other custom items stay out. */
-    static boolean acceptsFuel(String machine,Material fuel){
+    /** All workshops share the native and registered extra fuel rules. */
+    static boolean acceptsFuel(String machine, Material fuel) {
         return fuel.isFuel();
     }
-    static boolean acceptsFuel(String machine,ItemStack fuel){
-        if(fuel==null||fuel.isEmpty())return false;
-        if(ExtraFuels.burnTicks(fuel,Material.FURNACE,false)>0)return true;
-        if(!acceptsFuel(machine,fuel.getType()))return false;
-        var data=fuel.getItemMeta().getPersistentDataContainer();
-        return !data.has(RegionalFoodItem.ENGINE_ID)&&!data.has(RegionalFoodItem.FOOD_ID)
-            &&!data.has(new NamespacedKey("dunerealms","preview_only"))&&!data.has(new NamespacedKey("dunerealms","item"));
+
+    static boolean acceptsFuel(String machine, ItemStack fuel) {
+        if (fuel == null || fuel.isEmpty()) return false;
+        if (fuel.hasItemMeta() && fuel.getItemMeta().getPersistentDataContainer()
+            .has(new NamespacedKey("dunerealms", "preview_only"))) return false;
+        return acceptsFuel(machine, fuel.getType()) || ExtraFuels.burnTicks(fuel, Material.FURNACE, false) > 0;
     }
+
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void fuel(FurnaceBurnEvent event){
         if(!(event.getBlock().getState()instanceof Furnace furnace))return;
         var input=furnace.getInventory().getSmelting();String type=machine(event.getBlock());

@@ -23,7 +23,12 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     }
     public org.bukkit.inventory.ItemStack ixianCropHarvest(org.bukkit.block.Block target,
             org.bukkit.inventory.ItemStack seed, boolean replant) {
-        return RegionalCrops.ixianHarvest(this,target,seed,replant);
+        var drops = ixianCropDrops(target, seed, replant);
+        return drops == null ? null : drops.getFirst();
+    }
+    public java.util.List<org.bukkit.inventory.ItemStack> ixianCropDrops(org.bukkit.block.Block target,
+            org.bukkit.inventory.ItemStack seed, boolean replant) {
+        return RegionalCrops.ixianHarvest(this, target, seed, replant);
     }
     private SharedGameApi api;
     private NativeActions actions;
