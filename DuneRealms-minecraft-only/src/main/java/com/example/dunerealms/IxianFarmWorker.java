@@ -23,6 +23,7 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.event.block.BlockPhysicsEvent;
@@ -117,14 +118,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         this.enabled=enabled;
         protection = new MachineProtection();
         journal=new IxianFarmJournal(storage);
-        var item = new ItemStack(Material.BARREL);
-        item.editMeta(meta -> {
-            meta.displayName(net.kyori.adventure.text.Component.text("Ixian Farm Harvester Dock"));
-            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Converts 15% of each harvest"),
-                net.kyori.adventure.text.Component.text("into biofuel for the turtle.")));
-            meta.getPersistentDataContainer().set(DOCK, PersistentDataType.BYTE, (byte)1);
-        });
-        var recipe = new ShapedRecipe(DOCK, item).shape("CHC", "IBI", "CSC");
+        var recipe = new ShapedRecipe(DOCK, dockItem()).shape("CHC", "IBI", "CSC");
         recipe.setIngredient('C', Material.COPPER_INGOT);
         recipe.setIngredient('H', Material.IRON_HOE);
         recipe.setIngredient('I', Material.IRON_INGOT);
@@ -138,6 +132,30 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         for (World world : Bukkit.getWorlds()) if (fieldWorld(world))
             for (var chunk : world.getLoadedChunks()) restore(chunk);
         ticker = Bukkit.getScheduler().runTaskTimer(core, this::tick, 20L, 10L);
+    }
+
+    private static ItemStack dockItem() {
+        var item = new ItemStack(Material.BARREL);
+        item.editMeta(meta -> {
+            meta.displayName(net.kyori.adventure.text.Component.text("Ixian Farm Harvester Dock"));
+            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Converts 15% of each harvest"),
+                net.kyori.adventure.text.Component.text("into biofuel for the turtle.")));
+            meta.getPersistentDataContainer().set(DOCK, PersistentDataType.BYTE, (byte)1);
+        });
+        return item;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void dropDock(BlockDropItemEvent event) {
+        if (!(event.getBlockState() instanceof Barrel dock)
+            || !dock.getPersistentDataContainer().has(OWNER, PersistentDataType.STRING)) return;
+        for (var drop : event.getItems()) {
+            if (drop.getItemStack().getType() == Material.BARREL && !drop.getItemStack().hasItemMeta()
+                && drop.getItemStack().getAmount() == 1) {
+                drop.setItemStack(dockItem());
+                return;
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
