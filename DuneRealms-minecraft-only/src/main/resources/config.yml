@@ -109,3 +109,6 @@ worm:
 # Optional on Arrakis and Kaitain. Uses the existing shared native-profile database.
 spice-machines:
   enabled: false
+
+ixian-farm:
+  enabled: false

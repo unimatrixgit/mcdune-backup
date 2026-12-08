@@ -11651,6 +11651,31 @@
   },
   "machineRecipes": [
     {
+      "id": "ixian_farm_dock",
+      "name": "Ixian Farm Harvester Dock",
+      "material": "barrel",
+      "worlds": [
+        "caladan",
+        "kaitain",
+        "arrakis",
+        "giedi_prime",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:iron_hoe",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot",
+        "minecraft:barrel",
+        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
+        "minecraft:comparator",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Select one crop with its planting stock. Place a double chest behind the dock for output and a trapped chest to its right for seeds. The dock turns 15% of harvested produce into biofuel for the turtle."
+    },
+    {
       "id": "machine_wrench",
       "name": "Machine Wrench",
       "material": "shears",

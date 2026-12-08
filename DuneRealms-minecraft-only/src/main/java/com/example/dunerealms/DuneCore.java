@@ -182,9 +182,11 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         getLogger().info("DuneCore enabled. Gameplay, faction travel, Arrakis threats, and spice raiders ready.");
         HydrationProfiles.start(this);
         MachineController.startIfConfigured(this);
+        Bukkit.getScheduler().runTask(this, () -> IxianFarmWorker.start(this));
     }
     @Override public void onDisable() {
         MachineController.stop(this);
+        IxianFarmWorker.stop(this);
         OrdosCold.close(this);
         SalusaWorms.stop(this);
         Thumper.closeIfPresent(thumper);
