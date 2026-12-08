@@ -72,12 +72,13 @@ final class RegionalCrops implements Listener {
         "cabbage", Set.of("sigma_draconis_iv"),
         "white_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
         "red_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
-        "witloof", Set.of("caladan"));
+        "witloof", Set.of("caladan"),
+        "brussels_sprouts", Set.of("caladan","kaitain"));
     static Set<String> origins(String id) { return WORLDS.getOrDefault(id, Set.of()); }
     private static final Map<String, Material> CARRIERS = Map.of(
         "tomato", Material.BEETROOT, "lettuce", Material.KELP, "cabbage", Material.DRIED_KELP,
         "white_grapes", Material.GLOW_BERRIES, "red_grapes", Material.SWEET_BERRIES,
-        "witloof", Material.CARROT);
+        "witloof", Material.CARROT, "brussels_sprouts", Material.MELON_SLICE);
 
     private record Pos(UUID world, int x, int y, int z) {
         static Pos at(Block b) { return new Pos(b.getWorld().getUID(), b.getX(), b.getY(), b.getZ()); }
@@ -550,7 +551,7 @@ final class RegionalCrops implements Listener {
         Material material = switch (crop.id) {
             case "tomato" -> Material.BEETROOTS;
             case "lettuce" -> Material.POTATOES;
-            case "cabbage", "witloof" -> Material.CARROTS;
+            case "cabbage", "witloof", "brussels_sprouts" -> Material.CARROTS;
             default -> Material.WHEAT;
         };
         var data = (Ageable) material.createBlockData();

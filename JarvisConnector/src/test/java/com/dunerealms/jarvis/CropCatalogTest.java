@@ -55,7 +55,7 @@ class CropCatalogTest {
 
     @Test
     void otherCropsStayOneBlockExceptRipeTomato() {
-        for (String id : new String[] {"lettuce", "cabbage", "witloof"})
+        for (String id : new String[] {"lettuce", "cabbage", "witloof", "brussels_sprouts"})
             for (int stage = 0; stage <= CropCatalog.RIPE; stage++) {
                 assertNull(CropCatalog.upper(id, stage, true));
                 assertEquals(id + "_" + stage, CropCatalog.lower(id, stage, true));

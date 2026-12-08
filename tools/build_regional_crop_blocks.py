@@ -81,6 +81,14 @@ def models():
             "elements": cross("#plant", 0, 16, 0.8),
         }
         witloof.append(f"dunerealms:block/crops/{name}")
+    for stage in range(4):
+        name = f"brussels_sprouts_{stage}"
+        overlay[f"{MODEL_ROOT}/{name}.json"] = {
+            "ambientocclusion": False,
+            "textures": {"plant": f"dunerealms:block/crops/{name}", "particle": f"dunerealms:block/crops/{name}"},
+            "elements": cross("#plant", 0, 16, 0.8),
+        }
+        witloof.append(f"dunerealms:block/crops/{name}")
     return stages + grown + bare + witloof, overlay
 
 
@@ -121,7 +129,8 @@ def build(client=None, output=None, asset_roots=None):
         {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{stage}"}
         for crop in CROPS for stage in range(4)
     ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}]
-        + [{"type": "single", "resource": f"dunerealms:block/crops/witloof_{stage}"} for stage in range(3)]}
+        + [{"type": "single", "resource": f"dunerealms:block/crops/witloof_{stage}"} for stage in range(3)]
+        + [{"type": "single", "resource": f"dunerealms:block/crops/brussels_sprouts_{stage}"} for stage in range(4)]}
     overlay[ITEM_ATLAS] = overlay[BLOCK_ATLAS]
     for name, content in overlay.items():
         target = output / name

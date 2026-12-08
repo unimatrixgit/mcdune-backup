@@ -1,4 +1,4 @@
-"""Deterministic pixel art for the witloof growth stages (stage 3 is the reviewed chicon sprite)."""
+"""Deterministic pixel art for crop growth: witloof stages 0-2 (stage 3 is the reviewed chicon sprite) and all Brussels sprout stages."""
 
 import struct
 import zlib
@@ -64,6 +64,54 @@ def stage(index):
     return img
 
 
+BUD = (96, 152, 58, 255)
+BUD_LIGHT = (150, 200, 96, 255)
+STALK = (96, 118, 60, 255)
+
+
+def sprout_bud(img, cx, cy, ripe):
+    """A small round bud: dark rim, body and a light highlight."""
+    radius = 2 if ripe else 1
+    for y in range(cy - radius, cy + radius + 1):
+        for x in range(cx - radius, cx + radius + 1):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= radius * radius + 1:
+                dot(img, x, y, DARK if (x - cx) ** 2 + (y - cy) ** 2 > radius * radius - 1 else BUD)
+    if ripe:
+        dot(img, cx - 1, cy - 1, BUD_LIGHT)
+
+
+def sprout_stage(index):
+    img = canvas()
+    if index == 0:  # seedling
+        mound(img, 6, 3)
+        leaf(img, (15, 28), (11, 23), (DARK, MID, LIGHT))
+        leaf(img, (17, 28), (21, 23), (DARK, MID, LIGHT))
+    elif index == 1:  # low rosette of broad leaves on a short stem
+        mound(img, 8, 3)
+        line(img, 16, 28, 16, 20, STALK)
+        for tip in ((7, 18), (11, 13), (21, 13), (25, 18)):
+            leaf(img, (16, 22), tip, (DARK, MID, LIGHT))
+    elif index == 2:  # tall stem, big crown, first tiny buds
+        mound(img, 8, 3)
+        line(img, 16, 28, 16, 8, STALK)
+        line(img, 17, 28, 17, 8, STALK)
+        for tip in ((5, 10), (9, 3), (23, 3), (27, 10)):
+            leaf(img, (16, 12), tip, (DARK, MID, LIGHT))
+        for y in (24, 20, 16):
+            sprout_bud(img, 14, y, False)
+            sprout_bud(img, 19, y - 2, False)
+    else:  # ripe: sprouts studded up the stalk under a leafy crown
+        mound(img, 8, 3)
+        line(img, 16, 28, 16, 8, STALK)
+        line(img, 17, 28, 17, 8, STALK)
+        for tip in ((5, 9), (9, 3), (23, 3), (27, 9)):
+            leaf(img, (16, 11), tip, (DARK, MID, LIGHT))
+        for y in (25, 21, 17, 13):
+            sprout_bud(img, 13, y, True)
+            sprout_bud(img, 20, y - 2, True)
+    return img
+
+
 def png(img):
     raw = b"".join(b"\x00" + b"".join(bytes(pixel) for pixel in row) for row in img)
     def chunk(kind, data):
@@ -74,4 +122,7 @@ def png(img):
 
 
 def growth_pngs():
-    return {f"assets/dunerealms/textures/block/crops/witloof_{index}.png": png(stage(index)) for index in range(3)}
+    pngs = {f"assets/dunerealms/textures/block/crops/witloof_{index}.png": png(stage(index)) for index in range(3)}
+    pngs.update({f"assets/dunerealms/textures/block/crops/brussels_sprouts_{index}.png": png(sprout_stage(index))
+                 for index in range(4)})
+    return pngs

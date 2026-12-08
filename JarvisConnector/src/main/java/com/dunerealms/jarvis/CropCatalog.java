@@ -13,8 +13,8 @@ final class CropCatalog {
 
     private static final Map<String, Long> STAGE_TICKS = Map.of(
         "lettuce", 3600L, "witloof", 4800L, "tomato", 4800L, "cabbage", 7200L,
-        "white_grapes", 7200L, "red_grapes", 7200L);
-    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof");
+        "white_grapes", 7200L, "red_grapes", 7200L, "brussels_sprouts", 6000L);
+    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts");
 
     private CropCatalog() { }
 

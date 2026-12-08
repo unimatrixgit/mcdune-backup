@@ -95,6 +95,22 @@
     {
       "type": "single",
       "resource": "dunerealms:block/crops/witloof_2"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/brussels_sprouts_0"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/brussels_sprouts_1"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/brussels_sprouts_2"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/brussels_sprouts_3"
     }
   ]
 }

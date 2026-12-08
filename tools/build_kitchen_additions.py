@@ -9,6 +9,7 @@ from pathlib import Path
 
 import dough_maker_art
 import fuel_item_art
+import kitchen_icon_art
 
 REPO = Path(__file__).resolve().parents[1]
 WORKSHOPS = REPO / "network/resource-pack/food-workshops/overlay"
@@ -29,6 +30,7 @@ def build():
     files = {}
     files.update(fuel_item_art.files())
     files.update(dough_maker_files())
+    files.update(kitchen_icon_art.files())
     return files
 
 

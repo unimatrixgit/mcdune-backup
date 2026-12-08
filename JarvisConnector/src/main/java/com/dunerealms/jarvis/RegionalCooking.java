@@ -48,6 +48,7 @@ final class RegionalCooking {
         HazelnutPods.start(plugin,cooking,server);
         CoffeeBrewing.start(plugin,cooking,server);
         RegionalCrops.start(plugin,cooking);
+        OrdosDeer.start(plugin,cooking);
         SeaSaltHarvest.start(plugin,cooking,server);
         var drinks=new LinkedHashMap<String,Drink>();
         for(Product product:cooking.products.values()){
