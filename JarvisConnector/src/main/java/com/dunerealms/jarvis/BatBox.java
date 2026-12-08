@@ -58,7 +58,7 @@ final class BatBox implements Listener {
         recipe.setIngredient('F', Material.FURNACE);
         Bukkit.addRecipe(recipe);
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        Bukkit.getPluginManager().registerEvents(new NativePowerSlots(), plugin);
+        Bukkit.getPluginManager().registerEvents(new NativePowerSlots(workshops), plugin);
         Bukkit.getScheduler().runTask(plugin, () -> {
             Bukkit.recipeIterator().forEachRemaining(registered -> {
                 if (registered instanceof org.bukkit.inventory.CookingRecipe<?> cooking
@@ -213,7 +213,7 @@ final class BatBox implements Listener {
                 if (!(near.getState(false) instanceof Furnace cooker) || marked(cooker)) continue;
                 if (cooker instanceof BlastFurnace blast) powerBlast(blast);
                 else if (workshops.poweredWorkshop(cooker)) workshops.power(cooker);
-                else if (!workshops.doughMaker(cooker)) powerCooker(cooker);
+                else if (!FoodWorkshops.doughMaker(cooker)) powerCooker(cooker);
                 var fuel = cooker.getInventory().getFuel();
                 if (cooker.getBurnTime() > 0 && (fuel == null || fuel.isEmpty())) working = true;
             }

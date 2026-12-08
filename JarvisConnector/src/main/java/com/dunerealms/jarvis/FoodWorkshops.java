@@ -6,7 +6,10 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.bukkit.*;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.Furnace;
+import org.bukkit.block.data.Directional;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
@@ -28,8 +31,7 @@ final class FoodWorkshops implements Listener {
     private static final NamespacedKey TYPE=new NamespacedKey("dunerealms","food_workshop"),
         ORIGINAL=new NamespacedKey("dunerealms","food_workshop_item"),
         SKIN=new NamespacedKey("dunerealms","food_workshop_skin");
-    static final int WATER_CAPACITY=9,BUCKET_CHARGES=3,BOTTLE_CHARGES=1;
-    private static final NamespacedKey WATER=new NamespacedKey("dunerealms","dough_maker_water");
+    private static final NamespacedKey KNEAD_DOUGH=new NamespacedKey("dunerealms","knead_dough");
     private static final NamespacedKey MILK_BATCH=new NamespacedKey("dunerealms","fermenter_pending_milk");
     private final Plugin plugin;
     private final RegionalCooking cooking;
@@ -119,7 +121,6 @@ final class FoodWorkshops implements Listener {
             });
         }
         Bukkit.getPluginManager().registerEvents(this,plugin);
-        new DoughMakerMenu(plugin, this);
         new BatBox(plugin, this);
         // The native source mirror is changed only after every other cooking listener has accepted completion.
         Bukkit.getScheduler().runTask(plugin,()->{
@@ -141,14 +142,9 @@ final class FoodWorkshops implements Listener {
     private String machine(org.bukkit.block.Block block){
         return block.getState()instanceof Furnace tile?tile.getPersistentDataContainer().get(TYPE,PersistentDataType.STRING):null;
     }
-    private boolean plain(ItemStack item){
-        return item!=null&&!item.isEmpty()&&!item.getItemMeta().getPersistentDataContainer().has(RegionalFoodItem.ENGINE_ID)
-            &&!item.getItemMeta().getPersistentDataContainer().has(RegionalFoodItem.FOOD_ID)
-            &&!item.getItemMeta().getPersistentDataContainer().has(new NamespacedKey("dunerealms","preview_only"));
-    }
     private RegionalFoodStations.Production matching(org.bukkit.block.Block block,ItemStack input){
         String type=machine(block);if(type==null||!permitted(type,block.getWorld()))return null;
-        if ("dough_maker".equals(type)) return null;
+        if ("dough_maker".equals(type) && !doughWaterSupply(block)) return null;
         for(var row:machineRecipes.values())if(type.equals(recipeMachines.get(row.key()))
             &&RegionalFoodStations.matches(row.ingredients(),new ItemStack[]{input}))return row;
         return null;
@@ -179,12 +175,11 @@ final class FoodWorkshops implements Listener {
         if(type==null&&row==null)return;
         if(row==null||!Objects.equals(type,recipeMachines.get(key))||!permitted(type,event.getBlock().getWorld())
             ||matching(event.getBlock(),event.getSource())!=row||!finalizerReady
-            ||"dough_maker".equals(type)&&water(event.getBlock())<1)event.setCancelled(true);
+            ||"dough_maker".equals(type)&&!BatBox.available(event.getBlock(),1))event.setCancelled(true);
     }
     private void complete(BlockCookEvent event){
         if(event.isCancelled()||!(event.getRecipe()instanceof Keyed keyed))return;
         var row=machineRecipes.get(keyed.getKey());
-        if(row!=null&&"knead_dough".equals(keyed.getKey().getKey())){spendWater(event.getBlock());return;}
         if(row==null||!"fermenter_cheese".equals(keyed.getKey().getKey()))return;
         var handlers=event.getHandlers().getRegisteredListeners();
         if(handlers.length==0||handlers[handlers.length-1].getListener()!=this){
@@ -230,19 +225,25 @@ final class FoodWorkshops implements Listener {
         furnace.getInventory().setSmelting(pending);
         tags.remove(MILK_BATCH);
     }
-    /** Water charges held by a Dough Maker: one bottle is one charge, a bucket is three; each flour sack spends one. */
-    private int water(org.bukkit.block.Block block){
-        return block.getState(false)instanceof Furnace tile?tile.getPersistentDataContainer().getOrDefault(WATER,PersistentDataType.INTEGER,0):0;
+    static boolean doughWaterSupply(Block machine) {
+        if (!(machine.getBlockData() instanceof Directional front)) return false;
+        // Left as seen by a player facing the front of the machine.
+        BlockFace left = switch (front.getFacing()) {
+            case NORTH -> BlockFace.EAST;
+            case EAST -> BlockFace.SOUTH;
+            case SOUTH -> BlockFace.WEST;
+            case WEST -> BlockFace.NORTH;
+            default -> null;
+        };
+        if (left == null) return false;
+        Block supply = machine.getRelative(left);
+        return supply.getWorld().isChunkLoaded(supply.getX() >> 4, supply.getZ() >> 4)
+            && supply.getType() == Material.WATER_CAULDRON;
     }
-    private void spendWater(org.bukkit.block.Block block){
-        if(!(block.getState(false)instanceof Furnace tile))return;
-        int left=Math.max(0,tile.getPersistentDataContainer().getOrDefault(WATER,PersistentDataType.INTEGER,0)-1);
-        tile.getPersistentDataContainer().set(WATER,PersistentDataType.INTEGER,left);
-    }
-    static int refill(int charges,int add){return charges+add>WATER_CAPACITY?-1:charges+add;}
+
     boolean poweredWorkshop(Furnace furnace) {
         String id = furnace.getPersistentDataContainer().get(TYPE, PersistentDataType.STRING);
-        return id != null && !"dough_maker".equals(id) && permitted(id, furnace.getWorld());
+        return id != null && permitted(id, furnace.getWorld());
     }
 
     void power(Furnace furnace) {
@@ -252,25 +253,13 @@ final class FoodWorkshops implements Listener {
         if (row != null) BatBox.pulse(furnace, row.result(), row.cookTicks());
     }
 
-    boolean doughMaker(Furnace furnace) {
-        return "dough_maker".equals(furnace.getPersistentDataContainer().get(TYPE, PersistentDataType.STRING))
-            && permitted("dough_maker", furnace.getWorld());
+    static boolean doughMaker(Furnace furnace) {
+        return "dough_maker".equals(furnace.getPersistentDataContainer().get(TYPE, PersistentDataType.STRING));
     }
 
-    boolean doughIngredient(ItemStack item, String id) {
-        if (item == null || item.isEmpty() || !item.hasItemMeta()) return false;
-        var tags = item.getItemMeta().getPersistentDataContainer();
-        if (tags.has(new NamespacedKey("dunerealms", "preview_only"))) return false;
-        return FoodWorkshops.variants(cooking, id).stream().anyMatch(item::isSimilar);
-    }
-
-    boolean doughWaterBucket(ItemStack item) {
-        return item != null && item.getType() == Material.WATER_BUCKET && plain(item);
-    }
-
-    ItemStack doughOutput() {
-        var row = machineRecipes.get(new NamespacedKey("dunerealms", "knead_dough"));
-        return row == null ? null : row.result().clone();
+    boolean doughFlour(ItemStack item) {
+        var recipe = machineRecipes.get(KNEAD_DOUGH);
+        return recipe != null && RegionalFoodStations.matches(recipe.ingredients(), new ItemStack[]{item});
     }
 
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placing(BlockPlaceEvent event){

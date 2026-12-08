@@ -15,6 +15,12 @@ import org.bukkit.inventory.ItemStack;
 
 /** Native inventory screens stay in use. Existing fuel can be removed from powered machines. */
 final class NativePowerSlots implements Listener {
+    private final FoodWorkshops workshops;
+
+    NativePowerSlots(FoodWorkshops workshops) {
+        this.workshops = workshops;
+    }
+
     private static int fuelSlot(Inventory inventory) {
         if (inventory instanceof FurnaceInventory nativeFurnace && nativeFurnace.getHolder() != null
             && BatBox.externalConsumer(nativeFurnace.getHolder())) return 1;
@@ -56,6 +62,13 @@ final class NativePowerSlots implements Listener {
         boolean above = source != null && destination != null && source.getWorld() == destination.getWorld()
             && source.getBlockX() == destination.getBlockX() && source.getBlockZ() == destination.getBlockZ()
             && source.getBlockY() == destination.getBlockY() + 1;
+        if (target instanceof FurnaceInventory furnace && furnace.getHolder() != null
+            && FoodWorkshops.doughMaker(furnace.getHolder())
+            && (!above || !(event.getSource().getHolder() instanceof org.bukkit.block.Hopper)
+                || !workshops.doughFlour(event.getItem()))) {
+            event.setCancelled(true);
+            return;
+        }
         if (wouldEnterFuel(target, event.getItem(), !above)) event.setCancelled(true);
     }
 

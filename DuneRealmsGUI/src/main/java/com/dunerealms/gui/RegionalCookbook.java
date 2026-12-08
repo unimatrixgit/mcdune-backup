@@ -93,7 +93,8 @@ final class RegionalCookbook {
                 String id=row.get("id").getAsString(),station=row.get("station").getAsString();
                 String effect="Yield: "+row.get("amount").getAsInt()+" "+product.name()+". Available on "+worlds.stream().map(REGIONS::get).collect(Collectors.joining(", "))+".";
                 if(row.has("cookTicks"))effect+=" "+(row.get("cookTicks").getAsInt()/20)+" seconds of active cooking.";
-                if(!station.equals("craft"))effect+=" Fuel: native furnace fuels.";
+                if(row.has("notes"))effect+=" "+row.get("notes").getAsString();
+                else if(!station.equals("craft"))effect+=" Fuel: native furnace fuels.";
                 if(id.equals("fermenter_cheese"))effect+=" Collect the empty milk bucket from the input slot.";
                 boolean mainRoute=product.station().equals("ager")||product.station().equals("ferment");
                 if(mainRoute&&!product.effect().isBlank())effect=product.effect()+" "+effect;
