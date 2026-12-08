@@ -2,8 +2,8 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "#leaves",
-    "leaves": "minecraft:block/azalea_leaves",
-    "wood": "minecraft:block/oak_log",
+    "leaves": "dunerealms:block/crops/red_grapes_leaves",
+    "wood": "dunerealms:block/crops/red_grapes_wood",
     "fruit": "dunerealms:block/crops/red_grapes_3"
   },
   "elements": [

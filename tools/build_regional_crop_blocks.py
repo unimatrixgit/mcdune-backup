@@ -45,8 +45,8 @@ def wood(start, end):
 
 
 def vineyard(crop, upper, fruit=True):
-    textures = {"particle": "#leaves", "leaves": "minecraft:block/azalea_leaves",
-                "wood": "minecraft:block/oak_log", "fruit": f"dunerealms:block/crops/{crop}_3"}
+    textures = {"particle": "#leaves", "leaves": f"dunerealms:block/crops/{crop}_leaves",
+                "wood": f"dunerealms:block/crops/{crop}_wood", "fruit": f"dunerealms:block/crops/{crop}_3"}
     if upper:
         elements = [wood([7, 0, 7], [9, 10, 9])]
         elements += cross("#leaves", 6, 15, 1.8)
@@ -197,7 +197,9 @@ def build(client=None, output=None, asset_roots=None):
     overlay[BLOCK_ATLAS] = {"sources": [
         {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{stage}"}
         for crop in CROPS for stage in range(4)
-    ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}]
+    ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}] + [
+        {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{part}"}
+        for crop in GRAPES for part in ("leaves", "wood")]
         + [{"type": "single", "resource": f"dunerealms:block/crops/witloof_{stage}"} for stage in range(3)]
         + [{"type": "single", "resource": f"dunerealms:block/crops/brussels_sprouts_{stage}"} for stage in range(4)]}
     for name, content in overlay.items():

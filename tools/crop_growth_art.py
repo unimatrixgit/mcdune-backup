@@ -112,12 +112,50 @@ def sprout_stage(index):
     return img
 
 
-def png(img):
+VINE = {
+    "white_grapes": {"leaf": ((52, 96, 40), (92, 140, 56), (150, 190, 82), (196, 214, 120))},
+    "red_grapes": {"leaf": ((60, 70, 38), (104, 120, 52), (160, 150, 70), (176, 74, 56))},
+}
+BARK = ((52, 38, 26), (86, 62, 40), (118, 88, 58), (142, 108, 72))
+
+
+def vine_leaf(crop):
+    """16x16 opaque-edged cluster of lobed grape leaves, hand-placed so the pattern tiles on a crossed plane."""
+    dark, mid, light, tip = VINE[crop]["leaf"]
+    img = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
+    lobes = ((4, 4), (11, 3), (8, 8), (3, 11), (12, 11), (8, 14))
+    for cx, cy in lobes:
+        for y in range(cy - 3, cy + 4):
+            for x in range(cx - 3, cx + 4):
+                d = (x - cx) ** 2 + (y - cy) ** 2
+                if d <= 9 and 0 <= x < 16 and 0 <= y < 16:
+                    shade = dark if d > 6 else mid if d > 2 else light
+                    img[y][x] = shade + (255,)
+        for step in range(-2, 3):  # centre vein
+            if 0 <= cx + step < 16 and 0 <= cy < 16:
+                img[cy][cx + step] = tip + (255,)
+    return img
+
+
+def vine_bark():
+    """16x16 vertical bark with knots, replacing the vanilla oak log on the vine stakes."""
+    img = [[(0, 0, 0, 255)] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            band = (x * 3 + (y // 5) * 2) % 7
+            img[y][x] = (BARK[0] if band == 0 else BARK[1] if band < 3 else BARK[2] if band < 6 else BARK[3]) + (255,)
+    for kx, ky in ((4, 3), (11, 9), (6, 13)):
+        img[ky][kx] = BARK[0] + (255,)
+        img[ky][kx + 1] = BARK[0] + (255,)
+    return img
+
+
+def png(img, size=SIZE):
     raw = b"".join(b"\x00" + b"".join(bytes(pixel) for pixel in row) for row in img)
     def chunk(kind, data):
         body = kind + data
         return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", SIZE, SIZE, 8, 6, 0, 0, 0))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
@@ -125,4 +163,7 @@ def growth_pngs():
     pngs = {f"assets/dunerealms/textures/block/crops/witloof_{index}.png": png(stage(index)) for index in range(3)}
     pngs.update({f"assets/dunerealms/textures/block/crops/brussels_sprouts_{index}.png": png(sprout_stage(index))
                  for index in range(4)})
+    for crop in VINE:
+        pngs[f"assets/dunerealms/textures/block/crops/{crop}_leaves.png"] = png(vine_leaf(crop), 16)
+        pngs[f"assets/dunerealms/textures/block/crops/{crop}_wood.png"] = png(vine_bark(), 16)
     return pngs

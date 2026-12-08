@@ -86,6 +86,22 @@
     },
     {
       "type": "single",
+      "resource": "dunerealms:block/crops/white_grapes_leaves"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/white_grapes_wood"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/red_grapes_leaves"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/red_grapes_wood"
+    },
+    {
+      "type": "single",
       "resource": "dunerealms:block/crops/witloof_0"
     },
     {
