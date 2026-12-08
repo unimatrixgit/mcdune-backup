@@ -177,7 +177,7 @@ final class RegionalCrops implements Listener {
         var items = new ArrayList<ItemStack>();
         String world = base.getWorld().getName();
         items.add(cooking.item(id, world).asQuantity(ripe(base) ? 3 : 1));
-        items.add(cooking.item(id + "_seeds", world).asOne());
+        items.add(cooking.item(id + "_seeds", world).asQuantity(2));
         return items;
     }
 
@@ -396,9 +396,10 @@ final class RegionalCrops implements Listener {
         var player = event.getPlayer();
         var held = player.getInventory().getItemInMainHand();
         if (held.getType() == Material.BONE_MEAL) return;
-        boolean permitted = event.useInteractedBlock() != Event.Result.DENY;
+        // Vanilla can predict no block action for a custom crop carrier. The
+        // WorldGuard query and harvest event below authorize the custom action.
         event.setCancelled(true);
-        if (!permitted || player.getGameMode() != GameMode.SURVIVAL || !ripe(clicked)) return;
+        if (player.getGameMode() != GameMode.SURVIVAL || !ripe(clicked)) return;
         var base = root(clicked);
         if (guards == null) {
             try { guards = new RaidWorldGuard(); }
