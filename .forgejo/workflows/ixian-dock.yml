@@ -2,7 +2,7 @@ name: Ixian Dock
 on:
   workflow_dispatch:
   push:
-    branches: ['fix/ixian-dock-drops', 'fix/ixian-seed-overflow']
+    branches: ['fix/ixian-dock-drops', 'fix/ixian-seed-overflow', 'fix/ixian-harvest-origin']
 jobs:
   dock:
     runs-on: dune-ci
@@ -37,6 +37,15 @@ jobs:
           done
           git rev-parse HEAD > dock-artifact/SOURCE_COMMIT
           (cd dock-artifact && sha256sum IxianFarmWorker.class IxianFarmJournal.class SOURCE_COMMIT > SHA256SUMS)
+      - name: Test Jarvis and package the world-aware origin hook
+        if: github.ref == 'refs/heads/fix/ixian-harvest-origin'
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          unzip -p JarvisConnector/build/libs/jarvistranslator.jar com/dunerealms/jarvis/JarvisTranslator.class > dock-artifact/JarvisTranslator.class
+          test -s dock-artifact/JarvisTranslator.class
+          (cd dock-artifact && sha256sum JarvisTranslator.class >> SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
           name: DuneRealms-Ixian-Dock

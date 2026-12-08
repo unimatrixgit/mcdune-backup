@@ -70,6 +70,11 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     }
     public org.bukkit.inventory.ItemStack compressedSpice(org.bukkit.inventory.ItemStack raw){return spiceBlocks.compress(raw);}
     public void markCreatedItem(org.bukkit.inventory.ItemStack item){if(!Bukkit.isPrimaryThread())throw new IllegalStateException("Create items on the server thread");ItemOrigin.created(item);itemMetadata.stamp(item);}
+    public void markCreatedItem(org.bukkit.inventory.ItemStack item, org.bukkit.World world) {
+        if (!Bukkit.isPrimaryThread()) throw new IllegalStateException("Create items on the server thread");
+        ItemOrigin.created(item, world.getName());
+        itemMetadata.stamp(item);
+    }
     public int spiceCount(org.bukkit.entity.Player p){return exchangeInventory.spiceCount(p);}
     public int spiceCount(org.bukkit.entity.Player p,String channel){return exchangeInventory.spiceCount(p,channel);}
     public void sellSpice(org.bukkit.entity.Player p,JsonObject permit)throws Exception{exchangeInventory.sellSpice(p,permit);}

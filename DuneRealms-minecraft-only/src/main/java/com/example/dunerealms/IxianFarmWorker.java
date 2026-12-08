@@ -606,6 +606,15 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                                    DoubleChestInventory output, Chest seeds, int slot, ItemStack seed,
                                    IxianFarmJournal journal) throws IOException,ReflectiveOperationException {
         var drops = target.getDrops(new ItemStack(Material.IRON_HOE)).stream().map(ItemStack::clone).toList();
+        var jarvis = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if (jarvis != null && jarvis.isEnabled()) {
+            try {
+                var markCreated = jarvis.getClass().getMethod("markCreatedItem", ItemStack.class, World.class);
+                for (var drop : drops) markCreated.invoke(jarvis, drop, target.getWorld());
+            } catch (NoSuchMethodException olderJarvis) {
+                // Older backends have no world-aware creation hook.
+            }
+        }
         return storeHarvest(dock,target,drops,crop.produce(),output,seeds,slot,seed,()->{
             age.setAge(0);
             target.setBlockData(age,false);
