@@ -33,1013 +33,6 @@
   },
   "items": [
     {
-      "id": "kaitain_honey_beer",
-      "name": "Kaitain Honey Beer",
-      "world": "kaitain",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "minecraft:wheat",
-          "amount": 2
-        },
-        {
-          "id": "minecraft:potion",
-          "amount": 1
-        },
-        {
-          "id": "kaitain_honey",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "potion",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "beer",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 14,
-      "model": "dunerealms:cooking/kaitain_honey_beer",
-      "icon": "kaitain_honey_beer.png",
-      "lore": [
-        "A light wheat beer with a dry finish and the scent of Kaitain honey."
-      ],
-      "alcohol": {
-        "chance": 0.1,
-        "nauseaSeconds": 20,
-        "strength": 1
-      }
-    },
-    {
-      "id": "kaitain_honey_liqueur",
-      "name": "Kaitain Honey Liqueur",
-      "world": "kaitain",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "white_beet_vodka",
-          "amount": 1
-        },
-        {
-          "id": "kaitain_honey",
-          "amount": 1
-        },
-        {
-          "id": "cream",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "honey_bottle",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "liqueur",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 6,
-      "model": "dunerealms:cooking/kaitain_honey_liqueur",
-      "icon": "kaitain_honey_liqueur.png",
-      "lore": [
-        "Kaitain honey and dairy cream soften the bite of a local beet spirit."
-      ],
-      "alcohol": {
-        "chance": 0.25,
-        "nauseaSeconds": 40,
-        "strength": 3
-      }
-    },
-    {
-      "id": "kaitain_honey_bread_mix",
-      "name": "Kaitain Honey Bread Mix",
-      "world": "kaitain",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "kaitain_honey",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/kaitain_honey_bread_mix",
-      "icon": "kaitain_honey_bread_mix.png",
-      "lore": [
-        "Honey-enriched dough ready for a smoker."
-      ]
-    },
-    {
-      "id": "kaitain_honey_bread",
-      "name": "Kaitain Honey Bread",
-      "world": "kaitain",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "kaitain_honey_bread_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "bread",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/kaitain_honey_bread",
-      "icon": "kaitain_honey_bread.png",
-      "lore": [
-        "A golden-crusted breakfast loaf sweetened with local honey."
-      ]
-    },
-    {
-      "id": "kaitain_honey_cake_mix",
-      "name": "Kaitain Honey Cake Mix",
-      "world": "kaitain",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "kaitain_honey",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:milk_bucket",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:egg",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/kaitain_honey_cake_mix",
-      "icon": "kaitain_honey_cake_mix.png",
-      "lore": [
-        "A creamy honey batter ready for a smoker."
-      ]
-    },
-    {
-      "id": "kaitain_honey_cake",
-      "name": "Kaitain Honey Cake",
-      "world": "kaitain",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "kaitain_honey_cake_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 7,
-      "saturation": 7,
-      "hydration": 0,
-      "model": "dunerealms:cooking/kaitain_honey_cake",
-      "icon": "kaitain_honey_cake.png",
-      "lore": [
-        "A rich honey cake with a tender crumb."
-      ]
-    },
-    {
-      "id": "kaitain_honey",
-      "name": "Kaitain Honey",
-      "world": "kaitain",
-      "station": "forage",
-      "inputs": [],
-      "amount": 1,
-      "material": "honey_bottle",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "drink",
-      "nutrition": 6,
-      "saturation": 3,
-      "hydration": 0,
-      "model": "dunerealms:cooking/kaitain_honey",
-      "icon": "kaitain_honey.png",
-      "lore": [
-        "Golden honey from a full hive in the flower meadows of Kaitain."
-      ]
-    },
-    {
-      "id": "strawberry_sponge_cake_mix",
-      "name": "Strawberry Sponge Cake Mix",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "strawberries",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:egg",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberry_sponge_cake_mix",
-      "icon": "strawberry_sponge_cake_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "strawberry_sponge_cake",
-      "name": "Strawberry Sponge Cake",
-      "world": "caladan",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "strawberry_sponge_cake_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberry_sponge_cake",
-      "icon": "strawberry_sponge_cake.png",
-      "lore": [
-        "A light sponge studded with fresh strawberries."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "strawberry_shortcake_mix",
-      "name": "Strawberry Shortcake Mix",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "strawberries",
-          "amount": 1
-        },
-        {
-          "id": "butter",
-          "amount": 1
-        },
-        {
-          "id": "cream",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberry_shortcake_mix",
-      "icon": "strawberry_shortcake_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "strawberry_shortcake",
-      "name": "Strawberry Shortcake",
-      "world": "caladan",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "strawberry_shortcake_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberry_shortcake",
-      "icon": "strawberry_shortcake.png",
-      "lore": [
-        "Tender shortcake layered with strawberries and cream."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "strawberry_butter_cake_mix",
-      "name": "Strawberry Butter Cake Mix",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "strawberries",
-          "amount": 1
-        },
-        {
-          "id": "butter",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberry_butter_cake_mix",
-      "icon": "strawberry_butter_cake_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "strawberry_butter_cake",
-      "name": "Strawberry Butter Cake",
-      "world": "caladan",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "strawberry_butter_cake_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberry_butter_cake",
-      "icon": "strawberry_butter_cake.png",
-      "lore": [
-        "Local dairy butter gives this strawberry cake a rich golden crumb."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "strawberry_honey_cake_mix",
-      "name": "Strawberry Honey Cake Mix",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "strawberries",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:honey_bottle",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:egg",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberry_honey_cake_mix",
-      "icon": "strawberry_honey_cake_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "strawberry_honey_cake",
-      "name": "Strawberry Honey Cake",
-      "world": "caladan",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "strawberry_honey_cake_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberry_honey_cake",
-      "icon": "strawberry_honey_cake.png",
-      "lore": [
-        "A moist strawberry cake sweetened with golden honey."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "strawberries",
-      "name": "Strawberries",
-      "world": "caladan",
-      "station": "forage",
-      "inputs": [],
-      "amount": 1,
-      "material": "sweet_berries",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 3,
-      "saturation": 2,
-      "hydration": 0,
-      "model": "dunerealms:cooking/strawberries",
-      "icon": "strawberries.png",
-      "lore": [
-        "Ripe, sweet berries gathered from mature sweet berry bushes."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain",
-        "arrakis",
-        "giedi_prime",
-        "sigma_draconis_iv"
-      ]
-    },
-    {
-      "id": "honey_peperkoek_mix",
-      "name": "Honey Peperkoek Mix",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:honey_bottle",
-          "amount": 1
-        },
-        {
-          "id": "pumpkin_spice",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/honey_peperkoek_mix",
-      "icon": "honey_peperkoek_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ]
-    },
-    {
-      "id": "honey_peperkoek",
-      "name": "Honey Peperkoek",
-      "world": "caladan",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "honey_peperkoek_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "bread",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/honey_peperkoek",
-      "icon": "honey_peperkoek.png",
-      "lore": [
-        "A dark breakfast loaf sweetened with honey and warm autumn spice."
-      ]
-    },
-    {
-      "id": "pearl_sugar_peperkoek_mix",
-      "name": "Pearl Sugar Peperkoek Mix",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 2
-        },
-        {
-          "id": "pumpkin_spice",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/pearl_sugar_peperkoek_mix",
-      "icon": "pearl_sugar_peperkoek_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ]
-    },
-    {
-      "id": "pearl_sugar_peperkoek",
-      "name": "Pearl Sugar Peperkoek",
-      "world": "caladan",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "pearl_sugar_peperkoek_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "bread",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/pearl_sugar_peperkoek",
-      "icon": "pearl_sugar_peperkoek.png",
-      "lore": [
-        "Crunchy sugar pearls top this traditional-style spiced loaf."
-      ]
-    },
-    {
-      "id": "hazelnut_peperkoek_mix",
-      "name": "Hazelnut Peperkoek Mix",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "hazelnuts",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        },
-        {
-          "id": "pumpkin_spice",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/hazelnut_peperkoek_mix",
-      "icon": "hazelnut_peperkoek_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ]
-    },
-    {
-      "id": "hazelnut_peperkoek",
-      "name": "Hazelnut Peperkoek",
-      "world": "caladan",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "hazelnut_peperkoek_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "bread",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/hazelnut_peperkoek",
-      "icon": "hazelnut_peperkoek.png",
-      "lore": [
-        "Woodland hazelnuts add a toasted crunch to Caladan’s spiced breakfast loaf."
-      ]
-    },
-    {
-      "id": "apple_peperkoek_mix",
-      "name": "Apple Peperkoek Mix",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:apple",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        },
-        {
-          "id": "pumpkin_spice",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/apple_peperkoek_mix",
-      "icon": "apple_peperkoek_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ]
-    },
-    {
-      "id": "apple_peperkoek",
-      "name": "Apple Peperkoek",
-      "world": "caladan",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "apple_peperkoek_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "bread",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/apple_peperkoek",
-      "icon": "apple_peperkoek.png",
-      "lore": [
-        "Pieces of orchard apple soften in this warmly spiced loaf."
-      ]
-    },
-    {
-      "id": "corrino_ciambellone_mix",
-      "name": "Corrino Ciambellone Mix",
-      "world": "kaitain",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "cream",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:egg",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/corrino_ciambellone_mix",
-      "icon": "corrino_ciambellone_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ]
-    },
-    {
-      "id": "corrino_ciambellone",
-      "name": "Corrino Ciambellone",
-      "world": "kaitain",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "corrino_ciambellone_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/corrino_ciambellone",
-      "icon": "corrino_ciambellone.png",
-      "lore": [
-        "A golden Italian-style ring cake for breakfast with coffee."
-      ]
-    },
-    {
-      "id": "corrino_berry_crostata_mix",
-      "name": "Corrino Berry Crostata Mix",
-      "world": "kaitain",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "butter",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sweet_berries",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/corrino_berry_crostata_mix",
-      "icon": "corrino_berry_crostata_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ]
-    },
-    {
-      "id": "corrino_berry_crostata",
-      "name": "Corrino Berry Crostata",
-      "world": "kaitain",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "corrino_berry_crostata_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/corrino_berry_crostata",
-      "icon": "corrino_berry_crostata.png",
-      "lore": [
-        "A lattice-topped breakfast tart with a tart berry filling."
-      ]
-    },
-    {
-      "id": "corrino_torta_di_mele_mix",
-      "name": "Corrino Torta di Mele Mix",
-      "world": "kaitain",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:apple",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:egg",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/corrino_torta_di_mele_mix",
-      "icon": "corrino_torta_di_mele_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ]
-    },
-    {
-      "id": "corrino_torta_di_mele",
-      "name": "Corrino Torta di Mele",
-      "world": "kaitain",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "corrino_torta_di_mele_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 6,
-      "saturation": 6,
-      "hydration": 0,
-      "model": "dunerealms:cooking/corrino_torta_di_mele",
-      "icon": "corrino_torta_di_mele.png",
-      "lore": [
-        "Thin apple slices bake into a soft Italian-style breakfast cake."
-      ]
-    },
-    {
-      "id": "corrino_frollini_mix",
-      "name": "Corrino Frollini Mix",
-      "world": "kaitain",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "baking_dough",
-          "amount": 1
-        },
-        {
-          "id": "butter",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:egg",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "clay_ball",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/corrino_frollini_mix",
-      "icon": "corrino_frollini_mix.png",
-      "lore": [
-        "Prepared dough ready to bake in a smoker."
-      ]
-    },
-    {
-      "id": "corrino_frollini",
-      "name": "Corrino Frollini",
-      "world": "kaitain",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "corrino_frollini_mix",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "cookie",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "snack",
-      "nutrition": 4,
-      "saturation": 4,
-      "hydration": 0,
-      "model": "dunerealms:cooking/corrino_frollini",
-      "icon": "corrino_frollini.png",
-      "lore": [
-        "Buttery shortbread biscuits made for dipping into morning coffee."
-      ]
-    },
-    {
       "id": "witloof_soup",
       "name": "Caladan Cream of Witloof Soup",
       "world": "caladan",
@@ -11159,886 +10152,1082 @@
         "kaitain"
       ]
     },
+  {
+    "id": "rock_lobster",
+    "name": "Rock Lobster",
+    "material": "cod",
+    "world": "caladan",
+    "model": "dunerealms:cooking/rock_lobster",
+    "station": "fish",
+    "inputs": [],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "icon": "rock_lobster.png",
+    "lore": [
+      "A large shellfish from rocky ocean shelves."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "coastal_shrimp",
+    "name": "Coastal Shrimp",
+    "material": "tropical_fish",
+    "world": "caladan",
+    "model": "dunerealms:cooking/coastal_shrimp",
+    "station": "fish",
+    "inputs": [],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "icon": "coastal_shrimp.png",
+    "lore": [
+      "Small shrimp swept in by the coastal currents."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "reef_oysters",
+    "name": "Reef Oysters",
+    "material": "nautilus_shell",
+    "world": "caladan",
+    "model": "dunerealms:cooking/reef_oysters",
+    "station": "fish",
+    "inputs": [],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "icon": "reef_oysters.png",
+    "lore": [
+      "Oysters caught along shallow reef beds."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "caladan_buttered_lobster",
+    "name": "Caladan Buttered Lobster",
+    "material": "cooked_cod",
+    "world": "caladan",
+    "model": "dunerealms:cooking/caladan_buttered_lobster",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "rock_lobster",
+        "amount": 1
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      },
+      {
+        "id": "sea_salt",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 10,
+    "saturation": 11,
+    "hydration": 0,
+    "icon": "caladan_buttered_lobster.png",
+    "lore": [
+      "A warm coastal shellfish dish with cultured butter."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "caladan_shrimp_bisque",
+    "name": "Caladan Shrimp Bisque",
+    "material": "mushroom_stew",
+    "world": "caladan",
+    "model": "dunerealms:cooking/caladan_shrimp_bisque",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "coastal_shrimp",
+        "amount": 1
+      },
+      {
+        "id": "cream",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:potion",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "soup",
+    "nutrition": 10,
+    "saturation": 11,
+    "hydration": 23,
+    "icon": "caladan_shrimp_bisque.png",
+    "lore": [
+      "A rich coastal soup whisked with cream."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "caladan_baked_oysters",
+    "name": "Caladan Baked Oysters",
+    "material": "cooked_cod",
+    "world": "caladan",
+    "model": "dunerealms:cooking/caladan_baked_oysters",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "reef_oysters",
+        "amount": 1
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      },
+      {
+        "id": "flour",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 7,
+    "saturation": 7,
+    "hydration": 0,
+    "icon": "caladan_baked_oysters.png",
+    "lore": [
+      "Oysters with a crisp crumb topping."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "corrino_lobster_tagliatelle",
+    "name": "Corrino Lobster Tagliatelle",
+    "material": "cooked_cod",
+    "world": "kaitain",
+    "model": "dunerealms:cooking/corrino_lobster_tagliatelle",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "rock_lobster",
+        "amount": 1
+      },
+      {
+        "id": "tagliatelle",
+        "amount": 1
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 12,
+    "saturation": 12,
+    "hydration": 0,
+    "icon": "corrino_lobster_tagliatelle.png",
+    "lore": [
+      "Tender shellfish folded through broad Corrino pasta."
+    ],
+    "productionWorlds": [
+      "kaitain"
+    ]
+  },
+  {
+    "id": "corrino_shrimp_pasta",
+    "name": "Corrino Tomato Shrimp Pasta",
+    "material": "cooked_salmon",
+    "world": "kaitain",
+    "model": "dunerealms:cooking/corrino_shrimp_pasta",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "coastal_shrimp",
+        "amount": 1
+      },
+      {
+        "id": "spaghetti",
+        "amount": 1
+      },
+      {
+        "id": "tomato",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 11,
+    "saturation": 11,
+    "hydration": 0,
+    "icon": "corrino_shrimp_pasta.png",
+    "lore": [
+      "Bright garden tomatoes and shrimp over spaghetti."
+    ],
+    "productionWorlds": [
+      "kaitain"
+    ]
+  },
+  {
+    "id": "corrino_salt_oysters",
+    "name": "Corrino Salt-Baked Oysters",
+    "material": "cooked_cod",
+    "world": "kaitain",
+    "model": "dunerealms:cooking/corrino_salt_oysters",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "reef_oysters",
+        "amount": 1
+      },
+      {
+        "id": "sea_salt",
+        "amount": 1
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 7,
+    "saturation": 7,
+    "hydration": 0,
+    "icon": "corrino_salt_oysters.png",
+    "lore": [
+      "Oysters seasoned with a pinch of coastal salt."
+    ],
+    "productionWorlds": [
+      "kaitain"
+    ]
+  },
+  {
+    "id": "sandtrout_meat",
+    "name": "Raw Sandtrout Meat",
+    "material": "rabbit",
+    "world": "arrakis",
+    "model": "dunerealms:cooking/sandtrout_meat",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "icon": "sandtrout_meat.png",
+    "lore": [
+      "Pale meat from the young creatures of the deep desert."
+    ],
+    "productionWorlds": [
+      "arrakis"
+    ]
+  },
+  {
+    "id": "roasted_sandtrout",
+    "name": "Roasted Sandtrout",
+    "material": "cooked_rabbit",
+    "world": "arrakis",
+    "model": "dunerealms:cooking/roasted_sandtrout",
+    "station": "smoker",
+    "inputs": [
+      {
+        "id": "sandtrout_meat",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 9,
+    "saturation": 9,
+    "hydration": 0,
+    "icon": "roasted_sandtrout.png",
+    "lore": [
+      "A simple hot meal shared after a desert march."
+    ],
+    "productionWorlds": [
+      "arrakis"
+    ]
+  },
+  {
+    "id": "sietch_sandtrout_stew",
+    "name": "Sietch Sandtrout Stew",
+    "material": "rabbit_stew",
+    "world": "arrakis",
+    "model": "dunerealms:cooking/sietch_sandtrout_stew",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "roasted_sandtrout",
+        "amount": 1
+      },
+      {
+        "id": "spice",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:potion",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "soup",
+    "nutrition": 11,
+    "saturation": 12,
+    "hydration": 18,
+    "icon": "sietch_sandtrout_stew.png",
+    "lore": [
+      "A little precious water turns the roast into a communal stew."
+    ],
+    "productionWorlds": [
+      "arrakis"
+    ]
+  },
+  {
+    "id": "infused_charcoal",
+    "name": "Infused Charcoal",
+    "world": "caladan",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "material": "charcoal",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/infused_charcoal",
+    "icon": "infused_charcoal.png",
+    "lore": [
+      "Charcoal veined with redstone burns long enough to smelt a hundred and fifty loads."
+    ],
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ]
+  },
+  {
+    "id": "alchemical_coal",
+    "name": "Alchemical Coal",
+    "world": "caladan",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "material": "coal",
+    "mark": 5,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/alchemical_coal",
+    "icon": "alchemical_coal.png",
+    "lore": [
+      "Infused charcoal refined in a blast furnace burns long enough to smelt five hundred loads."
+    ],
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ]
+  },
+  {
+    "world": "caladan",
+    "station": "craft",
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ],
+    "id": "dough_maker",
+    "name": "Dough Maker",
+    "material": "furnace",
+    "inputs": [
+      {
+        "id": "minecraft:furnace",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:cauldron",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:iron_ingot",
+        "amount": 2
+      },
+      {
+        "id": "minecraft:oak_planks",
+        "amount": 2
+      }
+    ],
+    "model": "dunerealms:cooking/dough_maker",
+    "icon": "dough_maker.png",
+    "lore": [
+      "Copper and clean water turn a sack of flour into six batches of dough."
+    ]
+  },
+  {
+    "id": "brussels_sprouts",
+    "name": "Brussels Sprouts",
+    "world": "caladan",
+    "station": "crop",
+    "inputs": [],
+    "amount": 1,
+    "material": "melon_slice",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "produce",
+    "nutrition": 3,
+    "saturation": 2,
+    "hydration": 3,
+    "model": "dunerealms:cooking/brussels_sprouts",
+    "icon": "brussels_sprouts.png",
+    "lore": [
+      "Tight green buds from the Caladan and Kaitain kitchen gardens."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "brussels_sprouts_seeds",
+    "name": "Brussels Sprouts Seeds",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "brussels_sprouts",
+        "amount": 1
+      }
+    ],
+    "amount": 2,
+    "material": "wheat_seeds",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/brussels_sprouts_seeds",
+    "icon": "brussels_sprouts_seeds.png",
+    "lore": [
+      "Plant on farmland in its native region.",
+      "Found in regional structure chests."
+    ],
+    "productionWorlds": [
+      "caladan",
+      "kaitain"
+    ]
+  },
+  {
+    "id": "venison_cuts",
+    "name": "Venison Cuts",
+    "world": "sigma_draconis_iv",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "material": "mutton",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_cuts",
+    "icon": "venison_cuts.png",
+    "lore": [
+      "Lean game meat from the reindeer herds of the Ordos tundra."
+    ]
+  },
+  {
+    "id": "sprouts_bacon_potato",
+    "name": "Stoemp with Sprouts and Bacon",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "brussels_sprouts",
+        "amount": 3
+      },
+      {
+        "id": "minecraft:baked_potato",
+        "amount": 2
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:cooked_porkchop",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "cooked_porkchop",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 14,
+    "saturation": 16,
+    "hydration": 0,
+    "model": "dunerealms:cooking/sprouts_bacon_potato",
+    "icon": "sprouts_bacon_potato.png",
+    "lore": [
+      "Mashed potato and sprouts, Belgian style.",
+      "Smoked bacon is stirred through the stoemp."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "sprouts_cheese_gratin",
+    "name": "Gratinated Sprouts in Cheese Sauce",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "brussels_sprouts",
+        "amount": 3
+      },
+      {
+        "id": "cheese",
+        "amount": 1
+      },
+      {
+        "id": "cream",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 12,
+    "saturation": 14,
+    "hydration": 0,
+    "model": "dunerealms:cooking/sprouts_cheese_gratin",
+    "icon": "sprouts_cheese_gratin.png",
+    "lore": [
+      "Sprouts baked under a golden cheese crust."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "braised_witloof",
+    "name": "Butter-Braised Witloof",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "witloof",
+        "amount": 2
+      },
+      {
+        "id": "butter",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:sugar",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "food",
+    "nutrition": 9,
+    "saturation": 11,
+    "hydration": 0,
+    "model": "dunerealms:cooking/braised_witloof",
+    "icon": "braised_witloof.png",
+    "lore": [
+      "A spoon of sugar tames the bitter chicons.",
+      "Braised slowly in butter."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "liege_salad",
+    "name": "Salade Li\u00e9geoise",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "lettuce",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:baked_potato",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:cooked_porkchop",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 10,
+    "saturation": 11,
+    "hydration": 0,
+    "model": "dunerealms:cooking/liege_salad",
+    "icon": "liege_salad.png",
+    "lore": [
+      "Warm potato, crisp bacon and sharp greens.",
+      "A Walloon table favourite."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "witloof_apple_salad",
+    "name": "Witloof and Apple Salad",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "witloof",
+        "amount": 1
+      },
+      {
+        "id": "lettuce",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:apple",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 8,
+    "saturation": 9,
+    "hydration": 0,
+    "model": "dunerealms:cooking/witloof_apple_salad",
+    "icon": "witloof_apple_salad.png",
+    "lore": [
+      "Crisp chicon, lettuce and apple."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "hutsepot",
+    "name": "Hutsepot",
+    "world": "caladan",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "minecraft:cooked_beef",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:carrot",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:potato",
+        "amount": 1
+      },
+      {
+        "id": "brussels_sprouts",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 14,
+    "saturation": 16,
+    "hydration": 0,
+    "model": "dunerealms:cooking/hutsepot",
+    "icon": "hutsepot.png",
+    "lore": [
+      "Flemish stew of meat, roots and sprouts, simmered in one pot."
+    ],
+    "productionWorlds": [
+      "caladan"
+    ]
+  },
+  {
+    "id": "venison_steak",
+    "name": "Venison Steak",
+    "world": "sigma_draconis_iv",
+    "station": "smoker",
+    "inputs": [
+      {
+        "id": "venison_cuts",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "cooked_mutton",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "food",
+    "nutrition": 10,
+    "saturation": 12,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_steak",
+    "icon": "venison_steak.png",
+    "lore": [
+      "Lean reindeer meat, smoked until dark at the edge."
+    ]
+  },
+  {
+    "id": "venison_stew",
+    "name": "Ardennes Venison Stew",
+    "world": "sigma_draconis_iv",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "venison_cuts",
+        "amount": 2
+      },
+      {
+        "id": "minecraft:potato",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:carrot",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:bowl",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "mushroom_stew",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "meal",
+    "nutrition": 15,
+    "saturation": 17,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_stew",
+    "icon": "venison_stew.png",
+    "lore": [
+      "Game, roots and a long simmer against the cold."
+    ]
+  },
+  {
+    "id": "venison_pie",
+    "name": "Venison and Mushroom Pie",
+    "world": "sigma_draconis_iv",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "venison_cuts",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:brown_mushroom",
+        "amount": 1
+      },
+      {
+        "id": "flour",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:egg",
+        "amount": 1
+      }
+    ],
+    "amount": 1,
+    "material": "pumpkin_pie",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "snack",
+    "nutrition": 9,
+    "saturation": 10,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_pie",
+    "icon": "venison_pie.png",
+    "lore": [
+      "A dark pastry filled with game and forest mushrooms."
+    ]
+  },
+  {
+    "id": "venison_jerky",
+    "name": "Venison Jerky",
+    "world": "sigma_draconis_iv",
+    "station": "craft",
+    "inputs": [
+      {
+        "id": "venison_steak",
+        "amount": 1
+      },
+      {
+        "id": "sea_salt",
+        "amount": 1
+      }
+    ],
+    "amount": 2,
+    "material": "cooked_porkchop",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "snack",
+    "nutrition": 4,
+    "saturation": 4,
+    "hydration": 0,
+    "model": "dunerealms:cooking/venison_jerky",
+    "icon": "venison_jerky.png",
+    "lore": [
+      "Salted and dried for the long road."
+    ]
+  },
     {
-      "id": "rock_lobster",
-      "name": "Rock Lobster",
-      "material": "cod",
-      "world": "caladan",
-      "model": "dunerealms:cooking/rock_lobster",
-      "station": "fish",
-      "inputs": [],
-      "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "icon": "rock_lobster.png",
-      "lore": [
-        "A large shellfish from rocky ocean shelves."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "coastal_shrimp",
-      "name": "Coastal Shrimp",
-      "material": "tropical_fish",
-      "world": "caladan",
-      "model": "dunerealms:cooking/coastal_shrimp",
-      "station": "fish",
-      "inputs": [],
-      "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "icon": "coastal_shrimp.png",
-      "lore": [
-        "Small shrimp swept in by the coastal currents."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "reef_oysters",
-      "name": "Reef Oysters",
-      "material": "nautilus_shell",
-      "world": "caladan",
-      "model": "dunerealms:cooking/reef_oysters",
-      "station": "fish",
-      "inputs": [],
-      "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "icon": "reef_oysters.png",
-      "lore": [
-        "Oysters caught along shallow reef beds."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "caladan_buttered_lobster",
-      "name": "Caladan Buttered Lobster",
-      "material": "cooked_cod",
-      "world": "caladan",
-      "model": "dunerealms:cooking/caladan_buttered_lobster",
+      "id": "kaitain_honey_beer",
+      "name": "Kaitain Honey Beer",
+      "world": "kaitain",
       "station": "craft",
       "inputs": [
         {
-          "id": "rock_lobster",
+          "id": "minecraft:wheat",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:potion",
           "amount": 1
         },
         {
-          "id": "butter",
-          "amount": 1
-        },
-        {
-          "id": "sea_salt",
+          "id": "kaitain_honey",
           "amount": 1
         }
       ],
       "amount": 1,
+      "material": "potion",
       "mark": 3,
       "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 10,
-      "saturation": 11,
-      "hydration": 0,
-      "icon": "caladan_buttered_lobster.png",
+      "kind": "beer",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 14,
+      "model": "dunerealms:cooking/kaitain_honey_beer",
+      "icon": "kaitain_honey_beer.png",
       "lore": [
-        "A warm coastal shellfish dish with cultured butter."
+        "A light wheat beer with a dry finish and the scent of Kaitain honey."
       ],
-      "productionWorlds": [
-        "caladan"
-      ]
+      "alcohol": {
+        "chance": 0.1,
+        "nauseaSeconds": 20,
+        "strength": 1
+      }
     },
     {
-      "id": "caladan_shrimp_bisque",
-      "name": "Caladan Shrimp Bisque",
-      "material": "mushroom_stew",
-      "world": "caladan",
-      "model": "dunerealms:cooking/caladan_shrimp_bisque",
+      "id": "kaitain_honey_liqueur",
+      "name": "Kaitain Honey Liqueur",
+      "world": "kaitain",
       "station": "craft",
       "inputs": [
         {
-          "id": "coastal_shrimp",
+          "id": "white_beet_vodka",
+          "amount": 1
+        },
+        {
+          "id": "kaitain_honey",
           "amount": 1
         },
         {
           "id": "cream",
           "amount": 1
-        },
-        {
-          "id": "minecraft:bowl",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:potion",
-          "amount": 1
         }
       ],
       "amount": 1,
+      "material": "honey_bottle",
       "mark": 3,
       "quality": "uncommon",
-      "kind": "soup",
-      "nutrition": 10,
-      "saturation": 11,
-      "hydration": 23,
-      "icon": "caladan_shrimp_bisque.png",
+      "kind": "liqueur",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 6,
+      "model": "dunerealms:cooking/kaitain_honey_liqueur",
+      "icon": "kaitain_honey_liqueur.png",
       "lore": [
-        "A rich coastal soup whisked with cream."
+        "Kaitain honey and dairy cream soften the bite of a local beet spirit."
       ],
-      "productionWorlds": [
-        "caladan"
-      ]
+      "alcohol": {
+        "chance": 0.25,
+        "nauseaSeconds": 40,
+        "strength": 3
+      }
     },
     {
-      "id": "caladan_baked_oysters",
-      "name": "Caladan Baked Oysters",
-      "material": "cooked_cod",
-      "world": "caladan",
-      "model": "dunerealms:cooking/caladan_baked_oysters",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "reef_oysters",
-          "amount": 1
-        },
-        {
-          "id": "butter",
-          "amount": 1
-        },
-        {
-          "id": "flour",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 7,
-      "saturation": 7,
-      "hydration": 0,
-      "icon": "caladan_baked_oysters.png",
-      "lore": [
-        "Oysters with a crisp crumb topping."
-      ],
-      "productionWorlds": [
-        "caladan"
-      ]
-    },
-    {
-      "id": "corrino_lobster_tagliatelle",
-      "name": "Corrino Lobster Tagliatelle",
-      "material": "cooked_cod",
+      "id": "kaitain_honey_bread_mix",
+      "name": "Kaitain Honey Bread Mix",
       "world": "kaitain",
-      "model": "dunerealms:cooking/corrino_lobster_tagliatelle",
       "station": "craft",
       "inputs": [
         {
-          "id": "rock_lobster",
+          "id": "baking_dough",
           "amount": 1
         },
         {
-          "id": "tagliatelle",
-          "amount": 1
-        },
-        {
-          "id": "butter",
+          "id": "kaitain_honey",
           "amount": 1
         }
       ],
       "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 12,
-      "saturation": 12,
-      "hydration": 0,
-      "icon": "corrino_lobster_tagliatelle.png",
-      "lore": [
-        "Tender shellfish folded through broad Corrino pasta."
-      ],
-      "productionWorlds": [
-        "kaitain"
-      ]
-    },
-    {
-      "id": "corrino_shrimp_pasta",
-      "name": "Corrino Tomato Shrimp Pasta",
-      "material": "cooked_salmon",
-      "world": "kaitain",
-      "model": "dunerealms:cooking/corrino_shrimp_pasta",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "coastal_shrimp",
-          "amount": 1
-        },
-        {
-          "id": "spaghetti",
-          "amount": 1
-        },
-        {
-          "id": "tomato",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 11,
-      "saturation": 11,
-      "hydration": 0,
-      "icon": "corrino_shrimp_pasta.png",
-      "lore": [
-        "Bright garden tomatoes and shrimp over spaghetti."
-      ],
-      "productionWorlds": [
-        "kaitain"
-      ]
-    },
-    {
-      "id": "corrino_salt_oysters",
-      "name": "Corrino Salt-Baked Oysters",
-      "material": "cooked_cod",
-      "world": "kaitain",
-      "model": "dunerealms:cooking/corrino_salt_oysters",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "reef_oysters",
-          "amount": 1
-        },
-        {
-          "id": "sea_salt",
-          "amount": 1
-        },
-        {
-          "id": "butter",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 7,
-      "saturation": 7,
-      "hydration": 0,
-      "icon": "corrino_salt_oysters.png",
-      "lore": [
-        "Oysters seasoned with a pinch of coastal salt."
-      ],
-      "productionWorlds": [
-        "kaitain"
-      ]
-    },
-    {
-      "id": "sandtrout_meat",
-      "name": "Raw Sandtrout Meat",
-      "material": "rabbit",
-      "world": "arrakis",
-      "model": "dunerealms:cooking/sandtrout_meat",
-      "station": "harvest",
-      "inputs": [],
-      "amount": 1,
+      "material": "clay_ball",
       "mark": 3,
       "quality": "uncommon",
       "kind": "resource",
       "nutrition": 0,
       "saturation": 0,
       "hydration": 0,
-      "icon": "sandtrout_meat.png",
+      "model": "dunerealms:cooking/kaitain_honey_bread_mix",
+      "icon": "kaitain_honey_bread_mix.png",
       "lore": [
-        "Pale meat from the young creatures of the deep desert."
-      ],
-      "productionWorlds": [
-        "arrakis"
+        "Honey-enriched dough ready for a smoker."
       ]
     },
     {
-      "id": "roasted_sandtrout",
-      "name": "Roasted Sandtrout",
-      "material": "cooked_rabbit",
-      "world": "arrakis",
-      "model": "dunerealms:cooking/roasted_sandtrout",
+      "id": "kaitain_honey_bread",
+      "name": "Kaitain Honey Bread",
+      "world": "kaitain",
       "station": "smoker",
       "inputs": [
         {
-          "id": "sandtrout_meat",
+          "id": "kaitain_honey_bread_mix",
           "amount": 1
         }
       ],
       "amount": 1,
+      "material": "bread",
       "mark": 3,
       "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 9,
-      "saturation": 9,
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
       "hydration": 0,
-      "icon": "roasted_sandtrout.png",
+      "model": "dunerealms:cooking/kaitain_honey_bread",
+      "icon": "kaitain_honey_bread.png",
       "lore": [
-        "A simple hot meal shared after a desert march."
-      ],
-      "productionWorlds": [
-        "arrakis"
+        "A golden-crusted breakfast loaf sweetened with local honey."
       ]
     },
     {
-      "id": "sietch_sandtrout_stew",
-      "name": "Sietch Sandtrout Stew",
-      "material": "rabbit_stew",
-      "world": "arrakis",
-      "model": "dunerealms:cooking/sietch_sandtrout_stew",
+      "id": "kaitain_honey_cake_mix",
+      "name": "Kaitain Honey Cake Mix",
+      "world": "kaitain",
       "station": "craft",
       "inputs": [
         {
-          "id": "roasted_sandtrout",
+          "id": "baking_dough",
           "amount": 1
         },
         {
-          "id": "spice",
+          "id": "kaitain_honey",
           "amount": 1
         },
         {
-          "id": "minecraft:bowl",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:potion",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "soup",
-      "nutrition": 11,
-      "saturation": 12,
-      "hydration": 18,
-      "icon": "sietch_sandtrout_stew.png",
-      "lore": [
-        "A little precious water turns the roast into a communal stew."
-      ],
-      "productionWorlds": [
-        "arrakis"
-      ]
-    },
-    {
-      "id": "infused_charcoal",
-      "name": "Infused Charcoal",
-      "world": "caladan",
-      "station": "harvest",
-      "inputs": [],
-      "amount": 1,
-      "material": "charcoal",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/infused_charcoal",
-      "icon": "infused_charcoal.png",
-      "lore": [
-        "Charcoal veined with redstone burns long enough to smelt a hundred and fifty loads."
-      ],
-      "productionWorlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv"
-      ]
-    },
-    {
-      "id": "alchemical_coal",
-      "name": "Alchemical Coal",
-      "world": "caladan",
-      "station": "harvest",
-      "inputs": [],
-      "amount": 1,
-      "material": "coal",
-      "mark": 5,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/alchemical_coal",
-      "icon": "alchemical_coal.png",
-      "lore": [
-        "Infused charcoal refined in a blast furnace burns long enough to smelt five hundred loads."
-      ],
-      "productionWorlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv"
-      ]
-    },
-    {
-      "world": "caladan",
-      "station": "craft",
-      "amount": 1,
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "productionWorlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv"
-      ],
-      "id": "dough_maker",
-      "name": "Dough Maker",
-      "material": "furnace",
-      "inputs": [
-        {
-          "id": "minecraft:furnace",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:cauldron",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:iron_ingot",
-          "amount": 2
-        },
-        {
-          "id": "minecraft:oak_planks",
-          "amount": 2
-        }
-      ],
-      "model": "dunerealms:cooking/dough_maker",
-      "icon": "dough_maker.png",
-      "lore": [
-        "Copper and clean water turn a sack of flour into six batches of dough."
-      ]
-    },
-    {
-      "id": "brussels_sprouts",
-      "name": "Brussels Sprouts",
-      "world": "caladan",
-      "station": "crop",
-      "inputs": [],
-      "amount": 1,
-      "material": "melon_slice",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "produce",
-      "nutrition": 3,
-      "saturation": 2,
-      "hydration": 3,
-      "model": "dunerealms:cooking/brussels_sprouts",
-      "icon": "brussels_sprouts.png",
-      "lore": [
-        "Tight green buds from the Caladan and Kaitain kitchen gardens."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "brussels_sprouts_seeds",
-      "name": "Brussels Sprouts Seeds",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "brussels_sprouts",
-          "amount": 1
-        }
-      ],
-      "amount": 2,
-      "material": "wheat_seeds",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/brussels_sprouts_seeds",
-      "icon": "brussels_sprouts_seeds.png",
-      "lore": [
-        "Plant on farmland in its native region.",
-        "Found in regional structure chests."
-      ],
-      "productionWorlds": [
-        "caladan",
-        "kaitain"
-      ]
-    },
-    {
-      "id": "venison_cuts",
-      "name": "Venison Cuts",
-      "world": "sigma_draconis_iv",
-      "station": "harvest",
-      "inputs": [],
-      "amount": 1,
-      "material": "mutton",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "resource",
-      "nutrition": 0,
-      "saturation": 0,
-      "hydration": 0,
-      "model": "dunerealms:cooking/venison_cuts",
-      "icon": "venison_cuts.png",
-      "lore": [
-        "Lean game meat from the reindeer herds of the Ordos tundra."
-      ]
-    },
-    {
-      "id": "sprouts_bacon_potato",
-      "name": "Stoemp with Sprouts and Bacon",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "brussels_sprouts",
-          "amount": 3
-        },
-        {
-          "id": "minecraft:baked_potato",
-          "amount": 2
-        },
-        {
-          "id": "butter",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:cooked_porkchop",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "cooked_porkchop",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 14,
-      "saturation": 16,
-      "hydration": 0,
-      "model": "dunerealms:cooking/sprouts_bacon_potato",
-      "icon": "sprouts_bacon_potato.png",
-      "lore": [
-        "Mashed potato and sprouts, Belgian style.",
-        "Smoked bacon is stirred through the stoemp."
-      ],
-      "productionWorlds": [
-        "caladan"
-      ]
-    },
-    {
-      "id": "sprouts_cheese_gratin",
-      "name": "Gratinated Sprouts in Cheese Sauce",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "brussels_sprouts",
-          "amount": 3
-        },
-        {
-          "id": "cheese",
-          "amount": 1
-        },
-        {
-          "id": "cream",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:bowl",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "mushroom_stew",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 12,
-      "saturation": 14,
-      "hydration": 0,
-      "model": "dunerealms:cooking/sprouts_cheese_gratin",
-      "icon": "sprouts_cheese_gratin.png",
-      "lore": [
-        "Sprouts baked under a golden cheese crust."
-      ],
-      "productionWorlds": [
-        "caladan"
-      ]
-    },
-    {
-      "id": "braised_witloof",
-      "name": "Butter-Braised Witloof",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "witloof",
-          "amount": 2
-        },
-        {
-          "id": "butter",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:sugar",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:bowl",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "mushroom_stew",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "food",
-      "nutrition": 9,
-      "saturation": 11,
-      "hydration": 0,
-      "model": "dunerealms:cooking/braised_witloof",
-      "icon": "braised_witloof.png",
-      "lore": [
-        "A spoon of sugar tames the bitter chicons.",
-        "Braised slowly in butter."
-      ],
-      "productionWorlds": [
-        "caladan"
-      ]
-    },
-    {
-      "id": "liege_salad",
-      "name": "Salade Liégeoise",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "lettuce",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:baked_potato",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:cooked_porkchop",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:bowl",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "mushroom_stew",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 10,
-      "saturation": 11,
-      "hydration": 0,
-      "model": "dunerealms:cooking/liege_salad",
-      "icon": "liege_salad.png",
-      "lore": [
-        "Warm potato, crisp bacon and sharp greens.",
-        "A Walloon table favourite."
-      ],
-      "productionWorlds": [
-        "caladan"
-      ]
-    },
-    {
-      "id": "witloof_apple_salad",
-      "name": "Witloof and Apple Salad",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "witloof",
-          "amount": 1
-        },
-        {
-          "id": "lettuce",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:apple",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:bowl",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "mushroom_stew",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 8,
-      "saturation": 9,
-      "hydration": 0,
-      "model": "dunerealms:cooking/witloof_apple_salad",
-      "icon": "witloof_apple_salad.png",
-      "lore": [
-        "Crisp chicon, lettuce and apple."
-      ],
-      "productionWorlds": [
-        "caladan"
-      ]
-    },
-    {
-      "id": "hutsepot",
-      "name": "Hutsepot",
-      "world": "caladan",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "minecraft:cooked_beef",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:carrot",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:potato",
-          "amount": 1
-        },
-        {
-          "id": "brussels_sprouts",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:bowl",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "mushroom_stew",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 14,
-      "saturation": 16,
-      "hydration": 0,
-      "model": "dunerealms:cooking/hutsepot",
-      "icon": "hutsepot.png",
-      "lore": [
-        "Flemish stew of meat, roots and sprouts, simmered in one pot."
-      ],
-      "productionWorlds": [
-        "caladan"
-      ]
-    },
-    {
-      "id": "venison_steak",
-      "name": "Venison Steak",
-      "world": "sigma_draconis_iv",
-      "station": "smoker",
-      "inputs": [
-        {
-          "id": "venison_cuts",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "cooked_mutton",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "food",
-      "nutrition": 10,
-      "saturation": 12,
-      "hydration": 0,
-      "model": "dunerealms:cooking/venison_steak",
-      "icon": "venison_steak.png",
-      "lore": [
-        "Lean reindeer meat, smoked until dark at the edge."
-      ]
-    },
-    {
-      "id": "venison_stew",
-      "name": "Ardennes Venison Stew",
-      "world": "sigma_draconis_iv",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "venison_cuts",
-          "amount": 2
-        },
-        {
-          "id": "minecraft:potato",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:carrot",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:bowl",
-          "amount": 1
-        }
-      ],
-      "amount": 1,
-      "material": "mushroom_stew",
-      "mark": 3,
-      "quality": "uncommon",
-      "kind": "meal",
-      "nutrition": 15,
-      "saturation": 17,
-      "hydration": 0,
-      "model": "dunerealms:cooking/venison_stew",
-      "icon": "venison_stew.png",
-      "lore": [
-        "Game, roots and a long simmer against the cold."
-      ]
-    },
-    {
-      "id": "venison_pie",
-      "name": "Venison and Mushroom Pie",
-      "world": "sigma_draconis_iv",
-      "station": "craft",
-      "inputs": [
-        {
-          "id": "venison_cuts",
-          "amount": 1
-        },
-        {
-          "id": "minecraft:brown_mushroom",
-          "amount": 1
-        },
-        {
-          "id": "flour",
+          "id": "minecraft:milk_bucket",
           "amount": 1
         },
         {
@@ -12047,46 +11236,857 @@
         }
       ],
       "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_honey_cake_mix",
+      "icon": "kaitain_honey_cake_mix.png",
+      "lore": [
+        "A creamy honey batter ready for a smoker."
+      ]
+    },
+    {
+      "id": "kaitain_honey_cake",
+      "name": "Kaitain Honey Cake",
+      "world": "kaitain",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "kaitain_honey_cake_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
       "material": "pumpkin_pie",
       "mark": 3,
       "quality": "uncommon",
       "kind": "snack",
-      "nutrition": 9,
-      "saturation": 10,
+      "nutrition": 7,
+      "saturation": 7,
       "hydration": 0,
-      "model": "dunerealms:cooking/venison_pie",
-      "icon": "venison_pie.png",
+      "model": "dunerealms:cooking/kaitain_honey_cake",
+      "icon": "kaitain_honey_cake.png",
       "lore": [
-        "A dark pastry filled with game and forest mushrooms."
+        "A rich honey cake with a tender crumb."
       ]
     },
     {
-      "id": "venison_jerky",
-      "name": "Venison Jerky",
-      "world": "sigma_draconis_iv",
+      "id": "kaitain_honey",
+      "name": "Kaitain Honey",
+      "world": "kaitain",
+      "station": "forage",
+      "inputs": [],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 6,
+      "saturation": 3,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_honey",
+      "icon": "kaitain_honey.png",
+      "lore": [
+        "Golden honey from a full hive in the flower meadows of Kaitain."
+      ]
+    },
+    {
+      "id": "strawberry_sponge_cake_mix",
+      "name": "Strawberry Sponge Cake Mix",
+      "world": "caladan",
       "station": "craft",
       "inputs": [
         {
-          "id": "venison_steak",
+          "id": "baking_dough",
           "amount": 1
         },
         {
-          "id": "sea_salt",
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
           "amount": 1
         }
       ],
-      "amount": 2,
-      "material": "cooked_porkchop",
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberry_sponge_cake_mix",
+      "icon": "strawberry_sponge_cake_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "strawberry_sponge_cake",
+      "name": "Strawberry Sponge Cake",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "strawberry_sponge_cake_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberry_sponge_cake",
+      "icon": "strawberry_sponge_cake.png",
+      "lore": [
+        "A light sponge studded with fresh strawberries."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "strawberry_shortcake_mix",
+      "name": "Strawberry Shortcake Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberry_shortcake_mix",
+      "icon": "strawberry_shortcake_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "strawberry_shortcake",
+      "name": "Strawberry Shortcake",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "strawberry_shortcake_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberry_shortcake",
+      "icon": "strawberry_shortcake.png",
+      "lore": [
+        "Tender shortcake layered with strawberries and cream."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "strawberry_butter_cake_mix",
+      "name": "Strawberry Butter Cake Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberry_butter_cake_mix",
+      "icon": "strawberry_butter_cake_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "strawberry_butter_cake",
+      "name": "Strawberry Butter Cake",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "strawberry_butter_cake_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberry_butter_cake",
+      "icon": "strawberry_butter_cake.png",
+      "lore": [
+        "Local dairy butter gives this strawberry cake a rich golden crumb."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "strawberry_honey_cake_mix",
+      "name": "Strawberry Honey Cake Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:honey_bottle",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberry_honey_cake_mix",
+      "icon": "strawberry_honey_cake_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "strawberry_honey_cake",
+      "name": "Strawberry Honey Cake",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "strawberry_honey_cake_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberry_honey_cake",
+      "icon": "strawberry_honey_cake.png",
+      "lore": [
+        "A moist strawberry cake sweetened with golden honey."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain"
+      ]
+    },
+    {
+      "id": "strawberries",
+      "name": "Strawberries",
+      "world": "caladan",
+      "station": "forage",
+      "inputs": [],
+      "amount": 1,
+      "material": "sweet_berries",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 3,
+      "saturation": 2,
+      "hydration": 0,
+      "model": "dunerealms:cooking/strawberries",
+      "icon": "strawberries.png",
+      "lore": [
+        "Ripe, sweet berries gathered from mature sweet berry bushes."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "arrakis",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "honey_peperkoek_mix",
+      "name": "Honey Peperkoek Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:honey_bottle",
+          "amount": 1
+        },
+        {
+          "id": "pumpkin_spice",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/honey_peperkoek_mix",
+      "icon": "honey_peperkoek_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ]
+    },
+    {
+      "id": "honey_peperkoek",
+      "name": "Honey Peperkoek",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "honey_peperkoek_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/honey_peperkoek",
+      "icon": "honey_peperkoek.png",
+      "lore": [
+        "A dark breakfast loaf sweetened with honey and warm autumn spice."
+      ]
+    },
+    {
+      "id": "pearl_sugar_peperkoek_mix",
+      "name": "Pearl Sugar Peperkoek Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 2
+        },
+        {
+          "id": "pumpkin_spice",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pearl_sugar_peperkoek_mix",
+      "icon": "pearl_sugar_peperkoek_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ]
+    },
+    {
+      "id": "pearl_sugar_peperkoek",
+      "name": "Pearl Sugar Peperkoek",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "pearl_sugar_peperkoek_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/pearl_sugar_peperkoek",
+      "icon": "pearl_sugar_peperkoek.png",
+      "lore": [
+        "Crunchy sugar pearls top this traditional-style spiced loaf."
+      ]
+    },
+    {
+      "id": "hazelnut_peperkoek_mix",
+      "name": "Hazelnut Peperkoek Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "hazelnuts",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "pumpkin_spice",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hazelnut_peperkoek_mix",
+      "icon": "hazelnut_peperkoek_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ]
+    },
+    {
+      "id": "hazelnut_peperkoek",
+      "name": "Hazelnut Peperkoek",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "hazelnut_peperkoek_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hazelnut_peperkoek",
+      "icon": "hazelnut_peperkoek.png",
+      "lore": [
+        "Woodland hazelnuts add a toasted crunch to Caladan’s spiced breakfast loaf."
+      ]
+    },
+    {
+      "id": "apple_peperkoek_mix",
+      "name": "Apple Peperkoek Mix",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:apple",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "pumpkin_spice",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/apple_peperkoek_mix",
+      "icon": "apple_peperkoek_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ]
+    },
+    {
+      "id": "apple_peperkoek",
+      "name": "Apple Peperkoek",
+      "world": "caladan",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "apple_peperkoek_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/apple_peperkoek",
+      "icon": "apple_peperkoek.png",
+      "lore": [
+        "Pieces of orchard apple soften in this warmly spiced loaf."
+      ]
+    },
+    {
+      "id": "corrino_ciambellone_mix",
+      "name": "Corrino Ciambellone Mix",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrino_ciambellone_mix",
+      "icon": "corrino_ciambellone_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ]
+    },
+    {
+      "id": "corrino_ciambellone",
+      "name": "Corrino Ciambellone",
+      "world": "kaitain",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "corrino_ciambellone_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrino_ciambellone",
+      "icon": "corrino_ciambellone.png",
+      "lore": [
+        "A golden Italian-style ring cake for breakfast with coffee."
+      ]
+    },
+    {
+      "id": "corrino_berry_crostata_mix",
+      "name": "Corrino Berry Crostata Mix",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrino_berry_crostata_mix",
+      "icon": "corrino_berry_crostata_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ]
+    },
+    {
+      "id": "corrino_berry_crostata",
+      "name": "Corrino Berry Crostata",
+      "world": "kaitain",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "corrino_berry_crostata_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrino_berry_crostata",
+      "icon": "corrino_berry_crostata.png",
+      "lore": [
+        "A lattice-topped breakfast tart with a tart berry filling."
+      ]
+    },
+    {
+      "id": "corrino_torta_di_mele_mix",
+      "name": "Corrino Torta di Mele Mix",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:apple",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrino_torta_di_mele_mix",
+      "icon": "corrino_torta_di_mele_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ]
+    },
+    {
+      "id": "corrino_torta_di_mele",
+      "name": "Corrino Torta di Mele",
+      "world": "kaitain",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "corrino_torta_di_mele_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 6,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrino_torta_di_mele",
+      "icon": "corrino_torta_di_mele.png",
+      "lore": [
+        "Thin apple slices bake into a soft Italian-style breakfast cake."
+      ]
+    },
+    {
+      "id": "corrino_frollini_mix",
+      "name": "Corrino Frollini Mix",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrino_frollini_mix",
+      "icon": "corrino_frollini_mix.png",
+      "lore": [
+        "Prepared dough ready to bake in a smoker."
+      ]
+    },
+    {
+      "id": "corrino_frollini",
+      "name": "Corrino Frollini",
+      "world": "kaitain",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "corrino_frollini_mix",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cookie",
       "mark": 3,
       "quality": "uncommon",
       "kind": "snack",
       "nutrition": 4,
       "saturation": 4,
       "hydration": 0,
-      "model": "dunerealms:cooking/venison_jerky",
-      "icon": "venison_jerky.png",
+      "model": "dunerealms:cooking/corrino_frollini",
+      "icon": "corrino_frollini.png",
       "lore": [
-        "Salted and dried for the long road."
+        "Buttery shortbread biscuits made for dipping into morning coffee."
       ]
     },
     {
@@ -12559,6 +12559,64 @@
       "icon": "giedi_berry_vatrushka.png",
       "lore": [
         "An open bun with a filling of foraged berries and soft potato."
+      ]
+    },
+    {
+      "id": "whipped_cream",
+      "name": "Whipped Cream",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/whipped_cream",
+      "icon": "whipped_cream.png",
+      "lore": [
+        "Lightly whipped Kaitain cream, ready to spoon onto pastries."
+      ]
+    },
+    {
+      "id": "imperial_cake",
+      "name": "Imperial Cake",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "kaitain_honey_cake",
+          "amount": 1
+        },
+        {
+          "id": "whipped_cream",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/imperial_cake",
+      "icon": "imperial_cake.png",
+      "lore": [
+        "Layers of Kaitain honey cake with whipped cream and fresh strawberries."
       ]
     }
   ],
@@ -14055,23 +14113,11 @@
       "name": "BatBox",
       "material": "furnace",
       "icon": "batbox.png",
-      "worlds": [
-        "arrakis",
-        "caladan",
-        "giedi_prime",
-        "kaitain",
-        "sigma_draconis_iv"
-      ],
+      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
       "grid": [
-        "minecraft:copper_ingot",
-        "minecraft:redstone",
-        "minecraft:copper_ingot",
-        "minecraft:redstone",
-        "minecraft:furnace",
-        "minecraft:redstone",
-        "minecraft:copper_ingot",
-        "minecraft:redstone",
-        "minecraft:copper_ingot"
+        "minecraft:copper_ingot", "minecraft:redstone", "minecraft:copper_ingot",
+        "minecraft:redstone", "minecraft:furnace", "minecraft:redstone",
+        "minecraft:copper_ingot", "minecraft:redstone", "minecraft:copper_ingot"
       ],
       "notes": "Load Alchemical Coal into the BatBox fuel slot. A BatBox powers custom workshops and blast furnaces that share one block face with it, including the Wine Aging and Champenoise Barrels. The Coffee Brewer uses Blaze Powder."
     },
@@ -14168,310 +14214,310 @@
       ],
       "notes": "Place and right-click to set an interval from 1 second to 1 hour. Sends a four-tick redstone pulse each interval. Starts paused at 5 seconds."
     },
-    {
-      "id": "harvester_fremen",
-      "name": "Fremen Harvester",
-      "material": "minecart",
-      "worlds": [
-        "arrakis",
-        "kaitain",
-        "salusa_secundus"
-      ],
-      "grid": [
-        null,
-        "minecraft:hopper",
-        null,
-        "minecraft:copper_ingot",
-        "minecraft:piston",
-        "minecraft:copper_ingot",
-        "minecraft:sandstone",
-        "minecraft:sandstone",
-        "minecraft:sandstone"
-      ],
-      "notes": "Use a Harvester Wand to mark its home and mining area."
-    },
-    {
-      "id": "harvester_house",
-      "name": "House Harvester",
-      "material": "minecart",
-      "worlds": [
-        "arrakis",
-        "kaitain",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:iron_ingot",
-        "minecraft:hopper",
-        "minecraft:iron_ingot",
-        "minecraft:diamond",
-        "minecraft:piston",
-        "minecraft:diamond",
-        "minecraft:iron_block",
-        "minecraft:iron_block",
-        "minecraft:iron_block"
-      ],
-      "notes": "Use a Harvester Wand to mark its home and mining area."
-    },
-    {
-      "id": "refinery_fremen",
-      "name": "Fremen Refinery",
-      "material": "blast_furnace",
-      "worlds": [
-        "arrakis",
-        "kaitain",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:sandstone",
-        "minecraft:cauldron",
-        "minecraft:sandstone",
-        "minecraft:copper_ingot",
-        "minecraft:blast_furnace",
-        "minecraft:copper_ingot",
-        "minecraft:sandstone",
-        "minecraft:sandstone",
-        "minecraft:sandstone"
-      ],
-      "notes": "Place in a clear 15 × 30 yard."
-    },
-    {
-      "id": "refinery_house",
-      "name": "House Refinery",
-      "material": "blast_furnace",
-      "worlds": [
-        "arrakis",
-        "kaitain",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:iron_ingot",
-        "minecraft:iron_ingot",
-        "minecraft:iron_ingot",
-        "minecraft:diamond",
-        "minecraft:blast_furnace",
-        "minecraft:diamond",
-        "minecraft:iron_block",
-        "minecraft:iron_block",
-        "minecraft:iron_block"
-      ],
-      "notes": "Place in a clear 15 × 30 yard."
-    },
-    {
-      "id": "harvester_wand",
-      "name": "Harvester Wand",
-      "material": "blaze_rod",
-      "worlds": [
-        "arrakis",
-        "kaitain",
-        "salusa_secundus"
-      ],
-      "grid": [
-        null,
-        "minecraft:compass",
-        null,
-        null,
-        "minecraft:stick",
-        null,
-        null,
-        "minecraft:stick",
-        null
-      ],
-      "notes": "Mark a mining area and a home for a harvester."
-    },
-    {
-      "id": "dunechest_ender_chest",
-      "model": "dunerealms:ender_chest",
-      "name": "Ender Chest",
-      "material": "ender_chest",
-      "worlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:obsidian",
-        "minecraft:ender_eye",
-        "minecraft:obsidian",
-        "minecraft:obsidian",
-        "minecraft:barrel",
-        "minecraft:obsidian",
-        "minecraft:obsidian",
-        "minecraft:obsidian",
-        "minecraft:obsidian"
-      ],
-      "notes": "A custom chest with three colour pads. Matching frequencies share storage on the same planet; diamond toggles the supplied private mode.",
-      "inGameOnly": true,
-      "shapeless": false
-    },
-    {
-      "id": "dunechest_speed_hopper_1",
-      "model": "dunerealms:speed_hopper_1",
-      "name": "Ixian sorting devices MK 1",
-      "material": "hopper",
-      "worlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:gold_ingot",
-        "minecraft:redstone",
-        "minecraft:gold_ingot",
-        "minecraft:redstone",
-        "minecraft:hopper",
-        "minecraft:redstone",
-        "minecraft:gold_ingot",
-        "minecraft:redstone",
-        "minecraft:gold_ingot"
-      ],
-      "notes": "A faster hopper with an item filter. Open its settings with a Wrench or sneak-click with an empty hand.",
-      "inGameOnly": true,
-      "shapeless": false
-    },
-    {
-      "id": "dunechest_speed_hopper_2",
-      "model": "dunerealms:speed_hopper_2",
-      "name": "Ixian sorting devices MK 2",
-      "material": "hopper",
-      "worlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:diamond",
-        "minecraft:redstone_block",
-        "minecraft:diamond",
-        "minecraft:redstone_block",
-        "dunechest_speed_hopper_1",
-        "minecraft:redstone_block",
-        "minecraft:diamond",
-        "minecraft:redstone_block",
-        "minecraft:diamond"
-      ],
-      "notes": "The second Ixian sorting device tier. Craft it with a genuine MK 1; an ordinary hopper does not satisfy the upgrade recipe.",
-      "inGameOnly": true,
-      "shapeless": false
-    },
-    {
-      "id": "dunechest_speed_hopper_3",
-      "model": "dunerealms:speed_hopper_3",
-      "name": "Ixian sorting devices MK 3",
-      "material": "hopper",
-      "worlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:netherite_ingot",
-        "minecraft:redstone_block",
-        "minecraft:netherite_ingot",
-        "minecraft:redstone_block",
-        "dunechest_speed_hopper_2",
-        "minecraft:redstone_block",
-        "minecraft:netherite_ingot",
-        "minecraft:redstone_block",
-        "minecraft:netherite_ingot"
-      ],
-      "notes": "The third Ixian sorting device tier. Craft it with a genuine MK 2 and netherite ingots.",
-      "inGameOnly": true,
-      "shapeless": false
-    },
-    {
-      "id": "dunechest_auto_crafter",
-      "name": "Ixian Replicator MK XIV",
-      "material": "crafting_table",
-      "worlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:iron_ingot",
-        "minecraft:redstone",
-        "minecraft:iron_ingot",
-        "minecraft:redstone",
-        "minecraft:crafting_table",
-        "minecraft:redstone",
-        "minecraft:iron_ingot",
-        "minecraft:dropper",
-        "minecraft:iron_ingot"
-      ],
-      "notes": "A custom crafting block that takes ingredients from the container above and sends its result to the container below. Right-click to set its recipe.",
-      "inGameOnly": true,
-      "shapeless": false
-    },
-    {
-      "id": "dunechest_wrench",
-      "model": "dunerealms:wrench",
-      "name": "Wrench",
-      "material": "knowledge_book",
-      "worlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:iron_ingot",
-        null,
-        "minecraft:iron_ingot",
-        null,
-        "minecraft:iron_ingot",
-        null,
-        null,
-        "minecraft:stick",
-        null
-      ],
-      "notes": "Left-click a DuneChest, Ixian sorting device or Ixian Replicator to open its settings. Works on Java and Bedrock.",
-      "inGameOnly": true,
-      "shapeless": false
-    },
-    {
-      "id": "dunechest_dune_beacon",
-      "model": "dunerealms:dune_beacon",
-      "name": "Ixian Powercore MK XIV",
-      "material": "sea_lantern",
-      "worlds": [
-        "arrakis",
-        "caladan",
-        "kaitain",
-        "giedi_prime",
-        "sigma_draconis_iv",
-        "salusa_secundus"
-      ],
-      "grid": [
-        "minecraft:beacon",
-        "minecraft:ender_eye",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ],
-      "notes": "A beamless powercore with beacon effects. Build a beacon pyramid beneath it, then choose effects in its settings. It works indoors without open sky.",
-      "inGameOnly": true,
-      "shapeless": true
-    }
-  ]
+  {
+    "id": "harvester_fremen",
+    "name": "Fremen Harvester",
+    "material": "minecart",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      null,
+      "minecraft:hopper",
+      null,
+      "minecraft:copper_ingot",
+      "minecraft:piston",
+      "minecraft:copper_ingot",
+      "minecraft:sandstone",
+      "minecraft:sandstone",
+      "minecraft:sandstone"
+    ],
+    "notes": "Use a Harvester Wand to mark its home and mining area."
+  },
+  {
+    "id": "harvester_house",
+    "name": "House Harvester",
+    "material": "minecart",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:hopper",
+      "minecraft:iron_ingot",
+      "minecraft:diamond",
+      "minecraft:piston",
+      "minecraft:diamond",
+      "minecraft:iron_block",
+      "minecraft:iron_block",
+      "minecraft:iron_block"
+    ],
+    "notes": "Use a Harvester Wand to mark its home and mining area."
+  },
+  {
+    "id": "refinery_fremen",
+    "name": "Fremen Refinery",
+    "material": "blast_furnace",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:sandstone",
+      "minecraft:cauldron",
+      "minecraft:sandstone",
+      "minecraft:copper_ingot",
+      "minecraft:blast_furnace",
+      "minecraft:copper_ingot",
+      "minecraft:sandstone",
+      "minecraft:sandstone",
+      "minecraft:sandstone"
+    ],
+    "notes": "Place in a clear 15 × 30 yard."
+  },
+  {
+    "id": "refinery_house",
+    "name": "House Refinery",
+    "material": "blast_furnace",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      "minecraft:diamond",
+      "minecraft:blast_furnace",
+      "minecraft:diamond",
+      "minecraft:iron_block",
+      "minecraft:iron_block",
+      "minecraft:iron_block"
+    ],
+    "notes": "Place in a clear 15 × 30 yard."
+  },
+  {
+    "id": "harvester_wand",
+    "name": "Harvester Wand",
+    "material": "blaze_rod",
+    "worlds": [
+      "arrakis",
+      "kaitain",
+      "salusa_secundus"
+    ],
+    "grid": [
+      null,
+      "minecraft:compass",
+      null,
+      null,
+      "minecraft:stick",
+      null,
+      null,
+      "minecraft:stick",
+      null
+    ],
+    "notes": "Mark a mining area and a home for a harvester."
+  },
+  {
+    "id": "dunechest_ender_chest",
+    "model": "dunerealms:ender_chest",
+    "name": "Ender Chest",
+    "material": "ender_chest",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:obsidian",
+      "minecraft:ender_eye",
+      "minecraft:obsidian",
+      "minecraft:obsidian",
+      "minecraft:barrel",
+      "minecraft:obsidian",
+      "minecraft:obsidian",
+      "minecraft:obsidian",
+      "minecraft:obsidian"
+    ],
+    "notes": "A custom chest with three colour pads. Matching frequencies share storage on the same planet; diamond toggles the supplied private mode.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_speed_hopper_1",
+    "model": "dunerealms:speed_hopper_1",
+    "name": "Ixian sorting devices MK 1",
+    "material": "hopper",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:gold_ingot",
+      "minecraft:redstone",
+      "minecraft:gold_ingot",
+      "minecraft:redstone",
+      "minecraft:hopper",
+      "minecraft:redstone",
+      "minecraft:gold_ingot",
+      "minecraft:redstone",
+      "minecraft:gold_ingot"
+    ],
+    "notes": "A faster hopper with an item filter. Open its settings with a Wrench or sneak-click with an empty hand.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_speed_hopper_2",
+    "model": "dunerealms:speed_hopper_2",
+    "name": "Ixian sorting devices MK 2",
+    "material": "hopper",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:diamond",
+      "minecraft:redstone_block",
+      "minecraft:diamond",
+      "minecraft:redstone_block",
+      "dunechest_speed_hopper_1",
+      "minecraft:redstone_block",
+      "minecraft:diamond",
+      "minecraft:redstone_block",
+      "minecraft:diamond"
+    ],
+    "notes": "The second Ixian sorting device tier. Craft it with a genuine MK 1; an ordinary hopper does not satisfy the upgrade recipe.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_speed_hopper_3",
+    "model": "dunerealms:speed_hopper_3",
+    "name": "Ixian sorting devices MK 3",
+    "material": "hopper",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:netherite_ingot",
+      "minecraft:redstone_block",
+      "minecraft:netherite_ingot",
+      "minecraft:redstone_block",
+      "dunechest_speed_hopper_2",
+      "minecraft:redstone_block",
+      "minecraft:netherite_ingot",
+      "minecraft:redstone_block",
+      "minecraft:netherite_ingot"
+    ],
+    "notes": "The third Ixian sorting device tier. Craft it with a genuine MK 2 and netherite ingots.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_auto_crafter",
+    "name": "Ixian Replicator MK XIV",
+    "material": "crafting_table",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:redstone",
+      "minecraft:iron_ingot",
+      "minecraft:redstone",
+      "minecraft:crafting_table",
+      "minecraft:redstone",
+      "minecraft:iron_ingot",
+      "minecraft:dropper",
+      "minecraft:iron_ingot"
+    ],
+    "notes": "A custom crafting block that takes ingredients from the container above and sends its result to the container below. Right-click to set its recipe.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_wrench",
+    "model": "dunerealms:wrench",
+    "name": "Wrench",
+    "material": "knowledge_book",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:iron_ingot",
+      null,
+      null,
+      "minecraft:stick",
+      null
+    ],
+    "notes": "Left-click a DuneChest, Ixian sorting device or Ixian Replicator to open its settings. Works on Java and Bedrock.",
+    "inGameOnly": true,
+    "shapeless": false
+  },
+  {
+    "id": "dunechest_dune_beacon",
+    "model": "dunerealms:dune_beacon",
+    "name": "Ixian Powercore MK XIV",
+    "material": "sea_lantern",
+    "worlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv",
+      "salusa_secundus"
+    ],
+    "grid": [
+      "minecraft:beacon",
+      "minecraft:ender_eye",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "notes": "A beamless powercore with beacon effects. Build a beacon pyramid beneath it, then choose effects in its settings. It works indoors without open sky.",
+    "inGameOnly": true,
+    "shapeless": true
+  }
+]
 }

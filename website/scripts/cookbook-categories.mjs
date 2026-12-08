@@ -7,7 +7,7 @@ export const categoryLabels = Object.freeze({
   drinks: 'Juices & Other Drinks',
   ingredients: 'Ingredients & Prep',
   meals: 'Other Meals',
-  meat: 'Meat & Seafood',
+  meat: 'Meat',
   pasta: 'Pasta & Pizza',
   seafood: 'Seafood',
   soups: 'Soups & Stews',
@@ -28,7 +28,7 @@ export function cookbookCategory(recipe, product) {
   else if (machines.has(id)||id.startsWith('dunechest_')||id.startsWith('starter-')
     ||/^spice_(?:furnace|smoker|blast_furnace|campfire|soul_campfire|tender)$/.test(id)) category='workshops';
   else if (product?.station==='brew'||['coffee_beans','ground_coffee','roasted_coffee_beans','espresso_grounds'].includes(id)) category='coffee';
-  else if (product?.station==='fish'||/(?:lobster|shrimp|oyster|sandtrout)/.test(id)) category='seafood';
+  else if (product?.station==='fish'||/(?:lobster|shrimp|oyster|sandtrout|fish|salmon|cod)/.test(id)) category='seafood';
   else if (product?.station==='crop'||id.endsWith('_seeds')) category='crops';
   else if (alcoholKinds.has(product?.kind)) category='wine';
   else if (product?.kind==='drink') category='drinks';
@@ -38,7 +38,7 @@ export function cookbookCategory(recipe, product) {
   else if (/(?:bread|baguette|croissant|flour|dough|bun|loaf)/.test(id)) category='baking';
   else if (!product&&/(?:spice|water_vial|water_of_life)/.test(id)) category='spice';
   else if (product?.kind==='resource'||recipe.acquisition&&!product?.nutrition) category='ingredients';
-  else if (/(?:pork|beef|steak|poultry|rabbit|hoglin|jerboa|chukka|sausage|fish|salmon|cod|bacon|ham|burger|sauerbraten|guanciale|salami|jerky)/.test(id)) category='meat';
+  else if (/(?:pork|beef|steak|poultry|rabbit|hoglin|jerboa|chukka|sausage|venison|bacon|ham|burger|sauerbraten|guanciale|salami|jerky)/.test(id)) category='meat';
   else category=product?'meals':'ingredients';
   return {...recipe,category,categoryLabel:categoryLabels[category]};
 }
