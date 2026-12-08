@@ -26,39 +26,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Verify the scoped crop release and build JarvisConnector
-        if: ${{ github.ref == 'refs/heads/crop-visual-followup-20261208' || (github.ref == 'refs/heads/main' && github.event.before == 'bfc5161f190a56f8ad470d9ed14c1220c35fe28b' && contains(github.event.head_commit.message, '[crop-visual-followup-only]')) }}
+      - name: Build and verify the scoped final batches release
+        if: ${{ github.ref == 'refs/heads/rollout/final-batches-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '0f604bbedf0769a40385a4a72b7269ecda3c0633' && contains(github.event.head_commit.message, '[final-batches-only]')) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          base=bfc5161f190a56f8ad470d9ed14c1220c35fe28b
+          base=0f604bbedf0769a40385a4a72b7269ecda3c0633
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$base"
-          python3 -c '
-          import subprocess
-          import sys
-          changed = set(subprocess.check_output(["git", "diff", "--name-only", sys.argv[1], "HEAD"], text=True).splitlines())
-          source = "JarvisConnector/src/main/java/com/dunerealms/jarvis/RegionalCrops.java"
-          textures = {f"network/resource-pack/regional-crop-blocks/overlay/assets/dunerealms/textures/block/crops/lettuce_{i}.png" for i in range(4)}
-          workflows = {".forgejo/workflows/plugins.yml", ".forgejo/workflows/resourcepack-ci.yml"}
-          if changed != {source} | textures | workflows:
-              raise SystemExit(f"Unexpected scoped crop release delta: {sorted(changed)}")
-          ' "$base"
-          gradle --no-daemon -p JarvisConnector test jar
-          PYTHONPATH=tools python3 -m unittest test_regional_crop_blocks test_isolate_vanilla_item_sprites
-          mkdir crop-visual-artifacts
-          cp JarvisConnector/build/libs/jarvistranslator.jar crop-visual-artifacts/
-          git rev-parse HEAD > crop-visual-artifacts/SOURCE_COMMIT
-          (cd crop-visual-artifacts && sha256sum jarvistranslator.jar SOURCE_COMMIT > SHA256SUMS)
+          paths_sha=$(git diff --name-only "$base" HEAD | LC_ALL=C sort | sha256sum | cut -d" " -f1)
+          test "$paths_sha" = '9638fc5d67fc47ee17778042629a072eb9571b9ed1dd04df48fe04f62df819b7'
+          for module in JarvisConnector DuneRealmsGUI DuneRealms-minecraft-only DuneTerrain; do
+            gradle --no-daemon -p "$module" test jar
+          done
+          python3 -m venv /tmp/dune-batches-python
+          /tmp/dune-batches-python/bin/pip install Pillow
+          PYTHONPATH=tools /tmp/dune-batches-python/bin/python -m unittest test_regional_crop_blocks test_kitchen_additions test_fuel_item_art test_isolate_vanilla_item_sprites
+          mkdir final-batches-artifacts
+          for module in JarvisConnector DuneRealmsGUI DuneRealms-minecraft-only DuneTerrain; do
+            mkdir "final-batches-artifacts/$module"
+            cp "$module"/build/libs/*.jar "final-batches-artifacts/$module/"
+          done
+          cp -r network/resource-pack/{regional-crop-blocks,kitchen-additions} final-batches-artifacts/
+          cp network/content-assets/cookbook/regional-cooking.json final-batches-artifacts/
+          git rev-parse HEAD > final-batches-artifacts/SOURCE_COMMIT
+          (cd final-batches-artifacts && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ github.ref == 'refs/heads/crop-visual-followup-20261208' || (github.ref == 'refs/heads/main' && github.event.before == 'bfc5161f190a56f8ad470d9ed14c1220c35fe28b' && contains(github.event.head_commit.message, '[crop-visual-followup-only]')) }}
+        if: ${{ github.ref == 'refs/heads/rollout/final-batches-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '0f604bbedf0769a40385a4a72b7269ecda3c0633' && contains(github.event.head_commit.message, '[final-batches-only]')) }}
         with:
-          name: DuneRealms-Crop-Visual-Donor
-          path: crop-visual-artifacts/
+          name: DuneRealms-Final-Batches
+          path: final-batches-artifacts/
           if-no-files-found: error
       - name: Test and build first-party plugins
-        if: ${{ !(github.ref == 'refs/heads/crop-visual-followup-20261208' || (github.ref == 'refs/heads/main' && github.event.before == 'bfc5161f190a56f8ad470d9ed14c1220c35fe28b' && contains(github.event.head_commit.message, '[crop-visual-followup-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/rollout/final-batches-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '0f604bbedf0769a40385a4a72b7269ecda3c0633' && contains(github.event.head_commit.message, '[final-batches-only]'))) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -80,7 +81,7 @@ jobs:
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - name: Validate rollout contract and build stacked menu overlay
-        if: ${{ !(github.ref == 'refs/heads/crop-visual-followup-20261208' || (github.ref == 'refs/heads/main' && github.event.before == 'bfc5161f190a56f8ad470d9ed14c1220c35fe28b' && contains(github.event.head_commit.message, '[crop-visual-followup-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/rollout/final-batches-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '0f604bbedf0769a40385a4a72b7269ecda3c0633' && contains(github.event.head_commit.message, '[final-batches-only]'))) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -119,7 +120,7 @@ jobs:
           cp DuneMenus/docs/CENTRAL-PACK-INTEGRATION.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ !(github.ref == 'refs/heads/crop-visual-followup-20261208' || (github.ref == 'refs/heads/main' && github.event.before == 'bfc5161f190a56f8ad470d9ed14c1220c35fe28b' && contains(github.event.head_commit.message, '[crop-visual-followup-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/rollout/final-batches-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '0f604bbedf0769a40385a4a72b7269ecda3c0633' && contains(github.event.head_commit.message, '[final-batches-only]'))) }}
         with:
           name: DuneRealms-Plugins
           path: plugin-artifacts/
