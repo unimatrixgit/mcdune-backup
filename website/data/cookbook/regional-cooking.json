@@ -12571,6 +12571,19 @@
   },
   "machineRecipes": [
     {
+      "id": "batbox",
+      "name": "BatBox",
+      "material": "furnace",
+      "icon": "batbox.png",
+      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
+      "grid": [
+        "minecraft:copper_ingot", "minecraft:redstone", "minecraft:copper_ingot",
+        "minecraft:redstone", "minecraft:furnace", "minecraft:redstone",
+        "minecraft:copper_ingot", "minecraft:redstone", "minecraft:copper_ingot"
+      ],
+      "notes": "Load Alchemical Coal into the BatBox fuel slot. A BatBox powers custom workshops and blast furnaces that share one block face with it, including the Wine Aging and Champenoise Barrels. The Coffee Brewer uses Blaze Powder."
+    },
+    {
       "id": "ixian_farm_dock",
       "name": "Ixian Farm Harvester Dock",
       "material": "barrel",

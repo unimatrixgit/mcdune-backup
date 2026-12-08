@@ -102,3 +102,17 @@ test('coffee brewing keeps one base bottle before one ingredient',()=>{
  invalid.items.find(row=>row.id==='brewed_coffee').inputs.reverse();
  assert.throws(()=>regionalCookbook(recipeCatalogue().filter(row=>!row.collection),invalid),/Invalid native coffee brew brewed_coffee/);
 });
+
+test('BatBox shows the exact shaped workshop recipe and touching power rule',()=>{
+ const box=recipeCatalogue().find(row=>row.id==='batbox');
+ assert.equal(box.collection,'Workshops & Tools');
+ assert.equal(box.shaped,true);
+ assert.deepEqual(box.grid.map(item=>item.id),[
+  'copper_ingot','redstone','copper_ingot',
+  'redstone','furnace','redstone',
+  'copper_ingot','redstone','copper_ingot'
+ ]);
+ assert.equal(box.output.icon,'/recipe-icons/batbox.png');
+ assert.match(box.notes,/Alchemical Coal/);
+ assert.match(box.notes,/share one block face/);
+});

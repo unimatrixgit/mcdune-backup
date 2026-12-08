@@ -2,5 +2,10 @@
   "repository": "unimatrix/plugins",
   "sourceCommit": "cd9a77b1ccb94934f139e0a7183a0d18ff66212f",
   "cataloguePath": "network/content-assets/cookbook/regional-cooking.json",
-  "catalogueSha256": "b3b8d3beb16193271676bb81b0d130811543ad3f8db13cf5bdcdbc5c9cf2b6f5"
+  "catalogueSha256": "b3b8d3beb16193271676bb81b0d130811543ad3f8db13cf5bdcdbc5c9cf2b6f5",
+  "batBox": {
+    "sourceCommit": "829d17c15da8a51ff461dd513d062ffedbabd289",
+    "recipePath": "JarvisConnector/src/main/java/com/dunerealms/jarvis/BatBox.java",
+    "iconSha256": "79b18517fa4ffb757d8b86b0cb380b526e9967c2cf1681b9c03929f782dc0d1f"
+  }
 }

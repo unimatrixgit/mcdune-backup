@@ -4,7 +4,7 @@ import {cookbookCategory} from './cookbook-categories.mjs';
 export const cookingWorlds = Object.freeze({sigma_draconis_iv:'Ordos / Sigma Draconis IV',kaitain:'Kaitain',caladan:'Caladan',arrakis:'Arrakis',giedi_prime:'Harkveen / Giedi Prime',salusa_secundus:'Salusa Secundus'});
 const catalogueUrl = new URL('../data/cookbook/regional-cooking.json',import.meta.url);
 const stations={brew:'Coffee Brewer',fish:'Ocean fishing',craft:'Crafting table',smoker:'Smoker',harvest:'Harvest',milk:'Milking',forage:'Foraging',mill:'Flour Mill',fermenter:'Fermenter',furnace:'Furnace',blast:'Blast Furnace',dough:'Dough Maker',crop:'Plant on farmland',ager:'Cheese Ager',ferment:'Fermenter',wine_ager:'Wine Aging Barrel',sparkling_ager:'Champenoise Barrel'};
-const sharedWorkshops=new Set(['redstone_timer','ixian_farm_dock','machine_wrench','landmark_torch']);
+const sharedWorkshops=new Set(['redstone_timer','ixian_farm_dock','machine_wrench','landmark_torch','batbox']);
 
 export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueUrl,'utf8'))) {
  if(data.schema!==1||data.policy!=='s1-item-metadata-v1'||!Array.isArray(data.items))throw Error('Unsupported regional cooking catalogue');
@@ -78,7 +78,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   const productionWorldLabels=Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]]));
   return {id:row.id,station:stations.craft,inputs:grid.filter(Boolean),grid,
    output:{id:row.id,name:row.name,material:row.material,custom:true,summary:row.notes,
-    ...(row.id==='redstone_timer'?{icon:'/recipe-icons/redstone_timer.png'}:{})},
+    ...(row.id==='redstone_timer'?{icon:'/recipe-icons/redstone_timer.png'}:row.icon?{icon:'/recipe-icons/'+row.icon}:{})},
    amount:1,shaped:true,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels,
    worldName:Object.values(productionWorldLabels).join(' / '),collection:sharedWorkshops.has(row.id)?'Workshops & Tools':'Spice Machines',
    category:'workshops',categoryLabel:'Workshops & Tools',notes:row.notes};
