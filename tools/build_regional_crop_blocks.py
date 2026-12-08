@@ -1,15 +1,16 @@
-"""Build a block-only Java overlay for the regional crop stage models."""
+"""Build the Java overlay for regional crops: crop models, textures and item definitions.
+
+Crops are drawn by item-display entities (plugin: RegionalCrops/CropCatalog); no vanilla block state is replaced."""
 
 import argparse
 import json
-from itertools import product
 from pathlib import Path
-from zipfile import ZipFile
+
+import crop_growth_art
 
 CROPS = ("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes")
 TOPS = ("tomato", "white_grapes", "red_grapes")
 SIDES = ("north", "east", "south", "west")
-STATE_PATH = "assets/minecraft/blockstates/tripwire.json"
 BLOCK_ATLAS = "assets/minecraft/atlases/blocks.json"
 MODEL_ROOT = "assets/dunerealms/models/block/crops"
 
@@ -71,32 +72,30 @@ def models():
     grown = [f"dunerealms:block/crops/{crop}_top" for crop in TOPS]
     bare = [f"dunerealms:block/crops/{crop}_{part}" for part in ("stem", "empty") for crop in CROPS[3:]]
     witloof = []
-    for stage, height in enumerate((3, 6, 10, 15)):
+    for stage in range(4):
         name = f"witloof_{stage}"
-        texture = "dunerealms:block/crops/witloof"
+        texture = "dunerealms:block/crops/witloof" if stage == 3 else f"dunerealms:block/crops/{name}"
         overlay[f"{MODEL_ROOT}/{name}.json"] = {
             "ambientocclusion": False,
             "textures": {"plant": texture, "particle": texture},
-            "elements": cross("#plant",0,height,6-1.6*stage),
+            "elements": cross("#plant", 0, 16, 0.8),
         }
         witloof.append(f"dunerealms:block/crops/{name}")
     return stages + grown + bare + witloof, overlay
 
 
-def blockstates(vanilla, stages):
-    result = {}
-    for attached, disarmed, powered, *directions in product((False, True), repeat=7):
-        state = dict(zip(("attached", "disarmed", "powered", *SIDES),
-                         (attached, disarmed, powered, *directions), strict=True))
-        vanilla_key = ",".join(f"{key}={str(state[key]).lower()}"
-                               for key in ("attached", "east", "north", "south", "west"))
-        index = 16*powered + sum(1 << bit for bit, enabled in enumerate(directions) if enabled)
-        key = ",".join(f"{name}={str(value).lower()}" for name, value in sorted(state.items()))
-        result[key] = {"model": stages[index]} if disarmed and not attached and index < len(stages) else vanilla[vanilla_key]
-    return {"variants": result}
+ITEM_ROOT = "assets/dunerealms/items/crops"
+ITEM_ATLAS = "assets/minecraft/atlases/items.json"
 
 
-def build(client, output, asset_roots=None):
+def item_definitions(models):
+    """One item definition per crop model file, named exactly as CropCatalog requests it."""
+    return {f"{ITEM_ROOT}/{Path(path).stem}.json":
+            {"model": {"type": "minecraft:model", "model": f"dunerealms:block/crops/{Path(path).stem}"}}
+            for path in models if path.startswith(MODEL_ROOT + "/")}
+
+
+def build(client=None, output=None, asset_roots=None):
     stages, overlay = models()
     repo = Path(__file__).resolve().parents[1]
     roots = asset_roots or [
@@ -116,13 +115,14 @@ def build(client, output, asset_roots=None):
         if not found[0].startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError("Invalid crop PNG: " + source)
         pngs[target] = found[0]
-    with ZipFile(client) as jar:
-        states = json.loads(jar.read(STATE_PATH))["variants"]
-    overlay[STATE_PATH] = blockstates(states, stages)
+    overlay.update(item_definitions(list(overlay)))
+    pngs.update(crop_growth_art.growth_pngs())
     overlay[BLOCK_ATLAS] = {"sources": [
         {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{stage}"}
         for crop in CROPS for stage in range(4)
-    ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}]}
+    ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}]
+        + [{"type": "single", "resource": f"dunerealms:block/crops/witloof_{stage}"} for stage in range(3)]}
+    overlay[ITEM_ATLAS] = overlay[BLOCK_ATLAS]
     for name, content in overlay.items():
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -136,8 +136,7 @@ def build(client, output, asset_roots=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("client", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    for path in sorted(build(args.client, args.output)):
+    for path in sorted(build(output=args.output)):
         print(path)

@@ -1,19 +1,19 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "plant": "dunerealms:block/crops/witloof",
-    "particle": "dunerealms:block/crops/witloof"
+    "plant": "dunerealms:block/crops/witloof_2",
+    "particle": "dunerealms:block/crops/witloof_2"
   },
   "elements": [
     {
       "from": [
-        2.8,
+        0.8,
         0,
         8
       ],
       "to": [
-        13.2,
-        10,
+        15.2,
+        16,
         8
       ],
       "rotation": {
@@ -52,12 +52,12 @@
       "from": [
         8,
         0,
-        2.8
+        0.8
       ],
       "to": [
         8,
-        10,
-        13.2
+        16,
+        15.2
       ],
       "rotation": {
         "origin": [

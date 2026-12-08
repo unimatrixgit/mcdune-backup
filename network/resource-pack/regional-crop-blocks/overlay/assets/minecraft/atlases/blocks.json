@@ -83,6 +83,18 @@
     {
       "type": "single",
       "resource": "dunerealms:block/crops/witloof"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/witloof_0"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/witloof_1"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/witloof_2"
     }
   ]
 }

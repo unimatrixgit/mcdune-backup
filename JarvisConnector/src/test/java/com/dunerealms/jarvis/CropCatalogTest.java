@@ -1,0 +1,71 @@
+package com.dunerealms.jarvis;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+
+class CropCatalogTest {
+    private static Path pack() {
+        for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
+            Path found = dir.resolve("network/resource-pack/regional-crop-blocks/overlay/assets");
+            if (Files.isDirectory(found)) return found;
+        }
+        throw new IllegalStateException("regional-crop-blocks overlay not found");
+    }
+
+    @Test
+    void everyRequestedModelHasAnItemDefinitionBlockModelAndAtlasEntry() throws Exception {
+        Path assets = pack();
+        String atlas = Files.readString(assets.resolve("minecraft/atlases/items.json"));
+        for (String model : CropCatalog.allModels()) {
+            Path item = assets.resolve("dunerealms/items/crops/" + model + ".json");
+            assertTrue(Files.isFile(item), "missing item definition " + model);
+            assertTrue(Files.readString(item).contains("dunerealms:block/crops/" + model), model);
+            assertTrue(Files.isFile(assets.resolve("dunerealms/models/block/crops/" + model + ".json")), "missing model " + model);
+        }
+        for (String id : CropCatalog.ids()) {
+            assertTrue(Files.isFile(assets.resolve("dunerealms/textures/block/crops/" + id + "_3.png")), id);
+        }
+        assertTrue(atlas.contains("dunerealms:block/crops/witloof_0"));
+    }
+
+    @Test
+    void noVanillaBlockStateIsReplaced() {
+        assertFalse(Files.exists(pack().resolve("minecraft/blockstates")));
+    }
+
+    @Test
+    void grapesGrowFromSaplingToVineToFruit() {
+        assertEquals("red_grapes_0", CropCatalog.lower("red_grapes", 0, true));
+        assertNull(CropCatalog.upper("red_grapes", 1, true));
+        assertEquals("red_grapes_stem", CropCatalog.lower("red_grapes", 2, true));
+        assertEquals("red_grapes_empty", CropCatalog.upper("red_grapes", 2, true));
+        assertEquals("red_grapes_3", CropCatalog.lower("white_grapes".replace("white", "red"), 3, true));
+        assertEquals("white_grapes_top", CropCatalog.upper("white_grapes", 3, true));
+        assertEquals("white_grapes_stem", CropCatalog.lower("white_grapes", 3, false));
+        assertEquals("white_grapes_empty", CropCatalog.upper("white_grapes", 3, false));
+    }
+
+    @Test
+    void otherCropsStayOneBlockExceptRipeTomato() {
+        for (String id : new String[] {"lettuce", "cabbage", "witloof"})
+            for (int stage = 0; stage <= CropCatalog.RIPE; stage++) {
+                assertNull(CropCatalog.upper(id, stage, true));
+                assertEquals(id + "_" + stage, CropCatalog.lower(id, stage, true));
+            }
+        assertNull(CropCatalog.upper("tomato", 2, true));
+        assertNotNull(CropCatalog.upper("tomato", 3, true));
+        assertNull(CropCatalog.upper("tomato", 3, false));
+    }
+
+    @Test
+    void everyCropHasAGrowthTime() {
+        for (String id : CropCatalog.ids()) assertTrue(CropCatalog.stageTicks(id) >= 3600, id);
+    }
+}
