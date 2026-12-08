@@ -20,7 +20,7 @@ import org.bukkit.potion.PotionType;
 
 final class RegionalCooking {
     private static volatile Map<String,Drink> hydratingDrinks=Map.of();
-    private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","harvest","forage","milk","crop","ager","ferment","brew","fish");
+    private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","blast","harvest","forage","milk","crop","ager","ferment","brew","fish");
     private static final Map<String,Material> LEGACY=Map.of(
         "spice",Material.ORANGE_DYE,"spice_paste",Material.SLIME_BALL,"spice_dough",Material.WHEAT,
         "spice_bread",Material.BREAD,"jerboa_raw_meat",Material.RABBIT,"jerboa_cooked_meat",Material.COOKED_RABBIT,
@@ -165,6 +165,7 @@ final class RegionalCooking {
                 case "craft"->RegionalFoodStations.Station.CRAFTING;
                 case "smoker"->RegionalFoodStations.Station.SMOKER;
                 case "furnace"->RegionalFoodStations.Station.FURNACE;
+                case "blast"->RegionalFoodStations.Station.BLAST;
                 default->null;
             };
             if(station==null)continue;

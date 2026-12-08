@@ -35,6 +35,8 @@ import org.bukkit.plugin.Plugin;
  */
 final class ExtraFuels implements Listener {
     static final int SMELT_TICKS = 200;
+    static final int BLAST_SMELT_TICKS = 100;
+    static final int SEGMENT_TICKS = 32000; // furnace timers are stored as shorts, so long burns are paid out in segments
     static final int LAVA_BUCKET_TICKS = 100 * SMELT_TICKS;
     static final int REDSTONE_TICKS = LAVA_BUCKET_TICKS * 3 / 4;
     static final int INFUSED_SMELTS = 150;
@@ -45,6 +47,7 @@ final class ExtraFuels implements Listener {
     static final String ALCHEMICAL_ID = "alchemical_coal";
     private static final int FUEL_SLOT = 1;
     private static final NamespacedKey CUSTOM_ITEM = new NamespacedKey("dunerealms", "item");
+    private static final NamespacedKey PREPAID = new NamespacedKey("dunerealms", "extra_fuel_prepaid");
 
     private final Plugin plugin;
     private final Set<Location> watched = new HashSet<>();
@@ -63,14 +66,25 @@ final class ExtraFuels implements Listener {
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20, 20);
     }
 
+    /** Smelts one fuel item pays for, or 0 when it is not an item-counted extra fuel. */
+    static int smelts(ItemStack item) {
+        if (item == null || item.isEmpty() || !item.hasItemMeta()) return 0;
+        String id = item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
+        if (INFUSED_ID.equals(id) && item.getType() == Material.CHARCOAL) return INFUSED_SMELTS;
+        if (ALCHEMICAL_ID.equals(id) && item.getType().isFuel()) return ALCHEMICAL_SMELTS;
+        return 0;
+    }
+
+    /** Burn ticks for {@code smelts} items in this kind of cooker; spice-infused cookers smelt twice as fast. */
+    static int ticksFor(int smelts, Material cooker, boolean spiceInfused) {
+        int base = cooker == Material.FURNACE ? SMELT_TICKS : BLAST_SMELT_TICKS;
+        return Math.max(1, (spiceInfused ? CookSpeed.doubled(base) : base) * smelts);
+    }
+
     /** Burn time this item adds in a furnace, or 0 when it is not one of the extra fuels. */
-    static int burnTicks(ItemStack item) {
-        if (item == null || item.isEmpty()) return 0;
-        var data = item.hasItemMeta() ? item.getItemMeta().getPersistentDataContainer() : null;
-        if (item.getType() == Material.CHARCOAL && data != null
-            && INFUSED_ID.equals(data.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING))) return INFUSED_TICKS;
-        if (data != null && item.getType().isFuel()
-            && ALCHEMICAL_ID.equals(data.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING))) return ALCHEMICAL_TICKS;
+    static int burnTicks(ItemStack item, Material cooker, boolean spiceInfused) {
+        int smelts = smelts(item);
+        if (smelts > 0) return ticksFor(smelts, cooker, spiceInfused);
         return plainRedstone(item) ? REDSTONE_TICKS : 0;
     }
 
@@ -83,8 +97,17 @@ final class ExtraFuels implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void burn(FurnaceBurnEvent event) {
-        int ticks = burnTicks(event.getFuel());
-        if (ticks > 0) { event.setBurnTime(ticks); event.setBurning(true); }
+        var state = event.getBlock().getState(false);
+        int total = burnTicks(event.getFuel(), event.getBlock().getType(), SpiceFurnaces.marked(state));
+        if (total <= 0) return;
+        event.setBurning(true);
+        event.setBurnTime(Math.min(total, SEGMENT_TICKS));
+        if (total > SEGMENT_TICKS && state instanceof Furnace furnace) {
+            // The item is consumed now; the rest of its burn is paid out from the furnace's own record.
+            furnace.getPersistentDataContainer().set(PREPAID, PersistentDataType.INTEGER, total - SEGMENT_TICKS);
+            furnace.update(false, false);
+            watched.add(furnace.getLocation());
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -124,6 +147,13 @@ final class ExtraFuels implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> light(at));
     }
 
+    @EventHandler
+    public void loaded(org.bukkit.event.world.ChunkLoadEvent event) {
+        for (var tile : event.getChunk().getTileEntities(false))
+            if (tile instanceof Furnace furnace && furnace.getPersistentDataContainer().has(PREPAID, PersistentDataType.INTEGER))
+                watched.add(furnace.getLocation());
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void broken(BlockBreakEvent event) { watched.remove(event.getBlock().getLocation()); }
 
@@ -136,7 +166,19 @@ final class ExtraFuels implements Listener {
         if (world == null || !world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)
             || !(at.getBlock().getState() instanceof Furnace furnace)) { watched.remove(at); return; }
         var inventory = furnace.getInventory();
+        var data = furnace.getPersistentDataContainer();
+        int prepaid = data.getOrDefault(PREPAID, PersistentDataType.INTEGER, 0);
         var fuel = inventory.getFuel();
+        if (prepaid > 0) {
+            if (furnace.getBurnTime() <= 0 && ready(furnace)) {
+                int segment = Math.min(prepaid, SEGMENT_TICKS);
+                furnace.setBurnTime((short) segment);
+                if (prepaid - segment > 0) data.set(PREPAID, PersistentDataType.INTEGER, prepaid - segment);
+                else data.remove(PREPAID);
+                furnace.update();
+            }
+            return;
+        }
         if (!plainRedstone(fuel)) {
             if (furnace.getBurnTime() <= 0) watched.remove(at);
             return;
