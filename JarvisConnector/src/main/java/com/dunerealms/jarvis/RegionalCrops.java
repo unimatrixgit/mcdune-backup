@@ -1,14 +1,12 @@
 package com.dunerealms.jarvis;
 
 import com.destroystokyo.paper.event.block.BlockDestroyEvent;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -41,7 +39,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -76,7 +73,6 @@ final class RegionalCrops implements Listener {
     private final Plugin plugin;
     private final RegionalCooking cooking;
     private RaidWorldGuard guards;
-    private final ArrayDeque<Chunk> queued = new ArrayDeque<>();
 
     static void start(Plugin plugin, RegionalCooking cooking) {
         if (WORLDS.keySet().stream().allMatch(id -> cooking.product(id) != null && cooking.product(id + "_seeds") != null))
@@ -87,8 +83,6 @@ final class RegionalCrops implements Listener {
         this.plugin = plugin;
         this.cooking = cooking;
         Bukkit.getPluginManager().registerEvents(this, plugin);
-        for (World world : Bukkit.getWorlds()) if (world(world)) queued.addAll(List.of(world.getLoadedChunks()));
-        Bukkit.getScheduler().runTaskTimer(plugin, this::drainQueue, 1, 1);
     }
 
     /** Harvest for the Ixian farm harvester. {@code target} is the block the crop stands in (above its farmland). */
@@ -366,54 +360,5 @@ final class RegionalCrops implements Listener {
         for (var item : picked.getItemsHarvested()) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .4, .5), item);
         base.getWorld().playSound(base.getLocation().add(.5, .5, .5), "block.sweet_berry_bush.pick_berries", SoundCategory.BLOCKS, 1, 1);
         player.swingHand(event.getHand());
-    }
-
-    // ---- saved crops: records written by the entity version carry over their stage ----
-
-    @EventHandler public void load(ChunkLoadEvent event) {
-        if (world(event.getWorld())) queued.add(event.getChunk());
-    }
-
-    private void drainQueue() {
-        for (int i = 0; i < 2 && !queued.isEmpty(); i++) {
-            var chunk = queued.poll();
-            if (chunk.isLoaded()) loadChunk(chunk);
-        }
-    }
-
-    private void loadChunk(Chunk chunk) {
-        var tags = chunk.getPersistentDataContainer();
-        for (NamespacedKey key : new ArrayList<>(tags.getKeys())) {
-            if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)) continue;
-            String[] where = key.getKey().substring(PREFIX.length()).split("_");
-            String[] data = String.valueOf(tags.get(key, PersistentDataType.STRING)).split("\\|");
-            if (where.length != 3 || data.length != 4) continue;
-            try {
-                int x = Integer.parseInt(where[0]), y = Integer.parseInt(where[1]), z = Integer.parseInt(where[2]);
-                var at = chunk.getBlock(x, y, z);
-                String id = data[0];
-                if (!allowed(id, chunk.getWorld()) || !CropCatalog.known(id)) continue;
-                if (at.getRelative(BlockFace.DOWN).getType() != Material.FARMLAND
-                    || !at.getType().isAir() && at.getType() != CropCatalog.carrier(id)) continue;
-                int stage = Math.max(0, Math.min(CropCatalog.RIPE, Integer.parseInt(data[1])));
-                long ripeAt = Long.parseLong(data[3]);
-                boolean fruiting = chunk.getWorld().getFullTime() >= ripeAt;
-                var carrier = CropCatalog.carrier(id);
-                var block = plantData(id);
-                int age = CropCatalog.migratedAge(id, CropCatalog.maxAge(carrier), stage, fruiting);
-                var above = at.getRelative(BlockFace.UP);
-                boolean tall = carrier == Material.PITCHER_CROP && age >= 3;
-                if (tall && !above.getType().isAir() && above.getType() != Material.PITCHER_CROP) continue;
-                grow(block, age);
-                at.setBlockData(block, false);
-                if (carrier == Material.PITCHER_CROP && age >= 3) {
-                    var upper = (Bisected) carrier.createBlockData();
-                    upper.setHalf(Bisected.Half.TOP);
-                    ((Ageable) upper).setAge(age);
-                    above.setBlockData(upper, false);
-                }
-                tags.set(key, PersistentDataType.STRING, id);
-            } catch (RuntimeException invalid) { /* leave unreadable records untouched */ }
-        }
     }
 }
