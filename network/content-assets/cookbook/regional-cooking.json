@@ -11650,6 +11650,48 @@
     "cellarFuel": "Native burnable Cherry wood items; unmarked charcoal is not accepted."
   },
   "machineRecipes": [
+    {
+      "id": "machine_wrench",
+      "name": "Machine Wrench",
+      "material": "shears",
+      "worlds": [
+        "arrakis",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:iron_ingot",
+        null,
+        "minecraft:iron_ingot",
+        null,
+        "minecraft:copper_ingot",
+        null,
+        null,
+        "minecraft:iron_ingot",
+        null
+      ],
+      "notes": "Link two Landmark Torches, then use the wrench on the home block to preview and confirm the work area."
+    },
+    {
+      "id": "landmark_torch",
+      "name": "Landmark Torch",
+      "material": "redstone_torch",
+      "worlds": [
+        "arrakis",
+        "salusa_secundus"
+      ],
+      "grid": [
+        null,
+        "minecraft:redstone_torch",
+        null,
+        null,
+        "minecraft:copper_ingot",
+        null,
+        null,
+        "minecraft:quartz",
+        null
+      ],
+      "notes": "Crafts two Landmark Torches. Place them at opposite corners of the work area."
+    },
   {
     "id": "harvester_fremen",
     "name": "Fremen Harvester",

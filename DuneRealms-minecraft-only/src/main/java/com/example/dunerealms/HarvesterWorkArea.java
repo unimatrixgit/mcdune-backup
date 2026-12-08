@@ -27,8 +27,16 @@ record HarvesterWorkArea(int minX, int minZ, int maxX, int maxZ) {
         return maxZ - minZ + 1;
     }
 
+    int width() {
+        return maxX - minX + 1;
+    }
+
+    static Profile spiceProfile(String world) {
+        return world.equals("salusa_secundus") ? Profile.LIGHT_SPICE : Profile.MELANGE;
+    }
+
     int columns() {
-        return (maxX - minX + 1) * depth();
+        return width() * depth();
     }
 
     int xAt(int index) {

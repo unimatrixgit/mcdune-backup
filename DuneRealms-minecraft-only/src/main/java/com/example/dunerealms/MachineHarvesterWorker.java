@@ -134,7 +134,7 @@ final class MachineHarvesterWorker implements AutoCloseable {
         }
 
         if (job.target == null && tick >= job.nextTick) {
-            if (at(job.position, route.area(), RADIUS + 1.0)) {
+            if (route.bounds() != null || at(job.position, route.area(), RADIUS + 1.0)) {
                 job.target = find(world, job);
                 if (job.target == null) job.nextTick = tick + 10;
             } else {
@@ -208,15 +208,16 @@ final class MachineHarvesterWorker implements AutoCloseable {
 
     private static MachineLedger.Position find(World world, Job job) {
         var area = job.route.area();
-        var profile = world.getName().equals("salusa_secundus")
-            ? HarvesterWorkArea.Profile.LIGHT_SPICE : HarvesterWorkArea.Profile.MELANGE;
-        var bounds = HarvesterWorkArea.between(profile, area.x() - RADIUS, area.z() - RADIUS,
+        var profile = HarvesterWorkArea.spiceProfile(world.getName());
+        var bounds = job.route.bounds();
+        if (bounds == null) bounds = HarvesterWorkArea.between(profile, area.x() - RADIUS, area.z() - RADIUS,
             area.x() + RADIUS, area.z() + RADIUS);
+        else bounds = HarvesterWorkArea.between(profile,bounds.minX(),bounds.minZ(),bounds.maxX(),bounds.maxZ());
         for (int column = 0; column < COLUMNS_PER_STEP; column++) {
             int x = bounds.xAt(job.cursor), z = bounds.zAt(job.cursor);
             int ox = x - area.x(), oz = z - area.z();
             job.cursor = (job.cursor + 1) % bounds.columns();
-            if (ox * ox + oz * oz > RADIUS * RADIUS) continue;
+            if (job.route.bounds() == null && ox * ox + oz * oz > RADIUS * RADIUS) continue;
             if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
             int top = world.getHighestBlockYAt(x, z);
             for (int y = top; y >= Math.max(world.getMinHeight(), top - 4); y--) {
