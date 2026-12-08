@@ -4,7 +4,7 @@
     "particle": "#leaves",
     "leaves": "minecraft:block/azalea_leaves",
     "wood": "minecraft:block/oak_log",
-    "fruit": "dunerealms:item/crops/red_grapes_3"
+    "fruit": "dunerealms:block/crops/red_grapes_3"
   },
   "elements": [
     {

@@ -34,7 +34,7 @@ def wood(start, end):
 
 def vineyard(crop, upper, fruit=True):
     textures = {"particle": "#leaves", "leaves": "minecraft:block/azalea_leaves",
-                "wood": "minecraft:block/oak_log", "fruit": f"dunerealms:item/crops/{crop}_3"}
+                "wood": "minecraft:block/oak_log", "fruit": f"dunerealms:block/crops/{crop}_3"}
     if upper:
         elements = [wood([7, 0, 7], [9, 10, 9])]
         elements += cross("#leaves", 6, 15, 1.8)
@@ -49,8 +49,16 @@ def vineyard(crop, upper, fruit=True):
 
 
 def models():
-    stages = [f"dunerealms:item/crops/{crop}_{stage}" for crop in CROPS for stage in range(4)]
+    stages = [f"dunerealms:block/crops/{crop}_{stage}" for crop in CROPS for stage in range(4)]
     overlay = {}
+    for crop in CROPS:
+        for stage in range(4):
+            texture = f"dunerealms:block/crops/{crop}_{stage}"
+            overlay[f"{MODEL_ROOT}/{crop}_{stage}.json"] = {
+                "parent": "minecraft:block/cross",
+                "ambientocclusion": False,
+                "textures": {"cross": texture, "particle": texture},
+            }
     for crop in CROPS[3:]:
         stages[CROPS.index(crop)*4+3] = f"dunerealms:block/crops/{crop}_stem"
         overlay[f"{MODEL_ROOT}/{crop}_stem.json"] = vineyard(crop, False)
@@ -58,14 +66,14 @@ def models():
         overlay[f"{MODEL_ROOT}/{crop}_empty.json"] = vineyard(crop, True, False)
     overlay[f"{MODEL_ROOT}/tomato_top.json"] = {
         "parent": "minecraft:block/cross",
-        "textures": {"cross": "dunerealms:item/crops/tomato_3"},
+        "textures": {"cross": "dunerealms:block/crops/tomato_3"},
     }
     grown = [f"dunerealms:block/crops/{crop}_top" for crop in TOPS]
     bare = [f"dunerealms:block/crops/{crop}_{part}" for part in ("stem", "empty") for crop in CROPS[3:]]
     witloof = []
     for stage, height in enumerate((3, 6, 10, 15)):
         name = f"witloof_{stage}"
-        texture = "dunerealms:item/cooking/witloof"
+        texture = "dunerealms:block/crops/witloof"
         overlay[f"{MODEL_ROOT}/{name}.json"] = {
             "ambientocclusion": False,
             "textures": {"plant": texture, "particle": texture},
@@ -88,20 +96,42 @@ def blockstates(vanilla, stages):
     return {"variants": result}
 
 
-def build(client, output):
+def build(client, output, asset_roots=None):
     stages, overlay = models()
+    repo = Path(__file__).resolve().parents[1]
+    roots = asset_roots or [
+        repo / "network/resource-pack/regional-foods/overlay",
+        repo / "network/resource-pack/caladan-witloof/overlay",
+    ]
+    sprites = [(f"assets/dunerealms/textures/item/crops/{crop}_{stage}.png",
+                f"assets/dunerealms/textures/block/crops/{crop}_{stage}.png")
+               for crop in CROPS for stage in range(4)]
+    sprites.append(("assets/dunerealms/textures/item/cooking/witloof.png",
+                    "assets/dunerealms/textures/block/crops/witloof.png"))
+    pngs = {}
+    for source, target in sprites:
+        found = [(Path(root)/source).read_bytes() for root in roots if (Path(root)/source).is_file()]
+        if not found or any(data != found[0] for data in found[1:]):
+            raise ValueError("Missing or conflicting reviewed crop sprite: " + source)
+        if not found[0].startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("Invalid crop PNG: " + source)
+        pngs[target] = found[0]
     with ZipFile(client) as jar:
         states = json.loads(jar.read(STATE_PATH))["variants"]
     overlay[STATE_PATH] = blockstates(states, stages)
     overlay[BLOCK_ATLAS] = {"sources": [
-        {"type": "single", "resource": f"dunerealms:item/crops/{crop}_{stage}"}
+        {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{stage}"}
         for crop in CROPS for stage in range(4)
-    ] + [{"type": "single", "resource": "dunerealms:item/cooking/witloof"}]}
+    ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}]}
     for name, content in overlay.items():
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8", newline="\n")
-    return set(overlay)
+    for name, content in pngs.items():
+        target = output / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+    return set(overlay) | set(pngs)
 
 
 if __name__ == "__main__":

@@ -117,55 +117,55 @@
       "model": "minecraft:block/tripwire_nsew"
     },
     "attached=false,disarmed=true,east=false,north=false,powered=false,south=false,west=false": {
-      "model": "dunerealms:item/crops/tomato_0"
+      "model": "dunerealms:block/crops/tomato_0"
     },
     "attached=false,disarmed=true,east=false,north=false,powered=false,south=false,west=true": {
-      "model": "dunerealms:item/crops/cabbage_0"
+      "model": "dunerealms:block/crops/cabbage_0"
     },
     "attached=false,disarmed=true,east=false,north=false,powered=false,south=true,west=false": {
-      "model": "dunerealms:item/crops/lettuce_0"
+      "model": "dunerealms:block/crops/lettuce_0"
     },
     "attached=false,disarmed=true,east=false,north=false,powered=false,south=true,west=true": {
-      "model": "dunerealms:item/crops/white_grapes_0"
+      "model": "dunerealms:block/crops/white_grapes_0"
     },
     "attached=false,disarmed=true,east=true,north=false,powered=false,south=false,west=false": {
-      "model": "dunerealms:item/crops/tomato_2"
+      "model": "dunerealms:block/crops/tomato_2"
     },
     "attached=false,disarmed=true,east=true,north=false,powered=false,south=false,west=true": {
-      "model": "dunerealms:item/crops/cabbage_2"
+      "model": "dunerealms:block/crops/cabbage_2"
     },
     "attached=false,disarmed=true,east=true,north=false,powered=false,south=true,west=false": {
-      "model": "dunerealms:item/crops/lettuce_2"
+      "model": "dunerealms:block/crops/lettuce_2"
     },
     "attached=false,disarmed=true,east=true,north=false,powered=false,south=true,west=true": {
-      "model": "dunerealms:item/crops/white_grapes_2"
+      "model": "dunerealms:block/crops/white_grapes_2"
     },
     "attached=false,disarmed=true,east=false,north=true,powered=false,south=false,west=false": {
-      "model": "dunerealms:item/crops/tomato_1"
+      "model": "dunerealms:block/crops/tomato_1"
     },
     "attached=false,disarmed=true,east=false,north=true,powered=false,south=false,west=true": {
-      "model": "dunerealms:item/crops/cabbage_1"
+      "model": "dunerealms:block/crops/cabbage_1"
     },
     "attached=false,disarmed=true,east=false,north=true,powered=false,south=true,west=false": {
-      "model": "dunerealms:item/crops/lettuce_1"
+      "model": "dunerealms:block/crops/lettuce_1"
     },
     "attached=false,disarmed=true,east=false,north=true,powered=false,south=true,west=true": {
-      "model": "dunerealms:item/crops/white_grapes_1"
+      "model": "dunerealms:block/crops/white_grapes_1"
     },
     "attached=false,disarmed=true,east=true,north=true,powered=false,south=false,west=false": {
-      "model": "dunerealms:item/crops/tomato_3"
+      "model": "dunerealms:block/crops/tomato_3"
     },
     "attached=false,disarmed=true,east=true,north=true,powered=false,south=false,west=true": {
-      "model": "dunerealms:item/crops/cabbage_3"
+      "model": "dunerealms:block/crops/cabbage_3"
     },
     "attached=false,disarmed=true,east=true,north=true,powered=false,south=true,west=false": {
-      "model": "dunerealms:item/crops/lettuce_3"
+      "model": "dunerealms:block/crops/lettuce_3"
     },
     "attached=false,disarmed=true,east=true,north=true,powered=false,south=true,west=true": {
       "model": "dunerealms:block/crops/white_grapes_stem"
     },
     "attached=false,disarmed=true,east=false,north=false,powered=true,south=false,west=false": {
-      "model": "dunerealms:item/crops/red_grapes_0"
+      "model": "dunerealms:block/crops/red_grapes_0"
     },
     "attached=false,disarmed=true,east=false,north=false,powered=true,south=false,west=true": {
       "model": "dunerealms:block/crops/red_grapes_stem"
@@ -177,7 +177,7 @@
       "model": "dunerealms:block/crops/witloof_1"
     },
     "attached=false,disarmed=true,east=true,north=false,powered=true,south=false,west=false": {
-      "model": "dunerealms:item/crops/red_grapes_2"
+      "model": "dunerealms:block/crops/red_grapes_2"
     },
     "attached=false,disarmed=true,east=true,north=false,powered=true,south=false,west=true": {
       "model": "dunerealms:block/crops/red_grapes_empty"
@@ -189,7 +189,7 @@
       "model": "dunerealms:block/crops/witloof_3"
     },
     "attached=false,disarmed=true,east=false,north=true,powered=true,south=false,west=false": {
-      "model": "dunerealms:item/crops/red_grapes_1"
+      "model": "dunerealms:block/crops/red_grapes_1"
     },
     "attached=false,disarmed=true,east=false,north=true,powered=true,south=false,west=true": {
       "model": "dunerealms:block/crops/white_grapes_empty"

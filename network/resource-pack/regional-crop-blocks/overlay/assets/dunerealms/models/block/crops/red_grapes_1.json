@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cross",
+  "ambientocclusion": false,
+  "textures": {
+    "cross": "dunerealms:block/crops/red_grapes_1",
+    "particle": "dunerealms:block/crops/red_grapes_1"
+  }
+}

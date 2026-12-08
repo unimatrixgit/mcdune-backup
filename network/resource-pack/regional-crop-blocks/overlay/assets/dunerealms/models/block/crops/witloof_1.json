@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "plant": "dunerealms:item/cooking/witloof",
-    "particle": "dunerealms:item/cooking/witloof"
+    "plant": "dunerealms:block/crops/witloof",
+    "particle": "dunerealms:block/crops/witloof"
   },
   "elements": [
     {

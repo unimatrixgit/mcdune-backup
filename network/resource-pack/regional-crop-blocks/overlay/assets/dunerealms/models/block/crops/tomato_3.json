@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cross",
+  "ambientocclusion": false,
+  "textures": {
+    "cross": "dunerealms:block/crops/tomato_3",
+    "particle": "dunerealms:block/crops/tomato_3"
+  }
+}
