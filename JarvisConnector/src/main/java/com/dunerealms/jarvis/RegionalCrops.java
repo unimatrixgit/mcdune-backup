@@ -108,7 +108,7 @@ final class RegionalCrops implements Listener {
         if (replant) {
             if (vertical) upper.setType(Material.AIR,false);
             target.setBlockData(growthBlock(identity).createBlockData(),false);
-            crops.render(target);
+            Bukkit.getScheduler().runTask(crops.plugin,()->crops.render(target));
         }
         return result;
     }

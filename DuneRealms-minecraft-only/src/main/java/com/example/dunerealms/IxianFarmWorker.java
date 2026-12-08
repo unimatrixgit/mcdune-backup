@@ -430,10 +430,11 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         int count = drops.stream().filter(drop -> drop.getType()==produce).mapToInt(ItemStack::getAmount).sum();
         if (count==0) return false;
         var tags = dock.getPersistentDataContainer();
-        var fuel = Fuel.from(count,tags.getOrDefault(FUEL,PersistentDataType.INTEGER,0));
+        int previousFuel = tags.getOrDefault(FUEL,PersistentDataType.INTEGER,0);
+        var fuel = Fuel.from(count,previousFuel);
+        var beforeOutput = copyContents(output.getStorageContents());
         var trial = Bukkit.createInventory(null,54);
-        trial.setStorageContents(java.util.Arrays.stream(output.getStorageContents())
-            .map(stack -> stack==null?null:stack.clone()).toArray(ItemStack[]::new));
+        trial.setStorageContents(copyContents(beforeOutput));
         int fuelLeft = fuel.burned();
         for (var drop : drops) {
             if (drop.getType()==produce) {
@@ -443,18 +444,37 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             }
             if (drop.getAmount()>0 && !trial.addItem(drop).isEmpty()) return false;
         }
+        var beforeCrop = target.getState();
+        var beforeUpper = target.getY()+1<target.getWorld().getMaxHeight()?target.getRelative(BlockFace.UP).getState():null;
+        var seedInventory = seeds.getInventory();
+        var beforeSeed = seed.clone();
         tags.set(FUEL,PersistentDataType.INTEGER,fuel.remainder());
         if (!dock.update(false,false)) return false;
-        if (!replant.getAsBoolean()) {
-            tags.set(FUEL,PersistentDataType.INTEGER,Math.floorMod(fuel.remainder()-count*15,100));
-            dock.update(false,false);
-            return false;
+        boolean committed=false;
+        try {
+            seedInventory.setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
+            output.setStorageContents(trial.getStorageContents());
+            committed=replant.getAsBoolean();
+        } finally {
+            if (!committed) {
+                beforeCrop.update(true,false);
+                if (beforeUpper!=null) beforeUpper.update(true,false);
+                seedInventory.setItem(slot,beforeSeed);
+                output.setStorageContents(beforeOutput);
+                if (dock.getBlock().getState() instanceof Barrel binding) {
+                    binding.getPersistentDataContainer().set(FUEL,PersistentDataType.INTEGER,previousFuel);
+                    binding.update(false,false);
+                }
+            }
         }
-        seeds.getInventory().setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
-        output.setStorageContents(trial.getStorageContents());
+        if (!committed) return false;
         target.getWorld().playSound(target.getLocation(),"block.crop.break",0.7f,1f);
         target.getWorld().playSound(target.getLocation(),"item.crop.plant",0.7f,1f);
         return true;
+    }
+
+    private static ItemStack[] copyContents(ItemStack[] input) {
+        return java.util.Arrays.stream(input).map(stack->stack==null?null:stack.clone()).toArray(ItemStack[]::new);
     }
 
     private static boolean fieldWorld(World world) {
