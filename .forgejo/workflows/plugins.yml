@@ -51,8 +51,26 @@ jobs:
           name: DuneRealms-Dough-Texture-BatBox-Charge
           path: final-batches-artifacts/
           if-no-files-found: error
+      - name: Test and build only Jarvis and the in-game cookbook
+        if: ${{ github.ref == 'refs/heads/feat/dough-maker-cauldron' || (github.ref == 'refs/heads/main' && github.event.before == 'e364daf32da0521f1b3981c7ab26d7b0bfa81c6e' && contains(github.event.head_commit.message, '[dough-maker-only]')) }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          gradle --no-daemon -p DuneRealmsGUI test jar
+          mkdir dough-artifacts
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar dough-artifacts/
+          git rev-parse HEAD > dough-artifacts/SOURCE_COMMIT
+          (cd dough-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        if: ${{ github.ref == 'refs/heads/feat/dough-maker-cauldron' || (github.ref == 'refs/heads/main' && github.event.before == 'e364daf32da0521f1b3981c7ab26d7b0bfa81c6e' && contains(github.event.head_commit.message, '[dough-maker-only]')) }}
+        with:
+          name: DuneRealms-Dough-Maker
+          path: dough-artifacts/
+          if-no-files-found: error
+
       - name: Test and build first-party plugins
-        if: ${{ !(github.ref == 'refs/heads/fix/dough-texture-batbox-charge' || (github.ref == 'refs/heads/main' && github.event.before == '798b7ee2862ac2bc83fe5ac40a99b7a6e1d90b82' && contains(github.event.head_commit.message, '[dough-texture-batbox-charge-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/feat/dough-maker-cauldron' || (github.ref == 'refs/heads/main' && github.event.before == 'e364daf32da0521f1b3981c7ab26d7b0bfa81c6e' && contains(github.event.head_commit.message, '[dough-maker-only]')) || github.ref == 'refs/heads/fix/dough-texture-batbox-charge' || (github.ref == 'refs/heads/main' && github.event.before == '798b7ee2862ac2bc83fe5ac40a99b7a6e1d90b82' && contains(github.event.head_commit.message, '[dough-texture-batbox-charge-only]'))) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -74,7 +92,7 @@ jobs:
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - name: Validate rollout contract and build stacked menu overlay
-        if: ${{ !(github.ref == 'refs/heads/fix/dough-texture-batbox-charge' || (github.ref == 'refs/heads/main' && github.event.before == '798b7ee2862ac2bc83fe5ac40a99b7a6e1d90b82' && contains(github.event.head_commit.message, '[dough-texture-batbox-charge-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/feat/dough-maker-cauldron' || (github.ref == 'refs/heads/main' && github.event.before == 'e364daf32da0521f1b3981c7ab26d7b0bfa81c6e' && contains(github.event.head_commit.message, '[dough-maker-only]')) || github.ref == 'refs/heads/fix/dough-texture-batbox-charge' || (github.ref == 'refs/heads/main' && github.event.before == '798b7ee2862ac2bc83fe5ac40a99b7a6e1d90b82' && contains(github.event.head_commit.message, '[dough-texture-batbox-charge-only]'))) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -113,7 +131,7 @@ jobs:
           cp DuneMenus/docs/CENTRAL-PACK-INTEGRATION.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ !(github.ref == 'refs/heads/fix/dough-texture-batbox-charge' || (github.ref == 'refs/heads/main' && github.event.before == '798b7ee2862ac2bc83fe5ac40a99b7a6e1d90b82' && contains(github.event.head_commit.message, '[dough-texture-batbox-charge-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/feat/dough-maker-cauldron' || (github.ref == 'refs/heads/main' && github.event.before == 'e364daf32da0521f1b3981c7ab26d7b0bfa81c6e' && contains(github.event.head_commit.message, '[dough-maker-only]')) || github.ref == 'refs/heads/fix/dough-texture-batbox-charge' || (github.ref == 'refs/heads/main' && github.event.before == '798b7ee2862ac2bc83fe5ac40a99b7a6e1d90b82' && contains(github.event.head_commit.message, '[dough-texture-batbox-charge-only]'))) }}
         with:
           name: DuneRealms-Plugins
           path: plugin-artifacts/
