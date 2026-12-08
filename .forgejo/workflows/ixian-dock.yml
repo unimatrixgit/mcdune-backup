@@ -1,0 +1,42 @@
+name: Ixian Dock
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/ixian-dock-drops']
+jobs:
+  dock:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test Core and package the dock class
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
+          mkdir dock-artifact
+          jar=DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar
+          unzip -p "$jar" com/example/dunerealms/IxianFarmWorker.class > dock-artifact/IxianFarmWorker.class
+          test -s dock-artifact/IxianFarmWorker.class
+          git rev-parse HEAD > dock-artifact/SOURCE_COMMIT
+          (cd dock-artifact && sha256sum IxianFarmWorker.class SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Ixian-Dock
+          path: dock-artifact/
+          if-no-files-found: error
