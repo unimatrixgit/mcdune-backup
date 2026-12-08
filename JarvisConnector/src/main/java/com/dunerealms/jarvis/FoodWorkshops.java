@@ -78,7 +78,7 @@ final class FoodWorkshops implements Listener {
         for(var element:doc.getAsJsonArray("additionalRecipes")){
             var row=element.getAsJsonObject();if(!worlds(row,"worlds",List.of()).contains(local))continue;
             String id=row.get("id").getAsString(),station=row.get("station").getAsString();
-            if(!id.matches("[a-z_]+")||!Set.of("craft","mill","fermenter","ager","wine_ager","sparkling_ager").contains(station))throw new IllegalArgumentException("Invalid workshop recipe");
+            if(!id.matches("[a-z_]+")||!Set.of("craft","blast","mill","fermenter","ager","wine_ager","sparkling_ager").contains(station))throw new IllegalArgumentException("Invalid workshop recipe");
             var inputs=new ArrayList<RegionalFoodStations.Ingredient>();
             for(var entry:row.getAsJsonArray("inputs")){
                 var input=entry.getAsJsonObject();String key=input.get("id").getAsString();int amount=input.get("amount").getAsInt();
@@ -98,6 +98,7 @@ final class FoodWorkshops implements Listener {
             result.add(new RegionalFoodStations.Production(new NamespacedKey("dunerealms",id),local,
                 switch(station){
                     case "craft"->RegionalFoodStations.Station.CRAFTING;
+                    case "blast"->RegionalFoodStations.Station.BLAST;
                     case "ager"->RegionalFoodStations.Station.SMOKER;
                     default->RegionalFoodStations.Station.FURNACE;
                 },inputs,output,ticks));

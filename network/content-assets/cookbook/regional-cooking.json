@@ -10534,6 +10534,60 @@
     "productionWorlds": [
       "arrakis"
     ]
+  },
+  {
+    "id": "infused_charcoal",
+    "name": "Infused Charcoal",
+    "world": "caladan",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "material": "charcoal",
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/infused_charcoal",
+    "icon": "infused_charcoal.png",
+    "lore": [
+      "Charcoal veined with redstone burns long enough to smelt a hundred and fifty loads."
+    ],
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ]
+  },
+  {
+    "id": "alchemical_coal",
+    "name": "Alchemical Coal",
+    "world": "caladan",
+    "station": "harvest",
+    "inputs": [],
+    "amount": 1,
+    "material": "coal",
+    "mark": 5,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "model": "dunerealms:cooking/alchemical_coal",
+    "icon": "alchemical_coal.png",
+    "lore": [
+      "Infused charcoal refined in a blast furnace burns long enough to smelt five hundred loads."
+    ],
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ]
   }
   ],
   "additionalRecipes": [
@@ -11908,6 +11962,51 @@
       "amount": 1,
       "cookTicks": 1200,
       "machine": "wine_aging_barrel"
+    },
+    {
+      "id": "infuse_charcoal",
+      "name": "Infuse Charcoal",
+      "output": "infused_charcoal",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:charcoal",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:redstone",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "refine_alchemical_coal",
+      "name": "Refine Alchemical Coal",
+      "output": "alchemical_coal",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "station": "blast",
+      "inputs": [
+        {
+          "id": "infused_charcoal",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
     }
   ],
   "workshops": {

@@ -45,7 +45,7 @@ final class SpiceFurnaces implements Listener {
   var d=m.getPersistentDataContainer();d.set(EI,PersistentDataType.STRING,id);
   item.setItemMeta(m);ItemOrigin.created(item,origin);stamp.accept(item);return item;
  }
- private static boolean marked(BlockState state){return state instanceof TileState tile&&tile.getPersistentDataContainer().has(MARK,PersistentDataType.BYTE);}
+ static boolean marked(BlockState state){return state instanceof TileState tile&&tile.getPersistentDataContainer().has(MARK,PersistentDataType.BYTE);}
 
  // Recipe: iron in the corners, raw spice on the four sides, the vanilla cooker in the middle.
  @EventHandler public void loaded(ServerLoadEvent e){

@@ -32,7 +32,7 @@ final class RegionalFoodStations implements Listener {
     private static final NamespacedKey LEGACY=new NamespacedKey("dunerealms","item");
     private final Map<NamespacedKey,Production> productions = new HashMap<>();
 
-    enum Station { CRAFTING, FURNACE, SMOKER }
+    enum Station { CRAFTING, FURNACE, SMOKER, BLAST }
 
     record Ingredient(RecipeChoice choice, String itemId, String origin) {
         boolean matches(ItemStack item) {
@@ -82,9 +82,11 @@ final class RegionalFoodStations implements Listener {
             return recipe;
         }
         RecipeChoice choice=row.ingredients().getFirst().choice();
-        return row.station()==Station.FURNACE
-            ? new FurnaceRecipe(row.key(),row.result(),choice,0f,row.cookTicks())
-            : new SmokingRecipe(row.key(),row.result(),choice,0f,row.cookTicks());
+        return switch(row.station()){
+            case FURNACE->new FurnaceRecipe(row.key(),row.result(),choice,0f,row.cookTicks());
+            case BLAST->new org.bukkit.inventory.BlastingRecipe(row.key(),row.result(),choice,0f,row.cookTicks());
+            default->new SmokingRecipe(row.key(),row.result(),choice,0f,row.cookTicks());
+        };
     }
 
     static boolean permitted(Production row, World world, ItemStack[] matrix) {

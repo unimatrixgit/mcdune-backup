@@ -4026,5 +4026,19 @@
       "equipmentMark": 1,
       "itemClass": "resource"
     }
+  },
+  "infused_charcoal": {
+    "policy": "s1-item-metadata-v1",
+    "material": "CHARCOAL",
+    "quality": "uncommon",
+    "equipmentMark": 3,
+    "itemClass": "resource"
+  },
+  "alchemical_coal": {
+    "policy": "s1-item-metadata-v1",
+    "material": "COAL",
+    "quality": "uncommon",
+    "equipmentMark": 5,
+    "itemClass": "resource"
   }
 }
