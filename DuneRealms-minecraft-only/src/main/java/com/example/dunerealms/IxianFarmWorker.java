@@ -178,8 +178,35 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             || !item.hasItemMeta() || !item.getItemMeta().getPersistentDataContainer().has(DOCK,PersistentDataType.BYTE)) return;
         var tags = dock.getPersistentDataContainer();
         tags.set(OWNER, PersistentDataType.STRING, player.getUniqueId().toString());
-        tags.set(FACING, PersistentDataType.INTEGER, Math.floorMod(Math.round(player.getLocation().getYaw()/90F),4));
-        if (dock.update(false, false)) showDockFaces(dock);
+        int facing = Math.floorMod(Math.round(player.getLocation().getYaw()/90F),4);
+        tags.set(FACING, PersistentDataType.INTEGER, facing);
+        if (dock.update(false, false)) {
+            deployChests(player, at, facing);
+            showDockFaces(dock);
+        }
+    }
+
+    private void deployChests(Player player, Block dock, int facing) {
+        Block output = dock.getRelative(FACINGS[facing].getOppositeFace());
+        Block secondHalf = output.getRelative(RIGHT[facing]);
+        Block seeds = dock.getRelative(RIGHT[facing]);
+        for (Block target : java.util.List.of(output, secondHalf, seeds)) {
+            if (!protection.allowed(player, target, MachineProtection.Edit.PLACE) || !target.getType().isAir()) {
+                player.sendMessage("Ixian dock placed. Its automatic chest setup needs clear space behind and to the right.");
+                return;
+            }
+        }
+        var left = (org.bukkit.block.data.type.Chest) Material.CHEST.createBlockData();
+        left.setFacing(FACINGS[facing]);
+        left.setType(org.bukkit.block.data.type.Chest.Type.LEFT);
+        var right = (org.bukkit.block.data.type.Chest) left.clone();
+        right.setType(org.bukkit.block.data.type.Chest.Type.RIGHT);
+        var input = (org.bukkit.block.data.type.Chest) Material.TRAPPED_CHEST.createBlockData();
+        input.setFacing(FACINGS[facing]);
+        output.setBlockData(left, false);
+        secondHalf.setBlockData(right, false);
+        seeds.setBlockData(input, false);
+        player.sendMessage("Ixian chests placed. Right-click the dock with seeds to load and start it.");
     }
 
     private void showDockFaces(Barrel dock) {
@@ -327,8 +354,19 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         }
         tags.set(RUNNING,PersistentDataType.BYTE,(byte)1);
         if (!dock.update(false,false)) return;
+        if (selection != null) loadHeldSeeds(player, dock, stack);
         enqueue(dock.getLocation());
-        player.sendMessage("Ixian dock active. Place a double chest behind it and a trapped seed chest to its right.");
+        player.sendMessage("Ixian dock active. Its front faces the field.");
+    }
+
+    private void loadHeldSeeds(Player player, Barrel dock, ItemStack stack) {
+        int facing = dock.getPersistentDataContainer().getOrDefault(FACING, PersistentDataType.INTEGER, 0);
+        Block input = dock.getBlock().getRelative(RIGHT[facing]);
+        if (!protection.allowed(player, input, MachineProtection.Edit.PLACE) || journal.protects(input.getLocation())
+            || input.getType() != Material.TRAPPED_CHEST || !(input.getState() instanceof Chest chest)
+            || chest.getInventory().getSize() != 27) return;
+        var leftovers = chest.getInventory().addItem(stack.clone());
+        player.getInventory().setItemInMainHand(leftovers.get(0));
     }
 
     @EventHandler public void load(ChunkLoadEvent event) {
@@ -478,14 +516,14 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                     && !protection.allowed(player,target.getRelative(BlockFace.UP),MachineProtection.Edit.BREAK)) continue;
                 var drops=regionalHarvest(target,seed,false);
                 if (drops==null || drops.isEmpty()) continue;
-                if (!approach(key,target,current)) return;
+                if (!approach(key,target,current,FACINGS[facing])) return;
                 harvestAttempted=true;
                 storeHarvest(dock,target,drops,drops.getFirst().getType(),
                     contents,seeds,seedSlot,seed,()->regionalHarvest(target,seed,true)!=null,journal);
                 return;
             } else if (target.getType()==crop.plant() && regionalCrop(target)==null
                 && target.getBlockData() instanceof Ageable age && age.getAge()==age.getMaximumAge()) {
-                if (!approach(key,target,current)) return;
+                if (!approach(key,target,current,FACINGS[facing])) return;
                 harvestAttempted=true;
                 harvest(dock,target,age,crop,contents,seeds,seedSlot,seed,journal);
                 return;
@@ -493,11 +531,13 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         }
     }
 
-    private boolean approach(Location home,Block target,int column) {
+    private boolean approach(Location home,Block target,int column,BlockFace facing) {
         var turtle=turtles.get(home);
         if (turtle==null || !turtle.valid()) {
             removeTurtle(home);
-            turtle=new IxianTurtle(home.clone().add(.5,1.3,.5));
+            Block exit = home.getBlock().getRelative(facing);
+            if (!MachineProtection.loaded(exit) || exit.getType().isSolid()) return false;
+            turtle=new IxianTurtle(exit.getLocation().add(.5,.8,.5));
             turtles.put(home,turtle);
         }
         return switch (turtle.approach(target.getLocation())) {
