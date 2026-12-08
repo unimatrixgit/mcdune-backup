@@ -25,12 +25,12 @@ class CropCatalogTest {
         String atlas = Files.readString(assets.resolve("minecraft/atlases/items.json"));
         for (String model : CropCatalog.allModels()) {
             Path item = assets.resolve("dunerealms/items/crops/" + model + ".json");
-            assertTrue(Files.isFile(item), "missing item definition " + model);
+            assertTrue(Files.isRegularFile(item), "missing item definition " + model);
             assertTrue(Files.readString(item).contains("dunerealms:block/crops/" + model), model);
-            assertTrue(Files.isFile(assets.resolve("dunerealms/models/block/crops/" + model + ".json")), "missing model " + model);
+            assertTrue(Files.isRegularFile(assets.resolve("dunerealms/models/block/crops/" + model + ".json")), "missing model " + model);
         }
         for (String id : CropCatalog.ids()) {
-            assertTrue(Files.isFile(assets.resolve("dunerealms/textures/block/crops/" + id + "_3.png")), id);
+            assertTrue(Files.isRegularFile(assets.resolve("dunerealms/textures/block/crops/" + id + "_3.png")), id);
         }
         assertTrue(atlas.contains("dunerealms:block/crops/witloof_0"));
     }
