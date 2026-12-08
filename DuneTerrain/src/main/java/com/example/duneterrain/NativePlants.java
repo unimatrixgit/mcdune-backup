@@ -9,7 +9,7 @@ import org.bukkit.event.world.StructureGrowEvent;
 public final class NativePlants implements Listener {
  private static final Map<String,Set<String>> PLANTS=Map.of("arrakis",Set.of("OAK_SAPLING"),"caladan",Set.of("OAK_SAPLING","BIRCH_SAPLING","MANGROVE_PROPAGULE","AZALEA","FLOWERING_AZALEA","JUNGLE_SAPLING","SPRUCE_SAPLING","CHERRY_SAPLING","BAMBOO","BAMBOO_SAPLING"),"kaitain",Set.of("OAK_SAPLING","BIRCH_SAPLING","DARK_OAK_SAPLING","SPRUCE_SAPLING","CHERRY_SAPLING","ACACIA_SAPLING"),"giedi_prime",Set.of("PALE_OAK_SAPLING"),"sigma_draconis_iv",Set.of("SPRUCE_SAPLING"));
  private static final Set<String> CROPS=Set.of("WHEAT","CARROTS","POTATOES","BEETROOTS","TORCHFLOWER_CROP","PITCHER_CROP","MELON","MELON_STEM","ATTACHED_MELON_STEM","PUMPKIN","PUMPKIN_STEM","ATTACHED_PUMPKIN_STEM","COCOA","SWEET_BERRY_BUSH","CAVE_VINES","CAVE_VINES_PLANT","SUGAR_CANE","NETHER_WART","BROWN_MUSHROOM","RED_MUSHROOM","KELP","KELP_PLANT");
- public static boolean frozenCrop(String world,String material,int cropY,int highestY){return world.equals("sigma_draconis_iv")&&CROPS.contains(material)&&highestY<=cropY;}
+ public static boolean frozenCrop(String world,String material,int cropY,int highestY){return world.equals("sigma_draconis_iv")&&CROPS.contains(material)&&!material.equals("SWEET_BERRY_BUSH")&&highestY<=cropY;}
  public static boolean allowed(String world,String material){
   if(!PLANTS.containsKey(world))return true;
   if((material.equals("MELON")||material.contains("MELON_STEM"))&&!world.equals("caladan"))return false;

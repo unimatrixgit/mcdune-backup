@@ -2,6 +2,9 @@ package com.dunerealms.jarvis;
 
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
@@ -11,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityBreedEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -26,16 +30,15 @@ final class OrdosDeer implements Listener {
     static final String WORLD = "sigma_draconis_iv";
     static final double REPLACE_CHANCE = 0.35;
     private static final NamespacedKey MARK = new NamespacedKey("dunerealms", "ordos_deer");
-    private final Plugin plugin;
+    private static final NamespacedKey FED_UNTIL = new NamespacedKey("dunerealms", "ordos_deer_fed_until");
     private final RegionalCooking cooking;
 
-    private OrdosDeer(Plugin plugin, RegionalCooking cooking) {
-        this.plugin = plugin;
+    private OrdosDeer(RegionalCooking cooking) {
         this.cooking = cooking;
     }
 
     static void start(Plugin plugin, RegionalCooking cooking) {
-        Bukkit.getPluginManager().registerEvents(new OrdosDeer(plugin, cooking), plugin);
+        Bukkit.getPluginManager().registerEvents(new OrdosDeer(cooking), plugin);
     }
 
     /** Whether a natural spawn of this kind of animal gives way to a reindeer, for a roll in [0,1). */
@@ -65,22 +68,31 @@ final class OrdosDeer implements Listener {
         if (!replaces(event.getEntityType(), ThreadLocalRandom.current().nextDouble())) return;
         event.setCancelled(true);
         var at = event.getLocation();
-        at.getWorld().spawn(at, Horse.class, horse -> {
-            horse.getPersistentDataContainer().set(MARK, PersistentDataType.BYTE, (byte) 1);
-            horse.setTamed(false);
-            horse.setAdult();
-            horse.setColor(Horse.Color.CHESTNUT);
-            horse.setStyle(Horse.Style.NONE);
-            horse.setCustomName("Ordos Reindeer");
-            horse.setCustomNameVisible(false);
-            horse.setPersistent(true);
-            horse.setRemoveWhenFarAway(false);
-            var scale = horse.getAttribute(Attribute.SCALE);
-            if (scale != null) scale.setBaseValue(0.7);
-            var health = horse.getAttribute(Attribute.MAX_HEALTH);
-            if (health != null) { health.setBaseValue(12); horse.setHealth(12); }
-        });
+        at.getWorld().spawn(at, Horse.class, OrdosDeer::configure);
     }
+
+    private static void configure(Horse horse) {
+        horse.getPersistentDataContainer().set(MARK, PersistentDataType.BYTE, (byte) 1);
+        horse.setTamed(false);
+        horse.setColor(Horse.Color.CHESTNUT);
+        horse.setStyle(Horse.Style.NONE);
+        horse.setCustomName("Ordos Reindeer");
+        horse.setCustomNameVisible(false);
+        horse.setPersistent(true);
+        horse.setRemoveWhenFarAway(false);
+        var scale = horse.getAttribute(Attribute.SCALE);
+        if (scale != null) scale.setBaseValue(0.7);
+        var health = horse.getAttribute(Attribute.MAX_HEALTH);
+        if (health != null) {
+            health.setBaseValue(12);
+            horse.setHealth(12);
+        }
+    }
+
+    private static boolean fed(Horse horse, long now) {
+        return horse.getPersistentDataContainer().getOrDefault(FED_UNTIL, PersistentDataType.LONG, 0L) > now;
+    }
+
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void mount(EntityMountEvent event) {
@@ -89,7 +101,40 @@ final class OrdosDeer implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void interact(PlayerInteractEntityEvent event) {
-        if (deer(event.getRightClicked())) event.setCancelled(true);
+        if (!(event.getRightClicked() instanceof Horse horse) || !deer(horse)) return;
+        event.setCancelled(true);
+        if (!tundra(horse.getWorld()) || !horse.canBreed()) return;
+        var player = event.getPlayer();
+        var berries = player.getInventory().getItem(event.getHand());
+        if (berries.getType() != Material.SWEET_BERRIES || berries.hasItemMeta()) return;
+        long now = horse.getWorld().getGameTime();
+        if (fed(horse, now)) return;
+        var mate = horse.getNearbyEntities(8, 4, 8).stream()
+            .filter(this::deer)
+            .map(Horse.class::cast)
+            .filter(other -> other.canBreed() && fed(other, now))
+            .min(java.util.Comparator.comparingDouble(other -> other.getLocation().distanceSquared(horse.getLocation())));
+        if (mate.isPresent()) {
+            Horse parent = mate.get();
+            Horse foal = horse.getWorld().spawn(horse.getLocation(), Horse.class, CreatureSpawnEvent.SpawnReason.CUSTOM, child -> {
+                configure(child);
+                child.setBaby();
+            });
+            if (!foal.isValid()) return;
+            var breed = new EntityBreedEvent(foal, horse, parent, player, berries.asOne(), 0);
+            Bukkit.getPluginManager().callEvent(breed);
+            if (breed.isCancelled()) {
+                foal.remove();
+                return;
+            }
+            parent.getPersistentDataContainer().remove(FED_UNTIL);
+            parent.setAge(6000);
+            horse.setAge(6000);
+        } else {
+            horse.getPersistentDataContainer().set(FED_UNTIL, PersistentDataType.LONG, now + 600);
+        }
+        if (player.getGameMode() != GameMode.CREATIVE) berries.subtract(1);
+        horse.getWorld().spawnParticle(Particle.HEART, horse.getLocation().add(0, 1, 0), 5, 0.3, 0.2, 0.3);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

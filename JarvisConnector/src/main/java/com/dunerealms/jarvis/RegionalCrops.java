@@ -61,8 +61,6 @@ final class RegionalCrops implements Listener {
     private static final long GRAPE_REGROWTH = 9600;
     private static final long TICK_PERIOD = 40;
     private static final double DISPLAY_CENTER = 0.5; // item displays are centred on their position
-    private static final Set<Material> LEGACY_CARRIERS = Set.of(Material.BEETROOTS, Material.WHEAT, Material.CARROTS,
-        Material.POTATOES, Material.SUGAR_CANE, Material.ROSE_BUSH, Material.LILAC, Material.PEONY);
     private static RegionalCrops active;
     private static final NamespacedKey PREVIEW = new NamespacedKey("dunerealms", "preview_only");
     private static final NamespacedKey ENTITY_TAG = new NamespacedKey("dunerealms", "custom_crop_entity");
@@ -249,7 +247,9 @@ final class RegionalCrops implements Listener {
         if (choices.isEmpty()) return;
         for (Item drop : event.getItems()) if (drop.getItemStack().getType()==Material.WHEAT_SEEDS) {
             var random=ThreadLocalRandom.current();
-            if (ordos && random.nextBoolean()) drop.setItemStack(new ItemStack(Material.POTATO));
+            if (ordos && random.nextBoolean()) {
+                drop.setItemStack(new ItemStack(random.nextBoolean() ? Material.POTATO : Material.SWEET_BERRIES));
+            }
             else drop.setItemStack(cooking.item(choices.get(random.nextInt(choices.size()))+"_seeds",world.getName()).asOne());
             return;
         }
@@ -457,26 +457,58 @@ final class RegionalCrops implements Listener {
             if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(LEGACY_PREFIX)) continue;
             String[] where = key.getKey().substring(LEGACY_PREFIX.length()).split("_");
             String id = tags.get(key, PersistentDataType.STRING);
-            tags.remove(key);
             if (where.length != 3 || id == null || !CropCatalog.known(id) || !allowed(id, chunk.getWorld())) continue;
             try {
                 int x = Integer.parseInt(where[0]), y = Integer.parseInt(where[1]), z = Integer.parseInt(where[2]);
+                if (x < 0 || x >= 16 || z < 0 || z >= 16 || y < chunk.getWorld().getMinHeight()
+                    || y >= chunk.getWorld().getMaxHeight()) continue;
                 var at = chunk.getBlock(x, y, z);
+                var carrier = at.getType();
+                if (!legacyCarrier(id, carrier) || tags.has(key(at), PersistentDataType.STRING)) continue;
                 var fruitKey = new NamespacedKey("dunerealms", "grape_ripe_" + x + "_" + y + "_" + z);
                 long ripeAt = tags.getOrDefault(fruitKey, PersistentDataType.LONG, 0L);
-                tags.remove(fruitKey);
-                if (!LEGACY_CARRIERS.contains(at.getType())) continue;
                 int stage = at.getBlockData() instanceof Ageable age ? age.getAge() * CropCatalog.RIPE / age.getMaximumAge() : CropCatalog.RIPE;
-                var upper = at.getRelative(BlockFace.UP);
-                if (upper.getType() == at.getType() && at.getType() != Material.WHEAT) upper.setType(Material.AIR, false);
-                at.setType(Material.AIR, false);
-                long now = chunk.getWorld().getFullTime();
-                var crop = new Crop(Pos.at(at), id, stage, now + growthDelay(id), ripeAt);
-                crops.put(crop.pos, crop);
-                save(crop);
-            } catch (RuntimeException invalid) { /* skip broken legacy records */ }
+                var upper = y + 1 < chunk.getWorld().getMaxHeight() ? at.getRelative(BlockFace.UP) : null;
+                boolean upperHalf = upper != null && CropCatalog.tall(id) && upper.getType() == carrier
+                    && (carrier == Material.SUGAR_CANE && !tags.has(new NamespacedKey("dunerealms",
+                            LEGACY_PREFIX + x + "_" + (y + 1) + "_" + z), PersistentDataType.STRING)
+                        || at.getBlockData() instanceof org.bukkit.block.data.Bisected base
+                            && base.getHalf() == org.bukkit.block.data.Bisected.Half.BOTTOM
+                            && upper.getBlockData() instanceof org.bukkit.block.data.Bisected top
+                            && top.getHalf() == org.bukkit.block.data.Bisected.Half.TOP);
+                var oldLower = at.getBlockData();
+                var oldUpper = upperHalf ? upper.getBlockData() : null;
+                var crop = new Crop(Pos.at(at), id, stage, chunk.getWorld().getFullTime() + growthDelay(id), ripeAt);
+                try {
+                    save(crop);
+                    at.setType(Material.AIR, false);
+                    if (upperHalf) upper.setType(Material.AIR, false);
+                } catch (RuntimeException failed) {
+                    at.setBlockData(oldLower, false);
+                    if (upperHalf) upper.setBlockData(oldUpper, false);
+                    tags.remove(key(at));
+                    throw failed;
+                }
+                tags.remove(fruitKey);
+                tags.remove(key);
+            } catch (IllegalArgumentException invalid) {
+                // Keep legacy records that could not be converted.
+            }
         }
     }
+
+    private static boolean legacyCarrier(String id, Material material) {
+        if (material == Material.BEETROOTS) return true;
+        return switch (id) {
+            case "tomato" -> material == Material.WHEAT || material == Material.SUGAR_CANE || material == Material.ROSE_BUSH;
+            case "white_grapes" -> material == Material.WHEAT || material == Material.SUGAR_CANE || material == Material.PEONY;
+            case "red_grapes" -> material == Material.WHEAT || material == Material.SUGAR_CANE || material == Material.LILAC;
+            case "lettuce" -> material == Material.POTATOES;
+            case "witloof", "cabbage" -> material == Material.CARROTS;
+            default -> false;
+        };
+    }
+
 
     // ---- drawing ----
 

@@ -102,12 +102,17 @@ final class ExtraFuels implements Listener {
         if (total <= 0) return;
         event.setBurning(true);
         event.setBurnTime(Math.min(total, SEGMENT_TICKS));
-        if (total > SEGMENT_TICKS && state instanceof Furnace furnace) {
-            // The item is consumed now; the rest of its burn is paid out from the furnace's own record.
-            furnace.getPersistentDataContainer().set(PREPAID, PersistentDataType.INTEGER, total - SEGMENT_TICKS);
-            furnace.update(false, false);
-            watched.add(furnace.getLocation());
-        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void acceptedBurn(FurnaceBurnEvent event) {
+        if (!event.isBurning() || event.getBurnTime() != SEGMENT_TICKS
+            || !(event.getBlock().getState(false) instanceof Furnace furnace)) return;
+        int total = burnTicks(event.getFuel(), event.getBlock().getType(), SpiceFurnaces.marked(furnace));
+        if (total <= SEGMENT_TICKS) return;
+        // Only track the remaining burn after other listeners have accepted the fuel.
+        furnace.getPersistentDataContainer().set(PREPAID, PersistentDataType.INTEGER, total - SEGMENT_TICKS);
+        watched.add(furnace.getLocation());
     }
 
     @EventHandler(priority = EventPriority.HIGH)
