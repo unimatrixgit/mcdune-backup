@@ -183,7 +183,7 @@ def effective_entries(base, overlay, prefix=''):
         destination = prefix + name
         if name in SPRUCES or (name.endswith('.mcmeta') and destination in base):
             require(destination in base and base[destination] == payload, 'Protected spruce/mcmeta change: ' + name)
-        if name == ATLAS:
+        if name in {ATLAS, 'assets/minecraft/atlases/blocks.json'}:
             payload = merge_atlas(base.get(destination), payload)
         result[destination] = payload
     return result

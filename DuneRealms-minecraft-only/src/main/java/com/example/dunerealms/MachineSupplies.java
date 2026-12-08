@@ -70,10 +70,16 @@ final class MachineSupplies {
             new String[] {"III", "DFD", "BBB"},
             Map.of('I', Material.IRON_INGOT, 'D', Material.DIAMOND, 'F', Material.BLAST_FURNACE, 'B', Material.IRON_BLOCK));
         recipe("harvester_wand", wand(), new String[] {" C ", " S ", " S "}, Map.of('C', Material.COMPASS, 'S', Material.STICK));
-        recipe("machine_wrench", supply(Material.SHEARS, "wrench", "Machine Wrench", "Link Landmark Torches to a machine."),
-            new String[] {"I I", " C ", " I "}, Map.of('I', Material.IRON_INGOT, 'C', Material.COPPER_INGOT));
-        recipe("landmark_torch", supply(Material.REDSTONE_TORCH, "landmark", "Landmark Torch", "Marks one corner of a work area.").asQuantity(2),
-            new String[] {"T", "C", "Q"}, Map.of('T', Material.REDSTONE_TORCH, 'C', Material.COPPER_INGOT, 'Q', Material.QUARTZ));
+        registerLandmarkRecipes();
+    }
+
+    void registerLandmarkRecipes() {
+        if (Bukkit.getRecipe(new NamespacedKey("dunerealms","machine_wrench"))==null)
+            recipe("machine_wrench", supply(Material.SHEARS, "wrench", "Machine Wrench", "Link Landmark Torches to a machine."),
+                new String[] {"I I", " C ", " I "}, Map.of('I', Material.IRON_INGOT, 'C', Material.COPPER_INGOT));
+        if (Bukkit.getRecipe(new NamespacedKey("dunerealms","landmark_torch"))==null)
+            recipe("landmark_torch", supply(Material.REDSTONE_TORCH, "landmark", "Landmark Torch", "Marks one corner of a work area.").asQuantity(2),
+                new String[] {"T", "C", "Q"}, Map.of('T', Material.REDSTONE_TORCH, 'C', Material.COPPER_INGOT, 'Q', Material.QUARTZ));
     }
 
     void close() {

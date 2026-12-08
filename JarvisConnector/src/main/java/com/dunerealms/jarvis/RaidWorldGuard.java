@@ -26,6 +26,17 @@ final class RaidWorldGuard {
   var method=query.getClass().getMethod("testBuild",loader.loadClass("com.sk89q.worldedit.util.Location"),loader.loadClass("com.sk89q.worldguard.protection.association.RegionAssociable"),miningFlags.getClass());
   return RaidProtectionPolicy.mining(0,Boolean.TRUE.equals(method.invoke(query,callStatic(loader.loadClass("com.sk89q.worldedit.bukkit.BukkitAdapter"),"adapt",b.getLocation()),null,miningFlags)));
  }catch(Exception unavailable){return false;}}
+ boolean harvest(org.bukkit.entity.Player player,Block block){
+  try{
+   var plugin=Bukkit.getPluginManager().getPlugin("WorldGuard");
+   if(plugin==null||!plugin.isEnabled())return false;
+   Object actor=call(plugin,"wrapPlayer",player);
+   var method=query.getClass().getMethod("testBuild",loader.loadClass("com.sk89q.worldedit.util.Location"),
+       loader.loadClass("com.sk89q.worldguard.protection.association.RegionAssociable"),miningFlags.getClass());
+   return Boolean.TRUE.equals(method.invoke(query,callStatic(loader.loadClass("com.sk89q.worldedit.bukkit.BukkitAdapter"),
+       "adapt",block.getLocation()),actor,miningFlags));
+  }catch(Exception unavailable){return false;}
+ }
  boolean spawn(Block b,String targetClan){
   try{Object r=regions(b);if(!Boolean.TRUE.equals(call(r,"testState",(Object)null,mobFlags)))return false;
    java.util.List<String> ids=new java.util.ArrayList<>();for(Object region:(Iterable<?>)call(r,"getRegions"))ids.add(String.valueOf(call(region,"getId")));

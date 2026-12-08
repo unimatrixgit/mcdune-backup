@@ -21,8 +21,10 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.DoubleChestInventory;
 import org.bukkit.inventory.EquipmentSlot;
@@ -39,6 +41,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private static final NamespacedKey CROP = new NamespacedKey("dunerealms", "ixian_farm_crop");
     private static final NamespacedKey FUEL = new NamespacedKey("dunerealms", "ixian_farm_fuel_remainder");
     private static final NamespacedKey RUNNING = new NamespacedKey("dunerealms", "ixian_farm_running");
+    private static final NamespacedKey BOUNDS = new NamespacedKey("dunerealms","ixian_farm_bounds");
     private static final NamespacedKey REGIONAL_FOOD = new NamespacedKey("dunerealms","regional_food");
     private static final NamespacedKey EI_ID = new NamespacedKey("executableitems","ei-id");
     private static final Map<DuneCore,IxianFarmWorker> ACTIVE = new HashMap<>();
@@ -61,9 +64,14 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         Material.BEETROOT_SEEDS, new Crop(Material.BEETROOTS, Material.BEETROOT_SEEDS, Material.BEETROOT));
 
     private final MachineProtection protection;
+    private final MachineSupplies supplies = new MachineSupplies();
     private final BukkitTask ticker;
     private final Map<Location,Integer> cursors = new HashMap<>();
+    private final Map<Location,IxianTurtle> turtles = new HashMap<>();
     private final ArrayDeque<Location> queue = new ArrayDeque<>();
+    private final Map<UUID,Landmarks> landmarks = new HashMap<>();
+
+    private record Landmarks(Location dock,Location first,Location second,boolean previewed) {}
 
     static void start(DuneCore core) {
         if (!core.getConfig().getBoolean("ixian-farm.enabled", false)) return;
@@ -95,6 +103,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         recipe.setIngredient('B', Material.BARREL);
         recipe.setIngredient('S', Material.COMPARATOR);
         if (!Bukkit.addRecipe(recipe)) throw new IllegalStateException("Farm dock recipe already registered");
+        supplies.registerLandmarkRecipes();
         Bukkit.getPluginManager().registerEvents(this, core);
         for (World world : Bukkit.getWorlds()) if (fieldWorld(world))
             for (var chunk : world.getLoadedChunks()) restore(chunk);
@@ -105,6 +114,13 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     public void place(BlockPlaceEvent event) {
         var item = event.getItemInHand();
         var player = event.getPlayer();
+        Block at=event.getBlockPlaced();
+        if (fieldWorld(at.getWorld()) && event.canBuild() && at.getType()==Material.REDSTONE_TORCH) {
+            var data=at.getChunk().getPersistentDataContainer();
+            var key=MachineController.landmarkKey(at);
+            if (supplies.isLandmark(item)) data.set(key,PersistentDataType.STRING,player.getUniqueId().toString());
+            else data.remove(key);
+        }
         if (!event.canBuild() || player.getGameMode()!=GameMode.SURVIVAL
             || !(event.getBlockPlaced().getState() instanceof Barrel dock) || !fieldWorld(dock.getWorld())
             || !item.hasItemMeta() || !item.getItemMeta().getPersistentDataContainer().has(DOCK,PersistentDataType.BYTE)) return;
@@ -113,6 +129,89 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         tags.set(FACING, PersistentDataType.INTEGER, Math.floorMod(Math.round(player.getLocation().getYaw()/90F),4));
         dock.update(false, false);
     }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void breakLandmark(BlockBreakEvent event) {
+        Block at=event.getBlock();
+        if (at.getType()==Material.REDSTONE_TORCH && fieldWorld(at.getWorld()))
+            at.getChunk().getPersistentDataContainer().remove(MachineController.landmarkKey(at));
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void markField(PlayerInteractEvent event) {
+        if (event.getHand()!=EquipmentSlot.HAND || event.getAction()!=Action.RIGHT_CLICK_BLOCK || event.getClickedBlock()==null
+            || !supplies.isWrench(event.getItem())) return;
+        Player player=event.getPlayer();
+        UUID actor=player.getUniqueId();
+        Block at=event.getClickedBlock();
+        var old=landmarks.get(actor);
+        if (at.getState() instanceof Barrel dock
+            && actor.toString().equals(dock.getPersistentDataContainer().get(OWNER,PersistentDataType.STRING))) {
+            event.setCancelled(true);
+            if (!protection.allowed(player,at,MachineProtection.Edit.PLACE)) return;
+            if (player.isSneaking() || old==null || !old.dock().equals(at.getLocation())) {
+                landmarks.put(actor,new Landmarks(at.getLocation(),null,null,false));
+                player.sendMessage("Ixian dock selected. Use the wrench on two opposite Landmark Torches.");
+                return;
+            }
+            confirmField(player,dock,old);
+        } else if (old!=null && MachineController.landmarkOwnedBy(at,actor)) {
+            event.setCancelled(true);
+            if (!old.dock().getWorld().equals(at.getWorld()) || !protection.allowed(player,at,MachineProtection.Edit.BREAK)) return;
+            if (old.first()==null || old.second()!=null) {
+                landmarks.put(actor,new Landmarks(old.dock(),at.getLocation(),null,false));
+                player.sendMessage("First farm corner selected.");
+            } else if (!old.first().equals(at.getLocation())) {
+                landmarks.put(actor,new Landmarks(old.dock(),old.first(),at.getLocation(),false));
+                player.sendMessage("Second farm corner selected. Use the wrench on the dock to preview.");
+            }
+        }
+    }
+
+    private void confirmField(Player player,Barrel dock,Landmarks selected) {
+        if (!validCorner(player,selected.first()) || !validCorner(player,selected.second())) {
+            player.sendMessage("Select two distinct, loaded Landmark Torches you own.");
+            return;
+        }
+        HarvesterWorkArea bounds;
+        try {
+            bounds=HarvesterWorkArea.between(HarvesterWorkArea.Profile.FARM,selected.first().getBlockX(),selected.first().getBlockZ(),
+                selected.second().getBlockX(),selected.second().getBlockZ());
+        } catch (IllegalArgumentException tooLarge) {
+            player.sendMessage(tooLarge.getMessage());
+            return;
+        }
+        if (!nearDock(dock.getBlock(),bounds)) {
+            player.sendMessage("Both corners must be within 32 blocks of the dock on each horizontal axis.");
+            return;
+        }
+        UUID actor=player.getUniqueId();
+        if (!selected.previewed()) {
+            landmarks.put(actor,new Landmarks(selected.dock(),selected.first(),selected.second(),true));
+            player.sendMessage("Farm field: "+bounds.width()+" × "+bounds.depth()+". Use the wrench on the dock again to save.");
+            return;
+        }
+        dock.getPersistentDataContainer().set(BOUNDS,PersistentDataType.INTEGER_ARRAY,
+            new int[]{bounds.minX(),bounds.minZ(),bounds.maxX(),bounds.maxZ()});
+        if (dock.update(false,false)) {
+            if (cursors.containsKey(dock.getLocation())) cursors.put(dock.getLocation(),0);
+            landmarks.remove(actor);
+            player.sendMessage("Ixian work area saved.");
+        }
+    }
+
+    private boolean validCorner(Player player,Location corner) {
+        return corner!=null && player.getWorld().equals(corner.getWorld()) && corner.isChunkLoaded()
+            && MachineController.landmarkOwnedBy(corner.getBlock(),player.getUniqueId())
+            && protection.allowed(player,corner.getBlock(),MachineProtection.Edit.BREAK);
+    }
+
+    private static boolean nearDock(Block dock,HarvesterWorkArea bounds) {
+        return Math.abs((long)bounds.minX()-dock.getX())<=32 && Math.abs((long)bounds.maxX()-dock.getX())<=32
+            && Math.abs((long)bounds.minZ()-dock.getZ())<=32 && Math.abs((long)bounds.maxZ()-dock.getZ())<=32;
+    }
+
+    @EventHandler public void quit(PlayerQuitEvent event) { landmarks.remove(event.getPlayer().getUniqueId()); }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void configure(PlayerInteractEvent event) {
@@ -130,6 +229,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 var location = dock.getLocation();
                 cursors.remove(location);
                 queue.remove(location);
+                removeTurtle(location);
                 player.sendMessage("Ixian dock paused.");
             }
             return;
@@ -179,7 +279,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         if (id==null || !id.equals(metadata.get(EI_ID,PersistentDataType.STRING))
             || metadata.has(new NamespacedKey("dunerealms","preview_only"))) return null;
         return switch (id) {
-            case "lettuce_seeds","cabbage_seeds","tomato_seeds","white_grapes_seeds","red_grapes_seeds" -> id;
+            case "lettuce_seeds","cabbage_seeds","tomato_seeds","witloof_seeds" -> id;
             default -> null;
         };
     }
@@ -191,6 +291,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 || !dock.getPersistentDataContainer().has(OWNER,PersistentDataType.STRING)
                 || !dock.getPersistentDataContainer().has(RUNNING,PersistentDataType.BYTE)) {
                 cursors.remove(key);
+                removeTurtle(key);
                 continue;
             }
             scan(key,dock);
@@ -201,7 +302,10 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private void scan(Location key, Barrel dock) {
         var tags = dock.getPersistentDataContainer();
         var player = MachineProtection.owner(UUID.fromString(tags.get(OWNER,PersistentDataType.STRING)),dock.getWorld());
-        if (player==null) return;
+        if (player==null) {
+            removeTurtle(key);
+            return;
+        }
         String selection = tags.get(CROP,PersistentDataType.STRING);
         if (selection==null) return;
         var crop = CROPS.values().stream().filter(c -> c.seed().name().equals(selection))
@@ -216,31 +320,76 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             || !(chest.getInventory() instanceof DoubleChestInventory contents)
             || seeds.getInventory().getSize()!=27 || !allowedStorage(player,contents,seeds)) return;
         var stock=seeds.getInventory();
-        int seedSlot=0;
-        while (seedSlot<stock.getSize() && !selection.equals(selection(stock.getItem(seedSlot)))) seedSlot++;
-        if (seedSlot==stock.getSize()) return;
-        var seed=stock.getItem(seedSlot);
+        int slot=0;
+        while (slot<stock.getSize() && !selection.equals(selection(stock.getItem(slot)))) slot++;
+        if (slot==stock.getSize()) return;
+        final int seedSlot=slot;
+        var seed=stock.getItem(slot);
         int cursor = cursors.get(key);
+        var storedBounds=tags.get(BOUNDS,PersistentDataType.INTEGER_ARRAY);
+        HarvesterWorkArea bounds=null;
+        if (storedBounds!=null) {
+            if (storedBounds.length!=4) return;
+            try {
+                bounds=HarvesterWorkArea.between(HarvesterWorkArea.Profile.FARM,storedBounds[0],storedBounds[1],storedBounds[2],storedBounds[3]);
+            } catch (IllegalArgumentException invalid) {
+                return;
+            }
+            if (!nearDock(front,bounds)) return;
+        }
+        int columns=bounds==null?320:bounds.columns();
+        cursor=Math.floorMod(cursor,columns);
         for (int scanned=0; scanned<COLUMNS_PER_STEP; scanned++) {
+            int current=cursor;
             int forward = cursor/10 + 1;
             int lateral = cursor%10 - 4;
-            cursor = (cursor+1)%320;
+            Block target = bounds==null?front.getRelative(FACINGS[facing],forward).getRelative(RIGHT[facing],lateral)
+                : front.getWorld().getBlockAt(bounds.xAt(cursor),front.getY(),bounds.zAt(cursor));
+            cursor = (cursor+1)%columns;
             cursors.put(key,cursor);
-            Block target = front.getRelative(FACINGS[facing],forward).getRelative(RIGHT[facing],lateral);
             if (!MachineProtection.loaded(target) || target.getRelative(BlockFace.DOWN).getType()!=Material.FARMLAND
                 || !protection.allowed(player,target,MachineProtection.Edit.BREAK)
                 || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
             if (crop==null) {
                 if (!selection.equals(regionalCrop(target)+"_seeds")) continue;
-                if (target.getType()==Material.SUGAR_CANE
+                if ((target.getType()==Material.SUGAR_CANE || target.getBlockData() instanceof org.bukkit.block.data.Bisected)
                     && !protection.allowed(player,target.getRelative(BlockFace.UP),MachineProtection.Edit.BREAK)) continue;
                 var produce=regionalHarvest(target,seed,false);
-                if (produce!=null && storeHarvest(dock,target,java.util.List.of(produce),produce.getType(),
+                if (produce==null) continue;
+                if (!approach(key,target,current)) return;
+                if (storeHarvest(dock,target,java.util.List.of(produce),produce.getType(),
                     contents,seeds,seedSlot,seed,()->regionalHarvest(target,seed,true)!=null)) return;
             } else if (target.getType()==crop.plant() && regionalCrop(target)==null
-                && target.getBlockData() instanceof Ageable age && age.getAge()==age.getMaximumAge()
-                && harvest(dock,target,age,crop,contents,seeds,seedSlot,seed)) return;
+                && target.getBlockData() instanceof Ageable age && age.getAge()==age.getMaximumAge()) {
+                if (!approach(key,target,current)) return;
+                if (harvest(dock,target,age,crop,contents,seeds,seedSlot,seed)) return;
+            }
         }
+    }
+
+    private boolean approach(Location home,Block target,int column) {
+        var turtle=turtles.get(home);
+        if (turtle==null || !turtle.valid()) {
+            removeTurtle(home);
+            turtle=new IxianTurtle(home.clone().add(.5,1.3,.5));
+            turtles.put(home,turtle);
+        }
+        return switch (turtle.approach(target.getLocation())) {
+            case ARRIVED -> true;
+            case MOVING -> {
+                cursors.put(home,column);
+                yield false;
+            }
+            case BLOCKED -> {
+                removeTurtle(home);
+                yield false;
+            }
+        };
+    }
+
+    private void removeTurtle(Location key) {
+        var turtle=turtles.remove(key);
+        if (turtle!=null) turtle.close();
     }
 
     private static String regionalCrop(Block block) {
@@ -316,7 +465,11 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         ticker.cancel();
         HandlerList.unregisterAll(this);
         Bukkit.removeRecipe(DOCK);
+        supplies.close();
+        turtles.values().forEach(IxianTurtle::close);
+        turtles.clear();
         cursors.clear();
         queue.clear();
+        landmarks.clear();
     }
 }

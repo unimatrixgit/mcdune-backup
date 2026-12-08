@@ -1,4 +1,4 @@
-name: Redstone Timer
+name: Caladan crops, harvesters and Redstone Timer
 on:
   workflow_dispatch:
   push:
@@ -24,19 +24,34 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Compile the timer and verify its resource assets
+      - name: Compile the four changed plugins and package their release inputs
         shell: bash
         run: |
           set -euo pipefail
-          gradle --no-daemon -p DuneRedstoneTimer test jar
+          for module in DuneRealms-minecraft-only JarvisConnector DuneRealmsGUI DuneRedstoneTimer; do
+            gradle --no-daemon -p "$module" test jar
+          done
           python3 tools/build_redstone_timer_pack.py network/resource-pack/redstone-timer/overlay timer
+          python3 tools/build_caladan_food_bedrock.py . timer
+          mkdir -p timer/native-donors timer/item-definitions timer/caladan-java-overlay timer/crop-java-overlay
           cp DuneRedstoneTimer/build/libs/DuneRedstoneTimer.jar timer/
+          cp DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar timer/native-donors/
+          cp JarvisConnector/build/libs/jarvistranslator.jar timer/native-donors/
+          cp DuneRealmsGUI/build/libs/DunerealmsGUI.jar timer/native-donors/
+          for item in witloof witloof_seeds witloof_ham_cheese witloof_soup caladan_roasted_malt caladan_dark_beer caladan_beef_stew_fries caladan_beef_stew_mash; do
+            cp "DuneRealmsGUI/executableitems/regional-cooking/$item.yml" timer/item-definitions/
+          done
           cp -r network/resource-pack/redstone-timer/overlay timer/
+          cp -r network/resource-pack/caladan-witloof/overlay/. timer/caladan-java-overlay/
+          cp -r network/resource-pack/regional-crop-blocks/overlay/. timer/crop-java-overlay/
+          cp network/resource-pack/coffee/overlay/assets/dunerealms/models/item/cooking/coffee_brewer.json timer/
+          cp network/content-assets/cookbook/regional-cooking.json timer/
           cp tools/build_redstone_timer_pack.py tools/build_regional_art.py tools/build_regional_bedrock.py timer/
+          cp tools/build_regional_crop_blocks.py tools/build_caladan_food_bedrock.py timer/
           git rev-parse HEAD > timer/SOURCE_COMMIT
           (cd timer && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
-          name: DuneRealms-Redstone-Timer
+          name: DuneRealms-Caladan-Harvesters
           path: timer/
           if-no-files-found: error

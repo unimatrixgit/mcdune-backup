@@ -294,11 +294,11 @@ final class MachineController implements Listener, AutoCloseable {
             at.getChunk().getPersistentDataContainer().remove(landmarkKey(at));
     }
 
-    private static NamespacedKey landmarkKey(Block at) {
+    static NamespacedKey landmarkKey(Block at) {
         return new NamespacedKey("dunerealms", "landmark_" + (at.getX() & 15) + "_" + at.getY() + "_" + (at.getZ() & 15));
     }
 
-    private static boolean landmarkOwnedBy(Block at, UUID owner) {
+    static boolean landmarkOwnedBy(Block at, UUID owner) {
         return at.getType() == Material.REDSTONE_TORCH && owner.toString().equals(
             at.getChunk().getPersistentDataContainer().get(landmarkKey(at), PersistentDataType.STRING));
     }
@@ -394,7 +394,7 @@ final class MachineController implements Listener, AutoCloseable {
         return new MachineLedger.Position(block.getWorld().getUID(), block.getX(), block.getY(), block.getZ());
     }
 
-    private static boolean scope(World world) {
+    static boolean scope(World world) {
         return world.getEnvironment() == World.Environment.NORMAL
             && (world.getName().equals("arrakis") || world.getName().equals("salusa_secundus"));
     }

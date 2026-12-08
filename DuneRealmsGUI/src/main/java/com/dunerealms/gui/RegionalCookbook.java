@@ -61,7 +61,11 @@ final class RegionalCookbook {
                 if (id.equals("sea_salt")) effect = "Mine a coastal salt deposit on Caladan or Kaitain: 9 salt.";
                 if(id.equals("flour_mill"))effect+=" Works on Caladan. Uses native furnace fuels.";
                 if(id.equals("fermenter"))effect+=" Uses native furnace fuels.";
-                if(row.get("station").getAsString().equals("crop"))effect+=" Plant its seeds on farmland.";
+                if(id.equals("white_grapes")||id.equals("red_grapes"))
+                    effect+=" Plant on hydrated farmland. Pick ripe grapes by hand and leave the vine to regrow.";
+                else if(id.equals("tomato"))effect+=" Plant on hydrated farmland with room for a second block.";
+                else if(id.equals("witloof"))effect+=" Sow on Caladan farmland. The Ixian Farm Harvester can replant it.";
+                else if(row.get("station").getAsString().equals("crop"))effect+=" Plant its seeds on farmland.";
                 if(id.endsWith("_seeds"))effect+=" Also found in local structure chests.";
                 if(id.equals("cheese_ager"))effect+=" Uses native furnace fuels.";
                 if(id.equals("wine_aging_barrel")||id.equals("champenoise_barrel"))effect+=" Use burnable cherry wood.";
