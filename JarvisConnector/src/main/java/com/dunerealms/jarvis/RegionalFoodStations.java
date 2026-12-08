@@ -31,8 +31,19 @@ final class RegionalFoodStations implements Listener {
     private static final Set<String> WORLDS=Set.of("arrakis","caladan","giedi_prime","kaitain","sigma_draconis_iv","salusa_secundus");
     private static final NamespacedKey LEGACY=new NamespacedKey("dunerealms","item");
     private final Map<NamespacedKey,Production> productions = new HashMap<>();
+    private Plugin plugin;
 
     enum Station { CRAFTING, FURNACE, SMOKER, BLAST }
+
+    /** Plain vanilla ingredient for a crafting grid. A material-only choice also accepts custom items of that material
+     *  (a flour sack, a yeast, a sausage...), so vanilla can pick the wrong recipe and this plugin then blanks the result.
+     *  Matching the unmodified stack keeps custom items out of plain slots at the first, native match. */
+    static RecipeChoice plainCraft(Material material) {
+        var stack=new ItemStack(material);
+        if(material==Material.POTION)stack.editMeta(org.bukkit.inventory.meta.PotionMeta.class,
+            meta->meta.setBasePotionType(org.bukkit.potion.PotionType.WATER));
+        return new RecipeChoice.ExactChoice(stack);
+    }
 
     record Ingredient(RecipeChoice choice, String itemId, String origin) {
         boolean matches(ItemStack item) {
@@ -59,6 +70,7 @@ final class RegionalFoodStations implements Listener {
     }
 
     RegionalFoodStations(Plugin plugin, String serverKey, List<Production> rows) throws ReflectiveOperationException {
+        this.plugin=plugin;
         String local=serverKey.replace('-','_');
         RegionalCraftRemainders remainders=null;
         for (Production row : rows) {
@@ -120,7 +132,26 @@ final class RegionalFoodStations implements Listener {
         if (row == null) return;
         var at=event.getInventory().getLocation();
         var world=at!=null ? at.getWorld() : event.getView().getPlayer().getWorld();
-        if (!permitted(row,world,event.getInventory().getMatrix())) event.getInventory().setResult(null);
+        if (!permitted(row,world,event.getInventory().getMatrix())) {
+            event.getInventory().setResult(null);
+            if (plugin!=null && plugin.getConfig().getBoolean("debug.recipes",false))
+                plugin.getLogger().info("Recipe "+row.key().getKey()+" refused: "+why(row,world,event.getInventory().getMatrix()));
+        }
+    }
+
+    /** Why a native recipe match was refused, for the optional debug.recipes log. */
+    static String why(Production row, World world, ItemStack[] matrix) {
+        if (world==null || world.getEnvironment()!=World.Environment.NORMAL || !row.world().equals(world.getName()))
+            return "wrong world "+(world==null?"null":world.getName())+", recipe is for "+row.world();
+        var items=new ArrayList<ItemStack>();
+        for (ItemStack item : matrix) if (item!=null&&!item.isEmpty()) items.add(item);
+        if (items.size()!=row.ingredients().size()) return "grid has "+items.size()+" items, recipe needs "+row.ingredients().size();
+        var report=new StringBuilder();
+        for (Ingredient need : row.ingredients()) {
+            boolean any=items.stream().anyMatch(need::matches);
+            if (!any) report.append("no item fits ").append(need.itemId()==null?"a plain vanilla ingredient":need.itemId()).append("; ");
+        }
+        return report.length()==0 ? "ingredients fit one by one but not together" : report.toString();
     }
 
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)

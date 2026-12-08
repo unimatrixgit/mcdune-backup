@@ -176,7 +176,7 @@ final class RegionalCooking {
                 RecipeChoice choice;
                 if(id.startsWith("minecraft:")){
                     var material=Material.valueOf(id.substring("minecraft:".length()).toUpperCase(Locale.ROOT));
-                    choice=new RecipeChoice.MaterialChoice(material);
+                    choice=station==RegionalFoodStations.Station.CRAFTING?RegionalFoodStations.plainCraft(material):new RecipeChoice.MaterialChoice(material);
                     id=null;
                 }else if(id.equals("mooshroom_cuts")||id.equals("mooshroom_milk")){
                     origin=row.world().equals("sigma_draconis_iv")?"sigma_draconis_iv":"kaitain";
