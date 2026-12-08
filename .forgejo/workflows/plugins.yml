@@ -36,7 +36,7 @@ jobs:
           base=56da461d582fffde0703414c0764e9e08171973a
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$base"
           paths_sha=$(git diff --name-only "$base" HEAD | LC_ALL=C sort | sha256sum | cut -d" " -f1)
-          $18c2911a3d954b59970689c8029ba24588ff32a0c4723ee8a87bdc5d1289c0363'
+          test "$paths_sha" = '8c2911a3d954b59970689c8029ba24588ff32a0c4723ee8a87bdc5d1289c0363'
           gradle --no-daemon -p JarvisConnector test jar
           apt-get update -qq
           apt-get install -y --no-install-recommends python3-pil
