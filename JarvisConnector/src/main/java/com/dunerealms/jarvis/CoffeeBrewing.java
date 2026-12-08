@@ -24,6 +24,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.BrewEvent;
+import org.bukkit.event.inventory.BrewingStandFuelEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.persistence.PersistentDataType;
@@ -31,6 +32,7 @@ import org.bukkit.plugin.Plugin;
 
 final class CoffeeBrewing implements Listener {
     static final Set<String> WORLDS = Set.of("caladan", "kaitain");
+    private static final NamespacedKey POWERED = new NamespacedKey("dunerealms", "batbox_power_only");
     private static final NamespacedKey BREWER = new NamespacedKey("dunerealms", "coffee_brewer");
     private final Plugin plugin;
     private final RegionalCooking cooking;
@@ -99,7 +101,10 @@ final class CoffeeBrewing implements Listener {
         displays.entrySet().removeIf(entry -> {
             Location location = entry.getKey();
             if (location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)
-                && location.getBlock().getState() instanceof BrewingStand stand && marked(stand)) return false;
+                && location.getBlock().getState(false) instanceof BrewingStand stand && marked(stand)) {
+                charge(stand);
+                return false;
+            }
             entry.getValue().remove();
             return true;
         });
@@ -151,7 +156,7 @@ final class CoffeeBrewing implements Listener {
         return world.getEnvironment() == World.Environment.NORMAL && WORLDS.contains(world.getName());
     }
 
-    private static boolean marked(BrewingStand stand) {
+    static boolean marked(BrewingStand stand) {
         return stand.getPersistentDataContainer().has(BREWER, PersistentDataType.BYTE);
     }
 
@@ -177,6 +182,31 @@ final class CoffeeBrewing implements Listener {
                 drop.setItemStack(cooking.item("coffee_brewer", stand.getWorld().getName()));
                 break;
             }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void rejectLocalFuel(BrewingStandFuelEvent event) {
+        if (event.getBlock().getState(false) instanceof BrewingStand stand && marked(stand))
+            event.setCancelled(true);
+    }
+
+    private void charge(BrewingStand stand) {
+        var tags = stand.getPersistentDataContainer();
+        if (!tags.has(POWERED, PersistentDataType.BYTE)) {
+            stand.setFuelLevel(0);
+            tags.set(POWERED, PersistentDataType.BYTE, (byte) 1);
+        }
+        if (stand.getFuelLevel() > 0 || stand.getBrewingTime() > 0) return;
+        var inv = stand.getInventory();
+        var ingredient = inv.getIngredient();
+        if (ingredient == null || ingredient.isEmpty()) return;
+        for (int slot = 0; slot < 3; slot++) {
+            var bottle = inv.getItem(slot);
+            if (bottle == null || bottle.isEmpty()
+                || steps.stream().noneMatch(step -> step.base().test(bottle) && step.ingredient().test(ingredient))) continue;
+            if (BatBox.draw(stand.getBlock(), BatBox.TICKS_PER_CRAFT)) stand.setFuelLevel(1);
+            return;
         }
     }
 

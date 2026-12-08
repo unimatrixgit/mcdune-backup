@@ -51,6 +51,7 @@ final class BatBox implements Listener {
         recipe.setIngredient('F', Material.FURNACE);
         Bukkit.addRecipe(recipe);
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        Bukkit.getPluginManager().registerEvents(new NativePowerSlots(), plugin);
         Bukkit.getScheduler().runTask(plugin, () -> {
             Bukkit.recipeIterator().forEachRemaining(registered -> {
                 if (registered instanceof BlastingRecipe blast) blasting.add(blast);
@@ -169,8 +170,12 @@ final class BatBox implements Listener {
     }
 
     static boolean externalMachine(Furnace furnace) {
-        return marked(furnace) || furnace instanceof BlastFurnace
-            || furnace.getPersistentDataContainer().has(new NamespacedKey("dunerealms", "food_workshop"), PersistentDataType.STRING);
+        return marked(furnace) || externalConsumer(furnace);
+    }
+
+    static boolean externalConsumer(Furnace furnace) {
+        return !marked(furnace) && (furnace instanceof BlastFurnace
+            || furnace.getPersistentDataContainer().has(new NamespacedKey("dunerealms", "food_workshop"), PersistentDataType.STRING));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -223,13 +228,22 @@ final class BatBox implements Listener {
 
     private void render(Block block) {
         if (boxes.containsKey(block)) return;
+        var facing = ((org.bukkit.block.data.Directional) block.getBlockData()).getFacing();
+        float yaw = switch (facing) {
+            case EAST -> -90;
+            case SOUTH -> 180;
+            case WEST -> 90;
+            default -> 0;
+        };
         var display = block.getWorld().spawn(block.getLocation().add(.5, .5, .5), ItemDisplay.class, entity -> {
             entity.setPersistent(false);
             entity.setItemStack(item(0));
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             entity.setViewRange(1);
+            entity.setBrightness(new org.bukkit.entity.Display.Brightness(13, 0));
             entity.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),
-                new org.joml.Quaternionf(), new org.joml.Vector3f(1.005f), new org.joml.Quaternionf()));
+                new org.joml.Quaternionf().rotateY((float) Math.toRadians(yaw)), new org.joml.Vector3f(1.008f),
+                new org.joml.Quaternionf()));
         });
         boxes.put(block, display);
     }

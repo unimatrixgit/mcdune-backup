@@ -120,7 +120,6 @@ final class FoodWorkshops implements Listener {
         }
         Bukkit.getPluginManager().registerEvents(this,plugin);
         new DoughMakerMenu(plugin, this);
-        new PoweredWorkshopMenu(plugin, this);
         new BatBox(plugin, this);
         // The native source mirror is changed only after every other cooking listener has accepted completion.
         Bukkit.getScheduler().runTask(plugin,()->{
@@ -244,16 +243,6 @@ final class FoodWorkshops implements Listener {
     boolean poweredWorkshop(Furnace furnace) {
         String id = furnace.getPersistentDataContainer().get(TYPE, PersistentDataType.STRING);
         return id != null && !"dough_maker".equals(id) && permitted(id, furnace.getWorld());
-    }
-
-    boolean isWorkshop(Furnace furnace) {
-        return furnace.getPersistentDataContainer().has(TYPE, PersistentDataType.STRING);
-    }
-
-    boolean poweredInput(Furnace furnace, ItemStack item) {
-        return furnace instanceof org.bukkit.block.BlastFurnace
-            ? item != null && !item.isEmpty() && furnace.getInventory().canSmelt(item)
-            : matching(furnace.getBlock(), item) != null;
     }
 
     void power(Furnace furnace) {

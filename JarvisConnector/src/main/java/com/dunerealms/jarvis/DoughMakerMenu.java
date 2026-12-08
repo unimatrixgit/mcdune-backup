@@ -3,7 +3,9 @@ package com.dunerealms.jarvis;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -48,8 +50,13 @@ final class DoughMakerMenu implements Listener {
         var player = event.getPlayer();
         if (player.isSneaking() && recoverLegacy(furnace, player)) return;
         boolean powered = BatBox.available(block, BatBox.TICKS_PER_CRAFT);
+        var title = Component.text(powered ? "Dough Maker | Power On" : "Dough Maker | Power Off");
+        if (!FloodgateViewer.bedrock(player)) {
+            title = Component.text("\uE820\uE821\uE822").font(Key.key("dunerealms:dough_maker"))
+                .color(NamedTextColor.WHITE).append(title.font(Key.key("minecraft:default")).color(NamedTextColor.DARK_GRAY));
+        }
         var view = MenuType.SMITHING.builder().location(block.getLocation()).checkReachable(false)
-            .title(Component.text(powered ? "Dough Maker | Power On" : "Dough Maker | Power Off")).build(player);
+            .title(title).build(player);
         view.open();
         if (player.getOpenInventory() == view) menus.put(player.getUniqueId(), new Menu(block, view));
     }

@@ -26,31 +26,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Build and verify BatBox workshop power
-        if: ${{ github.ref == 'refs/heads/fix/batbox-workshop-power' || (github.ref == 'refs/heads/main' && github.event.before == '54324742210ef5b4c642f014d49547486ac3f44c' && contains(github.event.head_commit.message, '[batbox-workshop-power-only]')) }}
+      - name: Build and verify native workshop interfaces and BatBox artwork
+        if: ${{ github.ref == 'refs/heads/fix/native-workshops-batbox-art' || (github.ref == 'refs/heads/main' && github.event.before == '829d17c15da8a51ff461dd513d062ffedbabd289' && contains(github.event.head_commit.message, '[native-workshops-batbox-art-only]')) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          base=54324742210ef5b4c642f014d49547486ac3f44c
+          base=829d17c15da8a51ff461dd513d062ffedbabd289
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$base"
           paths_sha=$(git diff --name-only "$base" HEAD | LC_ALL=C sort | sha256sum | cut -d" " -f1)
-          test "$paths_sha" = '34859260debe8e22b9c48e538f8e97f8419963ce2bd40efff42ed527f347c63d'
+          test "$paths_sha" = '89968b2ab216f98bf8ac9e9c0596bdb01d500b7610d2c25ae94112428bb30e80'
           gradle --no-daemon -p JarvisConnector test jar
           mkdir final-batches-artifacts
           cp JarvisConnector/build/libs/jarvistranslator.jar final-batches-artifacts/
           cp -r network/resource-pack/batbox/overlay final-batches-artifacts/
+          mkdir -p final-batches-artifacts/overlay/assets/dunerealms/textures/item/cooking
+          cp network/resource-pack/coffee/overlay/assets/dunerealms/textures/item/cooking/{coffee_beans,roasted_coffee_beans}.png final-batches-artifacts/overlay/assets/dunerealms/textures/item/cooking/
           git rev-parse HEAD > final-batches-artifacts/SOURCE_COMMIT
           (cd final-batches-artifacts && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ github.ref == 'refs/heads/fix/batbox-workshop-power' || (github.ref == 'refs/heads/main' && github.event.before == '54324742210ef5b4c642f014d49547486ac3f44c' && contains(github.event.head_commit.message, '[batbox-workshop-power-only]')) }}
+        if: ${{ github.ref == 'refs/heads/fix/native-workshops-batbox-art' || (github.ref == 'refs/heads/main' && github.event.before == '829d17c15da8a51ff461dd513d062ffedbabd289' && contains(github.event.head_commit.message, '[native-workshops-batbox-art-only]')) }}
         with:
-          name: DuneRealms-BatBox-Workshop-Power
+          name: DuneRealms-Native-Workshops
           path: final-batches-artifacts/
           if-no-files-found: error
       - name: Test and build first-party plugins
-        if: ${{ !(github.ref == 'refs/heads/fix/batbox-workshop-power' || (github.ref == 'refs/heads/main' && github.event.before == '54324742210ef5b4c642f014d49547486ac3f44c' && contains(github.event.head_commit.message, '[batbox-workshop-power-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/native-workshops-batbox-art' || (github.ref == 'refs/heads/main' && github.event.before == '829d17c15da8a51ff461dd513d062ffedbabd289' && contains(github.event.head_commit.message, '[native-workshops-batbox-art-only]'))) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -72,7 +74,7 @@ jobs:
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - name: Validate rollout contract and build stacked menu overlay
-        if: ${{ !(github.ref == 'refs/heads/fix/batbox-workshop-power' || (github.ref == 'refs/heads/main' && github.event.before == '54324742210ef5b4c642f014d49547486ac3f44c' && contains(github.event.head_commit.message, '[batbox-workshop-power-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/native-workshops-batbox-art' || (github.ref == 'refs/heads/main' && github.event.before == '829d17c15da8a51ff461dd513d062ffedbabd289' && contains(github.event.head_commit.message, '[native-workshops-batbox-art-only]'))) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -111,7 +113,7 @@ jobs:
           cp DuneMenus/docs/CENTRAL-PACK-INTEGRATION.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ !(github.ref == 'refs/heads/fix/batbox-workshop-power' || (github.ref == 'refs/heads/main' && github.event.before == '54324742210ef5b4c642f014d49547486ac3f44c' && contains(github.event.head_commit.message, '[batbox-workshop-power-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/native-workshops-batbox-art' || (github.ref == 'refs/heads/main' && github.event.before == '829d17c15da8a51ff461dd513d062ffedbabd289' && contains(github.event.head_commit.message, '[native-workshops-batbox-art-only]'))) }}
         with:
           name: DuneRealms-Plugins
           path: plugin-artifacts/
