@@ -53,14 +53,7 @@ final class ExtraFuels implements Listener {
     private final Set<Location> watched = new HashSet<>();
     private final List<CookingRecipe<?>> recipes = new ArrayList<>();
 
-    private static ExtraFuels active;
-
-    static void start(Plugin plugin) { active = new ExtraFuels(plugin); }
-
-    static void refreshFuelSlot(Furnace furnace) {
-        if (active != null && plainRedstone(furnace.getInventory().getFuel()))
-            active.watch(furnace.getLocation());
-    }
+    static void start(Plugin plugin) { new ExtraFuels(plugin); }
 
     private ExtraFuels(Plugin plugin) {
         this.plugin = plugin;
@@ -177,6 +170,10 @@ final class ExtraFuels implements Listener {
         var world = at.getWorld();
         if (world == null || !world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)
             || !(at.getBlock().getState() instanceof Furnace furnace)) { watched.remove(at); return; }
+        if (BatBox.externalMachine(furnace)) {
+            watched.remove(at);
+            return;
+        }
         var inventory = furnace.getInventory();
         var data = furnace.getPersistentDataContainer();
         int prepaid = data.getOrDefault(PREPAID, PersistentDataType.INTEGER, 0);

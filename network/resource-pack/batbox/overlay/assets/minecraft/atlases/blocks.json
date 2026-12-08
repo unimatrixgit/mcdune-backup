@@ -1,0 +1,7 @@
+{
+  "sources": [
+    { "type": "single", "resource": "dunerealms:block/workshop/batbox_front" },
+    { "type": "single", "resource": "dunerealms:block/workshop/batbox_side" },
+    { "type": "single", "resource": "dunerealms:block/workshop/batbox_top" }
+  ]
+}

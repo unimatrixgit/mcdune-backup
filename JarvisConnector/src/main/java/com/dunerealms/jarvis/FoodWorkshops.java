@@ -120,6 +120,8 @@ final class FoodWorkshops implements Listener {
         }
         Bukkit.getPluginManager().registerEvents(this,plugin);
         new DoughMakerMenu(plugin, this);
+        new PoweredWorkshopMenu(plugin, this);
+        new BatBox(plugin, this);
         // The native source mirror is changed only after every other cooking listener has accepted completion.
         Bukkit.getScheduler().runTask(plugin,()->{
             Bukkit.getPluginManager().registerEvent(BlockCookEvent.class,this,EventPriority.MONITOR,
@@ -147,6 +149,7 @@ final class FoodWorkshops implements Listener {
     }
     private RegionalFoodStations.Production matching(org.bukkit.block.Block block,ItemStack input){
         String type=machine(block);if(type==null||!permitted(type,block.getWorld()))return null;
+        if ("dough_maker".equals(type)) return null;
         for(var row:machineRecipes.values())if(type.equals(recipeMachines.get(row.key()))
             &&RegionalFoodStations.matches(row.ingredients(),new ItemStack[]{input}))return row;
         return null;
@@ -167,10 +170,7 @@ final class FoodWorkshops implements Listener {
         if(!(event.getBlock().getState()instanceof Furnace furnace))return;
         var input=furnace.getInventory().getSmelting();String type=machine(event.getBlock());
         if(type!=null){
-            // The native furnace decides whether this material burns and for how long.
-            if(matching(event.getBlock(),input)==null||!acceptsFuel(type,event.getFuel())
-                ||"dough_maker".equals(type)&&water(event.getBlock())<1
-                ||!finalizerReady)event.setCancelled(true);
+            event.setCancelled(true);
         }else if(input!=null&&(input.getType()==Material.HAY_BLOCK||input.getType()==Material.MILK_BUCKET)
             &&!machineRecipes.isEmpty())event.setCancelled(true);
     }
@@ -241,34 +241,47 @@ final class FoodWorkshops implements Listener {
         tile.getPersistentDataContainer().set(WATER,PersistentDataType.INTEGER,left);
     }
     static int refill(int charges,int add){return charges+add>WATER_CAPACITY?-1:charges+add;}
+    boolean poweredWorkshop(Furnace furnace) {
+        String id = furnace.getPersistentDataContainer().get(TYPE, PersistentDataType.STRING);
+        return id != null && !"dough_maker".equals(id) && permitted(id, furnace.getWorld());
+    }
+
+    boolean isWorkshop(Furnace furnace) {
+        return furnace.getPersistentDataContainer().has(TYPE, PersistentDataType.STRING);
+    }
+
+    boolean poweredInput(Furnace furnace, ItemStack item) {
+        return furnace instanceof org.bukkit.block.BlastFurnace
+            ? item != null && !item.isEmpty() && furnace.getInventory().canSmelt(item)
+            : matching(furnace.getBlock(), item) != null;
+    }
+
+    void power(Furnace furnace) {
+        if (!poweredWorkshop(furnace) || !finalizerReady) return;
+        BatBox.externalOnly(furnace);
+        var row = matching(furnace.getBlock(), furnace.getInventory().getSmelting());
+        if (row != null) BatBox.pulse(furnace, row.result(), row.cookTicks());
+    }
+
     boolean doughMaker(Furnace furnace) {
         return "dough_maker".equals(furnace.getPersistentDataContainer().get(TYPE, PersistentDataType.STRING))
             && permitted("dough_maker", furnace.getWorld());
     }
 
-    boolean doughInput(Furnace furnace, ItemStack input) {
-        return matching(furnace.getBlock(), input) != null;
+    boolean doughIngredient(ItemStack item, String id) {
+        if (item == null || item.isEmpty() || !item.hasItemMeta()) return false;
+        var tags = item.getItemMeta().getPersistentDataContainer();
+        if (tags.has(new NamespacedKey("dunerealms", "preview_only"))) return false;
+        return FoodWorkshops.variants(cooking, id).stream().anyMatch(item::isSimilar);
     }
 
-    int doughWater(Furnace furnace) {
-        return furnace.getPersistentDataContainer().getOrDefault(WATER, PersistentDataType.INTEGER, 0);
+    boolean doughWaterBucket(ItemStack item) {
+        return item != null && item.getType() == Material.WATER_BUCKET && plain(item);
     }
 
-    Material waterContainer(ItemStack item) {
-        if (item == null || item.isEmpty()) return null;
-        if (item.getType() == Material.WATER_BUCKET && plain(item)) return Material.BUCKET;
-        if (item.getType() == Material.POTION && RegionalCooking.plainWater(item)) return Material.GLASS_BOTTLE;
-        return null;
-    }
-
-    ItemStack addDoughWater(Furnace furnace, ItemStack item) {
-        var container = waterContainer(item);
-        if (container == null) return null;
-        int next = refill(doughWater(furnace), container == Material.BUCKET ? BUCKET_CHARGES : BOTTLE_CHARGES);
-        if (next < 0) return null;
-        furnace.getPersistentDataContainer().set(WATER, PersistentDataType.INTEGER, next);
-        furnace.getWorld().playSound(furnace.getLocation(), Sound.ITEM_BUCKET_EMPTY, 1, 1);
-        return new ItemStack(container);
+    ItemStack doughOutput() {
+        var row = machineRecipes.get(new NamespacedKey("dunerealms", "knead_dough"));
+        return row == null ? null : row.result().clone();
     }
 
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placing(BlockPlaceEvent event){
@@ -312,6 +325,7 @@ final class FoodWorkshops implements Listener {
         for(int budget=Math.min(4,chunks.size());budget>0;budget--){
             var chunk=chunks.removeFirst();if(chunk.isLoaded())for(var tile:chunk.getTileEntities())
                 if(tile instanceof Furnace furnace&&furnace.getPersistentDataContainer().has(TYPE)){
+                    BatBox.externalOnly(furnace);
                     continueMilk(tile.getLocation());
                     show(tile.getLocation());
                 }
@@ -320,7 +334,11 @@ final class FoodWorkshops implements Listener {
             Location at=checking.removeFirst();var display=skins.get(at);if(display==null)continue;
             if(!at.getWorld().isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4)||machine(at.getBlock())==null){
                 if(display.isValid())display.remove();skins.remove(at);
-            }else {continueMilk(at);checking.addLast(at);}
+            }else {
+                if (at.getBlock().getState(false) instanceof Furnace furnace) BatBox.externalOnly(furnace);
+                continueMilk(at);
+                checking.addLast(at);
+            }
         }
     }
     private void show(Location at){

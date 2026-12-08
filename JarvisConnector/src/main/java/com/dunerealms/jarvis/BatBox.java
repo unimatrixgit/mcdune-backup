@@ -1,0 +1,236 @@
+package com.dunerealms.jarvis;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlastFurnace;
+import org.bukkit.block.Furnace;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.inventory.FurnaceBurnEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.inventory.BlastingRecipe;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+
+final class BatBox implements Listener {
+    static final int TICKS_PER_CRAFT = 200;
+    private static final NamespacedKey BOX = new NamespacedKey("dunerealms", "batbox");
+    private static final NamespacedKey CHARGE = new NamespacedKey("dunerealms", "batbox_charge");
+    private static final NamespacedKey MODEL = new NamespacedKey("dunerealms", "workshop/batbox");
+    private static final NamespacedKey CONVERTED = new NamespacedKey("dunerealms", "batbox_power_only");
+    private static final BlockFace[] FACES = {
+        BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN
+    };
+
+    private final FoodWorkshops workshops;
+    private final Map<Block, ItemDisplay> boxes = new HashMap<>();
+    private final List<BlastingRecipe> blasting = new ArrayList<>();
+
+    BatBox(Plugin plugin, FoodWorkshops workshops) {
+        this.workshops = workshops;
+        var recipe = new ShapedRecipe(BOX, item(0));
+        recipe.shape("CRC", "RFR", "CRC");
+        recipe.setIngredient('C', Material.COPPER_INGOT);
+        recipe.setIngredient('R', Material.REDSTONE);
+        recipe.setIngredient('F', Material.FURNACE);
+        Bukkit.addRecipe(recipe);
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            Bukkit.recipeIterator().forEachRemaining(registered -> {
+                if (registered instanceof BlastingRecipe blast) blasting.add(blast);
+            });
+            Bukkit.getWorlds().forEach(world -> {
+                for (var chunk : world.getLoadedChunks()) track(chunk);
+            });
+        });
+        Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 5, 5);
+    }
+
+    private static ItemStack item(int charge) {
+        var item = new ItemStack(Material.FURNACE);
+        item.editMeta(meta -> {
+            meta.displayName(Component.text("BatBox"));
+            meta.setItemModel(MODEL);
+            meta.getPersistentDataContainer().set(BOX, PersistentDataType.BYTE, (byte) 1);
+            if (charge > 0) {
+                meta.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, charge);
+                meta.lore(List.of(Component.text("Stored power: " + charge / TICKS_PER_CRAFT + " cycles")));
+            }
+        });
+        return item;
+    }
+
+    private static boolean marked(Furnace furnace) {
+        return furnace.getPersistentDataContainer().has(BOX, PersistentDataType.BYTE);
+    }
+
+    private static int stored(Furnace furnace) {
+        return Math.max(0, furnace.getPersistentDataContainer().getOrDefault(CHARGE, PersistentDataType.INTEGER, 0));
+    }
+
+    private static boolean fuel(ItemStack item) {
+        return item != null && !item.isEmpty() && item.getType() == Material.COAL && item.hasItemMeta()
+            && ExtraFuels.ALCHEMICAL_ID.equals(item.getItemMeta().getPersistentDataContainer()
+                .get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING))
+            && !item.getItemMeta().getPersistentDataContainer().has(new NamespacedKey("dunerealms", "preview_only"));
+    }
+
+    private static Furnace battery(Block at) {
+        return at.getWorld().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)
+            && at.getState(false) instanceof Furnace furnace && marked(furnace) ? furnace : null;
+    }
+
+    static boolean available(Block machine, int ticks) {
+        for (var face : FACES) {
+            var box = battery(machine.getRelative(face));
+            if (box != null && (stored(box) >= ticks || fuel(box.getInventory().getFuel()))) return true;
+        }
+        return false;
+    }
+
+    static boolean draw(Block machine, int ticks) {
+        for (var face : FACES) {
+            var box = battery(machine.getRelative(face));
+            if (box == null) continue;
+            int charge = stored(box);
+            if (charge < ticks) {
+                var inv = box.getInventory();
+                var fuel = inv.getFuel();
+                if (!fuel(fuel)) continue;
+                inv.setFuel(fuel.getAmount() == 1 ? null : fuel.asQuantity(fuel.getAmount() - 1));
+                charge += ExtraFuels.ALCHEMICAL_TICKS;
+            }
+            box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, charge - ticks);
+            return true;
+        }
+        return false;
+    }
+
+    static void externalOnly(Furnace furnace) {
+        var tags = furnace.getPersistentDataContainer();
+        if (tags.has(CONVERTED, PersistentDataType.BYTE)) return;
+        furnace.setBurnTime((short) 0);
+        tags.set(CONVERTED, PersistentDataType.BYTE, (byte) 1);
+    }
+
+    static void pulse(Furnace furnace, ItemStack result, int cookTicks) {
+        if (furnace.getBurnTime() > 0) return;
+        var output = furnace.getInventory().getResult();
+        if (output != null && !output.isEmpty()
+            && (!output.isSimilar(result) || output.getAmount() + result.getAmount() > output.getMaxStackSize())) return;
+        int remaining = Math.min(Short.MAX_VALUE, Math.max(1, cookTicks - furnace.getCookTime() + 1));
+        if (!draw(furnace.getBlock(), remaining)) return;
+        furnace.setCookTimeTotal(cookTicks);
+        furnace.setBurnTime((short) remaining);
+    }
+
+    private void tick() {
+        for (var it = boxes.entrySet().iterator(); it.hasNext();) {
+            var entry = it.next();
+            if (battery(entry.getKey()) == null) {
+                entry.getValue().remove();
+                it.remove();
+                continue;
+            }
+            for (var face : FACES) {
+                var near = entry.getKey().getRelative(face);
+                if (!near.getWorld().isChunkLoaded(near.getX() >> 4, near.getZ() >> 4)) continue;
+                if (near.getState(false) instanceof BlastFurnace blast) powerBlast(blast);
+                else if (near.getState(false) instanceof Furnace workshop) workshops.power(workshop);
+            }
+        }
+    }
+
+    private void powerBlast(BlastFurnace furnace) {
+        externalOnly(furnace);
+        var input = furnace.getInventory().getSmelting();
+        if (input == null || input.isEmpty() || furnace.getBurnTime() > 0) return;
+        for (BlastingRecipe recipe : blasting)
+            if (recipe.getInputChoice().test(input)) {
+                pulse(furnace, recipe.getResult(), recipe.getCookingTime());
+                return;
+            }
+    }
+
+    static boolean externalMachine(Furnace furnace) {
+        return marked(furnace) || furnace instanceof BlastFurnace
+            || furnace.getPersistentDataContainer().has(new NamespacedKey("dunerealms", "food_workshop"), PersistentDataType.STRING);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void burn(FurnaceBurnEvent event) {
+        if (event.getBlock().getState(false) instanceof Furnace furnace
+            && (marked(furnace) || furnace instanceof BlastFurnace)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void place(BlockPlaceEvent event) {
+        var stack = event.getItemInHand();
+        if (stack.getType() != Material.FURNACE || !stack.hasItemMeta()
+            || !(event.getBlock().getState(false) instanceof Furnace furnace)) return;
+        var tags = stack.getItemMeta().getPersistentDataContainer();
+        if (!tags.has(BOX, PersistentDataType.BYTE)) return;
+        furnace.getPersistentDataContainer().set(BOX, PersistentDataType.BYTE, (byte) 1);
+        furnace.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER,
+            tags.getOrDefault(CHARGE, PersistentDataType.INTEGER, 0));
+        furnace.customName(Component.text("BatBox"));
+        render(event.getBlock());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void dropped(BlockDropItemEvent event) {
+        if (!(event.getBlockState() instanceof Furnace old) || !marked(old)) return;
+        for (var entity : event.getItems()) {
+            if (entity.getItemStack().getType() != Material.FURNACE) continue;
+            entity.setItemStack(item(stored(old)));
+            break;
+        }
+    }
+
+    @EventHandler public void load(ChunkLoadEvent event) { track(event.getChunk()); }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void unload(ChunkUnloadEvent event) {
+        for (var block : new ArrayList<>(boxes.keySet())) {
+            if (block.getWorld() == event.getWorld() && block.getX() >> 4 == event.getChunk().getX()
+                && block.getZ() >> 4 == event.getChunk().getZ()) boxes.remove(block).remove();
+        }
+    }
+
+    private void track(org.bukkit.Chunk chunk) {
+        if (!chunk.isLoaded()) return;
+        for (var tile : chunk.getTileEntities(false)) {
+            if (tile instanceof BlastFurnace blast) externalOnly(blast);
+            else if (tile instanceof Furnace box && marked(box)) render(box.getBlock());
+        }
+    }
+
+    private void render(Block block) {
+        if (boxes.containsKey(block)) return;
+        var display = block.getWorld().spawn(block.getLocation().add(.5, .5, .5), ItemDisplay.class, entity -> {
+            entity.setPersistent(false);
+            entity.setItemStack(item(0));
+            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            entity.setViewRange(1);
+            entity.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),
+                new org.joml.Quaternionf(), new org.joml.Vector3f(1.005f), new org.joml.Quaternionf()));
+        });
+        boxes.put(block, display);
+    }
+}
