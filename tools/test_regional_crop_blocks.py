@@ -49,7 +49,9 @@ class CropBlockAtlasTests(unittest.TestCase):
         seed_textures = {Path(p).stem for p in files if "/textures/item/cooking/" in p and p.endswith(".png")}
         self.assertEqual(len(block_textures), 32)
         self.assertEqual(seed_textures, {f"{name}_seeds" for name in (*crop.CARRIERS, "white_grapes")})
-        self.assertFalse(any("/models/item/" in p or "/textures/item/" in p for p in files))
+        self.assertFalse(any("/models/item/" in p for p in files))
+        self.assertEqual({p for p in files if "/textures/item/" in p},
+                         {f"assets/dunerealms/textures/item/cooking/{name}.png" for name in seed_textures})
 
     def test_common_crops_and_berry_bushes_stay_vanilla(self):
         files = self.build()
