@@ -35,3 +35,9 @@ export const TOOL_TEMPLATES=Object.freeze(TOOL_KINDS.flatMap(kind=>{
  const first=['trident','hammer'].includes(kind)?7:1;
  return Array.from({length:15-first},(_,i)=>Object.freeze(toolTemplate(kind,i+first)));
 }));
+
+const fishingEnchantments=Object.freeze({luck_of_the_sea:3,lure:3,unbreaking:3,mending:1,vanishing_curse:1});
+export const FISHING_ROD_TEMPLATES=Object.freeze(Array.from({length:14},(_,index)=>{
+ const mark=index+1,{quality}=miningToolTemplate(mark);
+ return Object.freeze({policy:TOOL_POLICY,season:'S1',id:`dr_s1_fishing_rod_mk${mark}`,name:'Fishing Rod',material:'fishing_rod',quality,equipmentMark:mark,itemClass:'mining-tool',enchantments:fishingEnchantments,optionalEnchantments:true});
+}));

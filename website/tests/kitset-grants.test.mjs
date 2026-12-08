@@ -19,3 +19,25 @@ test('rejects missing or ambiguous game links',async()=>{const f=fixture(),query
 test('receipt identities are stable and recipient-bound',()=>{assert.equal(kitGrantReceipt(requestId,player),kitGrantReceipt(requestId,player));assert.notEqual(kitGrantReceipt(requestId,player),kitGrantReceipt(requestId,actorId));});
 
 test('published copper kit entries reach the upgraded native engine instead of a legacy website veto',async()=>{const f=fixture(),kit=JSON.parse(f.row.design_json);kit.items[0].design=defaultItemDesign('dr_s1_spice_shovel_mk5');f.row.design_json=JSON.stringify(kit);f.row.fingerprint=createHash('sha256').update(f.row.design_json).digest('hex');const grant=await prepareKitsetGrant(f.db,f.input,f.settings,f.options),payload=JSON.parse(Buffer.from(grant.envelope.payload,'base64'));assert.equal(payload.items[0].template.material,'copper_shovel');assert.equal(payload.items[0].design.quality,'rare');assert.equal(payload.items[0].quantity,1);});
+
+test('signed kit grants serialize the registered rod and preserve old and new Silk Touch design shapes',async()=>{
+ const f=fixture(),kit=JSON.parse(f.row.design_json),legacy=defaultItemDesign('dr_s1_spice_shovel_mk14');
+ const silk={...legacy,enchantments:{...legacy.enchantments,fortune:0,silk_touch:1}};
+ const rod=defaultItemDesign('dr_s1_fishing_rod_mk12');
+ rod.enchantments={...rod.enchantments,luck_of_the_sea:3,mending:1};
+ const cases=[rod,legacy,silk];
+ for(const design of cases){
+  kit.items[0].design=design;
+  f.row.design_json=JSON.stringify(kit);
+  f.row.fingerprint=createHash('sha256').update(f.row.design_json).digest('hex');
+  const grant=await prepareKitsetGrant(f.db,f.input,f.settings,f.options);
+  const {items:[item]}=JSON.parse(Buffer.from(grant.envelope.payload,'base64'));
+  assert.deepEqual(item.design,design);
+  if(design===rod)assert.equal(item.template.material,'fishing_rod');
+  assert.equal(grant.envelope.signature,createHmac('sha256',secret).update(grant.envelope.payload).digest('hex'));
+ }
+ kit.items[0].design={...silk,enchantments:{...silk.enchantments,fortune:1}};
+ f.row.design_json=JSON.stringify(kit);
+ f.row.fingerprint=createHash('sha256').update(f.row.design_json).digest('hex');
+ await assert.rejects(prepareKitsetGrant(f.db,f.input,f.settings,f.options),/Silk Touch and Fortune/);
+});

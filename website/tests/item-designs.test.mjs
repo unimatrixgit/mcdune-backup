@@ -22,3 +22,27 @@ test('invalid item fields never create an item-definition key or draft',async()=
  assert.equal((await f.db.query('SELECT * FROM jarvis_item_designs')).length,0);assert.equal((await f.db.query("SELECT * FROM organisation_keys WHERE key_type='item-definition'")).length,0);
  }finally{f.db.close();}
 });
+
+test('fishing rods use fourteen registered grades and save only bounded optional enchantments',async()=>{
+ const fixture=await companyFixture();
+ try{
+  await initializeItemDesigns(fixture.db);
+  const service=createItemDesigns(fixture.db,fixture.keys,{authorize:async()=>true});
+  const defaults={luck_of_the_sea:0,lure:0,unbreaking:0,mending:0,vanishing_curse:0};
+  for(let mark=1;mark<=14;mark++){
+   const design=defaultItemDesign(`dr_s1_fishing_rod_mk${mark}`);
+   assert.equal(design.equipmentMark,mark);
+   assert.equal(design.itemClass,'mining-tool');
+   assert.equal(design.quality,defaultItemDesign(`dr_s1_spice_shovel_mk${mark}`).quality);
+   assert.deepEqual(design.enchantments,defaults);
+  }
+  const id=randomUUID(),design=defaultItemDesign('dr_s1_fishing_rod_mk14');
+  design.enchantments={...defaults,luck_of_the_sea:3,lure:3,mending:1};
+  const saved=await service.save(fixture.people.Owner,{id,revision:0,design});
+  assert.ok(saved.keyId);
+  assert.deepEqual((await service.list(fixture.people.Owner))[0].design,design);
+  for(const [key,level] of [['luck_of_the_sea',4],['lure',4],['unbreaking',4],['mending',2],['vanishing_curse',2],['silk_touch',1]]){
+   await assert.rejects(service.save(fixture.people.Owner,{id,revision:1,design:{...design,enchantments:{...design.enchantments,[key]:level}}}),/enchantment/i);
+  }
+ }finally{fixture.db.close();}
+});

@@ -1,5 +1,5 @@
 import {equipmentTemplate} from './equipment-template-policy.mjs';
-import {TOOL_TEMPLATES,CRAFTED_ELYTRA_TEMPLATE,elytraTemplate,ROCKET_TEMPLATES} from './tool-template-policy.mjs';
+import {TOOL_TEMPLATES,FISHING_ROD_TEMPLATES,CRAFTED_ELYTRA_TEMPLATE,elytraTemplate,ROCKET_TEMPLATES} from './tool-template-policy.mjs';
 import {EVERYDAY_ITEMS} from './mining-tool-policy.mjs';
 import {REFIT_UPGRADE_ITEMS} from './organisation-refit-policy.mjs';
 import {STARTER_REPAIR_PARTS} from './starter-kit-policy.mjs';
@@ -2296,7 +2296,7 @@ export function itemMetadata({quality,equipmentMark,itemClass='resource'}={}){
  return {policy:ITEM_METADATA_POLICY,quality,equipmentMark,itemClass};
 }
 export function itemTemplateCatalogue(){
- const rows=[...TOOL_TEMPLATES,CRAFTED_ELYTRA_TEMPLATE,...ROCKET_TEMPLATES,...REFIT_UPGRADE_ITEMS.map(t=>({...t,itemClass:'resource'})),...['basic','merged'].map(elytraTemplate),
+ const rows=[...TOOL_TEMPLATES,...FISHING_ROD_TEMPLATES,CRAFTED_ELYTRA_TEMPLATE,...ROCKET_TEMPLATES,...REFIT_UPGRADE_ITEMS.map(t=>({...t,itemClass:'resource'})),...['basic','merged'].map(elytraTemplate),
   ...Object.values(EVERYDAY_ITEMS).map(t=>({...t,material:t.itemClass==='menu'?'paper':'orange_dye'}))];
  const qualities=['common','uncommon','rare','very_rare','legendary'];
  for(let mark=0;mark<=14;mark++){
