@@ -1,6 +1,7 @@
 package com.dunerealms.jarvis;
 
 import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
+import io.papermc.paper.math.Position;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -593,14 +594,23 @@ final class RegionalCrops implements Listener {
         int stage=at.getBlockData() instanceof Ageable age?age.getAge()*3/age.getMaximumAge():3;
         boolean bare=vertical && grape(id) && !ripe(at);
         int lowerIndex=bare?(id.equals("white_grapes")?23:24):id.equals("witloof")?27+stage:index*4+(vertical?3:stage);
-        player.sendBlockChange(at.getLocation(),visuals[lowerIndex]);
-        if(vertical&&hasUpperSpace(at)){
-            Block upper=at.getRelative(BlockFace.UP);
-            if(upper.getType()==at.getType()){
-                int upperIndex=switch(id){case "tomato"->20;case "white_grapes"->21;case "red_grapes"->22;default->throw new IllegalStateException();};
-                player.sendBlockChange(upper.getLocation(),visuals[bare?(id.equals("white_grapes")?25:26):upperIndex]);
+        if (vertical && hasUpperSpace(at)) {
+            Block upper = at.getRelative(BlockFace.UP);
+            if (upper.getType() == at.getType()) {
+                int upperIndex = switch (id) {
+                    case "tomato" -> 20;
+                    case "white_grapes" -> bare ? 25 : 21;
+                    case "red_grapes" -> bare ? 26 : 22;
+                    default -> throw new IllegalStateException("Unknown tall crop: " + id);
+                };
+                // A section update sends both halves together, avoiding intermediate carrier states.
+                player.sendMultiBlockChange(Map.of(
+                    Position.block(at.getX(), at.getY(), at.getZ()), visuals[lowerIndex],
+                    Position.block(upper.getX(), upper.getY(), upper.getZ()), visuals[upperIndex]));
+                return;
             }
         }
+        player.sendBlockChange(at.getLocation(), visuals[lowerIndex]);
     }
 
 }
