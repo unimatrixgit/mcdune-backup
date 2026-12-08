@@ -60,8 +60,7 @@ class CropBlockAtlasTests(unittest.TestCase):
         for name in items:
             definition = json.loads((self.output / crop.ITEM_ROOT / (name + ".json")).read_text())
             self.assertEqual(definition, {"model": {"type": "minecraft:model", "model": "dunerealms:block/crops/" + name}})
-        self.assertEqual(json.loads((self.output / crop.ITEM_ATLAS).read_text()),
-                         json.loads((self.output / crop.BLOCK_ATLAS).read_text()))
+        self.assertNotIn("assets/minecraft/atlases/items.json", files)
 
     def test_missing_or_conflicting_reviewed_pixels_fail_closed(self):
         path=self.assets/"assets/dunerealms/textures/item/crops/tomato_0.png"

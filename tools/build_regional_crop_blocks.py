@@ -93,7 +93,6 @@ def models():
 
 
 ITEM_ROOT = "assets/dunerealms/items/crops"
-ITEM_ATLAS = "assets/minecraft/atlases/items.json"
 
 
 def item_definitions(models):
@@ -125,13 +124,13 @@ def build(client=None, output=None, asset_roots=None):
         pngs[target] = found[0]
     overlay.update(item_definitions(list(overlay)))
     pngs.update(crop_growth_art.growth_pngs())
+    # Cuboid item models use the block atlas so the vine fruit, wood and leaves share one atlas.
     overlay[BLOCK_ATLAS] = {"sources": [
         {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{stage}"}
         for crop in CROPS for stage in range(4)
     ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}]
         + [{"type": "single", "resource": f"dunerealms:block/crops/witloof_{stage}"} for stage in range(3)]
         + [{"type": "single", "resource": f"dunerealms:block/crops/brussels_sprouts_{stage}"} for stage in range(4)]}
-    overlay[ITEM_ATLAS] = overlay[BLOCK_ATLAS]
     for name, content in overlay.items():
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
