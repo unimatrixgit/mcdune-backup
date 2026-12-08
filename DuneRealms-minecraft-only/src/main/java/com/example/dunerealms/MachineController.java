@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Barrel;
 import org.bukkit.block.Block;
@@ -40,6 +39,7 @@ final class MachineController implements Listener, AutoCloseable {
 
     private final DuneCore core;
     private final MachineSupplies supplies = new MachineSupplies();
+    private final HarvesterLandmarks landmarkTools = new HarvesterLandmarks();
     private final MachineYardOwnership yardOwnership = new MachineYardOwnership();
     private final MachineProtection protection;
     private final MachineDeployment deployment;
@@ -94,8 +94,10 @@ final class MachineController implements Listener, AutoCloseable {
         this.protection = protection;
         try {
             supplies.registerRecipes();
+            landmarkTools.registerRecipes();
         } catch (RuntimeException failure) {
             supplies.close();
+            landmarkTools.close();
             throw failure;
         }
         var harvest = new MachineHarvest(core, protection);
@@ -181,7 +183,7 @@ final class MachineController implements Listener, AutoCloseable {
         if (event.getHand() != EquipmentSlot.HAND || event.getAction() != Action.RIGHT_CLICK_BLOCK || block == null || !scope(block.getWorld())) return;
         var binding = MachineHome.identify(block);
         boolean wand = supplies.isWand(event.getItem());
-        boolean wrench = supplies.isWrench(event.getItem());
+        boolean wrench = landmarkTools.isWrench(event.getItem());
         var crate = supplies.parse(event.getItem());
         if (binding == null && !wand && !wrench && crate == null) return;
         event.setCancelled(true);
@@ -217,7 +219,7 @@ final class MachineController implements Listener, AutoCloseable {
             }
             if (wrench) {
                 var actor = owner.getUniqueId();
-                if (!landmarkOwnedBy(block, actor) || !protection.allowed(owner, block, MachineProtection.Edit.BREAK))
+                if (!HarvesterLandmarks.ownedBy(block, actor) || !protection.allowed(owner, block, MachineProtection.Edit.BREAK))
                     throw new IllegalStateException("Use the wrench on a Landmark Torch you own.");
                 previews.remove(actor);
                 if (landmarkStarts.get(actor) == null || landmarkEnds.remove(actor) != null) {
@@ -281,26 +283,17 @@ final class MachineController implements Listener, AutoCloseable {
         Block at = event.getBlockPlaced();
         if (!scope(at.getWorld()) || !event.canBuild() || at.getType() != Material.REDSTONE_TORCH) return;
         var data = at.getChunk().getPersistentDataContainer();
-        if (supplies.isLandmark(event.getItemInHand()))
-            data.set(landmarkKey(at), PersistentDataType.STRING,
+        if (landmarkTools.isLandmark(event.getItemInHand()))
+            data.set(HarvesterLandmarks.key(at), PersistentDataType.STRING,
                 event.getPlayer().getUniqueId().toString());
-        else data.remove(landmarkKey(at));
+        else data.remove(HarvesterLandmarks.key(at));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void removeLandmark(BlockBreakEvent event) {
         Block at = event.getBlock();
         if (at.getType() == Material.REDSTONE_TORCH && scope(at.getWorld()))
-            at.getChunk().getPersistentDataContainer().remove(landmarkKey(at));
-    }
-
-    static NamespacedKey landmarkKey(Block at) {
-        return new NamespacedKey("dunerealms", "landmark_" + (at.getX() & 15) + "_" + at.getY() + "_" + (at.getZ() & 15));
-    }
-
-    static boolean landmarkOwnedBy(Block at, UUID owner) {
-        return at.getType() == Material.REDSTONE_TORCH && owner.toString().equals(
-            at.getChunk().getPersistentDataContainer().get(landmarkKey(at), PersistentDataType.STRING));
+            at.getChunk().getPersistentDataContainer().remove(HarvesterLandmarks.key(at));
     }
 
     private void confirmLandmarks(Player owner, MachineHome.Binding home) throws Exception {
@@ -333,7 +326,7 @@ final class MachineController implements Listener, AutoCloseable {
         if (marker == null || !world.getUID().equals(marker.world()) || !world.isChunkLoaded(marker.x() >> 4, marker.z() >> 4))
             return false;
         Block at = world.getBlockAt(marker.x(), marker.y(), marker.z());
-        return landmarkOwnedBy(at, player.getUniqueId()) && protection.allowed(player, at, MachineProtection.Edit.BREAK);
+        return HarvesterLandmarks.ownedBy(at, player.getUniqueId()) && protection.allowed(player, at, MachineProtection.Edit.BREAK);
     }
 
     private void clearLandmarks(UUID actor) {
@@ -416,5 +409,6 @@ final class MachineController implements Listener, AutoCloseable {
         refineries.values().forEach(MachineRefineryWorker::close);
         refineries.clear();
         supplies.close();
+        landmarkTools.close();
     }
 }
