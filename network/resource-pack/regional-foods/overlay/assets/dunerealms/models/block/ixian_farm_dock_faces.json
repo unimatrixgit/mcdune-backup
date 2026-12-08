@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"particle":"#front","front":"dunerealms:block/ixian_farm_dock_front","back":"dunerealms:block/ixian_farm_dock_back"},"elements":[{"from":[0,0,-0.05],"to":[16,16,16.05],"faces":{"south":{"texture":"#front"},"north":{"texture":"#back"}}}]}

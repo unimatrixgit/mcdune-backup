@@ -12,6 +12,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Barrel;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
@@ -48,6 +49,8 @@ import org.bukkit.scheduler.BukkitTask;
 /** Loaded, owner-authorized single-crop work for Ixian farming docks. */
 final class IxianFarmWorker implements Listener, AutoCloseable {
     private static final NamespacedKey DOCK = new NamespacedKey("dunerealms", "ixian_farm_dock");
+    private static final NamespacedKey DOCK_FACES = new NamespacedKey("dunerealms", "ixian_farm_dock_faces");
+    private final Map<Location, ItemDisplay> dockFaces = new HashMap<>();
     private static final NamespacedKey OWNER = new NamespacedKey("dunerealms", "ixian_farm_owner");
     private static final NamespacedKey FACING = new NamespacedKey("dunerealms", "ixian_farm_facing");
     private static final NamespacedKey CROP = new NamespacedKey("dunerealms", "ixian_farm_crop");
@@ -176,7 +179,33 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         var tags = dock.getPersistentDataContainer();
         tags.set(OWNER, PersistentDataType.STRING, player.getUniqueId().toString());
         tags.set(FACING, PersistentDataType.INTEGER, Math.floorMod(Math.round(player.getLocation().getYaw()/90F),4));
-        dock.update(false, false);
+        if (dock.update(false, false)) showDockFaces(dock);
+    }
+
+    private void showDockFaces(Barrel dock) {
+        var location = dock.getLocation();
+        var previous = dockFaces.get(location);
+        if (previous != null && previous.isValid()) return;
+        var model = new ItemStack(Material.PAPER);
+        model.editMeta(meta -> meta.setItemModel(DOCK_FACES));
+        var center = location.clone().add(.5, .5, .5);
+        center.setYaw(90F * dock.getPersistentDataContainer().getOrDefault(FACING, PersistentDataType.INTEGER, 0));
+        dockFaces.put(location, dock.getWorld().spawn(center, ItemDisplay.class, display -> {
+            display.setItemStack(model);
+            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            display.setPersistent(false);
+            display.setViewRange(.6F);
+        }));
+    }
+
+    private void removeDockFaces(Location location) {
+        var display = dockFaces.remove(location);
+        if (display != null) display.remove();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDockBreak(BlockBreakEvent event) {
+        removeDockFaces(event.getBlock().getLocation());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -307,9 +336,30 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private void restore(org.bukkit.Chunk chunk) {
-        for (var state : chunk.getTileEntities())
-            if (state instanceof Barrel dock && dock.getPersistentDataContainer().has(OWNER,PersistentDataType.STRING)
-                && dock.getPersistentDataContainer().has(RUNNING,PersistentDataType.BYTE)) enqueue(dock.getLocation());
+        if (!enabled) return;
+        for (var state : chunk.getTileEntities()) {
+            if (!(state instanceof Barrel dock) || !dock.getPersistentDataContainer().has(OWNER,PersistentDataType.STRING)) continue;
+            showDockFaces(dock);
+            if (dock.getPersistentDataContainer().has(RUNNING,PersistentDataType.BYTE)) enqueue(dock.getLocation());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void unloadDockFaces(org.bukkit.event.world.ChunkUnloadEvent event) {
+        var chunk = event.getChunk();
+        dockFaces.keySet().stream().filter(location -> location.getWorld().equals(chunk.getWorld())
+            && location.getBlockX() >> 4 == chunk.getX() && location.getBlockZ() >> 4 == chunk.getZ())
+            .toList().forEach(this::removeDockFaces);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void removeExplodedDockFaces(BlockExplodeEvent event) {
+        event.blockList().forEach(block -> removeDockFaces(block.getLocation()));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void removeExplodedDockFaces(EntityExplodeEvent event) {
+        event.blockList().forEach(block -> removeDockFaces(block.getLocation()));
     }
 
     private void enqueue(Location key) {
@@ -636,6 +686,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         HandlerList.unregisterAll(this);
         if(enabled) Bukkit.removeRecipe(DOCK);
         landmarkTools.close();
+        dockFaces.values().forEach(ItemDisplay::remove);
+        dockFaces.clear();
         turtles.values().forEach(IxianTurtle::close);
         turtles.clear();
         cursors.clear();
