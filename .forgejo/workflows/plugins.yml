@@ -26,35 +26,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Verify grapevine resource-pack atlases
-        if: ${{ github.ref == 'refs/heads/rollout/grape-atlas-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '56da461d582fffde0703414c0764e9e08171973a' && contains(github.event.head_commit.message, '[grape-atlas-only]')) }}
+      - name: Verify regional recipe startup order
+        if: ${{ github.ref == 'refs/heads/fix/recipe-metadata-startup' || (github.ref == 'refs/heads/main' && github.event.before == 'eb01f123792c8e4c48dc02619a9760f58c192052' && contains(github.event.head_commit.message, '[recipe-startup-only]')) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          base=56da461d582fffde0703414c0764e9e08171973a
+          base=eb01f123792c8e4c48dc02619a9760f58c192052
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$base"
           paths_sha=$(git diff --name-only "$base" HEAD | LC_ALL=C sort | sha256sum | cut -d" " -f1)
-          test "$paths_sha" = '8c2911a3d954b59970689c8029ba24588ff32a0c4723ee8a87bdc5d1289c0363'
+          test "$paths_sha" = '90e1ddd4cba1848d9adfc0e778d116c4a12ac90e205c658f3cf485474024a172'
           gradle --no-daemon -p JarvisConnector test jar
-          apt-get update -qq
-          apt-get install -y --no-install-recommends python3-pil
-          PYTHONPATH=tools /usr/bin/python3 -m unittest test_regional_crop_blocks test_isolate_vanilla_item_sprites
-          test ! -e network/resource-pack/regional-crop-blocks/overlay/assets/minecraft/atlases/items.json
           mkdir final-batches-artifacts
           cp JarvisConnector/build/libs/jarvistranslator.jar final-batches-artifacts/
-          cp -r network/resource-pack/regional-crop-blocks/overlay final-batches-artifacts/
           git rev-parse HEAD > final-batches-artifacts/SOURCE_COMMIT
           (cd final-batches-artifacts && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ github.ref == 'refs/heads/rollout/grape-atlas-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '56da461d582fffde0703414c0764e9e08171973a' && contains(github.event.head_commit.message, '[grape-atlas-only]')) }}
+        if: ${{ github.ref == 'refs/heads/fix/recipe-metadata-startup' || (github.ref == 'refs/heads/main' && github.event.before == 'eb01f123792c8e4c48dc02619a9760f58c192052' && contains(github.event.head_commit.message, '[recipe-startup-only]')) }}
         with:
-          name: DuneRealms-Grape-Atlas
+          name: DuneRealms-Recipe-Startup
           path: final-batches-artifacts/
           if-no-files-found: error
       - name: Test and build first-party plugins
-        if: ${{ !(github.ref == 'refs/heads/rollout/grape-atlas-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '56da461d582fffde0703414c0764e9e08171973a' && contains(github.event.head_commit.message, '[grape-atlas-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/recipe-metadata-startup' || (github.ref == 'refs/heads/main' && github.event.before == 'eb01f123792c8e4c48dc02619a9760f58c192052' && contains(github.event.head_commit.message, '[recipe-startup-only]'))) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -76,7 +71,7 @@ jobs:
           printf '%s\n' "$(git rev-parse HEAD)" > plugin-artifacts/SOURCE_COMMIT
           (cd plugin-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - name: Validate rollout contract and build stacked menu overlay
-        if: ${{ !(github.ref == 'refs/heads/rollout/grape-atlas-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '56da461d582fffde0703414c0764e9e08171973a' && contains(github.event.head_commit.message, '[grape-atlas-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/recipe-metadata-startup' || (github.ref == 'refs/heads/main' && github.event.before == 'eb01f123792c8e4c48dc02619a9760f58c192052' && contains(github.event.head_commit.message, '[recipe-startup-only]'))) }}
         shell: bash
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -115,7 +110,7 @@ jobs:
           cp DuneMenus/docs/CENTRAL-PACK-INTEGRATION.md plugin-artifacts/
           (cd plugin-artifacts && sha256sum -- *.jar *.zip *.json *.py *.md SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
-        if: ${{ !(github.ref == 'refs/heads/rollout/grape-atlas-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '56da461d582fffde0703414c0764e9e08171973a' && contains(github.event.head_commit.message, '[grape-atlas-only]'))) }}
+        if: ${{ !(github.ref == 'refs/heads/fix/recipe-metadata-startup' || (github.ref == 'refs/heads/main' && github.event.before == 'eb01f123792c8e4c48dc02619a9760f58c192052' && contains(github.event.head_commit.message, '[recipe-startup-only]'))) }}
         with:
           name: DuneRealms-Plugins
           path: plugin-artifacts/

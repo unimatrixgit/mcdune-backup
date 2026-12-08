@@ -194,10 +194,16 @@ final class ItemMetadataOverlay implements Listener {
   var resolved=CraftingGrades.resolve(baseline,fixed,recipes);craftingGrades.clear();
   resolved.forEach((name,mark)->{if(!fixed.containsKey(name))craftingGrades.put(Material.valueOf(name),new ItemMetadataPolicy.Grade(CraftingGrades.quality(mark),String.valueOf(mark),"resource"));});
  }
+ // Regional recipes build their exact ingredient choices at HIGHEST using these grades.
+ @EventHandler(priority=EventPriority.HIGH)
+ public void prepareCraftingGrades(org.bukkit.event.server.ServerLoadEvent event){
+  craftingRecipes();
+ }
+
  @EventHandler(priority=EventPriority.MONITOR)
  public void serverLoaded(org.bukkit.event.server.ServerLoadEvent event){
   registerCrafter();
-  craftingRecipes();cookingRecipes();for(Player p:Bukkit.getOnlinePlayers())later(p);
+  cookingRecipes();for(Player p:Bukkit.getOnlinePlayers())later(p);
  }
 
  private void registerCrafter(){
