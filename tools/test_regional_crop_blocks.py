@@ -48,9 +48,39 @@ class CropBlockAtlasTests(unittest.TestCase):
         self.assertEqual(len([p for p in files if p.endswith(".png")]), 28)
         self.assertFalse(any("/models/item/" in p or "/textures/item/" in p for p in files))
 
-    def test_no_vanilla_block_state_is_replaced(self):
+    def test_only_the_seven_carrier_blocks_are_reskinned_and_wheat_stays_vanilla(self):
         files = self.build()
-        self.assertFalse(any("/blockstates/" in path for path in files))
+        states = {Path(p).stem for p in files if "/blockstates/" in p}
+        self.assertEqual(states, {"sweet_berry_bush", "pitcher_crop", "pumpkin_stem", "melon_stem",
+                                  "potatoes", "carrots", "beetroots"})
+        self.assertNotIn("wheat", states)
+        self.assertEqual(len({block for block, _ in crop.CARRIERS.values()}), 7)
+
+    def test_every_block_state_covers_all_ages_and_points_at_a_real_model(self):
+        files = self.build()
+        for crop_id, (block, maximum) in crop.CARRIERS.items():
+            variants = json.loads((self.output / crop.STATE_ROOT / (block + ".json")).read_text())["variants"]
+            expected = {f"age={a}" for a in range(maximum + 1)} if block != "pitcher_crop" else {
+                f"age={a},half={h}" for a in range(maximum + 1) for h in ("lower", "upper")}
+            self.assertEqual(set(variants), expected, block)
+            for variant in variants.values():
+                name = variant["model"].split("/")[-1]
+                self.assertIn(f"{crop.MODEL_ROOT}/{name}.json", files, (block, name))
+
+    def test_tall_models_stay_inside_the_model_limits_and_ripe_age_is_the_last_one(self):
+        files = self.build()
+        for path in (self.output / crop.MODEL_ROOT).glob("*_tall_*.json"):
+            for element in json.loads(path.read_text())["elements"]:
+                self.assertTrue(all(-16 <= v <= 32 for v in element["from"] + element["to"]), path)
+        self.assertEqual(crop.model_for("lettuce", 7, 7), "lettuce_3")
+        self.assertEqual(crop.model_for("lettuce", 6, 7), "lettuce_2")
+        self.assertEqual(crop.model_for("witloof", 3, 3), "witloof_3")
+        self.assertEqual(crop.model_for("tomato", 7, 7), "tomato_tall_3")
+        self.assertEqual(crop.model_for("white_grapes", 3, 3), "white_grapes_tall_3")
+        self.assertEqual(crop.model_for("white_grapes", 2, 3), "white_grapes_tall_2")
+        self.assertEqual(crop.model_for("red_grapes", 3, 4), "red_grapes_tall_2")
+        self.assertEqual(crop.model_for("red_grapes", 4, 4), "red_grapes_tall_3")
+        self.assertEqual(crop.model_for("red_grapes", 4, 4, upper=True), "empty")
 
     def test_every_model_has_an_item_definition_and_atlas_entry(self):
         files = self.build()

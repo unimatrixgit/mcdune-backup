@@ -59,4 +59,40 @@ final class CropCatalog {
         }
         return Set.copyOf(names);
     }
+
+    // ---- real crop blocks: every crop grows as a vanilla block, so speed, light, bone meal and sounds are vanilla ----
+
+    /** Vanilla crop block that carries each regional crop. The pack re-skins these blocks, so they are the rarely farmed ones
+     *  plus beetroots, potatoes and carrots; wheat stays vanilla. */
+    static org.bukkit.Material carrier(String id) {
+        return switch (id) {
+            case "white_grapes" -> org.bukkit.Material.SWEET_BERRY_BUSH;
+            case "red_grapes" -> org.bukkit.Material.PITCHER_CROP;
+            case "tomato" -> org.bukkit.Material.PUMPKIN_STEM;
+            case "brussels_sprouts" -> org.bukkit.Material.MELON_STEM;
+            case "lettuce" -> org.bukkit.Material.POTATOES;
+            case "cabbage" -> org.bukkit.Material.CARROTS;
+            case "witloof" -> org.bukkit.Material.BEETROOTS;
+            default -> null;
+        };
+    }
+
+    /** Block age that shows a crop at its record stage, for crops saved by the entity version (stage 0..3, ripe = 3). */
+    static int migratedAge(String id, int maxAge, int stage, boolean fruiting) {
+        if (grape(id)) {
+            if (stage >= RIPE && fruiting) return maxAge;
+            if (stage >= 2) return 2;
+            return Math.max(0, stage);
+        }
+        if (stage >= RIPE) return maxAge;
+        return (Math.max(0, stage) * maxAge + 2) / 3;
+    }
+
+    /** Age a harvested berry-style crop (grapes, tomato) returns to, so it regrows without replanting. */
+    static int regrowAge(String id, int maxAge) {
+        return grape(id) ? 2 : migratedAge(id, maxAge, 2, false);
+    }
+
+    /** Whether picking by hand leaves the plant standing, like sweet berries. */
+    static boolean picked(String id) { return grape(id) || "tomato".equals(id); }
 }

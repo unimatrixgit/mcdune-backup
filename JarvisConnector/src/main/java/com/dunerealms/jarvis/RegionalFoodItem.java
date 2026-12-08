@@ -100,7 +100,7 @@ final class RegionalFoodItem {
         result.setItemMeta(meta);
         if (serving != null) {
             result.setData(DataComponentTypes.FOOD,FoodProperties.food().nutrition(serving.nutrition())
-                .saturation(serving.saturation()).canAlwaysEat(serving.drink()||serving.hydration()>0));
+                .saturation(serving.saturation()).canAlwaysEat(true));
             var consume=Consumable.consumable().consumeSeconds(1.6f)
                 .animation(serving.drink()?ItemUseAnimation.DRINK:ItemUseAnimation.EAT)
                 .sound(Key.key(serving.drink()?"entity.generic.drink":"entity.generic.eat"))

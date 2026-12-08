@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "dunerealms:block/crops/brussels_sprouts_0"
+    },
+    "age=1": {
+      "model": "dunerealms:block/crops/brussels_sprouts_0"
+    },
+    "age=2": {
+      "model": "dunerealms:block/crops/brussels_sprouts_0"
+    },
+    "age=3": {
+      "model": "dunerealms:block/crops/brussels_sprouts_1"
+    },
+    "age=4": {
+      "model": "dunerealms:block/crops/brussels_sprouts_1"
+    },
+    "age=5": {
+      "model": "dunerealms:block/crops/brussels_sprouts_2"
+    },
+    "age=6": {
+      "model": "dunerealms:block/crops/brussels_sprouts_2"
+    },
+    "age=7": {
+      "model": "dunerealms:block/crops/brussels_sprouts_3"
+    }
+  }
+}

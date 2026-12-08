@@ -154,10 +154,21 @@ final class RegionalCooking {
         ItemStack original=originalPrototypes.get(id).asOne();
         if(!local)original=withOrigin(original,origin);
         var serving=product(id).serving();
-        if(serving==null||serving.intoxicationChance()==0)return List.of(current,original);
-        ItemStack older=original.clone();
-        older.editMeta(meta->meta.getPersistentDataContainer().remove(RegionalFoodItem.THIRST));
-        return List.of(current,original,older);
+        var variants=new ArrayList<ItemStack>(List.of(current,original));
+        if(serving!=null&&serving.intoxicationChance()>0){
+            ItemStack older=original.clone();
+            older.editMeta(meta->meta.getPersistentDataContainer().remove(RegionalFoodItem.THIRST));
+            variants.add(older);
+        }
+        if(serving!=null&&!(serving.drink()||serving.hydration()>0))
+            // Food made before everything could be eaten at full hunger carries the old component; it must still match recipes.
+            for(ItemStack variant:new ArrayList<>(variants)){
+                ItemStack before=variant.clone();
+                before.setData(io.papermc.paper.datacomponent.DataComponentTypes.FOOD,io.papermc.paper.datacomponent.item.FoodProperties.food()
+                    .nutrition(serving.nutrition()).saturation(serving.saturation()).canAlwaysEat(false));
+                variants.add(before);
+            }
+        return variants;
     }
 
     RecipeChoice plainIngredient(Material material) {

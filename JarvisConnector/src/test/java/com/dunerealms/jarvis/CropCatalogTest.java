@@ -70,4 +70,30 @@ class CropCatalogTest {
     void everyCropHasAGrowthTime() {
         for (String id : CropCatalog.ids()) assertTrue(CropCatalog.stageTicks(id) >= 3600, id);
     }
+
+    @Test
+    void everyCropHasItsOwnCarrierBlock() {
+        var seen = new java.util.HashSet<org.bukkit.Material>();
+        for (String id : CropCatalog.ids()) assertTrue(seen.add(CropCatalog.carrier(id)), id);
+        assertFalse(seen.contains(org.bukkit.Material.WHEAT));
+        assertNull(CropCatalog.carrier("unknown"));
+    }
+
+    @Test
+    void savedStagesBecomeMatchingBlockAges() {
+        assertEquals(0, CropCatalog.migratedAge("lettuce", 7, 0, false));
+        assertEquals(3, CropCatalog.migratedAge("lettuce", 7, 1, false));
+        assertEquals(5, CropCatalog.migratedAge("lettuce", 7, 2, false));
+        assertEquals(7, CropCatalog.migratedAge("lettuce", 7, 3, true));
+        assertEquals(2, CropCatalog.migratedAge("witloof", 3, 2, false));
+        assertEquals(3, CropCatalog.migratedAge("witloof", 3, 3, true));
+        assertEquals(3, CropCatalog.migratedAge("white_grapes", 3, 3, true));
+        assertEquals(2, CropCatalog.migratedAge("white_grapes", 3, 3, false));
+        assertEquals(4, CropCatalog.migratedAge("red_grapes", 4, 3, true));
+        assertEquals(2, CropCatalog.migratedAge("red_grapes", 4, 2, false));
+        assertEquals(1, CropCatalog.migratedAge("red_grapes", 4, 1, false));
+        assertEquals(2, CropCatalog.regrowAge("white_grapes", 3));
+        assertEquals(5, CropCatalog.regrowAge("tomato", 7));
+        assertTrue(CropCatalog.picked("tomato") && CropCatalog.picked("red_grapes") && !CropCatalog.picked("cabbage"));
+    }
 }
