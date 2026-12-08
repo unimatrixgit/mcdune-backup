@@ -31,6 +31,7 @@ jobs:
           for module in DuneRealms-minecraft-only JarvisConnector DuneRealmsGUI DuneRedstoneTimer; do
             gradle --no-daemon -p "$module" test jar
           done
+          PYTHONPATH=tools python3 -m unittest test_regional_crop_blocks test_isolate_vanilla_item_sprites
           python3 tools/build_redstone_timer_pack.py network/resource-pack/redstone-timer/overlay timer
           python3 tools/build_caladan_food_bedrock.py . timer
           mkdir -p timer/native-donors timer/item-definitions timer/caladan-java-overlay timer/crop-java-overlay
@@ -48,6 +49,9 @@ jobs:
           cp network/content-assets/cookbook/regional-cooking.json timer/
           cp tools/build_redstone_timer_pack.py tools/build_regional_art.py tools/build_regional_bedrock.py timer/
           cp tools/build_regional_crop_blocks.py tools/build_caladan_food_bedrock.py timer/
+          cp tools/isolate_vanilla_item_sprites.py tools/test_isolate_vanilla_item_sprites.py tools/test_regional_crop_blocks.py timer/
+          cp tools/compose_retained.py tools/CombinedRetainedMerge.java tools/RetainedAbiCheck.java timer/
+          printf '%s\n' 'f7ecfaf78cf0264eb5b981e37fad9a4cebc8c186' > timer/RETAINED_SOURCE_BASELINE
           git rev-parse HEAD > timer/SOURCE_COMMIT
           (cd timer && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3
