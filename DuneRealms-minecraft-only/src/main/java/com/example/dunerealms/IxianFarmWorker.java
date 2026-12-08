@@ -313,7 +313,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         if (id==null || !id.equals(metadata.get(EI_ID,PersistentDataType.STRING))
             || metadata.has(new NamespacedKey("dunerealms","preview_only"))) return null;
         return switch (id) {
-            case "lettuce_seeds","cabbage_seeds","tomato_seeds","witloof_seeds","brussels_sprouts_seeds" -> id;
+            case "lettuce_seeds", "cabbage_seeds", "tomato_seeds", "witloof_seeds", "brussels_sprouts_seeds",
+                 "white_grapes_seeds", "red_grapes_seeds" -> id;
             default -> null;
         };
     }
@@ -405,7 +406,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
             if (crop==null) {
                 if (!selection.equals(regionalCrop(target)+"_seeds")) continue;
-                if ((target.getType()==Material.SUGAR_CANE || target.getBlockData() instanceof org.bukkit.block.data.Bisected)
+                if (verticalCrop(target)
                     && !protection.allowed(player,target.getRelative(BlockFace.UP),MachineProtection.Edit.BREAK)) continue;
                 var drops=regionalHarvest(target,seed,false);
                 if (drops==null || drops.isEmpty()) continue;
@@ -477,6 +478,15 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         }
     }
 
+    private static boolean verticalCrop(Block base) {
+        if (base.getType() == Material.SUGAR_CANE || base.getBlockData() instanceof org.bukkit.block.data.Bisected)
+            return true;
+        var upper = base.getRelative(BlockFace.UP);
+        return base.getType() == Material.MANGROVE_PROPAGULE && upper.getType() == Material.PITCHER_CROP
+            && upper.getBlockData() instanceof org.bukkit.block.data.Bisected half
+            && half.getHalf() == org.bukkit.block.data.Bisected.Half.TOP;
+    }
+
     private boolean allowedStorage(Player player, DoubleChestInventory output, Chest input) {
         return output.getLeftSide().getHolder() instanceof Chest left && output.getRightSide().getHolder() instanceof Chest right
             && protection.allowed(player,left.getBlock(),MachineProtection.Edit.PLACE)
@@ -516,7 +526,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             if (drop.getAmount()>0 && !trial.addItem(drop).isEmpty()) return false;
         }
         var beforeCrop = target.getState();
-        boolean vertical=target.getType()==Material.SUGAR_CANE || target.getBlockData() instanceof org.bukkit.block.data.Bisected;
+        boolean vertical=verticalCrop(target);
         var beforeUpper=vertical?target.getRelative(BlockFace.UP).getState():null;
         var seedInventory = seeds.getInventory();
         var beforeSeed = seed.clone();

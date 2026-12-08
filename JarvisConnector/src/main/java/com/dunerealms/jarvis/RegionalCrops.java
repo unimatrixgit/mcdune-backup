@@ -31,17 +31,17 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.event.entity.EntityDamageByBlockEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
-import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.event.world.StructureGrowEvent;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -50,7 +50,7 @@ import org.bukkit.plugin.Plugin;
  * Regional crops as real plant blocks. Each crop is planted as its own vanilla plant (see CropCatalog.carrier) that the
  * resource pack re-skins; no common field crop is used, so growth speed, light and farmland rules, bone meal, sounds and breaking are all vanilla.
  * Which regional crop stands at a position is a record in the chunk's persistent data (the block alone cannot say).
- * Grapes and tomatoes are picked by hand like sweet berries and keep growing; the others are harvested by breaking them.
+ * Players harvest regional crops by breaking the plant.
  */
 final class RegionalCrops implements Listener {
     private static final String PREFIX = "custom_crop_";
@@ -83,6 +83,12 @@ final class RegionalCrops implements Listener {
         this.plugin = plugin;
         this.cooking = cooking;
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (World world : Bukkit.getWorlds()) {
+                if (!allowed("white_grapes", world)) continue;
+                for (var chunk : world.getLoadedChunks()) refreshWhiteVines(chunk);
+            }
+        });
     }
 
     /** Harvest for the Ixian farm harvester. {@code target} is the block the crop stands in (above its farmland). */
@@ -90,12 +96,16 @@ final class RegionalCrops implements Listener {
         var module = active;
         if (module == null || module.plugin != caller || !Bukkit.isPrimaryThread() || !loaded(target)) return null;
         String id = module.recorded(target);
-        if (id == null || CropCatalog.grape(id) || !module.ripe(target)) return null;
+        if (id == null || !module.ripe(target)) return null;
         if (seed == null || !seed.hasItemMeta() || !(id + "_seeds").equals(seed.getItemMeta()
             .getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))) return null;
         if (!id.equals(crop(seed, target.getWorld())) || !hydrated(target.getRelative(BlockFace.DOWN))) return null;
         var result = module.drops(id, target);
-        if (replant) module.age(target, 0);
+        if (replant) {
+            var base = root(target);
+            clearPitcherUpper(base);
+            module.age(base, 0);
+        }
         return result;
     }
 
@@ -168,8 +178,7 @@ final class RegionalCrops implements Listener {
         var base = root(at);
         base.getChunk().getPersistentDataContainer().remove(key(base));
         if (!clear) return;
-        if (base.getBlockData() instanceof Bisected && base.getRelative(BlockFace.UP).getType() == Material.PITCHER_CROP)
-            base.getRelative(BlockFace.UP).setType(Material.AIR, false);
+        clearPitcherUpper(base);
         base.setType(Material.AIR, false);
     }
 
@@ -330,9 +339,14 @@ final class RegionalCrops implements Listener {
         var base = root(event.getBlock());
         String id = recorded(base);
         if (id == null) return;
+        if (!event.getBlock().equals(base) && !mayBreakBase(event.getPlayer(), base)) {
+            event.setCancelled(true);
+            return;
+        }
         event.setDropItems(false);
         boolean survival = event.getPlayer().getGameMode() == GameMode.SURVIVAL;
         var items = drops(id, base);
+        clearOtherHalf(event.getBlock(), base);
         forget(base, false);
         if (survival) for (var item : items) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
     }
@@ -344,6 +358,7 @@ final class RegionalCrops implements Listener {
         if (id == null) return;
         event.setWillDrop(false);
         var items = drops(id, base);
+        clearOtherHalf(event.getBlock(), base);
         forget(base, false);
         for (var item : items) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
     }
@@ -385,37 +400,88 @@ final class RegionalCrops implements Listener {
             event.setCancelled(true);
     }
 
-    // ---- picking: ripe grapes and tomatoes are taken by hand and the plant keeps growing, like sweet berries ----
-
-    @EventHandler(priority=EventPriority.HIGHEST)
-    public void pick(PlayerInteractEvent event) {
-        var clicked = event.getClickedBlock();
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND || clicked == null) return;
-        String id = recorded(clicked);
-        if (id == null || !CropCatalog.picked(id)) return;
-        var player = event.getPlayer();
-        var held = player.getInventory().getItemInMainHand();
-        if (held.getType() == Material.BONE_MEAL) return;
-        // Vanilla can predict no block action for a custom crop carrier. The
-        // WorldGuard query and harvest event below authorize the custom action.
-        event.setCancelled(true);
-        if (player.getGameMode() != GameMode.SURVIVAL || !ripe(clicked)) return;
-        var base = root(clicked);
+    private boolean mayBreakBase(org.bukkit.entity.Player player, Block base) {
         if (guards == null) {
-            try { guards = new RaidWorldGuard(); }
-            catch (Exception unavailable) { return; }
+            try {
+                guards = new RaidWorldGuard();
+            } catch (ReflectiveOperationException | IllegalStateException unavailable) {
+                return false;
+            }
         }
-        if (!guards.harvest(player, base)) return;
-        var items = drops(id, base);
-        var picked = new PlayerHarvestBlockEvent(player, base, event.getHand(), items);
-        Bukkit.getPluginManager().callEvent(picked);
-        if (picked.isCancelled() || picked.getItemsHarvested().isEmpty() || recorded(base) == null || !ripe(base)) return;
-        int back = CropCatalog.regrowAge(id, CropCatalog.maxAge(base.getType()));
-        if (base.getBlockData() instanceof Bisected && base.getRelative(BlockFace.UP).getType() == Material.PITCHER_CROP)
-            base.getRelative(BlockFace.UP).setType(Material.AIR, false);
-        age(base, back);
-        for (var item : picked.getItemsHarvested()) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .4, .5), item);
-        base.getWorld().playSound(base.getLocation().add(.5, .5, .5), "block.sweet_berry_bush.pick_berries", SoundCategory.BLOCKS, 1, 1);
-        player.swingHand(event.getHand());
+        return guards.harvest(player, base);
+    }
+
+    private static void clearPitcherUpper(Block base) {
+        Block top = base.getRelative(BlockFace.UP);
+        if (top.getType() == Material.PITCHER_CROP && top.getBlockData() instanceof Bisected half
+            && half.getHalf() == Bisected.Half.TOP)
+            top.setType(Material.AIR, false);
+    }
+
+    private static void clearOtherHalf(Block hit, Block base) {
+        if (!hit.equals(base)) base.setType(Material.AIR, false);
+        else clearPitcherUpper(base);
+    }
+
+    private void extendWhiteVine(Block base) {
+        if (!"white_grapes".equals(recorded(base)) || base.getType() != Material.MANGROVE_PROPAGULE
+            || growth(base.getBlockData()) < 2) return;
+        var top = base.getRelative(BlockFace.UP);
+        if (!top.getType().isAir()) return;
+        var data = Material.PITCHER_CROP.createBlockData();
+        ((Bisected) data).setHalf(Bisected.Half.TOP);
+        ((Ageable) data).setAge(CropCatalog.maxAge(Material.PITCHER_CROP));
+        // The pack already renders pitcher uppers as empty. This upper gives the visible vine a block to target.
+        top.setBlockData(data, false);
+    }
+
+    private void refreshWhiteVines(org.bukkit.Chunk chunk) {
+        var tags = chunk.getPersistentDataContainer();
+        for (NamespacedKey key : tags.getKeys()) {
+            if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)
+                || !"white_grapes".equals(tags.get(key, PersistentDataType.STRING))) continue;
+            String[] position = key.getKey().substring(PREFIX.length()).split("_");
+            if (position.length != 3) continue;
+            try {
+                extendWhiteVine(chunk.getBlock(Integer.parseInt(position[0]), Integer.parseInt(position[1]), Integer.parseInt(position[2])));
+            } catch (IllegalArgumentException ignored) {
+                // Older or malformed records have no position in this chunk.
+            }
+        }
+    }
+
+    @EventHandler
+    public void loadWhiteVines(ChunkLoadEvent event) {
+        if (!allowed("white_grapes", event.getWorld())) return;
+        var chunk = event.getChunk();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (chunk.isLoaded()) refreshWhiteVines(chunk);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void extendGrowingWhiteVine(BlockGrowEvent event) {
+        refreshGrowingVine(event.getBlock());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void extendFertilizedWhiteVine(BlockFertilizeEvent event) {
+        refreshGrowingVine(event.getBlock());
+    }
+
+    private void refreshGrowingVine(Block base) {
+        if (base.getType() != Material.MANGROVE_PROPAGULE || !"white_grapes".equals(recorded(base))) return;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (loaded(base)) extendWhiteVine(base);
+        });
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void suppressBerryPicking(PlayerInteractEvent event) {
+        var bush = event.getClickedBlock();
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && bush != null
+            && bush.getType() == Material.SWEET_BERRY_BUSH && "white_grapes".equals(recorded(bush))
+            && (event.getItem() == null || event.getItem().getType() != Material.BONE_MEAL))
+            event.setUseInteractedBlock(Event.Result.DENY);
     }
 }

@@ -17,9 +17,6 @@ final class CropCatalog {
     static boolean known(String id) { return IDS.contains(id); }
     static boolean grape(String id) { return "white_grapes".equals(id) || "red_grapes".equals(id); }
 
-    /** Whether picking by hand leaves the plant standing, like sweet berries. */
-    static boolean picked(String id) { return grape(id) || "tomato".equals(id); }
-
     static Material carrier(String id) {
         return switch (id) {
             case "white_grapes", "witloof" -> Material.MANGROVE_PROPAGULE;
@@ -55,8 +52,4 @@ final class CropCatalog {
         return (Math.max(0, stage) * maxAge + 2) / 3;
     }
 
-    /** Growth value a hand-picked crop returns to, so it regrows without replanting. */
-    static int regrowAge(String id, int maxAge) {
-        return grape(id) ? 2 : migratedAge(id, maxAge, 2, false);
-    }
 }

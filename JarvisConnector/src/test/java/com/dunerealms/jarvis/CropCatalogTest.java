@@ -68,8 +68,5 @@ class CropCatalogTest {
         assertEquals(3, CropCatalog.migratedAge("white_grapes", 3, 3, true));
         assertEquals(2, CropCatalog.migratedAge("white_grapes", 3, 3, false));
         assertEquals(4, CropCatalog.migratedAge("red_grapes", 4, 3, true));
-        assertEquals(2, CropCatalog.regrowAge("white_grapes", 3));
-        assertEquals(5, CropCatalog.regrowAge("tomato", 7));
-        assertTrue(CropCatalog.picked("tomato") && CropCatalog.picked("red_grapes") && !CropCatalog.picked("cabbage"));
     }
 }
