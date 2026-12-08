@@ -48,49 +48,50 @@ class CropBlockAtlasTests(unittest.TestCase):
         self.assertEqual(len([p for p in files if p.endswith(".png")]), 28)
         self.assertFalse(any("/models/item/" in p or "/textures/item/" in p for p in files))
 
-    def test_only_the_seven_carrier_blocks_are_reskinned_and_wheat_stays_vanilla(self):
+    def test_each_crop_is_its_own_plant_and_common_crops_stay_vanilla(self):
         files = self.build()
         states = {Path(p).stem for p in files if "/blockstates/" in p}
         self.assertEqual(states, {"sweet_berry_bush", "pitcher_crop", "pumpkin_stem", "melon_stem",
-                                  "potatoes", "carrots", "beetroots"})
-        self.assertNotIn("wheat", states)
-        self.assertEqual(len({block for block, _ in crop.CARRIERS.values()}), 7)
+                                  "mangrove_propagule", "torchflower_crop", "acacia_sapling"})
+        self.assertEqual(len({block for block, _, _ in crop.CARRIERS.values()}), 7)
+        for common in ("wheat", "carrots", "potatoes", "beetroots"):
+            self.assertNotIn(common, states)
+        self.assertFalse(any("/items/" in p for p in files))
 
-    def test_every_block_state_covers_all_ages_and_points_at_a_real_model(self):
+    def test_every_block_state_covers_every_growth_value_and_points_at_a_real_model(self):
         files = self.build()
-        for crop_id, (block, maximum) in crop.CARRIERS.items():
+        for crop_id, (block, prop, maximum) in crop.CARRIERS.items():
             variants = json.loads((self.output / crop.STATE_ROOT / (block + ".json")).read_text())["variants"]
-            expected = {f"age={a}" for a in range(maximum + 1)} if block != "pitcher_crop" else {
-                f"age={a},half={h}" for a in range(maximum + 1) for h in ("lower", "upper")}
+            if block == "pitcher_crop":
+                expected = {f"age={a},half={h}" for a in range(maximum + 1) for h in ("lower", "upper")}
+            elif block == "mangrove_propagule":
+                expected = {f"age={a},hanging={h},stage={s},waterlogged={w}" for a in range(maximum + 1)
+                            for h in ("false", "true") for s in (0, 1) for w in ("false", "true")}
+            else:
+                expected = {f"{prop}={a}" for a in range(maximum + 1)}
             self.assertEqual(set(variants), expected, block)
             for variant in variants.values():
                 name = variant["model"].split("/")[-1]
                 self.assertIn(f"{crop.MODEL_ROOT}/{name}.json", files, (block, name))
 
-    def test_tall_models_stay_inside_the_model_limits_and_ripe_age_is_the_last_one(self):
-        files = self.build()
+    def test_tall_models_stay_inside_the_model_limits_and_ripe_is_the_last_value(self):
+        self.build()
         for path in (self.output / crop.MODEL_ROOT).glob("*_tall_*.json"):
             for element in json.loads(path.read_text())["elements"]:
                 self.assertTrue(all(-16 <= v <= 32 for v in element["from"] + element["to"]), path)
-        self.assertEqual(crop.model_for("lettuce", 7, 7), "lettuce_3")
-        self.assertEqual(crop.model_for("lettuce", 6, 7), "lettuce_2")
-        self.assertEqual(crop.model_for("witloof", 3, 3), "witloof_3")
         self.assertEqual(crop.model_for("tomato", 7, 7), "tomato_tall_3")
+        self.assertEqual(crop.model_for("tomato", 6, 7), "tomato_2")
+        self.assertEqual(crop.model_for("brussels_sprouts", 7, 7), "brussels_sprouts_3")
+        self.assertEqual(crop.model_for("witloof", 4, 4), "witloof_3")
+        self.assertEqual(crop.model_for("witloof", 3, 4), "witloof_2")
+        self.assertEqual(crop.model_for("lettuce", 0, 1), "lettuce_0")
+        self.assertEqual(crop.model_for("lettuce", 1, 1), "lettuce_3")
+        self.assertEqual(crop.model_for("cabbage", 1, 1), "cabbage_3")
         self.assertEqual(crop.model_for("white_grapes", 3, 3), "white_grapes_tall_3")
         self.assertEqual(crop.model_for("white_grapes", 2, 3), "white_grapes_tall_2")
         self.assertEqual(crop.model_for("red_grapes", 3, 4), "red_grapes_tall_2")
         self.assertEqual(crop.model_for("red_grapes", 4, 4), "red_grapes_tall_3")
         self.assertEqual(crop.model_for("red_grapes", 4, 4, upper=True), "empty")
-
-    def test_every_model_has_an_item_definition_and_atlas_entry(self):
-        files = self.build()
-        models = {Path(p).stem for p in files if p.startswith(crop.MODEL_ROOT + "/")}
-        items = {Path(p).stem for p in files if p.startswith(crop.ITEM_ROOT + "/")}
-        self.assertEqual(models, items)
-        for name in items:
-            definition = json.loads((self.output / crop.ITEM_ROOT / (name + ".json")).read_text())
-            self.assertEqual(definition, {"model": {"type": "minecraft:model", "model": "dunerealms:block/crops/" + name}})
-        self.assertNotIn("assets/minecraft/atlases/items.json", files)
 
     def test_missing_or_conflicting_reviewed_pixels_fail_closed(self):
         path=self.assets/"assets/dunerealms/textures/item/crops/tomato_0.png"

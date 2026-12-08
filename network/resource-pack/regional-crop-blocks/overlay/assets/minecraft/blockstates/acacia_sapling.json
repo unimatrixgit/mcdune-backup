@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "dunerealms:block/crops/cabbage_0"
+    },
+    "stage=1": {
+      "model": "dunerealms:block/crops/cabbage_3"
+    }
+  }
+}
