@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "dunerealms:block/crops/lettuce_0"
+    },
+    "age=1": {
+      "model": "dunerealms:block/crops/lettuce_3"
+    }
+  }
+}

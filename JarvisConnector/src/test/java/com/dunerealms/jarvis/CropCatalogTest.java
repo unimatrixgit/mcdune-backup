@@ -2,12 +2,16 @@ package com.dunerealms.jarvis;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
+import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
 class CropCatalogTest {
@@ -20,54 +24,52 @@ class CropCatalogTest {
     }
 
     @Test
-    void everyRequestedModelHasAnItemDefinitionBlockModelAndAtlasEntry() throws Exception {
-        Path assets = pack();
-        String atlas = Files.readString(assets.resolve("minecraft/atlases/blocks.json"));
-        assertFalse(Files.exists(assets.resolve("minecraft/atlases/items.json")));
-        for (String model : CropCatalog.allModels()) {
-            Path item = assets.resolve("dunerealms/items/crops/" + model + ".json");
-            assertTrue(Files.isRegularFile(item), "missing item definition " + model);
-            assertTrue(Files.readString(item).contains("dunerealms:block/crops/" + model), model);
-            assertTrue(Files.isRegularFile(assets.resolve("dunerealms/models/block/crops/" + model + ".json")), "missing model " + model);
+    void everyCropHasItsOwnPlantAndNoCommonFieldCropIsUsed() {
+        Set<Material> seen = new HashSet<>();
+        for (String id : CropCatalog.ids()) {
+            Material carrier = CropCatalog.carrier(id);
+            assertTrue(seen.add(carrier), id);
+            assertTrue(CropCatalog.maxAge(carrier) >= 1, id);
         }
+        for (Material common : new Material[] {Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS})
+            assertFalse(seen.contains(common), common.name());
+        assertNull(CropCatalog.carrier("unknown"));
+    }
+
+    @Test
+    void onlyThosePlantsAreReskinnedByThePack() throws Exception {
+        Set<String> names = new TreeSet<>();
+        try (var list = Files.list(pack().resolve("minecraft/blockstates"))) {
+            list.forEach(path -> names.add(path.getFileName().toString()));
+        }
+        Set<String> expected = new TreeSet<>();
+        for (String id : CropCatalog.ids()) expected.add(CropCatalog.carrier(id).name().toLowerCase(Locale.ROOT) + ".json");
+        assertEquals(expected, names);
+    }
+
+    @Test
+    void everyCropHasRipeArtworkInThePack() {
         for (String id : CropCatalog.ids()) {
             String ripe = "witloof".equals(id) ? "witloof" : id + "_3";
-            assertTrue(Files.isRegularFile(assets.resolve("dunerealms/textures/block/crops/" + ripe + ".png")), id);
+            assertTrue(Files.isRegularFile(pack().resolve("dunerealms/textures/block/crops/" + ripe + ".png")), id);
         }
-        assertTrue(atlas.contains("dunerealms:block/crops/witloof_0"));
     }
 
     @Test
-    void noVanillaBlockStateIsReplaced() {
-        assertFalse(Files.exists(pack().resolve("minecraft/blockstates")));
-    }
-
-    @Test
-    void grapesGrowFromSaplingToVineToFruit() {
-        assertEquals("red_grapes_0", CropCatalog.lower("red_grapes", 0, true));
-        assertNull(CropCatalog.upper("red_grapes", 1, true));
-        assertEquals("red_grapes_stem", CropCatalog.lower("red_grapes", 2, true));
-        assertEquals("red_grapes_empty", CropCatalog.upper("red_grapes", 2, true));
-        assertEquals("red_grapes_3", CropCatalog.lower("white_grapes".replace("white", "red"), 3, true));
-        assertEquals("white_grapes_top", CropCatalog.upper("white_grapes", 3, true));
-        assertEquals("white_grapes_stem", CropCatalog.lower("white_grapes", 3, false));
-        assertEquals("white_grapes_empty", CropCatalog.upper("white_grapes", 3, false));
-    }
-
-    @Test
-    void otherCropsStayOneBlockExceptRipeTomato() {
-        for (String id : new String[] {"lettuce", "cabbage", "witloof", "brussels_sprouts"})
-            for (int stage = 0; stage <= CropCatalog.RIPE; stage++) {
-                assertNull(CropCatalog.upper(id, stage, true));
-                assertEquals(id + "_" + stage, CropCatalog.lower(id, stage, true));
-            }
-        assertNull(CropCatalog.upper("tomato", 2, true));
-        assertNotNull(CropCatalog.upper("tomato", 3, true));
-        assertNull(CropCatalog.upper("tomato", 3, false));
-    }
-
-    @Test
-    void everyCropHasAGrowthTime() {
-        for (String id : CropCatalog.ids()) assertTrue(CropCatalog.stageTicks(id) >= 3600, id);
+    void savedStagesBecomeMatchingGrowthValues() {
+        assertEquals(0, CropCatalog.migratedAge("tomato", 7, 0, false));
+        assertEquals(3, CropCatalog.migratedAge("tomato", 7, 1, false));
+        assertEquals(5, CropCatalog.migratedAge("tomato", 7, 2, false));
+        assertEquals(7, CropCatalog.migratedAge("tomato", 7, 3, true));
+        assertEquals(2, CropCatalog.migratedAge("witloof", 4, 1, false));
+        assertEquals(4, CropCatalog.migratedAge("witloof", 4, 3, true));
+        assertEquals(0, CropCatalog.migratedAge("lettuce", 1, 2, false));
+        assertEquals(1, CropCatalog.migratedAge("cabbage", 1, 3, true));
+        assertEquals(3, CropCatalog.migratedAge("white_grapes", 3, 3, true));
+        assertEquals(2, CropCatalog.migratedAge("white_grapes", 3, 3, false));
+        assertEquals(4, CropCatalog.migratedAge("red_grapes", 4, 3, true));
+        assertEquals(2, CropCatalog.regrowAge("white_grapes", 3));
+        assertEquals(5, CropCatalog.regrowAge("tomato", 7));
+        assertTrue(CropCatalog.picked("tomato") && CropCatalog.picked("red_grapes") && !CropCatalog.picked("cabbage"));
     }
 }

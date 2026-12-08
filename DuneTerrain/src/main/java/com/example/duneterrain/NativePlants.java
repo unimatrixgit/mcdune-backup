@@ -22,10 +22,15 @@ public final class NativePlants implements Listener {
  private static boolean allowedAt(org.bukkit.block.Block at,String material){
   var world=at.getWorld();
   if(allowed(world.getName(),material))return true;
-  if(!world.getName().equals("giedi_prime")||world.getEnvironment()!=org.bukkit.World.Environment.NORMAL
-     ||!material.equals("BEETROOTS")||!world.isChunkLoaded(at.getX()>>4,at.getZ()>>4))return false;
-  var key=new org.bukkit.NamespacedKey("dunerealms","regional_crop_"+(at.getX()&15)+"_"+at.getY()+"_"+(at.getZ()&15));
-  return "lettuce".equals(at.getChunk().getPersistentDataContainer().get(key,org.bukkit.persistence.PersistentDataType.STRING));
+  if(world.getEnvironment()!=org.bukkit.World.Environment.NORMAL||!world.isChunkLoaded(at.getX()>>4,at.getZ()>>4))return false;
+  String suffix=(at.getX()&15)+"_"+at.getY()+"_"+(at.getZ()&15);
+  var tags=at.getChunk().getPersistentDataContainer();
+  String id=tags.get(new org.bukkit.NamespacedKey("dunerealms","custom_crop_"+suffix),org.bukkit.persistence.PersistentDataType.STRING);
+  if(world.getName().equals("caladan")&&material.equals("MANGROVE_PROPAGULE")&&"witloof".equals(id))return true;
+  if(world.getName().equals("sigma_draconis_iv")&&material.equals("ACACIA_SAPLING")&&"cabbage".equals(id))return true;
+  if(!world.getName().equals("giedi_prime"))return false;
+  if(material.equals("TORCHFLOWER_CROP")&&"lettuce".equals(id))return true;
+  return material.equals("BEETROOTS")&&"lettuce".equals(tags.get(new org.bukkit.NamespacedKey("dunerealms","regional_crop_"+suffix),org.bukkit.persistence.PersistentDataType.STRING));
  }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void place(BlockPlaceEvent event){if(!allowedAt(event.getBlock(),event.getBlock().getType().name())){event.setCancelled(true);event.getPlayer().sendMessage("That plant is not native to this world.");}}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void crop(BlockGrowEvent event){var at=event.getBlock();var world=at.getWorld();var material=event.getNewState().getType().name();if(!allowedAt(at,material)||frozenCrop(world.getName(),material,at.getY(),world.getHighestBlockYAt(at.getLocation())))event.setCancelled(true);}

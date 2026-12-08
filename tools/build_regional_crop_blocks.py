@@ -1,6 +1,7 @@
 """Build the Java overlay for regional crops: crop models, textures and item definitions.
 
-Crops are drawn by item-display entities (plugin: RegionalCrops/CropCatalog); no vanilla block state is replaced."""
+Regional crops are real crop blocks (plugin: RegionalCrops/CropCatalog.carrier). Each crop is its own plant block, re-skinned here: sweet berry bush, pitcher crop,
+pumpkin stem, melon stem, mangrove propagule, torchflower crop and acacia sapling. Common field crops are left vanilla."""
 
 import argparse
 import json
@@ -13,6 +14,16 @@ TOPS = ("tomato", "white_grapes", "red_grapes")
 SIDES = ("north", "east", "south", "west")
 BLOCK_ATLAS = "assets/minecraft/atlases/blocks.json"
 MODEL_ROOT = "assets/dunerealms/models/block/crops"
+STATE_ROOT = "assets/minecraft/blockstates"
+# crop -> (plant block, growth property, highest value); must match CropCatalog.carrier/maxAge/migratedAge.
+# No common field crop is used, so vanilla wheat, carrots, potatoes and beetroots are never re-skinned.
+CARRIERS = {
+    "white_grapes": ("sweet_berry_bush", "age", 3), "red_grapes": ("pitcher_crop", "age", 4),
+    "tomato": ("pumpkin_stem", "age", 7), "brussels_sprouts": ("melon_stem", "age", 7),
+    "witloof": ("mangrove_propagule", "age", 4), "lettuce": ("torchflower_crop", "age", 1),
+    "cabbage": ("acacia_sapling", "stage", 1),
+}
+GRAPES = ("white_grapes", "red_grapes")
 
 
 def cross(texture, bottom, top, inset=0.8):
@@ -34,8 +45,8 @@ def wood(start, end):
 
 
 def vineyard(crop, upper, fruit=True):
-    textures = {"particle": "#leaves", "leaves": "minecraft:block/azalea_leaves",
-                "wood": "minecraft:block/oak_log", "fruit": f"dunerealms:block/crops/{crop}_3"}
+    textures = {"particle": "#leaves", "leaves": f"dunerealms:block/crops/{crop}_leaves",
+                "wood": f"dunerealms:block/crops/{crop}_wood", "fruit": f"dunerealms:block/crops/{crop}_3"}
     if upper:
         elements = [wood([7, 0, 7], [9, 10, 9])]
         elements += cross("#leaves", 6, 15, 1.8)
@@ -47,6 +58,73 @@ def vineyard(crop, upper, fruit=True):
                     wood([2, 10, 7.5], [8, 11, 8.5])]
         elements += cross("#leaves", 8, 14, 4)
     return {"ambientocclusion": False, "textures": textures, "elements": elements}
+
+
+def shift(elements, up=16):
+    moved = []
+    for element in elements:
+        item = json.loads(json.dumps(element))
+        item["from"][1] += up
+        item["to"][1] += up
+        if "rotation" in item:
+            item["rotation"]["origin"][1] += up
+        moved.append(item)
+    return moved
+
+
+def tall_models():
+    """One-block models whose plant reaches into the block above (models may span -16..32)."""
+    out = {}
+    for crop in GRAPES:
+        low = vineyard(crop, False)
+        for name, top in (("tall_2", vineyard(crop, True, False)), ("tall_3", vineyard(crop, True))):
+            out[f"{MODEL_ROOT}/{crop}_{name}.json"] = {
+                "ambientocclusion": False, "textures": low["textures"],
+                "elements": low["elements"] + shift(top["elements"])}
+    plant = "dunerealms:block/crops/tomato_3"
+    out[f"{MODEL_ROOT}/tomato_tall_3.json"] = {
+        "ambientocclusion": False, "textures": {"plant": plant, "particle": plant},
+        "elements": cross("#plant", 0, 16, 0.8) + cross("#plant", 16, 32, 0.8)}
+    out[f"{MODEL_ROOT}/empty.json"] = {
+        "textures": {"particle": "dunerealms:block/crops/lettuce_3"}, "elements": []}
+    return out
+
+
+def model_for(crop, age, maximum, upper=False):
+    """Model shown for a crop block at an age; mirrors CropCatalog.migratedAge."""
+    if upper:
+        return "empty"
+    if maximum == 1:  # two-state plants: seedling and ripe
+        return f"{crop}_3" if age == maximum else f"{crop}_0"
+    if crop in GRAPES:
+        if age <= 1:
+            return f"{crop}_{age}"
+        return f"{crop}_tall_3" if age == maximum else f"{crop}_tall_2"
+    stage = 3 if age == maximum else (age * 3) // maximum
+    if crop == "tomato" and stage == 3:
+        return "tomato_tall_3"
+    return f"{crop}_{stage}"
+
+
+def block_states():
+    states = {}
+    for crop, (block, prop, maximum) in CARRIERS.items():
+        variants = {}
+        for value in range(maximum + 1):
+            def model(upper=False, value=value, crop=crop, maximum=maximum):
+                return {"model": "dunerealms:block/crops/" + model_for(crop, value, maximum, upper)}
+            if block == "pitcher_crop":
+                for half in ("lower", "upper"):
+                    variants[f"age={value},half={half}"] = model(half == "upper")
+            elif block == "mangrove_propagule":
+                for hanging in ("false", "true"):
+                    for stage in (0, 1):
+                        for wet in ("false", "true"):
+                            variants[f"age={value},hanging={hanging},stage={stage},waterlogged={wet}"] = model()
+            else:
+                variants[f"{prop}={value}"] = model()
+        states[f"{STATE_ROOT}/{block}.json"] = {"variants": variants}
+    return states
 
 
 def models():
@@ -89,17 +167,9 @@ def models():
             "elements": cross("#plant", 0, 16, 0.8),
         }
         witloof.append(f"dunerealms:block/crops/{name}")
+    overlay.update(tall_models())
+    overlay.update(block_states())
     return stages + grown + bare + witloof, overlay
-
-
-ITEM_ROOT = "assets/dunerealms/items/crops"
-
-
-def item_definitions(models):
-    """One item definition per crop model file, named exactly as CropCatalog requests it."""
-    return {f"{ITEM_ROOT}/{Path(path).stem}.json":
-            {"model": {"type": "minecraft:model", "model": f"dunerealms:block/crops/{Path(path).stem}"}}
-            for path in models if path.startswith(MODEL_ROOT + "/")}
 
 
 def build(client=None, output=None, asset_roots=None):
@@ -122,13 +192,14 @@ def build(client=None, output=None, asset_roots=None):
         if not found[0].startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError("Invalid crop PNG: " + source)
         pngs[target] = found[0]
-    overlay.update(item_definitions(list(overlay)))
     pngs.update(crop_growth_art.growth_pngs())
     # Cuboid item models use the block atlas so the vine fruit, wood and leaves share one atlas.
     overlay[BLOCK_ATLAS] = {"sources": [
         {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{stage}"}
         for crop in CROPS for stage in range(4)
-    ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}]
+    ] + [{"type": "single", "resource": "dunerealms:block/crops/witloof"}] + [
+        {"type": "single", "resource": f"dunerealms:block/crops/{crop}_{part}"}
+        for crop in GRAPES for part in ("leaves", "wood")]
         + [{"type": "single", "resource": f"dunerealms:block/crops/witloof_{stage}"} for stage in range(3)]
         + [{"type": "single", "resource": f"dunerealms:block/crops/brussels_sprouts_{stage}"} for stage in range(4)]}
     for name, content in overlay.items():
