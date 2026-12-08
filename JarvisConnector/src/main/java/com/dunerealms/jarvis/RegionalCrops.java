@@ -68,12 +68,14 @@ final class RegionalCrops implements Listener {
         void remove() { display.remove(); }
     }
     private record UpperCollapse(Block root, BlockBreakEvent event) {}
+    private record CropBreak(String crop, Material carrier, boolean mature, BlockBreakEvent event) {}
 
     private final BlockData hiddenCrop = Material.STRUCTURE_VOID.createBlockData();
     private final Plugin plugin;
     private final RegionalCooking cooking;
     private final Map<Pos,Skin> skins = new HashMap<>();
     private final Map<Pos,UpperCollapse> collapsing = new HashMap<>();
+    private final Map<Pos,CropBreak> cropBreaks = new HashMap<>();
     private final Set<BlockPlaceEvent> customPlaces=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private final ArrayDeque<Chunk> queued = new ArrayDeque<>();
 
@@ -257,9 +259,15 @@ final class RegionalCrops implements Listener {
         String id=marked(at);
         Block root=at.getType()==Material.SUGAR_CANE?stalkRoot(at):null;
         if (id!=null) Bukkit.getScheduler().runTask(plugin, () -> render(at));
-        if (root==null || event.isCancelled()) return;
+        if (event.isCancelled()) return;
+        if (root==null) {
+            if (id!=null && cropBlock(id,at.getType()) && at.getBlockData() instanceof Ageable crop)
+                captureBreak(at,id,crop.getAge()==crop.getMaximumAge(),event);
+            return;
+        }
         boolean base=root.equals(at);
         Block upper=base&&hasUpperSpace(root)?root.getRelative(BlockFace.UP):null;
+        captureBreak(at,marked(root),!base || upper!=null && upper.getType()==Material.SUGAR_CANE,event);
         if (upper!=null&&upper.getType()==Material.SUGAR_CANE) {
             var collapse=new UpperCollapse(root,event);
             collapsing.put(Pos.at(upper),collapse);
@@ -269,6 +277,13 @@ final class RegionalCrops implements Listener {
             if (!event.isCancelled()&&loaded(at)&&at.getType()!=Material.SUGAR_CANE)
                 at.getWorld().playSound(at.getLocation().add(.5,.5,.5),Sound.BLOCK_CROP_BREAK,SoundCategory.BLOCKS,.8f,1);
         });
+    }
+
+    private void captureBreak(Block at,String id,boolean mature,BlockBreakEvent event) {
+        var position=Pos.at(at);
+        var confirmed=new CropBreak(id,at.getType(),mature,event);
+        cropBreaks.put(position,confirmed);
+        Bukkit.getScheduler().runTask(plugin,()->cropBreaks.remove(position,confirmed));
     }
 
     private static boolean hasUpperSpace(Block root) {
@@ -309,13 +324,12 @@ final class RegionalCrops implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void harvest(BlockDropItemEvent event) {
         var at=event.getBlock();
-        String id=marked(at);
         Material carrier = event.getBlockState().getType();
-        Block root=carrier==Material.SUGAR_CANE?stalkRoot(at):null;
-        if (id==null&&root!=null) id=marked(root);
-        if (id==null || !cropBlock(id, carrier) || !(event.getBlockState().getBlockData() instanceof Ageable crop)) return;
-        final boolean matureStalk=carrier==Material.SUGAR_CANE&&(
-            root!=null&&!root.equals(at) || hasUpperSpace(at)&&collapsing.containsKey(Pos.at(at.getRelative(BlockFace.UP))));
+        var confirmed=cropBreaks.remove(Pos.at(at));
+        if (confirmed==null || confirmed.carrier()!=carrier || confirmed.event().isCancelled()
+            || confirmed.event().getPlayer()!=event.getPlayer()) return;
+        String id=confirmed.crop();
+        if (id==null || !cropBlock(id, carrier)) return;
         // Reuse the accepted native drop entity, then remove the remaining native crop drops.
         Item product=null;
         for (Item drop : event.getItems()) {
@@ -323,7 +337,7 @@ final class RegionalCrops implements Listener {
             if (carrierDrop(carrier, type)) { product=drop; break; }
         }
         if (product!=null) {
-            int amount=(carrier==Material.SUGAR_CANE?matureStalk:crop.getAge()==crop.getMaximumAge())?3:1;
+            int amount=confirmed.mature()?3:1;
             var output=cooking.item(id,at.getWorld().getName()).asQuantity(amount);
             final Item selected=product;
             event.getItems().removeIf(drop -> drop != selected && carrierDrop(carrier, drop.getItemStack().getType()));
