@@ -705,6 +705,104 @@
       "itemClass": "weapon",
       "material": "crossbow"
     },
+    "dr_s1_fishing_rod_mk1": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "uncommon",
+      "equipmentMark": 1,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk2": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "uncommon",
+      "equipmentMark": 2,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk3": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "uncommon",
+      "equipmentMark": 3,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk4": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "rare",
+      "equipmentMark": 4,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk5": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "rare",
+      "equipmentMark": 5,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk6": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk7": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "rare",
+      "equipmentMark": 7,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk8": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "very_rare",
+      "equipmentMark": 8,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk9": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "very_rare",
+      "equipmentMark": 9,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk10": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "very_rare",
+      "equipmentMark": 10,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk11": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "very_rare",
+      "equipmentMark": 11,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk12": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "legendary",
+      "equipmentMark": 12,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk13": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "legendary",
+      "equipmentMark": 13,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
+    "dr_s1_fishing_rod_mk14": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "legendary",
+      "equipmentMark": 14,
+      "itemClass": "mining-tool",
+      "material": "fishing_rod"
+    },
     "dr_s1_trident_mk7": {
       "policy": "s1-item-metadata-v1",
       "quality": "rare",

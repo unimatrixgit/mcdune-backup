@@ -74,4 +74,16 @@ class ItemMetadataPolicyTest {
   var p=policy();assertTrue(p.stillsuit("dr_s1_legendary_mk14_helmet","NETHERITE_HELMET"));
   assertFalse(p.stillsuit("unregistered","NETHERITE_HELMET"));assertFalse(p.stillsuit("dr_s1_legendary_mk14_helmet","DIAMOND_HELMET"));assertFalse(p.stillsuit("spice","ORANGE_DYE"));
  }
+ @Test void fishingRodDesignsUseExistingProgressionAndRequireRealFishingRods()throws Exception{
+  var p=policy();
+  for(int mark=1;mark<=14;mark++){
+   String id="dr_s1_fishing_rod_mk"+mark;
+   var grade=p.template(id,"FISHING_ROD");
+   assertNotNull(grade);
+   assertEquals("mining-tool",grade.itemClass());
+   assertEquals(Integer.toString(mark),grade.mark());
+   assertNull(p.template(id,"STICK"));
+  }
+  assertNull(p.template("dr_s1_fishing_rod_mk15","FISHING_ROD"));
+ }
 }

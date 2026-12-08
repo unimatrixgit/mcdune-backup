@@ -63,10 +63,28 @@ final class ItemDesignPreview {
   if(panels&&grade.itemClass().equals("equipment")&&materialName.startsWith("NETHERITE_"))meta.setItemModel(new NamespacedKey("dunerealms","equipment/"+grade.quality()+"_mk"+grade.mark()+"_"+materialName.substring(10).toLowerCase(Locale.ROOT)));
   if(panels&&id.equals("refined_spice"))meta.setItemModel(new NamespacedKey("dunerealms","spice_refined"));
   if(panels&&id.equals("dr_imperial_codex"))meta.setItemModel(new NamespacedKey("dunerealms","imperial_codex"));
-  var bounds=template.getAsJsonObject("enchantments");var enchantments=design.getAsJsonObject("enchantments");if(!enchantments.keySet().equals(bounds.keySet()))throw new IllegalArgumentException("Invalid enchantment profile");
+  var bounds=template.getAsJsonObject("enchantments");var enchantments=design.getAsJsonObject("enchantments");
+  boolean silkTool=grade.itemClass().equals("mining-tool")&&id.matches("dr_s1_(spice_shovel|pickaxe|axe|hoe)_mk(?:[1-9]|1[0-4])")&&materialName.matches("(WOODEN|STONE|COPPER|IRON|GOLDEN|DIAMOND|NETHERITE)_(PICKAXE|AXE|SHOVEL|HOE)");
+  var expected=new HashSet<>(bounds.keySet());var supplied=new HashSet<>(enchantments.keySet());
+  if(silkTool){expected.remove("silk_touch");supplied.remove("silk_touch");}
+  if(!supplied.equals(expected)||enchantments.has("silk_touch")&&(!silkTool||!bounds.has("silk_touch")))throw new IllegalArgumentException("Invalid enchantment profile");
+  boolean withSilk=silkTool&&enchantments.has("silk_touch")&&enchantments.get("silk_touch").getAsInt()>0;
+  if(withSilk&&enchantments.has("fortune")&&enchantments.get("fortune").getAsInt()>0)throw new IllegalArgumentException("Silk Touch and Fortune cannot be combined");
+  boolean fishingRod=material==Material.FISHING_ROD&&id.matches("dr_s1_fishing_rod_mk(?:[1-9]|1[0-4])");
+  Map<String,Integer> rodCaps=fishingRod?Map.of("luck_of_the_sea",3,"lure",3,"unbreaking",3,"mending",1,"vanishing_curse",1):Map.of();
+  if(fishingRod&&!enchantments.keySet().equals(rodCaps.keySet()))throw new IllegalArgumentException("Invalid fishing rod enchantment profile");
   var actual=new TreeMap<String,Integer>();for(var entry:enchantments.entrySet()){
    var bound=bounds.getAsJsonObject(entry.getKey());int value=entry.getValue().getAsInt();if(value<bound.get("min").getAsInt()||value>bound.get("max").getAsInt()||value>255)throw new IllegalArgumentException("Enchantment is outside the saved item limits");
-   var enchantment=Registry.ENCHANTMENT.get(NamespacedKey.minecraft(entry.getKey()));if(enchantment==null)throw new IllegalArgumentException("Unsupported enchantment");meta.addEnchant(enchantment,value,true);actual.put(entry.getKey(),value);
+   if(fishingRod){
+    if(value<0||value>rodCaps.get(entry.getKey())||entry.getValue().getAsBigDecimal().compareTo(java.math.BigDecimal.valueOf(value))!=0)throw new IllegalArgumentException("Invalid fishing rod enchantment level");
+    if(value==0)continue;
+   }
+   boolean silk=entry.getKey().equals("silk_touch");
+   if(silkTool&&(silk||entry.getKey().equals("fortune"))){
+    if(value<0||silk&&value>1||entry.getValue().getAsBigDecimal().compareTo(java.math.BigDecimal.valueOf(value))!=0)throw new IllegalArgumentException("Invalid mining enchantment level");
+    if(value==0){if(!silk&&!withSilk)throw new IllegalArgumentException("Fortune can only be omitted with Silk Touch");continue;}
+   }
+   var enchantment=Registry.ENCHANTMENT.get(NamespacedKey.minecraft(entry.getKey()));if(enchantment==null||silk&&!enchantment.canEnchantItem(item))throw new IllegalArgumentException("Unsupported enchantment");meta.addEnchant(enchantment,value,true);actual.put(entry.getKey(),value);
   }
   var data=meta.getPersistentDataContainer();
   if(grade.itemClass().equals("flight-equipment"))data.set(new NamespacedKey("executableitems","ei-id"),PersistentDataType.STRING,id);

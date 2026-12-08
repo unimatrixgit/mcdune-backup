@@ -1,0 +1,42 @@
+name: Fishing rod and Silk Touch designs
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/fishing-rod-designs-20261208']
+jobs:
+  item-generator:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test and package JARVIS design donor
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          mkdir designs
+          jar=JarvisConnector/build/libs/jarvistranslator.jar
+          unzip -p "$jar" com/dunerealms/jarvis/ItemDesignPreview.class > designs/ItemDesignPreview.class
+          unzip -p "$jar" item-templates.json > designs/item-templates.json
+          git rev-parse HEAD > designs/SOURCE_COMMIT
+          (cd designs && sha256sum ItemDesignPreview.class item-templates.json SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Item-Generator
+          path: designs/
+          if-no-files-found: error
