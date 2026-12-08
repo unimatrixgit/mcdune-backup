@@ -22,7 +22,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    const stats=hydration?[{label:'Hydration restored',value:'+'+hydration+' points'}]:undefined;
    return {id:material,name:material==='potion'?'Plain water bottle':material.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()),material,custom:false,...(stats?{stats}:{})};}
   const row=byId.get(id);
-  if(!row){const old=outputs.get(id);if(old)return old;if(id==='spice')return {id,name:'Genuine Melange Spice',material:'orange_dye',custom:true,icon:'/recipe-icons/spice.png'};if(id==='light_spice')return {id,name:'Genuine Salusa Light Spice',material:'yellow_dye',custom:true,icon:'/recipe-icons/light_spice.png'};if(id==='jerboa_raw_meat')return {id,name:'Raw Jerboa Meat',material:'rabbit',custom:true};throw Error('Unknown ingredient '+id);}
+  if(!row){const old=outputs.get(id);if(old)return old;if(id==='spice')return {id,name:'Genuine Melange Spice',material:'orange_dye',custom:true,icon:'/recipe-icons/spice.png'};if(id==='light_spice')return {id,name:'Genuine Salusa Light Spice',material:'yellow_dye',custom:true,icon:'/recipe-icons/light_spice.png'};if(id==='jerboa_raw_meat')return {id,name:'Raw Jerboa Meat',material:'rabbit',custom:true,icon:'/recipe-icons/jerboa_raw_meat.png'};throw Error('Unknown ingredient '+id);}
   const stats=[];
   const solidBonus=row.nutrition>0&&row.kind!=='drink'&&!row.alcohol?2:0;
   if(row.nutrition)stats.push({label:'Hunger restored',value:'+'+Math.min(20,row.nutrition+solidBonus)+' points'});
