@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: python -m unittest test_regional_crop_blocks test_regional_art
+      - run: python -m unittest test_regional_crop_blocks test_regional_art test_fuel_item_art
         working-directory: tools
       - run: python tools/build_regional_crop_blocks.py /tmp/rebuilt && diff -r /tmp/rebuilt network/resource-pack/regional-crop-blocks/overlay
       - uses: actions/setup-java@v4
