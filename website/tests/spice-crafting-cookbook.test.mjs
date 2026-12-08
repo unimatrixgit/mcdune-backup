@@ -39,6 +39,8 @@ test('the seven Cookbook icons and catalogue are bound to the reviewed plugin so
  assert.equal(source.sourceCommit,'13a8f23247497ac5cd9d59b6869e19097ee307be');
  const bytes=readFileSync(new URL('../data/cookbook/spice-crafting.json',import.meta.url));
  assert.equal(createHash('sha256').update(bytes).digest('hex'),source.files['network/content-assets/cookbook/spice-crafting.json']);
- const icons=new Map(recipeIcons(records));assert.equal(icons.size,7);
+ const icons=new Map(recipeIcons(records));
+ const pinnedOutputs=Object.values(source.icons).map(({path})=>'/recipe-icons/'+path.split('/').at(-1));
+ assert.deepEqual([...icons.keys()].sort(),[...pinnedOutputs,'/recipe-icons/spice.png'].sort());
  for(const icon of Object.values(source.icons))assert.equal(createHash('sha256').update(readFileSync(new URL('../data/cookbook/'+icon.path,import.meta.url))).digest('hex'),icon.sha256);
 });
