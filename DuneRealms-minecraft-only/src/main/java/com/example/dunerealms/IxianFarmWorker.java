@@ -624,6 +624,12 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         var beforeOutput = copyContents(output.getStorageContents());
         var trial = Bukkit.createInventory(null,54);
         trial.setStorageContents(copyContents(beforeOutput));
+        var seedInventory = seeds.getBlockInventory();
+        var beforeSeeds = copyContents(seedInventory.getStorageContents());
+        var seedTrial = Bukkit.createInventory(null,27);
+        seedTrial.setStorageContents(copyContents(beforeSeeds));
+        seedTrial.setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
+        String cropSeed = selection(seed);
         int fuelLeft = fuel.burned();
         for (var drop : drops) {
             if (drop.getType()==produce) {
@@ -631,29 +637,33 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 drop.setAmount(drop.getAmount()-used);
                 fuelLeft -= used;
             }
-            if (drop.getAmount()>0 && !trial.addItem(drop).isEmpty()) return false;
+            if (drop.getAmount()<=0) continue;
+            ItemStack remainder = drop;
+            if (drop.getType()!=produce && cropSeed.equals(selection(drop))) {
+                remainder = seedTrial.addItem(drop).get(0);
+            }
+            if (remainder!=null && !trial.addItem(remainder).isEmpty()) return false;
         }
         var beforeCrop = target.getState();
         boolean vertical=verticalCrop(target);
         var beforeUpper=vertical?target.getRelative(BlockFace.UP).getState():null;
-        var seedInventory = seeds.getInventory();
-        var beforeSeed = seed.clone();
         if(!(output.getLeftSide().getHolder() instanceof Chest left)
             || !(output.getRightSide().getHolder() instanceof Chest right)) return false;
-        journal.begin(dock,target,seeds,left,right,slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1),
-            trial.getStorageContents(),fuel.remainder());
+        var afterSeeds=seedTrial.getStorageContents();
+        var afterOutput=trial.getStorageContents();
+        journal.begin(dock,target,seeds,left,right,afterSeeds,afterOutput,fuel.remainder());
         tags.set(FUEL,PersistentDataType.INTEGER,fuel.remainder());
         if (!dock.update(false,false)) return false;
         boolean committed=false;
         try {
-            seedInventory.setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
-            output.setStorageContents(trial.getStorageContents());
+            seedInventory.setStorageContents(afterSeeds);
+            output.setStorageContents(afterOutput);
             committed=replant.getAsBoolean();
         } finally {
             if (!committed) {
                 beforeCrop.update(true,false);
                 if (beforeUpper!=null) beforeUpper.update(true,false);
-                seedInventory.setItem(slot,beforeSeed);
+                seedInventory.setStorageContents(beforeSeeds);
                 output.setStorageContents(beforeOutput);
                 if (dock.getBlock().getState() instanceof Barrel binding) {
                     binding.getPersistentDataContainer().set(FUEL,PersistentDataType.INTEGER,previousFuel);

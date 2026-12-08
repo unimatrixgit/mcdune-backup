@@ -77,11 +77,9 @@ final class IxianFarmJournal {
                 && snapshot.position().y()==pos.y()+1 && snapshot.position().z()==pos.z());
     }
 
-    void begin(Barrel dock,Block crop,Chest seeds,Chest left,Chest right,int seedSlot,ItemStack remainingSeed,
+    void begin(Barrel dock,Block crop,Chest seeds,Chest left,Chest right,ItemStack[] afterSeeds,
                ItemStack[] output,int afterFuel) throws IOException {
         if(pending!=null) throw new IOException("Previous Ixian harvest is awaiting recovery");
-        var afterSeeds=seeds.getBlockInventory().getStorageContents();
-        afterSeeds[seedSlot]=remainingSeed;
         var data=crop.getBlockData();
         boolean vertical=data instanceof org.bukkit.block.data.Bisected || crop.getType()==Material.SUGAR_CANE;
         var young=vertical?Material.WHEAT.createBlockData():data.clone();

@@ -2,7 +2,7 @@ name: Ixian Dock
 on:
   workflow_dispatch:
   push:
-    branches: ['fix/ixian-dock-drops']
+    branches: ['fix/ixian-dock-drops', 'fix/ixian-seed-overflow']
 jobs:
   dock:
     runs-on: dune-ci
@@ -24,17 +24,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Test Core and package the dock class
+      - name: Test Core and package the harvester and journal
         shell: bash
         run: |
           set -euo pipefail
           gradle --no-daemon -p DuneRealms-minecraft-only test jar
           mkdir dock-artifact
           jar=DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar
-          unzip -p "$jar" com/example/dunerealms/IxianFarmWorker.class > dock-artifact/IxianFarmWorker.class
-          test -s dock-artifact/IxianFarmWorker.class
+          for name in IxianFarmWorker IxianFarmJournal; do
+            unzip -p "$jar" "com/example/dunerealms/$name.class" > "dock-artifact/$name.class"
+            test -s "dock-artifact/$name.class"
+          done
           git rev-parse HEAD > dock-artifact/SOURCE_COMMIT
-          (cd dock-artifact && sha256sum IxianFarmWorker.class SOURCE_COMMIT > SHA256SUMS)
+          (cd dock-artifact && sha256sum IxianFarmWorker.class IxianFarmJournal.class SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
           name: DuneRealms-Ixian-Dock
