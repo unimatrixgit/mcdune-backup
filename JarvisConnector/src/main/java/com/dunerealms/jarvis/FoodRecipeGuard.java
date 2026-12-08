@@ -20,15 +20,19 @@ import org.bukkit.plugin.Plugin;
 final class FoodRecipeGuard implements Listener {
  private static final NamespacedKey FOOD=new NamespacedKey("dunerealms","regional_food"),EI=new NamespacedKey("executableitems","ei-id"),LEGACY=new NamespacedKey("dunerealms","item");
  private final Set<String> foods;
- private final Map<String,String> regionalWorlds;
+ private final Map<String,Set<String>> regionalWorlds;
  private final Map<Material,List<NamespacedKey>> cookingKeys=new EnumMap<>(Material.class);
- FoodRecipeGuard(Set<String> foods,Map<String,String> worlds){this.foods=Set.copyOf(foods);regionalWorlds=Map.copyOf(worlds);}
+ FoodRecipeGuard(Set<String> foods,Map<String,Set<String>> worlds){this.foods=Set.copyOf(foods);regionalWorlds=Map.copyOf(worlds);}
  static void start(Plugin plugin){
-  var ids=new HashSet<String>();var worlds=new HashMap<String,String>();
+  var ids=new HashSet<String>();var worlds=new HashMap<String,Set<String>>();
   try(var stream=Objects.requireNonNull(plugin.getResource("regional-cooking.json"));var reader=new InputStreamReader(stream,StandardCharsets.UTF_8)){
    var catalogue=JsonParser.parseReader(reader).getAsJsonObject();
    for(var e:catalogue.getAsJsonArray("items")){
-    var row=e.getAsJsonObject();String id=row.get("id").getAsString();ids.add(id);worlds.put(id,row.get("world").getAsString());
+    var row=e.getAsJsonObject();String id=row.get("id").getAsString();ids.add(id);
+    var productionWorlds=new LinkedHashSet<String>();
+    if(row.has("productionWorlds"))row.getAsJsonArray("productionWorlds").forEach(world->productionWorlds.add(world.getAsString()));
+    else productionWorlds.add(row.get("world").getAsString());
+    worlds.put(id,Set.copyOf(productionWorlds));
     for(var input:row.getAsJsonArray("inputs")){String key=input.getAsJsonObject().get("id").getAsString();if(!key.startsWith("minecraft:"))ids.add(key);}
    }
   }catch(Exception e){throw new IllegalStateException("Food recipe protection catalogue unavailable",e);}
@@ -49,8 +53,8 @@ final class FoodRecipeGuard implements Listener {
  private static boolean vanilla(Recipe recipe){return recipe instanceof Keyed k&&k.getKey().getNamespace().equals("minecraft");}
  boolean cookingAllowed(Recipe recipe,World world){
   if(!(recipe instanceof CookingRecipe<?> cooking)||vanilla(recipe))return false;
-  String required=cooking.getKey().getNamespace().equals("dunerealms")?regionalWorlds.get(cooking.getKey().getKey()):null;
-  return required==null||world!=null&&world.getEnvironment()==World.Environment.NORMAL&&required.equals(world.getName());
+  Set<String> required=cooking.getKey().getNamespace().equals("dunerealms")?regionalWorlds.get(cooking.getKey().getKey()):null;
+  return required==null||world!=null&&world.getEnvironment()==World.Environment.NORMAL&&required.contains(world.getName());
  }
  boolean vanillaCraft(Recipe recipe,ItemStack[] matrix){return vanilla(recipe)&&Arrays.stream(matrix).anyMatch(this::protectedFood);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void cook(BlockCookEvent event){

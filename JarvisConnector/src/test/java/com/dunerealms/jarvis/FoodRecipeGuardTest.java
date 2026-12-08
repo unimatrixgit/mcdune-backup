@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class FoodRecipeGuardTest {
- private FoodRecipeGuard guard(){return new FoodRecipeGuard(Set.of("raw_baguette","raw_croissant","sea_salt","hot_cocoa","spice","bio_paste"),Map.of("raw_baguette","caladan","raw_croissant","caladan","sea_salt","caladan","hot_cocoa","caladan","baguette","caladan"));}
+ private FoodRecipeGuard guard(){return new FoodRecipeGuard(Set.of("raw_baguette","raw_croissant","sea_salt","hot_cocoa","spice","bio_paste"),Map.of("raw_baguette",Set.of("caladan"),"raw_croissant",Set.of("caladan"),"sea_salt",Set.of("caladan"),"hot_cocoa",Set.of("caladan"),"baguette",Set.of("caladan")));}
  private ItemStack item(String id,boolean regional){
   var stack=mock(ItemStack.class);var meta=mock(ItemMeta.class);var pdc=mock(PersistentDataContainer.class);when(stack.hasItemMeta()).thenReturn(true);when(stack.getItemMeta()).thenReturn(meta);when(meta.getPersistentDataContainer()).thenReturn(pdc);
   when(pdc.get(any(NamespacedKey.class),eq(PersistentDataType.STRING))).thenAnswer(a->{var key=(NamespacedKey)a.getArgument(0);return key.toString().equals("executableitems:ei-id")?id:regional&&key.toString().equals("dunerealms:regional_food")?id:null;});return stack;
@@ -22,9 +22,9 @@ class FoodRecipeGuardTest {
  private World world(String name){var w=mock(World.class);when(w.getName()).thenReturn(name);when(w.getEnvironment()).thenReturn(World.Environment.NORMAL);return w;}
  private FurnaceRecipe vanilla(){var r=mock(FurnaceRecipe.class);when(r.getKey()).thenReturn(NamespacedKey.minecraft("brick"));return r;}
  @Test void allRegionalIdentitiesCannotUseVanillaHeatFallbacks(){
-  var ids=new HashSet<String>();var worlds=new HashMap<String,String>();
+  var ids=new HashSet<String>();var worlds=new HashMap<String,Set<String>>();
   try(var stream=getClass().getClassLoader().getResourceAsStream("regional-cooking.json")){
-   for(var e:JsonParser.parseReader(new InputStreamReader(stream)).getAsJsonObject().getAsJsonArray("items")){var row=e.getAsJsonObject();ids.add(row.get("id").getAsString());worlds.put(row.get("id").getAsString(),row.get("world").getAsString());}
+   for(var e:JsonParser.parseReader(new InputStreamReader(stream)).getAsJsonObject().getAsJsonArray("items")){var row=e.getAsJsonObject();ids.add(row.get("id").getAsString());worlds.put(row.get("id").getAsString(),Set.of(row.get("world").getAsString()));}
   }catch(Exception e){throw new AssertionError(e);}
   assertTrue(ids.size()>=284);assertTrue(ids.containsAll(Set.of("flour_sack","flour_mill","fermenter","coffee_brewer","melange_espresso","light_spice_espresso")));var guard=new FoodRecipeGuard(ids,worlds);var block=mock(Block.class);var caladan=world("caladan");when(block.getWorld()).thenReturn(caladan);
   for(String id:ids){var event=new FurnaceSmeltEvent(block,item(id,true),mock(ItemStack.class),vanilla());guard.cook(event);assertTrue(event.isCancelled(),id);}
@@ -43,6 +43,15 @@ class FoodRecipeGuardTest {
   assertTrue(g.cookingAllowed(smoker,world("caladan")));assertFalse(g.cookingAllowed(smoker,world("kaitain")));
   var permitted=new FurnaceSmeltEvent(block,raw,mock(ItemStack.class),smoker);g.cook(permitted);assertFalse(permitted.isCancelled());
   var plain=new FurnaceSmeltEvent(block,item(null,false),mock(ItemStack.class),vanilla());g.cook(plain);assertFalse(plain.isCancelled());
+ }
+ @Test void strawberryCakeCanBakeInBothProductionWorlds(){
+  String cakeId="strawberry_sponge_cake";
+  var g=new FoodRecipeGuard(Set.of(cakeId),Map.of(cakeId,Set.of("caladan","kaitain")));
+  var recipe=mock(SmokingRecipe.class);
+  when(recipe.getKey()).thenReturn(new NamespacedKey("dunerealms",cakeId));
+  assertTrue(g.cookingAllowed(recipe,world("caladan")));
+  assertTrue(g.cookingAllowed(recipe,world("kaitain")));
+  assertFalse(g.cookingAllowed(recipe,world("giedi_prime")));
  }
  @Test void vanillaCraftingRejectsCustomCarriersWithoutBlockingExistingCustomRecipes(){
   var r=mock(ShapelessRecipe.class);when(r.getKey()).thenReturn(NamespacedKey.minecraft("cake"));assertTrue(guard().vanillaCraft(r,new ItemStack[]{item("sea_salt",true)}));assertFalse(guard().vanillaCraft(r,new ItemStack[]{item(null,false)}));
