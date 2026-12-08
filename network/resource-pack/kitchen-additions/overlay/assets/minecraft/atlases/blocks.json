@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "resource": "dunerealms:block/workshops/dough_maker_front",
+      "type": "single"
+    },
+    {
+      "resource": "dunerealms:block/workshops/dough_maker_side",
+      "type": "single"
+    },
+    {
+      "resource": "dunerealms:block/workshops/dough_maker_top",
+      "type": "single"
+    },
+    {
+      "resource": "dunerealms:block/workshops/flour_mill_front",
+      "type": "single"
+    },
+    {
+      "resource": "dunerealms:block/workshops/flour_mill_side",
+      "type": "single"
+    },
+    {
+      "resource": "dunerealms:block/workshops/flour_mill_top",
+      "type": "single"
+    }
+  ]
+}

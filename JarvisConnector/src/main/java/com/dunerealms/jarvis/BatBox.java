@@ -20,6 +20,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.inventory.FurnaceInventory;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.BlastingRecipe;
@@ -111,16 +113,33 @@ final class BatBox implements Listener {
             if (box == null) continue;
             int charge = stored(box);
             if (charge < ticks) {
-                var inv = box.getInventory();
-                var fuel = inv.getFuel();
-                if (!fuel(fuel)) continue;
-                inv.setFuel(fuel.getAmount() == 1 ? null : fuel.asQuantity(fuel.getAmount() - 1));
+                if (!loadCoal(box)) continue;
                 charge += ExtraFuels.ALCHEMICAL_TICKS;
             }
             box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, charge - ticks);
             return true;
         }
         return false;
+    }
+
+    private static boolean loadCoal(Furnace box) {
+        var inv = box.getInventory();
+        var coal = inv.getFuel();
+        if (!fuel(coal)) return false;
+        inv.setFuel(coal.getAmount() == 1 ? null : coal.asQuantity(coal.getAmount() - 1));
+        return true;
+    }
+
+    private static Component chargeStatus(Furnace box) {
+        int percent = (int) Math.round(100.0 * stored(box) / ExtraFuels.ALCHEMICAL_TICKS);
+        return Component.text("BatBox charge: " + percent + "%");
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void opened(InventoryOpenEvent event) {
+        if (event.getInventory() instanceof FurnaceInventory inventory
+            && inventory.getHolder() != null && marked(inventory.getHolder()))
+            event.getPlayer().sendActionBar(chargeStatus(inventory.getHolder()));
     }
 
     static void externalOnly(Furnace furnace) {
@@ -144,10 +163,15 @@ final class BatBox implements Listener {
     private void tick() {
         for (var it = boxes.entrySet().iterator(); it.hasNext();) {
             var entry = it.next();
-            if (battery(entry.getKey()) == null) {
+            var box = battery(entry.getKey());
+            if (box == null) {
                 entry.getValue().remove();
                 it.remove();
                 continue;
+            }
+            if (stored(box) == 0 && loadCoal(box)) {
+                box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, ExtraFuels.ALCHEMICAL_TICKS);
+                for (var viewer : box.getInventory().getViewers()) viewer.sendActionBar(chargeStatus(box));
             }
             for (var face : FACES) {
                 var near = entry.getKey().getRelative(face);
