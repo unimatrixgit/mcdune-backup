@@ -155,6 +155,7 @@ final class RegionalCookbook {
             case "fish"->"Ocean fishing";
             case "smoker"->"Smoker";
             case "furnace"->"Furnace";
+            case "dough"->"Dough Maker";
             case "blast"->"Blast Furnace";
             case "mill"->"Flour Mill";
             case "fermenter"->"Fermenter";

@@ -4040,5 +4040,12 @@
     "quality": "uncommon",
     "equipmentMark": 5,
     "itemClass": "resource"
+  },
+  "dough_maker": {
+    "policy": "s1-item-metadata-v1",
+    "material": "FURNACE",
+    "quality": "uncommon",
+    "equipmentMark": 3,
+    "itemClass": "resource"
   }
 }

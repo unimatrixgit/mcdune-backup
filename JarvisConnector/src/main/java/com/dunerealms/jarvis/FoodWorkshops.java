@@ -12,6 +12,7 @@ import org.bukkit.event.*;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.*;
@@ -22,12 +23,14 @@ import org.joml.Vector3f;
 
 /** Native furnace inventory, fuel, timing and saves; scoped food-machine recipes and skins. */
 final class FoodWorkshops implements Listener {
-    private static final Set<String> MACHINES=Set.of("flour_mill","fermenter","cheese_ager","wine_aging_barrel","champenoise_barrel");
+    private static final Set<String> MACHINES=Set.of("flour_mill","dough_maker","fermenter","cheese_ager","wine_aging_barrel","champenoise_barrel");
     static final List<String> WORLDS=List.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv");
     private static final Set<String> DAIRY=Set.of("cream","butter","cheese");
     private static final NamespacedKey TYPE=new NamespacedKey("dunerealms","food_workshop"),
         ORIGINAL=new NamespacedKey("dunerealms","food_workshop_item"),
         SKIN=new NamespacedKey("dunerealms","food_workshop_skin");
+    static final int WATER_CAPACITY=9,BUCKET_CHARGES=3,BOTTLE_CHARGES=1;
+    private static final NamespacedKey WATER=new NamespacedKey("dunerealms","dough_maker_water");
     private static final NamespacedKey MILK_BATCH=new NamespacedKey("dunerealms","fermenter_pending_milk");
     private final Plugin plugin;
     private final RegionalCooking cooking;
@@ -78,7 +81,7 @@ final class FoodWorkshops implements Listener {
         for(var element:doc.getAsJsonArray("additionalRecipes")){
             var row=element.getAsJsonObject();if(!worlds(row,"worlds",List.of()).contains(local))continue;
             String id=row.get("id").getAsString(),station=row.get("station").getAsString();
-            if(!id.matches("[a-z_]+")||!Set.of("craft","blast","mill","fermenter","ager","wine_ager","sparkling_ager").contains(station))throw new IllegalArgumentException("Invalid workshop recipe");
+            if(!id.matches("[a-z_]+")||!Set.of("craft","blast","dough","mill","fermenter","ager","wine_ager","sparkling_ager").contains(station))throw new IllegalArgumentException("Invalid workshop recipe");
             var inputs=new ArrayList<RegionalFoodStations.Ingredient>();
             for(var entry:row.getAsJsonArray("inputs")){
                 var input=entry.getAsJsonObject();String key=input.get("id").getAsString();int amount=input.get("amount").getAsInt();
@@ -130,6 +133,7 @@ final class FoodWorkshops implements Listener {
     static boolean permitted(String machine,World world){
         return world!=null&&world.getEnvironment()==World.Environment.NORMAL
             && (machine.equals("flour_mill")?world.getName().equals("caladan"):
+                machine.equals("dough_maker")?WORLDS.contains(world.getName()):
                 Set.of("fermenter","cheese_ager","wine_aging_barrel","champenoise_barrel").contains(machine)
                     &&Set.of("caladan","kaitain","sigma_draconis_iv").contains(world.getName()));
     }
@@ -158,6 +162,7 @@ final class FoodWorkshops implements Listener {
             // The native furnace decides whether this material burns and for how long.
             if(matching(event.getBlock(),input)==null||!plain(event.getFuel())
                 ||!acceptsFuel(type,event.getFuel().getType())
+                ||"dough_maker".equals(type)&&water(event.getBlock())<1
                 ||event.getFuel().getItemMeta().getPersistentDataContainer().has(new NamespacedKey("dunerealms","item"))
                 ||!finalizerReady)event.setCancelled(true);
         }else if(input!=null&&(input.getType()==Material.HAY_BLOCK||input.getType()==Material.MILK_BUCKET)
@@ -169,11 +174,12 @@ final class FoodWorkshops implements Listener {
         if(type==null&&row==null)return;
         if(row==null||!Objects.equals(type,recipeMachines.get(key))||!permitted(type,event.getBlock().getWorld())
             ||matching(event.getBlock(),event.getSource())!=row||!finalizerReady
-            )event.setCancelled(true);
+            ||"dough_maker".equals(type)&&water(event.getBlock())<1)event.setCancelled(true);
     }
     private void complete(BlockCookEvent event){
         if(event.isCancelled()||!(event.getRecipe()instanceof Keyed keyed))return;
         var row=machineRecipes.get(keyed.getKey());
+        if(row!=null&&"knead_dough".equals(keyed.getKey().getKey())){spendWater(event.getBlock());return;}
         if(row==null||!"fermenter_cheese".equals(keyed.getKey().getKey()))return;
         var handlers=event.getHandlers().getRegisteredListeners();
         if(handlers.length==0||handlers[handlers.length-1].getListener()!=this){
@@ -219,6 +225,42 @@ final class FoodWorkshops implements Listener {
         furnace.getInventory().setSmelting(pending);
         tags.remove(MILK_BATCH);
     }
+    /** Water charges held by a Dough Maker: one bottle is one charge, a bucket is three; each flour sack spends one. */
+    private int water(org.bukkit.block.Block block){
+        return block.getState(false)instanceof Furnace tile?tile.getPersistentDataContainer().getOrDefault(WATER,PersistentDataType.INTEGER,0):0;
+    }
+    private void spendWater(org.bukkit.block.Block block){
+        if(!(block.getState(false)instanceof Furnace tile))return;
+        int left=Math.max(0,tile.getPersistentDataContainer().getOrDefault(WATER,PersistentDataType.INTEGER,0)-1);
+        tile.getPersistentDataContainer().set(WATER,PersistentDataType.INTEGER,left);
+    }
+    static int refill(int charges,int add){return charges+add>WATER_CAPACITY?-1:charges+add;}
+    @EventHandler(priority=EventPriority.HIGHEST) public void pour(PlayerInteractEvent event){
+        var block=event.getClickedBlock();
+        if(block==null||event.getAction()!=Action.RIGHT_CLICK_BLOCK||event.getHand()!=EquipmentSlot.HAND
+            ||!"dough_maker".equals(machine(block))||!permitted("dough_maker",block.getWorld()))return;
+        var held=event.getItem();
+        int add;Material left;
+        if(held!=null&&held.getType()==Material.WATER_BUCKET&&plain(held)){add=BUCKET_CHARGES;left=Material.BUCKET;}
+        else if(held!=null&&held.getType()==Material.POTION&&RegionalCooking.plainWater(held)){add=BOTTLE_CHARGES;left=Material.GLASS_BOTTLE;}
+        else return;
+        event.setCancelled(true);
+        var player=event.getPlayer();
+        if(!(block.getState(false)instanceof Furnace tile))return;
+        int next=refill(tile.getPersistentDataContainer().getOrDefault(WATER,PersistentDataType.INTEGER,0),add);
+        if(next<0){player.sendActionBar(net.kyori.adventure.text.Component.text("The Dough Maker's tank is full."));return;}
+        tile.getPersistentDataContainer().set(WATER,PersistentDataType.INTEGER,next);
+        if(player.getGameMode()!=org.bukkit.GameMode.CREATIVE){
+            var emptied=new ItemStack(left);
+            if(held.getAmount()==1)player.getInventory().setItemInMainHand(emptied);
+            else{
+                held.setAmount(held.getAmount()-1);
+                player.getInventory().addItem(emptied).values().forEach(extra->player.getWorld().dropItemNaturally(player.getLocation(),extra));
+            }
+        }
+        block.getWorld().playSound(block.getLocation().add(.5,.5,.5),org.bukkit.Sound.ITEM_BUCKET_EMPTY,1,1);
+        player.sendActionBar(net.kyori.adventure.text.Component.text("Dough Maker water: "+next+"/"+WATER_CAPACITY));
+    }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placing(BlockPlaceEvent event){
         var item=event.getItemInHand();String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING);
         if(!MACHINES.contains(id==null?"":id))return;
@@ -232,6 +274,7 @@ final class FoodWorkshops implements Listener {
         tile.getPersistentDataContainer().set(ORIGINAL,PersistentDataType.BYTE_ARRAY,item.asOne().serializeAsBytes());
         tile.customName(net.kyori.adventure.text.Component.text(switch(id){
             case "flour_mill"->"Flour Mill";
+            case "dough_maker"->"Dough Maker";
             case "cheese_ager"->"Cheese Ager";
             case "wine_aging_barrel"->"Wine Aging Barrel";
             case "champenoise_barrel"->"Champenoise Barrel";

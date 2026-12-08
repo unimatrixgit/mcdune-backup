@@ -10588,6 +10588,50 @@
       "giedi_prime",
       "sigma_draconis_iv"
     ]
+  },
+  {
+    "world": "caladan",
+    "station": "craft",
+    "amount": 1,
+    "mark": 3,
+    "quality": "uncommon",
+    "kind": "resource",
+    "nutrition": 0,
+    "saturation": 0,
+    "hydration": 0,
+    "productionWorlds": [
+      "arrakis",
+      "caladan",
+      "kaitain",
+      "giedi_prime",
+      "sigma_draconis_iv"
+    ],
+    "id": "dough_maker",
+    "name": "Dough Maker",
+    "material": "furnace",
+    "inputs": [
+      {
+        "id": "minecraft:furnace",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:cauldron",
+        "amount": 1
+      },
+      {
+        "id": "minecraft:iron_ingot",
+        "amount": 2
+      },
+      {
+        "id": "minecraft:oak_planks",
+        "amount": 2
+      }
+    ],
+    "model": "dunerealms:cooking/dough_maker",
+    "icon": "dough_maker.png",
+    "lore": [
+      "Copper and clean water turn a sack of flour into six batches of dough."
+    ]
   }
   ],
   "additionalRecipes": [
@@ -12007,6 +12051,28 @@
       ],
       "amount": 1,
       "cookTicks": 200
+    },
+    {
+      "id": "knead_dough",
+      "name": "Knead Dough",
+      "output": "baking_dough",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "kaitain",
+        "giedi_prime",
+        "sigma_draconis_iv"
+      ],
+      "station": "dough",
+      "inputs": [
+        {
+          "id": "flour_sack",
+          "amount": 1
+        }
+      ],
+      "amount": 6,
+      "cookTicks": 200,
+      "machine": "dough_maker"
     }
   ],
   "workshops": {
