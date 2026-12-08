@@ -30,7 +30,8 @@ class CropCatalogTest {
             assertTrue(Files.isRegularFile(assets.resolve("dunerealms/models/block/crops/" + model + ".json")), "missing model " + model);
         }
         for (String id : CropCatalog.ids()) {
-            assertTrue(Files.isRegularFile(assets.resolve("dunerealms/textures/block/crops/" + id + "_3.png")), id);
+            String ripe = "witloof".equals(id) ? "witloof" : id + "_3";
+            assertTrue(Files.isRegularFile(assets.resolve("dunerealms/textures/block/crops/" + ripe + ".png")), id);
         }
         assertTrue(atlas.contains("dunerealms:block/crops/witloof_0"));
     }
