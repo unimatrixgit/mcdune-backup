@@ -393,20 +393,25 @@ final class RegionalCrops implements Listener {
     }
 
     private BlockDisplay spawnSupport(Block root, String id) {
-        BlockData wood;
-        if ("tomato".equals(id)) {
-            wood = Material.SCAFFOLDING.createBlockData();
+        boolean tomato = "tomato".equals(id);
+        BlockData support;
+        Vector3f scale;
+        Location origin = root.getLocation();
+        if (tomato) {
+            support = Material.SCAFFOLDING.createBlockData();
+            scale = new Vector3f(.42f, 1.65f, .42f);
+            origin.add(.29, 0, .29);
         } else {
-            var trellis = (MultipleFacing) Material.SPRUCE_FENCE.createBlockData();
-            trellis.setFace(BlockFace.EAST, true);
-            trellis.setFace(BlockFace.WEST, true);
-            wood = trellis;
+            var vine = (MultipleFacing) Material.VINE.createBlockData();
+            vine.setFace(BlockFace.NORTH, true);
+            support = vine;
+            scale = new Vector3f(.9f, 1.85f, 1);
+            origin.add(.05, 0, .46);
         }
-        Location origin = root.getLocation().add(0, 0, "tomato".equals(id) ? 0 : .35);
         return root.getWorld().spawn(origin, BlockDisplay.class, display -> {
-            display.setBlock(wood);
+            display.setBlock(support);
             display.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
-                new Vector3f(1, 2, "tomato".equals(id) ? 1 : .3f), new Quaternionf()));
+                scale, new Quaternionf()));
             display.setPersistent(false);
             display.setViewRange(.6f);
         });
