@@ -26,6 +26,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
+      - uses: actions/setup-python@v5
+        if: ${{ github.ref == 'refs/heads/rollout/final-batches-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '0f604bbedf0769a40385a4a72b7269ecda3c0633' && contains(github.event.head_commit.message, '[final-batches-only]')) }}
+        with:
+          python-version: '3.12'
       - name: Build and verify the scoped final batches release
         if: ${{ github.ref == 'refs/heads/rollout/final-batches-20261208' || (github.ref == 'refs/heads/main' && github.event.before == '0f604bbedf0769a40385a4a72b7269ecda3c0633' && contains(github.event.head_commit.message, '[final-batches-only]')) }}
         shell: bash
@@ -40,9 +44,8 @@ jobs:
           for module in JarvisConnector DuneRealmsGUI DuneRealms-minecraft-only DuneTerrain; do
             gradle --no-daemon -p "$module" test jar
           done
-          python3 -m venv /tmp/dune-batches-python
-          /tmp/dune-batches-python/bin/pip install Pillow
-          PYTHONPATH=tools /tmp/dune-batches-python/bin/python -m unittest test_regional_crop_blocks test_kitchen_additions test_fuel_item_art test_isolate_vanilla_item_sprites
+          python -m pip install Pillow==11.3.0
+          PYTHONPATH=tools python -m unittest test_regional_crop_blocks test_kitchen_additions test_fuel_item_art test_isolate_vanilla_item_sprites
           mkdir final-batches-artifacts
           for module in JarvisConnector DuneRealmsGUI DuneRealms-minecraft-only DuneTerrain; do
             mkdir "final-batches-artifacts/$module"
