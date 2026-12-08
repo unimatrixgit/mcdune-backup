@@ -14,7 +14,6 @@ import org.bukkit.scheduler.BukkitTask;
 /** Scans opted-in loaded areas in round-robin order, using the online owner's native protection identity. */
 final class MachineHarvesterWorker implements AutoCloseable {
     private static final int RADIUS = 12;
-    private static final int WIDTH = RADIUS * 2 + 1;
     private static final int MAX_ROUTE_STEPS = 8;
     private static final int COLUMNS_PER_STEP = 12;
 
@@ -209,11 +208,15 @@ final class MachineHarvesterWorker implements AutoCloseable {
 
     private static MachineLedger.Position find(World world, Job job) {
         var area = job.route.area();
+        var profile = world.getName().equals("salusa_secundus")
+            ? HarvesterWorkArea.Profile.LIGHT_SPICE : HarvesterWorkArea.Profile.MELANGE;
+        var bounds = HarvesterWorkArea.between(profile, area.x() - RADIUS, area.z() - RADIUS,
+            area.x() + RADIUS, area.z() + RADIUS);
         for (int column = 0; column < COLUMNS_PER_STEP; column++) {
-            int ox = job.cursor / WIDTH - RADIUS, oz = job.cursor % WIDTH - RADIUS;
-            job.cursor = (job.cursor + 1) % (WIDTH * WIDTH);
+            int x = bounds.xAt(job.cursor), z = bounds.zAt(job.cursor);
+            int ox = x - area.x(), oz = z - area.z();
+            job.cursor = (job.cursor + 1) % bounds.columns();
             if (ox * ox + oz * oz > RADIUS * RADIUS) continue;
-            int x = area.x() + ox, z = area.z() + oz;
             if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
             int top = world.getHighestBlockYAt(x, z);
             for (int y = top; y >= Math.max(world.getMinHeight(), top - 4); y--) {
