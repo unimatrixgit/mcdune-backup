@@ -47,12 +47,13 @@ class Assets:
         if not found:raise ValueError('Missing source asset: '+path)
         if any(b!=found[0] for b in found[1:]):raise ValueError('Conflicting source assets: '+path)
         self.used[path]=sha(found[0]);return found[0]
-    def model_texture(self,model):
+    def model_texture(self,model,texture_slots=("layer0","cross")):
         ns,local=model.split(':',1);item=read_bytes(self.get(f'assets/{ns}/items/{local}.json'))
         if item['model']['type']!='minecraft:model':raise ValueError('Unsupported item model '+model)
         ns2,mesh=item['model']['model'].split(':',1)
         body=read_bytes(self.get(f'assets/{ns2}/models/{mesh}.json'))
-        texture=body.get('textures',{}).get('layer0') or body.get('textures',{}).get('cross')
+        textures=body.get('textures',{})
+        texture=next((textures[slot] for slot in texture_slots if slot in textures),None)
         if not texture or texture.startswith('#'):raise ValueError('Missing explicit icon texture '+model)
         tns,tlocal=texture.split(':',1);png=self.get(f'assets/{tns}/textures/{tlocal}.png')
         if png[:8]!=b'\x89PNG\r\n\x1a\n':raise ValueError('Invalid PNG '+model)

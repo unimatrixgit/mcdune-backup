@@ -38,6 +38,7 @@ jobs:
           mkdir -p dunetekkit-inputs/class-donors
           cp DuneChest/build/libs/DuneTekkit.jar dunetekkit-inputs/
           cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar             DuneTerrain/build/libs/DuneRealms-Terrain.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar             dunetekkit-inputs/class-donors/
+          python3 tools/build_dunetekkit_bedrock.py --cookbook network/content-assets/cookbook/regional-cooking.json --assets network/resource-pack/coffee/overlay --output dunetekkit-inputs/bedrock --source-commit "$(git rev-parse HEAD)"
           git rev-parse HEAD > dunetekkit-inputs/SOURCE_COMMIT
           git archive --format=zip --output=dunetekkit-inputs/source-assets.zip HEAD             network/content-assets/cookbook/regional-cooking.json network/resource-pack DuneRealmsGUI/executableitems
           (cd dunetekkit-inputs && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
