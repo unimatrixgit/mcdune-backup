@@ -539,7 +539,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv",
-        "caladan"
+        "caladan",
+        "kaitain"
       ]
     },
     {
@@ -12707,9 +12708,7 @@
       "name": "Mill Hay Bale",
       "output": "flour_sack",
       "worlds": [
-        "caladan",
-        "kaitain",
-        "sigma_draconis_iv"
+        "caladan"
       ],
       "station": "mill",
       "inputs": [

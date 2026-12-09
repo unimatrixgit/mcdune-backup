@@ -44,7 +44,7 @@ test('dairy and powered workshops show exact recipes, regional operation and con
  for(const id of ['cream','butter','cheese'])assert.deepEqual(byId(id).productionWorlds,['kaitain','caladan']);
  assert.deepEqual(byId('flour_sack').inputs.map(i=>i.id),Array(6).fill('flour'));
  assert.equal(byId('unpack_flour_sack').amount,6);assert.equal(byId('unpack_flour_sack').output.id,'flour');
- assert.deepEqual(byId('mill_flour_sack').productionWorlds,['caladan','kaitain','sigma_draconis_iv']);
+ assert.deepEqual(byId('mill_flour_sack').productionWorlds,['caladan']);
  assert.deepEqual(byId('mill_flour_sack').inputs.map(i=>i.id),['hay_block']);
  assert.match(byId('mill_flour_sack').notes,/native furnace fuels/);
  assert.match(byId('fermenter_cheese').notes,/empty milk bucket from the input slot/);
