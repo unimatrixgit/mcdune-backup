@@ -28,9 +28,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 tools/test_verify_dunetekkit_release.py
           for module in DuneChest JarvisConnector DuneRealms-minecraft-only DuneTerrain DuneRealmsGUI; do
             gradle --no-daemon -p "$module" test jar
           done
+      - name: Compile retained merge tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dunetekkit-inputs/merge-tools/classes
+          cd dunetekkit-inputs/merge-tools
+          for module in asm asm-tree; do
+            curl --fail --silent --show-error --retry 3 "https://repo.maven.apache.org/maven2/org/ow2/asm/$module/9.9.1/$module-9.9.1.jar" -o "$module-9.9.1.jar"
+          done
+          printf "%s\n" "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd  asm-9.9.1.jar" "0f3555096b720b820bbacab0b515589bee0200bee099bda14c561738ae837ba1  asm-tree-9.9.1.jar" | sha256sum -c -
+          javac -cp "asm-9.9.1.jar:asm-tree-9.9.1.jar" -d classes ../../tools/CombinedRetainedMerge.java ../../tools/RetainedGodwormHooks.java
+          cp ../../tools/verify_dunetekkit_release.py ../../tools/plan_dunetekkit_migration.py .
       - name: Collect source-bound build inputs
         shell: bash
         run: |
@@ -40,6 +53,7 @@ jobs:
           cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar             DuneTerrain/build/libs/DuneRealms-Terrain.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar             dunetekkit-inputs/class-donors/
           python3 tools/build_dunetekkit_bedrock.py --cookbook network/content-assets/cookbook/regional-cooking.json --assets network/resource-pack/coffee/overlay --output dunetekkit-inputs/bedrock --source-commit "$(git rev-parse HEAD)"
           git rev-parse HEAD > dunetekkit-inputs/SOURCE_COMMIT
+          printf "%s\n" "$GITHUB_RUN_ID" > dunetekkit-inputs/CI_RUN_ID
           git archive --format=zip --output=dunetekkit-inputs/source-assets.zip HEAD             network/content-assets/cookbook/regional-cooking.json network/resource-pack DuneRealmsGUI/executableitems
           (cd dunetekkit-inputs && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v3

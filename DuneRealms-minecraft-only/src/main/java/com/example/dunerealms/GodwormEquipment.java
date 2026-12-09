@@ -114,6 +114,10 @@ final class GodwormEquipment implements Listener {
         return result;
     }
 
+    static List<Player> wormTargets(List<Player> candidates) {
+        return candidates.stream().filter(player -> !wearing(player)).toList();
+    }
+
     static boolean wearing(Player player) {
         var inventory = player.getInventory();
         var chest = inventory.getChestplate();
