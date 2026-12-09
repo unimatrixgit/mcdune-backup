@@ -138,7 +138,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         Bukkit.getPluginManager().registerEvents(this, core);
         for (World world : Bukkit.getWorlds()) if (fieldWorld(world))
             for (var chunk : world.getLoadedChunks()) restore(chunk);
-        ticker = Bukkit.getScheduler().runTaskTimer(core, this::tick, 20L, 10L);
+        ticker = Bukkit.getScheduler().runTaskTimer(core, this::tick, 20L, 8L);
     }
 
     private static ItemStack dockItem() {
