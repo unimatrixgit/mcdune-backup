@@ -20,7 +20,7 @@ def build(cookbook, roots, existing, output, source_commit):
     rows = [row for row in read(cookbook)["machineRecipes"] if row.get("model", "").startswith("dunerealms:tekkit/")]
     cookers = {"electric_furnace", "electric_blast_furnace", "electric_smoker"}
     rows.extend({**row, "model": row["model"] + "_lit"} for row in tuple(rows) if row.get("id") in cookers)
-    pack_version = [1, 1, 0] if any(row.get("id") in cookers for row in rows) else [1, 0, 0]
+    pack_version = [1, 1, 1] if any(row.get("id") in cookers for row in rows) else [1, 0, 0]
     rows.extend({"model": "dunerealms:tekkit/voidring_" + world, "material": "amethyst_shard",
                  "name": label + " Voidring"} for world, label in RING_WORLDS.items())
     pairs = set()

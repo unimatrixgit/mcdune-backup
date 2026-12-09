@@ -26,7 +26,9 @@ def build(overlay, output, commit):
     with zipfile.ZipFile(BytesIO(baseline)) as source:
         files = {name: source.read(name) for name in source.namelist()}
     variants = [machine + state for machine in COOKERS for state in ("", "_lit")]
-    textures = [name + "_front" for name in variants] + ["electric_cooker_side", "electric_cooker_top"]
+    textures = [name + "_front" for name in variants] + [
+        "electric_cooker_side", "electric_cooker_top", "electric_blast_furnace_side", "electric_smoker_side",
+    ]
     additions = [f"assets/dunerealms/textures/block/tekkit/{texture}.png" for texture in textures]
     for name in variants:
         additions += [f"assets/dunerealms/items/tekkit/{name}.json",
