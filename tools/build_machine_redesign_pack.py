@@ -5,14 +5,36 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from build_dunetekkit_java import merge_atlas
-
 BASE = "cd2cfede81df68c5f396fe0bcd77f8a58bbfe6d4"
 BASE_SHA256 = "be25bf35d4dd6fb2ddb6bf3b8f9fe62c479a383399e9aed9a472ce20daf76070"
 PACK_ID = "c24c7cf5-a292-539d-971f-a96d8b838162"
 ATLAS = "assets/minecraft/atlases/items.json"
 ASSETS = "assets/dunerealms/"
 OVERLAY = Path(__file__).resolve().parents[1] / "network/resource-pack/machine-redesign/overlay"
+
+
+def json_bytes(value):
+    return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode()
+
+
+def merge_atlas(current, update):
+    old = json.loads(current)
+    new = json.loads(update)
+    if set(old) != {"sources"} or set(new) != {"sources"}:
+        raise ValueError("Unexpected atlas fields")
+    result = []
+    seen = set()
+    for entry in old["sources"] + new["sources"]:
+        normalized = dict(entry)
+        normalized["type"] = normalized["type"].removeprefix("minecraft:")
+        if normalized["type"] == "single":
+            normalized.setdefault("sprite", normalized["resource"])
+        key = json.dumps(normalized, sort_keys=True)
+        if key not in seen:
+            seen.add(key)
+            result.append(entry)
+    return json_bytes({"sources": result})
+
 
 
 def build(base, output, commit):
