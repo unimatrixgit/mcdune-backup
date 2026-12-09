@@ -16,7 +16,14 @@ test('website-only inputs preserve all 32 published recipes and icons apart from
  assert.deepEqual(additional.map(recipe=>recipe.output.id).sort(),[...additionalIds].sort());
  assert.deepEqual(recipeIcons(additional).map(([name])=>name).sort(),['/recipe-icons/spice.png',...additionalIds.map(id=>'/recipe-icons/'+id+'.png')].sort());
  const workshops=recipes.filter(recipe=>recipe.collection==='Workshops & Tools');
- assert.deepEqual(workshops.map(recipe=>recipe.id).sort(),['batbox','ixian_farm_dock','landmark_torch','machine_wrench','redstone_timer']);
+ assert.deepEqual(workshops.map(recipe=>recipe.id).sort(),[
+  'batbox','battery_box','chopblock','cold_fusion_reactor','deep_quarry_tnt','dehumidifier','fluid_pump',
+  'fusion_reactor','fusion_rod','godworm_boots','godworm_chestplate','godworm_helmet','godworm_leggings',
+  'godworm_stillsuit','ice_maker','industrial_incinerator','insulated_cable','ixian_farm_dock',
+  'landmark_torch','lasgun','lava_harvester','machine_wrench','mining_tnt','personal_shield',
+  'power_cell','power_transformer','quarry','quarry_tnt','redstone_timer','solar_panel','spice_infused_tnt',
+  'survey_tnt','universal_void_ring','uranium_rod','void_crystal','voidring','voidring_ender_chest','windtrap','worm_scute',
+ ]);
  assert(workshops.every(recipe=>recipe.category==='workshops'));
  const original=recipes.filter(recipe=>!['Cooking & Baking Beta','Spice Machines','Workshops & Tools'].includes(recipe.collection)&&!recipe.id.startsWith('dunechest_')&&!additionalIds.includes(recipe.id));
  const enriched=new Set(['jerboa_leather','spice_bread','spice_block','smuggled_spice_block','crafted_elytra','jerboa_water_vial','water_of_life','spice_boosted_potion']);
