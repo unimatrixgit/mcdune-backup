@@ -18186,7 +18186,7 @@
         "minecraft:copper_ingot"
       ],
       "icon": "chopblock.png",
-      "notes": "Place a 3×3 planting pad in front. Use a sapling to select the species, and sneak-use jungle or spruce to select giant 2×2 trees. It follows newly grown trunks and roots up to 12 blocks sideways, 40 up, and 4 down."
+      "notes": "Place a 3×3 planting pad in front. Use a sapling to select the species, and sneak-use jungle or spruce to select giant 2×2 trees. It follows newly grown trunks and roots up to 12 blocks sideways, 40 up, and 4 down. Right-click with cocoa beans, a hazelnut, or coffee beans to select orchard mode. Orchard mode harvests ripe pods 18 blocks ahead and 9 wide, leaves the logs standing, and lets the pods regrow."
     },
     {
       "id": "windtrap",
