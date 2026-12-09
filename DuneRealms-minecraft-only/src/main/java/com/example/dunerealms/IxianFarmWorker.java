@@ -825,7 +825,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         var beforePlant=retainedPlant==null?null:retainedPlant.getState();
         var afterSeeds=seedTrial.getStorageContents();
         var afterOutput=trial.getStorageContents();
-        if (station.battery() != null && !useBattery(station.battery())) return false;
         journal.begin(dock,target,seeds,station.first(),station.second(),afterSeeds,afterOutput,fuel.remainder(),useSeed,retainedPlant,afterPlant);
         tags.set(FUEL,PersistentDataType.INTEGER,fuel.remainder());
         if (!dock.update(false,false)) return false;
@@ -833,7 +832,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         try {
             seedInventory.setStorageContents(afterSeeds);
             output.setStorageContents(afterOutput);
-            committed=replant.getAsBoolean();
+            committed=replant.getAsBoolean() && (station.battery() == null || useBattery(station.battery()));
         } finally {
             if (!committed) {
                 beforeCrop.update(true,false);
