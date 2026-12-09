@@ -15,11 +15,14 @@ import java.util.List;
 class FoodWorkshopsTest {
  private World world(String name,World.Environment env){var w=mock(World.class);when(w.getName()).thenReturn(name);when(w.getEnvironment()).thenReturn(env);return w;}
  @Test void machinesRespectRegionalAndDimensionPolicy(){
-  assertTrue(FoodWorkshops.permitted("flour_mill",world("caladan",World.Environment.NORMAL)));
-  assertFalse(FoodWorkshops.permitted("flour_mill",world("kaitain",World.Environment.NORMAL)));
-  for(String name:List.of("caladan","kaitain"))assertTrue(FoodWorkshops.permitted("fermenter",world(name,World.Environment.NORMAL)));
-  for(String name:List.of("arrakis","salusa_secundus","lobby"))assertFalse(FoodWorkshops.permitted("fermenter",world(name,World.Environment.NORMAL)));
-  assertFalse(FoodWorkshops.permitted("fermenter",world("kaitain",World.Environment.NETHER)));
+  for(String machine:List.of("flour_mill","fermenter","dough_maker")){
+   for(String name:List.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv","salusa_secundus"))
+    assertTrue(FoodWorkshops.permitted(machine,world(name,World.Environment.NORMAL)),machine+" on "+name);
+   assertFalse(FoodWorkshops.permitted(machine,world("lobby",World.Environment.NORMAL)));
+   assertFalse(FoodWorkshops.permitted(machine,world("kaitain",World.Environment.NETHER)));
+  }
+  assertFalse(FoodWorkshops.permitted("cheese_ager",world("arrakis",World.Environment.NORMAL)));
+  assertTrue(FoodWorkshops.permitted("cheese_ager",world("kaitain",World.Environment.NORMAL)));
  }
  @Test void dairyPrototypeUsesLocalProducerButOtherProductsKeepTheirNativeOrigin(){
   var plugin=mock(Plugin.class);var config=new YamlConfiguration();config.set("native.server-key","caladan");when(plugin.getConfig()).thenReturn(config);
