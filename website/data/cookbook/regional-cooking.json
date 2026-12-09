@@ -15132,7 +15132,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill"
     },
     {
@@ -16581,7 +16581,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16605,7 +16605,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16629,7 +16629,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16653,7 +16653,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16677,7 +16677,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16701,7 +16701,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16725,7 +16725,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16749,7 +16749,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16798,7 +16798,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16822,7 +16822,7 @@
         }
       ],
       "amount": 3,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16890,7 +16890,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16914,7 +16914,7 @@
         }
       ],
       "amount": 3,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16982,7 +16982,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -17006,7 +17006,7 @@
         }
       ],
       "amount": 3,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -17518,7 +17518,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -17569,7 +17569,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "fermenter",
       "notes": "Runs in the Extractor on BatBox power. A Fuel Rod fuels 500 standard smelts."
     },
@@ -17593,7 +17593,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -17661,7 +17661,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "byproduct": "minecraft:dirt",
       "notes": "Produces one Dirt after the Coal Particles are collected. A hopper can collect both."
@@ -17686,7 +17686,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "fermenter",
       "byproduct": "tar",
       "notes": "Produces one Tar after the Rubber is collected."
@@ -18211,6 +18211,30 @@
       "icon": "windtrap.png"
     },
     {
+      "id": "electric_furnace",
+      "name": "Electric Furnace",
+      "material": "furnace",
+      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
+      "grid": [
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot",
+        "minecraft:copper_ingot", "minecraft:furnace", "minecraft:copper_ingot",
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"
+      ],
+      "notes": "Uses standard furnace recipes and BatBox power. Each operation takes 6.5 seconds at normal server speed."
+    },
+    {
+      "id": "electric_blast_furnace",
+      "name": "Electric Blast Furnace",
+      "material": "blast_furnace",
+      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
+      "grid": [
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot",
+        "minecraft:copper_ingot", "minecraft:blast_furnace", "minecraft:copper_ingot",
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"
+      ],
+      "notes": "Uses blasting recipes and BatBox power. Standard ores take 5 seconds at normal server speed."
+    },
+    {
       "id": "solar_panel",
       "name": "Solar Panel",
       "model": "dunerealms:tekkit/solar_panel",
@@ -18231,7 +18255,7 @@
         "minecraft:redstone_block",
         "minecraft:glass"
       ],
-      "notes": "Feeds 1,000 power per tick in clear daylight. Several panels can share a BatBox.",
+      "notes": "Feeds 2,500 power per tick in clear daylight, 625 in rain, 250 in thunderstorms, and zero at night. Several panels can share a BatBox.",
       "icon": "solar_panel.png"
     },
     {
@@ -18258,7 +18282,7 @@
         "minecraft:copper_bars",
         null
       ],
-      "notes": "Starts a fresh cable segment after up to 20 copper bars or insulated blocks.",
+      "notes": "Starts a fresh cable segment after up to 20 copper bars or insulated blocks and stores up to 5,000 power.",
       "icon": "power_transformer.png"
     },
     {

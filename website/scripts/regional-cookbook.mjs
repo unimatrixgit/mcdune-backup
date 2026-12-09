@@ -4,7 +4,7 @@ import {cookbookCategory} from './cookbook-categories.mjs';
 export const cookingWorlds = Object.freeze({sigma_draconis_iv:'Ordos / Sigma Draconis IV',kaitain:'Kaitain',caladan:'Caladan',arrakis:'Arrakis',giedi_prime:'Harkveen / Giedi Prime',salusa_secundus:'Salusa Secundus'});
 const catalogueUrl = new URL('../data/cookbook/regional-cooking.json',import.meta.url);
 const stations={brew:'Coffee Brewer',fish:'Ocean fishing',craft:'Crafting table',smoker:'Smoker',harvest:'Harvest',milk:'Milking',forage:'Foraging',mill:'Macerator',fermenter:'Extractor',furnace:'Furnace',blast:'Blast Furnace',dough:'Dough Maker',crop:'Plant on farmland',ager:'Cheese Ager',ferment:'Extractor',wine_ager:'Wine Aging Barrel',sparkling_ager:'Champenoise Barrel'};
-const sharedWorkshops=new Set(['redstone_timer','ixian_farm_dock','machine_wrench','landmark_torch','batbox','chopblock','windtrap','solar_panel','power_transformer','insulated_cable','dehumidifier','ice_maker','quarry','fusion_reactor','cold_fusion_reactor','uranium_rod','fusion_rod','fluid_pump','battery_box','voidring_ender_chest','voidring','industrial_incinerator']);
+const sharedWorkshops=new Set(['redstone_timer','ixian_farm_dock','machine_wrench','landmark_torch','batbox','electric_furnace','electric_blast_furnace','chopblock','windtrap','solar_panel','power_transformer','insulated_cable','dehumidifier','ice_maker','quarry','fusion_reactor','cold_fusion_reactor','uranium_rod','fusion_rod','fluid_pump','battery_box','voidring_ender_chest','voidring','industrial_incinerator']);
 
 export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueUrl,'utf8'))) {
  if(data.schema!==1||data.policy!=='s1-item-metadata-v1'||!Array.isArray(data.items))throw Error('Unsupported regional cooking catalogue');

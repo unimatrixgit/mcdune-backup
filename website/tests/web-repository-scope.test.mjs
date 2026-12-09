@@ -17,7 +17,8 @@ test('website-only inputs preserve all 32 published recipes and icons apart from
  assert.deepEqual(recipeIcons(additional).map(([name])=>name).sort(),['/recipe-icons/spice.png',...additionalIds.map(id=>'/recipe-icons/'+id+'.png')].sort());
  const workshops=recipes.filter(recipe=>recipe.collection==='Workshops & Tools');
  assert.deepEqual(workshops.map(recipe=>recipe.id).sort(),[
-  'batbox','battery_box','chopblock','cold_fusion_reactor','deep_quarry_tnt','dehumidifier','fluid_pump',
+  'batbox','battery_box','chopblock','cold_fusion_reactor','deep_quarry_tnt','dehumidifier',
+  'electric_blast_furnace','electric_furnace','fluid_pump',
   'fusion_reactor','fusion_rod','godworm_boots','godworm_chestplate','godworm_helmet','godworm_leggings',
   'godworm_stillsuit','ice_maker','industrial_incinerator','insulated_cable','ixian_farm_dock',
   'landmark_torch','lasgun','lava_harvester','machine_wrench','mining_tnt','personal_shield',
