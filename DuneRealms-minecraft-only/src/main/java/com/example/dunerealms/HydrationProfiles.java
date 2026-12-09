@@ -77,7 +77,7 @@ public final class HydrationProfiles implements Listener {
   return new double[]{Math.max(0,value-(amount-used)),Math.max(0,reserve-used)};
  }
  static String realm(String name){if("salusa_secundus".equals(name))return name;for(String p:PLANETS)if(name.equals(p)||name.equals(p+"_nether")||name.equals(p+"_the_end"))return p;return "";}
- static double decay(String realm){return realm.equals("arrakis")?2.0/60:1.0/60;}
+ static double decay(String realm){return (realm.equals("arrakis")?1.5:0.75)/60;}
  private boolean eligible(Player player){
   if(!player.isOnline()||player.isDead()||!Set.of(GameMode.SURVIVAL,GameMode.ADVENTURE).contains(player.getGameMode())||realm(player.getWorld().getName()).isEmpty()||!database.isLoaded(player.getUniqueId())||!values.containsKey(player.getUniqueId())||!reserves.containsKey(player.getUniqueId()))return false;
   try{

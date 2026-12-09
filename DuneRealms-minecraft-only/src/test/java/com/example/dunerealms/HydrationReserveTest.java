@@ -38,8 +38,8 @@ class HydrationReserveTest {
   assertArrayEquals(new double[]{100,29},HydrationProfiles.drain(100,30,1));
   assertArrayEquals(new double[]{99.85,0},HydrationProfiles.drain(100,.1,.25),1e-8);
   assertArrayEquals(new double[]{0,0},HydrationProfiles.drain(.1,0,1));
-  assertEquals(2,HydrationProfiles.decay("arrakis")*60,1e-8);
-  assertEquals(1,HydrationProfiles.decay("caladan")*60,1e-8);
+  assertEquals(1.5,HydrationProfiles.decay("arrakis")*60,1e-8);
+  assertEquals(0.75,HydrationProfiles.decay("caladan")*60,1e-8);
  }
  @Test void invalidBalancesCannotBecomeProfiles(){
   assertThrows(IllegalArgumentException.class,()->HydrationProfiles.refill(100,Double.NaN,30,true));
