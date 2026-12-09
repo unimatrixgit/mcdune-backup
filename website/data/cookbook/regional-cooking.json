@@ -18557,9 +18557,19 @@
         "precious_gems",
         null
       ],
-      "notes": "Owner-bound ring for the fixed private Voidring chest. Right-click it to access that storage.",
+      "notes": "Craft one ring per world. Each gemstone colour identifies its crafting world. Right-click in that world to open your private chest on Black / Purple / Light Blue.",
       "model": "dunerealms:tekkit/voidring",
       "icon": "voidring.png"
+    },
+    {
+      "id": "universal_void_ring",
+      "name": "Universal Voidring",
+      "material": "amethyst_shard",
+      "model": "dunerealms:tekkit/voidring_universal",
+      "icon": "voidring_universal.png",
+      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv", "salusa_secundus"],
+      "grid": ["voidring", "voidring", "voidring", "voidring", "voidring", "voidring", null, null, null],
+      "notes": "Shapeless. Combine your own six rings, one from each world. The universal ring automatically opens your local Voidring Ender Chest on Black / Purple / Light Blue. Chest contents stay in their world."
     },
     {
       "id": "industrial_incinerator",
