@@ -12,7 +12,14 @@ jobs:
     runs-on: dune-ci
     steps:
       - name: Check out exact revision
-        uses: actions/checkout@v4
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
       - name: Build and verify the immutable Java pack
         shell: bash
         run: |
