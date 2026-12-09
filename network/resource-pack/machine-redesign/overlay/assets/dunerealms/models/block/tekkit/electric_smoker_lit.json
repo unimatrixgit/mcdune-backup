@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/electric_smoker_lit_front",
+    "north": "dunerealms:block/tekkit/electric_smoker_lit_front",
+    "south": "dunerealms:block/tekkit/electric_smoker_back",
+    "east": "dunerealms:block/tekkit/electric_smoker_side",
+    "west": "dunerealms:block/tekkit/electric_smoker_side",
+    "up": "dunerealms:block/tekkit/electric_smoker_top",
+    "down": "dunerealms:block/tekkit/electric_smoker_bottom"
+  }
+}

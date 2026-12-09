@@ -1,0 +1,96 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_furnace_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_furnace_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_furnace_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_blast_furnace_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_blast_furnace_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_blast_furnace_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_smoker_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_smoker_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_smoker_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/industrial_incinerator_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/industrial_incinerator_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/industrial_incinerator_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/industrial_incinerator_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_blast_furnace_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_blast_furnace_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_blast_furnace_lit_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_furnace_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_furnace_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_furnace_lit_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_smoker_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_smoker_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/electric_smoker_lit_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/industrial_incinerator_front"
+    }
+  ]
+}
