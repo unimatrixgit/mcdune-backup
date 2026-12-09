@@ -21,7 +21,7 @@ final class VerifyIxianClosure {
                 var node=read(candidate,name.substring(0,name.length()-6));
                 expected.put(node.name,node);
             }
-            if(expected.size()!=10) throw new IllegalStateException("Unexpected journal/worker closure: "+expected.keySet());
+            if(expected.size()!=9 || expected.containsKey(WORKER+"$Fuel")) throw new IllegalStateException("Unexpected journal/worker closure: "+expected.keySet());
             for(var item:expected.entrySet()) {
                 var wanted=read(donor,item.getKey());
                 var staged=index(item.getValue());

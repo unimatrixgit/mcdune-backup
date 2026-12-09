@@ -72,13 +72,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private int scanCredit = WORK_PER_SCAN - WORK_PER_TICK;
     private static final java.util.Set<String> BACKENDS=java.util.Set.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv","ordos");
 
-    record Fuel(int burned, int remainder) {
-        static Fuel from(int harvest, int remainder) {
-            long total = (long)harvest * 15 + remainder;
-            return new Fuel((int)(total / 100), (int)(total % 100));
-        }
-    }
-
     private record Crop(Material plant, Material seed, Material produce) {}
     private static final Map<Material,Crop> REGROWING = Map.of(
         Material.PUMPKIN_SEEDS, new Crop(Material.ATTACHED_PUMPKIN_STEM, Material.PUMPKIN_SEEDS, Material.PUMPKIN),
@@ -158,8 +151,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         item.editMeta(meta -> {
             meta.displayName(net.kyori.adventure.text.Component.text("Ixian Farm Harvester Dock"));
             meta.setItemModel(DOCK_FACES);
-            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Converts 15% of each harvest"),
-                net.kyori.adventure.text.Component.text("into biofuel for the turtle.")));
+            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Powered by a BatBox directly behind the dock.")));
             meta.getPersistentDataContainer().set(DOCK, PersistentDataType.BYTE, (byte)1);
         });
         return item;
@@ -461,6 +453,10 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             }
             return;
         }
+        if (!tags.has(CHEST_LINK,PersistentDataType.STRING)) {
+            player.sendMessage("This dock is retired. Place a new Ixian dock to harvest.");
+            return;
+        }
         var stack = event.getItem();
         String selection=selection(stack);
         if (selection!=null) {
@@ -483,7 +479,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         Block input = dock.getBlock().getRelative(RIGHT[facing]);
         if (!protection.allowed(player, input, MachineProtection.Edit.PLACE) || journal.protects(input.getLocation())
             || input.getType() != Material.TRAPPED_CHEST || !(input.getState() instanceof Chest chest)
-            || chest.getInventory().getSize() != 27) return;
+            || chest.getInventory().getSize() != 27 || !linkedChest(dock,chest)) return;
         var leftovers = chest.getInventory().addItem(stack.clone());
         player.getInventory().setItemInMainHand(leftovers.get(0));
     }
@@ -497,7 +493,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         for (var state : chunk.getTileEntities()) {
             if (!(state instanceof Barrel dock) || !dock.getPersistentDataContainer().has(OWNER,PersistentDataType.STRING)) continue;
             showDockFaces(dock);
-            if (dock.getPersistentDataContainer().has(RUNNING,PersistentDataType.BYTE)) enqueue(dock.getLocation());
+            if (dock.getPersistentDataContainer().has(CHEST_LINK,PersistentDataType.STRING)
+                && dock.getPersistentDataContainer().has(RUNNING,PersistentDataType.BYTE)) enqueue(dock.getLocation());
         }
     }
 
@@ -563,6 +560,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             var key = queue.removeFirst();
             if (!key.isChunkLoaded() || !(key.getBlock().getState() instanceof Barrel dock)
                 || !dock.getPersistentDataContainer().has(OWNER,PersistentDataType.STRING)
+                || !dock.getPersistentDataContainer().has(CHEST_LINK,PersistentDataType.STRING)
                 || !dock.getPersistentDataContainer().has(RUNNING,PersistentDataType.BYTE)) {
                 cursors.remove(key);
                 continue;
@@ -593,7 +591,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         Block left = front.getRelative(RIGHT[facing].getOppositeFace());
         Block input = front.getRelative(RIGHT[facing]);
         if (!MachineProtection.loaded(input) || input.getType() != Material.TRAPPED_CHEST
-            || !(input.getState(false) instanceof Chest seeds) || seeds.getInventory().getSize() != 27
+            || !(input.getState(false) instanceof Chest seeds) || seeds.getInventory().getSize() != 27 || !linkedChest(dock,seeds)
             || !protection.allowed(player,input,MachineProtection.Edit.BREAK)) return;
         var contents = harvestOutput(dock, player, left, rear);
         if (contents == null) return;
@@ -706,23 +704,23 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             && half.getHalf() == org.bukkit.block.data.Bisected.Half.TOP;
     }
 
-    private record HarvestOutput(Inventory inventory, Container first, Chest second, Block battery) {}
+    private record HarvestOutput(Inventory inventory, Container first, Block battery) {}
+
+    static boolean matchingStorageLink(String dock, String chest) {
+        return dock != null && !dock.isBlank() && dock.equals(chest);
+    }
+
+    private static boolean linkedChest(Barrel dock, Container chest) {
+        return matchingStorageLink(dock.getPersistentDataContainer().get(CHEST_LINK,PersistentDataType.STRING),
+            chest.getPersistentDataContainer().get(CHEST_LINK,PersistentDataType.STRING));
+    }
 
     private HarvestOutput harvestOutput(Barrel dock, Player owner, Block left, Block rear) {
-        String link = dock.getPersistentDataContainer().get(CHEST_LINK,PersistentDataType.STRING);
-        if (link != null && MachineProtection.loaded(left) && left.getState(false) instanceof Barrel output
-            && output.getPersistentDataContainer().has(LINKED_OUTPUT,PersistentDataType.BYTE)
-            && link.equals(output.getPersistentDataContainer().get(CHEST_LINK,PersistentDataType.STRING))) {
-            if (!protection.allowed(owner,left,MachineProtection.Edit.PLACE) || !MachineProtection.loaded(rear)) return null;
-            return new HarvestOutput(output.getInventory(),output,null,rear);
-        }
-        if (!MachineProtection.loaded(rear) || rear.getType() != Material.CHEST || !(rear.getState(false) instanceof Chest original)
-            || !(original.getInventory() instanceof DoubleChestInventory inventory)
-            || !(inventory.getLeftSide().getHolder() instanceof Chest first)
-            || !(inventory.getRightSide().getHolder() instanceof Chest second)
-            || !protection.allowed(owner,first.getBlock(),MachineProtection.Edit.PLACE)
-            || !protection.allowed(owner,second.getBlock(),MachineProtection.Edit.PLACE)) return null;
-        return new HarvestOutput(inventory,first,second,null);
+        if (!MachineProtection.loaded(left) || !MachineProtection.loaded(rear)
+            || !(left.getState(false) instanceof Barrel output)
+            || !output.getPersistentDataContainer().has(LINKED_OUTPUT,PersistentDataType.BYTE)
+            || !linkedChest(dock,output) || !protection.allowed(owner,left,MachineProtection.Edit.PLACE)) return null;
+        return new HarvestOutput(output.getInventory(),output,rear);
     }
 
     private static Inventory ownInventory(Container container) {
@@ -792,9 +790,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         IxianFarmJournal journal) throws IOException,ReflectiveOperationException {
         int count = drops.stream().filter(drop -> drop.getType()==produce).mapToInt(ItemStack::getAmount).sum();
         if (count==0) return false;
-        var tags = dock.getPersistentDataContainer();
-        int previousFuel = tags.getOrDefault(FUEL,PersistentDataType.INTEGER,0);
-        var fuel = station.battery() == null ? Fuel.from(count,previousFuel) : new Fuel(0,previousFuel);
+        int previousFuel = dock.getPersistentDataContainer().getOrDefault(FUEL,PersistentDataType.INTEGER,0);
         var output = station.inventory();
         var beforeOutput = copyContents(output.getStorageContents());
         var trial = Bukkit.createInventory(null,output.getSize());
@@ -805,13 +801,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         seedTrial.setStorageContents(copyContents(beforeSeeds));
         if (useSeed) seedTrial.setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
         String cropSeed = selection(seed);
-        int fuelLeft = fuel.burned();
         for (var drop : drops) {
-            if (drop.getType()==produce) {
-                int used = Math.min(fuelLeft,drop.getAmount());
-                drop.setAmount(drop.getAmount()-used);
-                fuelLeft -= used;
-            }
             if (drop.getAmount()<=0) continue;
             ItemStack remainder = drop;
             if (drop.getType()!=produce && cropSeed.equals(selection(drop))) {
@@ -825,14 +815,12 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         var beforePlant=retainedPlant==null?null:retainedPlant.getState();
         var afterSeeds=seedTrial.getStorageContents();
         var afterOutput=trial.getStorageContents();
-        journal.begin(dock,target,seeds,station.first(),station.second(),afterSeeds,afterOutput,fuel.remainder(),useSeed,retainedPlant,afterPlant);
-        tags.set(FUEL,PersistentDataType.INTEGER,fuel.remainder());
-        if (!dock.update(false,false)) return false;
+        journal.begin(dock,target,seeds,station.first(),null,afterSeeds,afterOutput,previousFuel,useSeed,retainedPlant,afterPlant);
         boolean committed=false;
         try {
             seedInventory.setStorageContents(afterSeeds);
             output.setStorageContents(afterOutput);
-            committed=replant.getAsBoolean() && (station.battery() == null || useBattery(station.battery()));
+            committed=replant.getAsBoolean() && useBattery(station.battery());
         } finally {
             if (!committed) {
                 beforeCrop.update(true,false);
@@ -841,10 +829,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 if (beforePlant!=null) beforePlant.update(true,false);
                 seedInventory.setStorageContents(beforeSeeds);
                 output.setStorageContents(beforeOutput);
-                if (dock.getBlock().getState() instanceof Barrel binding) {
-                    binding.getPersistentDataContainer().set(FUEL,PersistentDataType.INTEGER,previousFuel);
-                    binding.update(false,false);
-                }
             }
         }
         journal.finish();

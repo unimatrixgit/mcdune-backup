@@ -1,25 +1,18 @@
 package com.example.dunerealms;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 class IxianFarmWorkerTest {
     @Test
-    void carriesFractionsAcrossTwentySmallHarvests() {
-        int remainder = 0;
-        int burned = 0;
-        for (int i=0; i<20; i++) {
-            var fuel = IxianFarmWorker.Fuel.from(1,remainder);
-            burned += fuel.burned();
-            remainder = fuel.remainder();
-        }
-        assertEquals(3,burned);
-        assertEquals(0,remainder);
-    }
-
-    @Test
-    void emptyHarvestDoesNotConsumeFuelOrDiscardCredit() {
-        assertEquals(new IxianFarmWorker.Fuel(0,95),IxianFarmWorker.Fuel.from(0,95));
+    void acceptsOnlyStorageBoundToTheSameNewDock() {
+        assertTrue(IxianFarmWorker.matchingStorageLink("dock-a", "dock-a"));
+        assertFalse(IxianFarmWorker.matchingStorageLink("dock-a", "dock-b"));
+        assertFalse(IxianFarmWorker.matchingStorageLink("dock-a", null));
+        assertFalse(IxianFarmWorker.matchingStorageLink(null, "dock-a"));
+        assertFalse(IxianFarmWorker.matchingStorageLink(null, null));
+        assertFalse(IxianFarmWorker.matchingStorageLink("", ""));
     }
 }
