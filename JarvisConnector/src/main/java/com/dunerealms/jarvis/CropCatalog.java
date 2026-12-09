@@ -40,6 +40,13 @@ final class CropCatalog {
         };
     }
 
+    static int ripeAge(Material carrier) {
+        return switch (carrier) {
+            case PUMPKIN_STEM, MELON_STEM -> 6;
+            default -> maxAge(carrier);
+        };
+    }
+
     /** Growth value that shows a crop saved at a stage 0..3 (ripe = 3) by the entity version. */
     static int migratedAge(String id, int maxAge, int stage, boolean fruiting) {
         if (grape(id)) {

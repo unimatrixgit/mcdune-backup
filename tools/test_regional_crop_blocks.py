@@ -89,7 +89,9 @@ class CropBlockAtlasTests(unittest.TestCase):
             for element in json.loads(path.read_text())["elements"]:
                 self.assertTrue(all(-16 <= v <= 32 for v in element["from"] + element["to"]), path)
         self.assertEqual(crop.model_for("tomato", 7, 7), "tomato_tall_3")
-        self.assertEqual(crop.model_for("tomato", 6, 7), "tomato_2")
+        self.assertEqual(crop.model_for("tomato", 5, 7), "tomato_2")
+        self.assertEqual(crop.model_for("tomato", 6, 7), "tomato_tall_3")
+        self.assertEqual(crop.model_for("brussels_sprouts", 6, 7), "brussels_sprouts_3")
         self.assertEqual(crop.model_for("brussels_sprouts", 7, 7), "brussels_sprouts_3")
         self.assertEqual(crop.model_for("witloof", 4, 4), "witloof_3")
         self.assertEqual(crop.model_for("witloof", 3, 4), "witloof_2")

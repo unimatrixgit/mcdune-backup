@@ -86,7 +86,7 @@ final class RegionalCrops implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             for (World world : Bukkit.getWorlds()) {
                 if (!allowed("white_grapes", world)) continue;
-                for (var chunk : world.getLoadedChunks()) refreshWhiteVines(chunk);
+                for (var chunk : world.getLoadedChunks()) refreshCrops(chunk);
             }
         });
     }
@@ -160,14 +160,14 @@ final class RegionalCrops implements Listener {
     }
 
     private static void grow(BlockData data, int value) {
-        int clamped = Math.max(0, Math.min(CropCatalog.maxAge(data.getMaterial()), value));
+        int clamped = Math.max(0, Math.min(CropCatalog.ripeAge(data.getMaterial()), value));
         if (data instanceof Ageable crop) crop.setAge(clamped);
         else if (data instanceof Sapling sapling) sapling.setStage(clamped);
     }
 
     private boolean ripe(Block at) {
         var data = root(at).getBlockData();
-        return growth(data) >= CropCatalog.maxAge(data.getMaterial());
+        return growth(data) >= CropCatalog.ripeAge(data.getMaterial());
     }
 
     private BlockData age(Block at, int age) {
@@ -373,22 +373,40 @@ final class RegionalCrops implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void blast(BlockExplodeEvent event) { event.blockList().removeIf(block -> recorded(block) != null); }
 
-    // ---- stems must not grow melons or pumpkins; sweet berry thorns must not hurt on our grapes ----
+    // ---- only native stems can reach the age at which Minecraft makes fruit ----
 
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void fruit(BlockGrowEvent event) {
-        var grown = event.getNewState().getType();
-        if (grown == Material.TORCHFLOWER && recorded(event.getBlock()) != null) {
+        var state = event.getNewState();
+        if (state.getType() == Material.TORCHFLOWER && recorded(event.getBlock()) != null) {
             event.setCancelled(true); // a grown torchflower crop would turn into the flower
             return;
         }
-        if (grown != Material.MELON && grown != Material.PUMPKIN) return;
-        for (var face : new BlockFace[] {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST}) {
-            var side = event.getBlock().getRelative(face);
-            if ((side.getType() == Material.MELON_STEM || side.getType() == Material.PUMPKIN_STEM) && recorded(side) != null) {
-                event.setCancelled(true);
-                return;
-            }
+        Material carrier = state.getType();
+        if ((carrier == Material.PUMPKIN_STEM || carrier == Material.MELON_STEM)
+            && recorded(event.getBlock()) != null && state.getBlockData() instanceof Ageable stem
+            && stem.getAge() > CropCatalog.ripeAge(carrier)) {
+            grow(stem, stem.getAge());
+            state.setBlockData(stem);
+        }
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
+    public void fertilizeStem(BlockFertilizeEvent event) {
+        Block source = event.getBlock();
+        if (!loaded(source)) return;
+        String id = source.getChunk().getPersistentDataContainer().get(key(source), PersistentDataType.STRING);
+        Material carrier = CropCatalog.carrier(id == null ? "" : id);
+        if (carrier != Material.PUMPKIN_STEM && carrier != Material.MELON_STEM) return;
+        Material attached = carrier == Material.PUMPKIN_STEM ? Material.ATTACHED_PUMPKIN_STEM : Material.ATTACHED_MELON_STEM;
+        if (source.getType() != carrier && source.getType() != attached) return;
+        Material fruit = carrier == Material.PUMPKIN_STEM ? Material.PUMPKIN : Material.MELON;
+        event.getBlocks().removeIf(state -> state.getType() == fruit);
+        for (var state : event.getBlocks()) {
+            if (!state.getBlock().equals(source)) continue;
+            var stem = (Ageable) carrier.createBlockData();
+            grow(stem, state.getBlockData() instanceof Ageable grown ? grown.getAge() : CropCatalog.ripeAge(carrier));
+            state.setBlockData(stem);
         }
     }
 
@@ -439,15 +457,19 @@ final class RegionalCrops implements Listener {
         top.setBlockData(data, false);
     }
 
-    private void refreshWhiteVines(org.bukkit.Chunk chunk) {
+    private void refreshCrops(org.bukkit.Chunk chunk) {
         var tags = chunk.getPersistentDataContainer();
         for (NamespacedKey key : tags.getKeys()) {
-            if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)
-                || !"white_grapes".equals(tags.get(key, PersistentDataType.STRING))) continue;
+            if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)) continue;
+            String id = tags.get(key, PersistentDataType.STRING);
+            if (!"white_grapes".equals(id) && !"tomato".equals(id) && !"brussels_sprouts".equals(id)) continue;
             String[] position = key.getKey().substring(PREFIX.length()).split("_");
             if (position.length != 3) continue;
             try {
-                extendWhiteVine(chunk.getBlock(Integer.parseInt(position[0]), Integer.parseInt(position[1]), Integer.parseInt(position[2])));
+                var block = chunk.getBlock(Integer.parseInt(position[0]), Integer.parseInt(position[1]), Integer.parseInt(position[2]));
+                if ("white_grapes".equals(id)) extendWhiteVine(block);
+                else if (block.getType() == CropCatalog.carrier(id) && growth(block.getBlockData()) > CropCatalog.ripeAge(block.getType()))
+                    age(block, CropCatalog.ripeAge(block.getType()));
             } catch (IllegalArgumentException ignored) {
                 // Older or malformed records have no position in this chunk.
             }
@@ -455,11 +477,11 @@ final class RegionalCrops implements Listener {
     }
 
     @EventHandler
-    public void loadWhiteVines(ChunkLoadEvent event) {
+    public void loadCrops(ChunkLoadEvent event) {
         if (!allowed("white_grapes", event.getWorld())) return;
         var chunk = event.getChunk();
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (chunk.isLoaded()) refreshWhiteVines(chunk);
+            if (chunk.isLoaded()) refreshCrops(chunk);
         });
     }
 

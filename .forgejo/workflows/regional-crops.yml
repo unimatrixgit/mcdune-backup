@@ -2,7 +2,7 @@ name: Native Regional Crop Growth
 on:
   workflow_dispatch:
   push:
-    branches: ['feat/regional-crop-trellises-20261207']
+    branches: ['feat/regional-crop-trellises-20261207', 'fix/vanilla-stem-fruit']
 jobs:
   crops:
     runs-on: dune-ci
@@ -29,6 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           gradle --no-daemon -p JarvisConnector test jar
+          python3 tools/test_regional_crop_blocks.py
           mkdir regional-crops
           cp JarvisConnector/build/libs/jarvistranslator.jar regional-crops/donor.jar
           git rev-parse HEAD > regional-crops/SOURCE_COMMIT

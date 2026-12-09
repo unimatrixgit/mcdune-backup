@@ -100,7 +100,8 @@ def model_for(crop, age, maximum, upper=False):
         if age <= 1:
             return f"{crop}_{age}"
         return f"{crop}_tall_3" if age == maximum else f"{crop}_tall_2"
-    stage = 3 if age == maximum else (age * 3) // maximum
+    ripe = maximum - 1 if crop in ("tomato", "brussels_sprouts") else maximum
+    stage = 3 if age >= ripe else (age * 3) // maximum
     if crop == "tomato" and stage == 3:
         return "tomato_tall_3"
     return f"{crop}_{stage}"
