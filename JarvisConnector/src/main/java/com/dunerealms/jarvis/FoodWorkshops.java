@@ -481,7 +481,7 @@ final class FoodWorkshops implements Listener {
         var display=at.getWorld().spawn(at.clone().add(.5,.5,.5),ItemDisplay.class,entity->{
             entity.setPersistent(false);entity.getPersistentDataContainer().set(SKIN,PersistentDataType.BYTE,(byte)1);
             entity.setItemStack(skin);entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            entity.setBrightness(new org.bukkit.entity.Display.Brightness(11, 0));
+            entity.setBrightness(new org.bukkit.entity.Display.Brightness(15, 15));
             entity.setTransformation(new org.bukkit.util.Transformation(new Vector3f(),new Quaternionf().rotateY((float)Math.toRadians(angle)),new Vector3f(1.004f),new Quaternionf()));
             entity.setViewRange(1);
         });

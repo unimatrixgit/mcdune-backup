@@ -17740,6 +17740,48 @@
   },
   "machineRecipes": [
     {
+      "id": "electric_furnace",
+      "name": "Electric Furnace",
+      "material": "furnace",
+      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
+      "grid": [
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot",
+        "minecraft:copper_ingot", "minecraft:furnace", "minecraft:copper_ingot",
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"
+      ],
+      "notes": "Uses standard furnace recipes and BatBox power. Each operation takes 6.5 seconds at normal server speed.",
+      "icon": "electric_furnace.png",
+      "model": "dunerealms:tekkit/electric_furnace"
+    },
+    {
+      "id": "electric_blast_furnace",
+      "name": "Electric Blast Furnace",
+      "material": "blast_furnace",
+      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
+      "grid": [
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot",
+        "minecraft:copper_ingot", "minecraft:blast_furnace", "minecraft:copper_ingot",
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"
+      ],
+      "notes": "Uses blasting recipes and BatBox power. Standard ores take 5 seconds at normal server speed.",
+      "icon": "electric_blast_furnace.png",
+      "model": "dunerealms:tekkit/electric_blast_furnace"
+    },
+    {
+      "id": "electric_smoker",
+      "name": "Electric Smoker",
+      "material": "smoker",
+      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
+      "grid": [
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot",
+        "minecraft:copper_ingot", "minecraft:smoker", "minecraft:copper_ingot",
+        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"
+      ],
+      "notes": "Uses smoking recipes and BatBox power. Standard foods take 5 seconds at normal server speed.",
+      "icon": "electric_smoker.png",
+      "model": "dunerealms:tekkit/electric_smoker"
+    },
+    {
       "id": "redstone_timer",
       "name": "Redstone Timer",
       "material": "lectern",

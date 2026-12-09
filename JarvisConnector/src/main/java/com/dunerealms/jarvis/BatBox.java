@@ -14,6 +14,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlastFurnace;
 import org.bukkit.block.Furnace;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -33,8 +34,6 @@ import org.bukkit.plugin.Plugin;
 final class BatBox implements Listener {
     static final int TICKS_PER_CRAFT = 200;
     private static final NamespacedKey BOX = new NamespacedKey("dunerealms", "batbox");
-    private static final NamespacedKey ELECTRIC_FURNACE = new NamespacedKey("dunerealms", "electric_furnace");
-    private static final NamespacedKey ELECTRIC_BLAST_FURNACE = new NamespacedKey("dunerealms", "electric_blast_furnace");
     private static final int ELECTRIC_FURNACE_TICKS = 130;
     private static final NamespacedKey RESERVE = new NamespacedKey("dunerealms", "batbox_renewable_reserve");
     private static final NamespacedKey CHARGE = new NamespacedKey("dunerealms", "batbox_charge");
@@ -44,6 +43,7 @@ final class BatBox implements Listener {
 
     private final FoodWorkshops workshops;
     private final Map<Block, ItemDisplay> boxes = new HashMap<>();
+    private final Map<Block, ItemDisplay> electricFaces = new HashMap<>();
     private final java.util.Set<Block> poweredDisplays = new java.util.HashSet<>();
     private final List<org.bukkit.inventory.CookingRecipe<?>> blasting = new ArrayList<>();
 
@@ -56,8 +56,7 @@ final class BatBox implements Listener {
         recipe.setIngredient('R', Material.REDSTONE);
         recipe.setIngredient('F', Material.FURNACE);
         Bukkit.addRecipe(recipe);
-        registerElectricFurnace(false);
-        registerElectricFurnace(true);
+        for (var cooker : ElectricCooker.values()) cooker.registerRecipe();
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getPluginManager().registerEvents(new NativePowerSlots(workshops), plugin);
         Bukkit.getPluginManager().registerEvents(new ElectricFurnaceDisplay(workshops, poweredDisplays), plugin);
@@ -88,35 +87,66 @@ final class BatBox implements Listener {
         return item;
     }
 
-    private static void registerElectricFurnace(boolean blast) {
-        var recipe = new ShapedRecipe(blast ? ELECTRIC_BLAST_FURNACE : ELECTRIC_FURNACE, electricFurnaceItem(blast));
-        recipe.shape("IRI", "CFC", "IRI");
-        recipe.setIngredient('I', Material.IRON_INGOT);
-        recipe.setIngredient('R', Material.REDSTONE);
-        recipe.setIngredient('C', Material.COPPER_INGOT);
-        recipe.setIngredient('F', blast ? Material.BLAST_FURNACE : Material.FURNACE);
-        Bukkit.addRecipe(recipe);
-    }
+    private enum ElectricCooker {
+        FURNACE(Material.FURNACE, "electric_furnace", "Electric Furnace"),
+        BLAST_FURNACE(Material.BLAST_FURNACE, "electric_blast_furnace", "Electric Blast Furnace"),
+        SMOKER(Material.SMOKER, "electric_smoker", "Electric Smoker");
 
-    private static Component electricName(boolean blast) {
-        return Component.text(blast ? "Electric Blast Furnace" : "Electric Furnace");
-    }
+        final Material material;
+        final NamespacedKey key;
+        final Component name;
+        final NamespacedKey model;
+        final NamespacedKey litModel;
 
-    private static ItemStack electricFurnaceItem(boolean blast) {
-        var item = new ItemStack(blast ? Material.BLAST_FURNACE : Material.FURNACE);
-        item.editMeta(meta -> {
-            meta.displayName(electricName(blast));
-            meta.setEnchantmentGlintOverride(true);
-            meta.lore(List.of(Component.text("Runs on BatBox power.")));
-            meta.getPersistentDataContainer().set(blast ? ELECTRIC_BLAST_FURNACE : ELECTRIC_FURNACE,
-                PersistentDataType.BYTE, (byte) 1);
-        });
-        return item;
+        ElectricCooker(Material material, String id, String label) {
+            this.material = material;
+            key = new NamespacedKey("dunerealms", id);
+            name = Component.text(label);
+            model = new NamespacedKey("dunerealms", "tekkit/" + id);
+            litModel = new NamespacedKey("dunerealms", "tekkit/" + id + "_lit");
+        }
+
+        void registerRecipe() {
+            var recipe = new ShapedRecipe(key, item());
+            recipe.shape("IRI", "CFC", "IRI");
+            recipe.setIngredient('I', Material.IRON_INGOT);
+            recipe.setIngredient('R', Material.REDSTONE);
+            recipe.setIngredient('C', Material.COPPER_INGOT);
+            recipe.setIngredient('F', material);
+            Bukkit.addRecipe(recipe);
+        }
+
+        ItemStack item() {
+            var item = new ItemStack(material);
+            item.editMeta(meta -> {
+                meta.displayName(name);
+                meta.setEnchantmentGlintOverride(true);
+                meta.setItemModel(model);
+                meta.lore(List.of(Component.text("Runs on BatBox power.")));
+                meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+            });
+            return item;
+        }
+
+        ItemStack displayItem(NamespacedKey model) {
+            var item = new ItemStack(material);
+            item.editMeta(meta -> meta.setItemModel(model));
+            return item;
+        }
+
+        static ElectricCooker of(Material material) {
+            return switch (material) {
+                case FURNACE -> FURNACE;
+                case BLAST_FURNACE -> BLAST_FURNACE;
+                case SMOKER -> SMOKER;
+                default -> null;
+            };
+        }
     }
 
     private static boolean electric(Furnace furnace) {
-        var key = furnace instanceof BlastFurnace ? ELECTRIC_BLAST_FURNACE : ELECTRIC_FURNACE;
-        return furnace.getPersistentDataContainer().has(key, PersistentDataType.BYTE);
+        var type = ElectricCooker.of(furnace.getType());
+        return type != null && furnace.getPersistentDataContainer().has(type.key, PersistentDataType.BYTE);
     }
 
     private static boolean marked(Furnace furnace) {
@@ -291,6 +321,7 @@ final class BatBox implements Listener {
     static final int POWER_INTERVAL = 5;
 
     private void tick() {
+        updateElectricFaces();
         poweredDisplays.clear();
         var connected = new java.util.LinkedHashMap<Block, List<Block>>();
         var generators = new java.util.LinkedHashMap<Block, List<Block>>();
@@ -348,8 +379,6 @@ final class BatBox implements Listener {
             if (box == null) continue;
             int draw = working.getOrDefault(entry.getKey(), 0);
             boolean burning = draw > 0;
-            entry.getValue().setBrightness(burning ? new org.bukkit.entity.Display.Brightness(15, 15)
-                : new org.bukkit.entity.Display.Brightness(13, 0));
             if (burning && pay(box,draw)) {
                 displaySupplies.forEach((machine, supply) -> {
                     if (supply.equals(entry.getKey())) poweredDisplays.add(machine);
@@ -417,7 +446,9 @@ final class BatBox implements Listener {
             boolean kind = furnace instanceof org.bukkit.block.Smoker ? recipe instanceof org.bukkit.inventory.SmokingRecipe
                 : recipe instanceof org.bukkit.inventory.FurnaceRecipe;
             if (kind && recipe.getInputChoice().test(input)) {
-                pulse(furnace, recipe.getResult(), electric(furnace) ? ELECTRIC_FURNACE_TICKS : recipe.getCookingTime());
+                int duration = furnace.getType() == Material.FURNACE && electric(furnace)
+                    ? ELECTRIC_FURNACE_TICKS : recipe.getCookingTime();
+                pulse(furnace, recipe.getResult(), duration);
                 return;
             }
         }
@@ -452,18 +483,18 @@ final class BatBox implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void place(BlockPlaceEvent event) {
         var stack = event.getItemInHand();
-        if ((stack.getType() != Material.FURNACE && stack.getType() != Material.BLAST_FURNACE) || !stack.hasItemMeta()
+        var cooker = ElectricCooker.of(stack.getType());
+        if (cooker == null || !stack.hasItemMeta()
             || !(event.getBlock().getState(false) instanceof Furnace furnace)) return;
         var tags = stack.getItemMeta().getPersistentDataContainer();
-        boolean blast = furnace instanceof BlastFurnace;
-        var electricKey = blast ? ELECTRIC_BLAST_FURNACE : ELECTRIC_FURNACE;
-        if (tags.has(electricKey, PersistentDataType.BYTE)) {
-            furnace.getPersistentDataContainer().set(electricKey, PersistentDataType.BYTE, (byte) 1);
-            furnace.customName(electricName(blast));
+        if (tags.has(cooker.key, PersistentDataType.BYTE)) {
+            furnace.getPersistentDataContainer().set(cooker.key, PersistentDataType.BYTE, (byte) 1);
+            furnace.customName(cooker.name);
             externalOnly(furnace);
+            showElectricFace(event.getBlock());
             return;
         }
-        if (blast || !tags.has(BOX, PersistentDataType.BYTE)) return;
+        if (cooker != ElectricCooker.FURNACE || !tags.has(BOX, PersistentDataType.BYTE)) return;
         furnace.getPersistentDataContainer().set(BOX, PersistentDataType.BYTE, (byte) 1);
         furnace.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER,
             tags.getOrDefault(CHARGE, PersistentDataType.INTEGER, 0));
@@ -477,7 +508,7 @@ final class BatBox implements Listener {
         if (!(event.getBlockState() instanceof Furnace old) || (!marked(old) && !electric(old))) return;
         for (var entity : event.getItems()) {
             if (entity.getItemStack().getType() != old.getType()) continue;
-            entity.setItemStack(electric(old) ? electricFurnaceItem(old instanceof BlastFurnace) : item(stored(old)));
+            entity.setItemStack(electric(old) ? ElectricCooker.of(old.getType()).item() : item(stored(old)));
             break;
         }
     }
@@ -490,14 +521,64 @@ final class BatBox implements Listener {
             if (block.getWorld() == event.getWorld() && block.getX() >> 4 == event.getChunk().getX()
                 && block.getZ() >> 4 == event.getChunk().getZ()) boxes.remove(block).remove();
         }
+        electricFaces.entrySet().removeIf(entry -> {
+            var block = entry.getKey();
+            if (block.getWorld() != event.getWorld() || block.getX() >> 4 != event.getChunk().getX()
+                || block.getZ() >> 4 != event.getChunk().getZ()) return false;
+            entry.getValue().remove();
+            return true;
+        });
     }
 
     private void track(org.bukkit.Chunk chunk) {
         if (!chunk.isLoaded()) return;
         for (var tile : chunk.getTileEntities(false)) {
-            if (tile instanceof BlastFurnace blast) externalOnly(blast);
-            else if (tile instanceof Furnace box && marked(box)) render(box.getBlock());
+            if (!(tile instanceof Furnace furnace)) continue;
+            if (furnace instanceof BlastFurnace) externalOnly(furnace);
+            if (electric(furnace)) showElectricFace(furnace.getBlock());
+            else if (marked(furnace)) render(furnace.getBlock());
         }
+    }
+
+    private void showElectricFace(Block block) {
+        electricFaces.computeIfAbsent(block, target -> target.getWorld().spawn(target.getLocation().add(.5, .5, .5), ItemDisplay.class, display -> {
+            display.setPersistent(false);
+            display.setBrightness(new Display.Brightness(15, 15));
+            display.setViewRange(1);
+            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            renderElectricFace(target, display);
+        }));
+    }
+
+    private void updateElectricFaces() {
+        electricFaces.entrySet().removeIf(entry -> {
+            var block = entry.getKey();
+            var display = entry.getValue();
+            if (!(block.getState(false) instanceof Furnace furnace) || !electric(furnace) || !display.isValid()) {
+                display.remove();
+                return true;
+            }
+            renderElectricFace(block, display);
+            return false;
+        });
+    }
+
+    private static void renderElectricFace(Block block, ItemDisplay display) {
+        var type = ElectricCooker.of(block.getType());
+        var data = block.getBlockData();
+        var model = ((org.bukkit.block.data.Lightable) data).isLit() ? type.litModel : type.model;
+        var item = display.getItemStack();
+        if (item.hasItemMeta() && model.equals(item.getItemMeta().getItemModel())) return;
+        display.setItemStack(type.displayItem(model));
+        float yaw = switch (((org.bukkit.block.data.Directional) data).getFacing()) {
+            case EAST -> -90;
+            case SOUTH -> 180;
+            case WEST -> 90;
+            default -> 0;
+        };
+        display.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),
+            new org.joml.Quaternionf().rotateY((float) Math.toRadians(yaw)), new org.joml.Vector3f(1.008f),
+            new org.joml.Quaternionf()));
     }
 
     private void render(Block block) {
@@ -514,7 +595,7 @@ final class BatBox implements Listener {
             entity.setItemStack(item(0));
             entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             entity.setViewRange(1);
-            entity.setBrightness(new org.bukkit.entity.Display.Brightness(13, 0));
+            entity.setBrightness(new Display.Brightness(15, 15));
             entity.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),
                 new org.joml.Quaternionf().rotateY((float) Math.toRadians(yaw)), new org.joml.Vector3f(1.008f),
                 new org.joml.Quaternionf()));

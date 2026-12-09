@@ -117,7 +117,7 @@ final class CoffeeBrewing implements Listener {
         displays.put(location, location.getWorld().spawn(location.clone().add(.5, .5, .5), ItemDisplay.class, display -> {
             display.setItemStack(cooking.item("coffee_brewer").asOne());
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            display.setBrightness(new org.bukkit.entity.Display.Brightness(11, 0));
+            display.setBrightness(new org.bukkit.entity.Display.Brightness(15, 15));
             display.setPersistent(false);
             display.setViewRange(.6f);
         }));

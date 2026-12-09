@@ -362,6 +362,7 @@ final class RenewablePower implements Listener {
         var face = block.getWorld().spawn(origin,org.bukkit.entity.ItemDisplay.class,display -> {
             display.setPersistent(false);
             display.setViewRange(.7f);
+            display.setBrightness(new org.bukkit.entity.Display.Brightness(15, 15));
             display.setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.NONE);
             display.setItemStack(item);
             display.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),

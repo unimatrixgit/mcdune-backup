@@ -18,6 +18,9 @@ RING_WORLDS = {
 
 def build(cookbook, roots, existing, output, source_commit):
     rows = [row for row in read(cookbook)["machineRecipes"] if row.get("model", "").startswith("dunerealms:tekkit/")]
+    cookers = {"electric_furnace", "electric_blast_furnace", "electric_smoker"}
+    rows.extend({**row, "model": row["model"] + "_lit"} for row in tuple(rows) if row.get("id") in cookers)
+    pack_version = [1, 1, 0] if any(row.get("id") in cookers for row in rows) else [1, 0, 0]
     rows.extend({"model": "dunerealms:tekkit/voidring_" + world, "material": "amethyst_shard",
                  "name": label + " Voidring"} for world, label in RING_WORLDS.items())
     pairs = set()
@@ -61,10 +64,10 @@ def build(cookbook, roots, existing, output, source_commit):
         "format_version": 2,
         "header": {
             "name": "DuneTekkit", "description": "DuneTekkit item artwork",
-            "uuid": str(uuid5(NAMESPACE_URL, identity)), "version": [1, 0, 0], "min_engine_version": [1, 21, 0],
+            "uuid": str(uuid5(NAMESPACE_URL, identity)), "version": pack_version, "min_engine_version": [1, 21, 0],
         },
         "modules": [{"type": "resources", "uuid": str(uuid5(NAMESPACE_URL, identity + "/resources")),
-                     "version": [1, 0, 0]}],
+                     "version": pack_version}],
     })
     files["textures/item_texture.json"] = enc({
         "resource_pack_name": "dunetekkit", "texture_name": "atlas.items", "texture_data": textures,

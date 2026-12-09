@@ -18,7 +18,8 @@ final class MachineWrench implements Listener {
     private static final NamespacedKey STORAGE_WRENCH = new NamespacedKey("dunechest", "storage_type");
     private static final Set<NamespacedKey> MACHINES = Set.of(
         new NamespacedKey("dunerealms", "batbox"), new NamespacedKey("dunerealms", "electric_furnace"),
-        new NamespacedKey("dunerealms", "electric_blast_furnace"), new NamespacedKey("dunerealms", "food_workshop"),
+        new NamespacedKey("dunerealms", "electric_blast_furnace"), new NamespacedKey("dunerealms", "electric_smoker"),
+        new NamespacedKey("dunerealms", "food_workshop"),
         new NamespacedKey("dunerealms", "power_device"), new NamespacedKey("dunerealms", "ixian_farm_owner"),
         new NamespacedKey("dunerealms", "lava_harvester_owner"),
         new NamespacedKey("dunetekkit", "chopblock_owner"), new NamespacedKey("dunetekkit", "quarry_owner"),

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/electric_blast_furnace_front",
+    "north": "dunerealms:block/tekkit/electric_blast_furnace_front",
+    "south": "dunerealms:block/tekkit/electric_cooker_side",
+    "east": "dunerealms:block/tekkit/electric_cooker_side",
+    "west": "dunerealms:block/tekkit/electric_cooker_side",
+    "up": "dunerealms:block/tekkit/electric_cooker_top",
+    "down": "dunerealms:block/tekkit/electric_cooker_top"
+  }
+}
