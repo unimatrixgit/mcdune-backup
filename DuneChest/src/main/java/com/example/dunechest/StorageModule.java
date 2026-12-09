@@ -119,29 +119,36 @@ public final class StorageModule implements Listener, CommandExecutor {
         return p.loc = new Location(w, Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
     }
     private BlockFace front(Block b) { return b.getBlockData() instanceof Directional facing ? facing.getFacing() : BlockFace.SOUTH; }
-    private String freq(StorageData.Placed p) {
-        return p.voidRingChest ? voidRingFrequency(p.owner) : StorageRules.frequency(p.colors, p.priv ? p.owner : null);
+    private static String freq(String world, StorageData.Placed placed) {
+        return StorageData.scoped(world, StorageData.channel(placed));
     }
 
-    private static String voidRingFrequency(UUID owner) { return "voidring:" + owner; }
+    private static String voidRingFrequency(Player player) {
+        return StorageData.scoped(player.getWorld().getName(), "voidring:" + player.getUniqueId());
+    }
 
-    public boolean hasVoidRing(Player player) { return data.voidRingOwners.contains(player.getUniqueId()); }
+    public boolean hasVoidRing(Player player) { return data.voidRingOwners.contains(voidRingFrequency(player)); }
 
     public boolean claimVoidRing(Player player) {
-        UUID owner = player.getUniqueId();
-        if (!Bukkit.isPrimaryThread() || !data.voidRingOwners.add(owner)) return false;
+        String frequency = voidRingFrequency(player);
+        if (!Bukkit.isPrimaryThread() || !data.voidRingOwners.add(frequency)) return false;
         data.dirty = true;
         data.save();
         if (!data.dirty) return true;
-        data.voidRingOwners.remove(owner);
+        data.voidRingOwners.remove(frequency);
         return false;
     }
 
     public void releaseUnissuedVoidRing(Player player) {
-        if (Bukkit.isPrimaryThread() && data.voidRingOwners.remove(player.getUniqueId())) {
+        if (Bukkit.isPrimaryThread() && data.voidRingOwners.remove(voidRingFrequency(player))) {
             data.dirty = true;
             data.save();
         }
+    }
+
+    private boolean hasVoidChest(String world, UUID owner) {
+        return data.blocks.entrySet().stream().anyMatch(entry -> StorageData.worldOf(entry.getKey()).equals(world)
+            && entry.getValue().voidRingChest && owner.equals(entry.getValue().owner));
     }
 
     private static boolean reserved(int[] colors) { return Arrays.equals(colors, VOID_COLORS); }
@@ -160,8 +167,8 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     public Inventory voidRingInventory(Player player) {
         UUID owner = player.getUniqueId();
-        boolean registered = data.blocks.values().stream().anyMatch(p -> p.voidRingChest && owner.equals(p.owner));
-        return registered ? data.inventory(voidRingFrequency(owner)) : null;
+        boolean registered = hasVoidChest(player.getWorld().getName(), owner);
+        return registered ? data.inventory(voidRingFrequency(player)) : null;
     }
 
     private static ItemStack voidChestItem() {
@@ -180,7 +187,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             && stack.getItemMeta().getPersistentDataContainer().has(VOID_CHEST, org.bukkit.persistence.PersistentDataType.BYTE);
     }
     private void openLinkedInventory(Player player, StorageData.Placed placed) {
-        Inventory inventory = data.inventory(freq(placed));
+        Inventory inventory = data.inventory(freq(player.getWorld().getName(), placed));
         if (inventory == null) say(player, "The linked dock is unavailable. Load its chunk to access this inventory.");
         else player.openInventory(inventory);
     }
@@ -196,10 +203,10 @@ public final class StorageModule implements Listener, CommandExecutor {
         binding.harvesterOutput = true;
         binding.loc = at.getLocation();
         var used = new HashSet<String>(data.inventories.keySet());
-        data.blocks.values().forEach(block -> used.add(freq(block)));
+        data.blocks.forEach((position, block) -> used.add(freq(StorageData.worldOf(position), block)));
         for (int color = 0; color < 4096; color++) {
             binding.colors = new int[] { color >> 8, color >> 4 & 15, color & 15 };
-            if (reserved(binding.colors) || used.contains(freq(binding))) continue;
+            if (reserved(binding.colors) || used.contains(freq(at.getWorld().getName(), binding))) continue;
             String key = StorageData.key(at);
             data.blocks.put(key, binding);
             data.dirty = true;
@@ -229,9 +236,9 @@ public final class StorageModule implements Listener, CommandExecutor {
         var p = isVoidChest ? new StorageData.Placed() : items.toPlaced(e.getItemInHand(), e.getPlayer().getUniqueId());
         if (isVoidChest) {
             UUID owner = e.getPlayer().getUniqueId();
-            if (data.blocks.values().stream().anyMatch(device -> device.voidRingChest && owner.equals(device.owner))) {
+            if (hasVoidChest(e.getBlock().getWorld().getName(), owner)) {
                 e.setCancelled(true);
-                say(e.getPlayer(), "You can place one Voidring Ender Chest.");
+                say(e.getPlayer(), "You can place one Voidring Ender Chest in this world.");
                 return;
             }
             p.kind = StorageData.Kind.ENDER_CHEST;
@@ -539,7 +546,7 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     private Inventory containerAt(Block b) {
         var p = data.at(b);
-        if (p != null && p.kind == StorageData.Kind.ENDER_CHEST) return p.voidRingChest ? null : data.inventory(freq(p));
+        if (p != null && p.kind == StorageData.Kind.ENDER_CHEST) return p.voidRingChest ? null : data.inventory(freq(b.getWorld().getName(), p));
         if (p != null && p.kind == StorageData.Kind.AUTO_CRAFTER) return null;
         return b.getState(false) instanceof Container c ? c.getInventory() : null;
     }
@@ -778,7 +785,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     private void displays(String key, Block b, StorageData.Placed p) {
         boolean barrel = b.getType() == Material.BARREL;
         BlockFace f = front(b);
-        Inventory linked = data.inventory(freq(p));
+        Inventory linked = data.inventory(freq(b.getWorld().getName(), p));
         Material common = linked == null ? null : StorageRules.mostCommon(Arrays.asList(linked.getContents()));
         String sig = f + "|" + StorageRules.colorsToString(p.colors) + "|" + common;
         var ids = displays.get(key);

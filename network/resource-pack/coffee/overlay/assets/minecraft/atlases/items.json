@@ -347,6 +347,41 @@
     {
       "type": "single",
       "resource": "dunerealms:item/tekkit/godworm_stillsuit"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/voidring_arrakis",
+      "sprite": "dunerealms:item/tekkit/voidring_arrakis"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/voidring_caladan",
+      "sprite": "dunerealms:item/tekkit/voidring_caladan"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/voidring_giedi_prime",
+      "sprite": "dunerealms:item/tekkit/voidring_giedi_prime"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/voidring_kaitain",
+      "sprite": "dunerealms:item/tekkit/voidring_kaitain"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/voidring_sigma_draconis_iv",
+      "sprite": "dunerealms:item/tekkit/voidring_sigma_draconis_iv"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/voidring_salusa_secundus",
+      "sprite": "dunerealms:item/tekkit/voidring_salusa_secundus"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/voidring_universal",
+      "sprite": "dunerealms:item/tekkit/voidring_universal"
     }
   ]
 }

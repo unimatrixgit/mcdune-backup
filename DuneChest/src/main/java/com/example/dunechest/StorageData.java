@@ -30,7 +30,7 @@ final class StorageData {
     private final Plugin plugin; private final File storageFolder, blocksFile, invFile;
     final Map<String, Placed> blocks = new LinkedHashMap<>();
     final Map<String, FreqHolder> inventories = new HashMap<>();
-    final Set<UUID> voidRingOwners = new HashSet<>();
+    final Set<String> voidRingOwners = new HashSet<>();
     boolean dirty;
 
     StorageData(Plugin plugin) {
@@ -49,10 +49,30 @@ final class StorageData {
     Placed at(org.bukkit.block.Block b) { return blocks.get(key(b)); }
     Placed at(Location l) { return l == null || l.getWorld() == null ? null : blocks.get(key(l)); }
 
+    static String worldOf(String position) { return position.substring(0, position.indexOf(';')); }
+
+    static String scoped(String world, String frequency) {
+        return "world-" + Base64.getUrlEncoder().withoutPadding()
+            .encodeToString(world.getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ":" + frequency;
+    }
+
+    static String channel(Placed p) {
+        return p.voidRingChest ? "voidring:" + p.owner : StorageRules.frequency(p.colors, p.priv ? p.owner : null);
+    }
+
+    private String legacyScope(String frequency) {
+        String primary = Bukkit.getWorlds().getFirst().getName();
+        var worlds = blocks.entrySet().stream().filter(e -> e.getValue().kind == Kind.ENDER_CHEST
+            && channel(e.getValue()).equals(frequency)).map(e -> worldOf(e.getKey())).distinct().sorted().toList();
+        if (worlds.size() > 1) plugin.getLogger().warning("Legacy DuneChest channel shared by worlds " + worlds
+            + "; retaining its contents in one world.");
+        return scoped(worlds.isEmpty() || worlds.contains(primary) ? primary : worlds.getFirst(), frequency);
+    }
+
     Inventory inventory(String frequency) {
         for (var entry : blocks.entrySet()) {
             var placed = entry.getValue();
-            if (!placed.harvesterOutput || !StorageRules.frequency(placed.colors, placed.owner).equals(frequency)) continue;
+            if (!placed.harvesterOutput || !scoped(worldOf(entry.getKey()), channel(placed)).equals(frequency)) continue;
             var at = placed.loc;
             if (at == null) {
                 var parts = entry.getKey().split(";");
@@ -71,7 +91,7 @@ final class StorageData {
 
     private Inventory virtualInventory(String frequency) {
         var holder = inventories.computeIfAbsent(frequency, k -> new FreqHolder(k));
-        if (holder.inventory == null) holder.inventory = Bukkit.createInventory(holder, 27, net.kyori.adventure.text.Component.text(frequency.startsWith("voidring:") ? "Voidring Ender Chest" : "Ender Chest"));
+        if (holder.inventory == null) holder.inventory = Bukkit.createInventory(holder, 27, net.kyori.adventure.text.Component.text(frequency.contains(":voidring:") ? "Voidring Ender Chest" : "Ender Chest"));
         return holder.inventory;
     }
 
@@ -97,9 +117,11 @@ final class StorageData {
         }
         if (invFile.exists()) {
             var y = YamlConfiguration.loadConfiguration(invFile); var sec = y.getConfigurationSection("inventories");
-            for (var owner : y.getStringList("voidRingOwners")) voidRingOwners.add(UUID.fromString(owner));
+            for (var owner : y.getStringList("voidRingOwners")) {
+                voidRingOwners.add(owner.startsWith("world-") ? owner : legacyScope("voidring:" + UUID.fromString(owner)));
+            }
             if (sec != null) for (String k : sec.getKeys(false)) {
-                String freq = k.replace('/', ':'); var inv = virtualInventory(freq); List<?> items = sec.getList(k);
+                String freq = k.replace('/', ':'); if (!freq.startsWith("world-")) freq = legacyScope(freq); var inv = virtualInventory(freq); List<?> items = sec.getList(k);
                 if (items != null) for (int i = 0; i < items.size() && i < inv.getSize(); i++) inv.setItem(i, items.get(i) instanceof ItemStack st ? st : null);
             }
         }
@@ -116,7 +138,7 @@ final class StorageData {
             yb.set(b + ".filter", p.filter.stream().map(Enum::name).toList()); yb.set(b + ".recipe", Arrays.asList(p.recipe));
         }
         var yi = new YamlConfiguration();
-        yi.set("voidRingOwners", voidRingOwners.stream().map(UUID::toString).sorted().toList());
+        yi.set("voidRingOwners", voidRingOwners.stream().sorted().toList());
         for (var e : inventories.entrySet()) {
             if (e.getValue().inventory == null) continue;
             boolean any = false; for (ItemStack s : e.getValue().inventory.getContents()) if (s != null && !s.getType().isAir()) { any = true; break; }
