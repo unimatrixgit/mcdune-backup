@@ -109,6 +109,13 @@ public final class TemperateLandscape {
    Material leaf=switch(log){case PALE_OAK_LOG->Material.PALE_OAK_LEAVES;case CRIMSON_STEM->Material.NETHER_WART_BLOCK;case WARPED_STEM->Material.WARPED_WART_BLOCK;case CHERRY_LOG->Material.CHERRY_LEAVES;case ACACIA_LOG->Material.ACACIA_LEAVES;case JUNGLE_LOG->Material.JUNGLE_LEAVES;case SPRUCE_LOG->Material.SPRUCE_LEAVES;case BIRCH_LOG->Material.BIRCH_LEAVES;case DARK_OAK_LOG->Material.DARK_OAK_LEAVES;default->Material.OAK_LEAVES;};
    int tall=(island?7:5)+random.nextInt(island?6:4);if(h+tall+3>=max||!data.getType(x,h+2,z).isAir())continue;
    for(int dy=1;dy<=tall;dy++)data.setBlock(x,h+dy,z,log);
+   if (treeBiome == Biome.PALE_GARDEN && log == Material.PALE_OAK_LOG
+       && mix(seed ^ gx * 0x9e3779b97f4a7c15L ^ gz * 0xc2b2ae3d27d4eb4fL) % 4 == 0) {
+    var heart = (org.bukkit.block.data.type.CreakingHeart) Material.CREAKING_HEART.createBlockData();
+    heart.setAxis(Axis.Y);
+    heart.setNatural(true);
+    data.setBlock(x,h+2,z,heart);
+   }
    for(int dy=log==Material.SPRUCE_LOG?2:tall-2;dy<=tall+1;dy++){
     int radius=log==Material.SPRUCE_LOG?Math.min(3,1+(tall-dy)/2):(dy>=tall?2:3);radius=Math.max(0,radius);
     for(int dx=-radius;dx<=radius;dx++)for(int dz=-radius;dz<=radius;dz++)if(Math.abs(dx)+Math.abs(dz)<=radius*2-1||radius==0){int lx=x+dx,lz=z+dz,ly=h+dy;if(lx<0||lx>=16||lz<0||lz>=16||!data.getType(lx,ly,lz).isAir())continue;var foliage=Bukkit.createBlockData(leaf);if(foliage instanceof Leaves leaves){leaves.setPersistent(false);leaves.setDistance(Math.max(1,Math.min(7,Math.abs(dx)+Math.abs(dz)+Math.max(0,dy-tall))));}data.setBlock(lx,ly,lz,foliage);}

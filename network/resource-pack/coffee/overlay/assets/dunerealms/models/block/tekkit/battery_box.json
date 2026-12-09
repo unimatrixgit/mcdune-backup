@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/battery_box_front",
+    "north": "dunerealms:block/tekkit/battery_box_front",
+    "south": "dunerealms:block/tekkit/battery_box_back",
+    "east": "dunerealms:block/tekkit/battery_box_side",
+    "west": "dunerealms:block/tekkit/battery_box_side",
+    "up": "dunerealms:block/tekkit/battery_box_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

@@ -32,7 +32,7 @@ jobs:
           python3 tools/test_plugin_fleet_install.py -v
           python3 tools/test_plugin_pack_properties.py -v
           mkdir chest-artifacts
-          cp DuneChest/build/libs/DuneChest.jar chest-artifacts/
+          cp DuneChest/build/libs/DuneTekkit.jar chest-artifacts/
           printf '%s\n' "$(git rev-parse HEAD)" > chest-artifacts/SOURCE_COMMIT
           pack="chest-artifacts/DuneRealms-Resources-${GITHUB_SHA}.zip"
           python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "$pack"

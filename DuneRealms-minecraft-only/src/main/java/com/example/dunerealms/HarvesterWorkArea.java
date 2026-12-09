@@ -2,6 +2,14 @@ package com.example.dunerealms;
 
 /** Inclusive horizontal bounds for a harvester's loaded-column scan. */
 record HarvesterWorkArea(int minX, int minZ, int maxX, int maxZ) {
+    static final int FARM_VERTICAL_REACH = 4;
+    static final int FARM_SCAN_LEVELS = FARM_VERTICAL_REACH * 2 + 1;
+
+    static int farmYOffset(int level) {
+        int distance = (level + 1) / 2;
+        return level % 2 == 0 ? distance : -distance;
+    }
+
     enum Profile {
         FARM(32), MELANGE(64), LIGHT_SPICE(128);
 

@@ -69,6 +69,46 @@
       "type": "minecraft:single",
       "resource": "dunerealms:block/building/golden_bars_edge",
       "sprite": "dunerealms:block/building/golden_bars_edge"
+    },
+    {
+      "resource": "dunerealms:block/ixian_farm_dock_front",
+      "sprite": "dunerealms:block/ixian_farm_dock_front",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/ixian_farm_dock_back",
+      "sprite": "dunerealms:block/ixian_farm_dock_back",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/ixian_farm_dock_side",
+      "sprite": "dunerealms:block/ixian_farm_dock_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/ixian_farm_dock_top",
+      "sprite": "dunerealms:block/ixian_farm_dock_top",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/spice_harvester_front",
+      "sprite": "dunerealms:block/spice_harvester_front",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/spice_harvester_back",
+      "sprite": "dunerealms:block/spice_harvester_back",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/spice_harvester_side",
+      "sprite": "dunerealms:block/spice_harvester_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/spice_harvester_top",
+      "sprite": "dunerealms:block/spice_harvester_top",
+      "type": "minecraft:single"
     }
   ]
 }

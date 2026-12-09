@@ -1,7 +1,7 @@
 """Build the Java overlay for regional crops: crop models, textures and item definitions.
 
-Regional crops are real crop blocks (plugin: RegionalCrops/CropCatalog.carrier). Each crop is its own plant block, re-skinned here: pitcher crop,
-pumpkin stem, melon stem, mangrove propagule, torchflower crop and acacia sapling. Common field crops are left vanilla."""
+Regional crops are real blocks (plugin: RegionalCrops/CropCatalog.carrier). Tomatoes and Brussels sprouts use
+reserved, disarmed tripwire states so unmodified field crops and genuine tripwire keep their own models."""
 
 import argparse
 import json
@@ -19,11 +19,12 @@ STATE_ROOT = "assets/minecraft/blockstates"
 # No common field crop is used, so vanilla wheat, carrots, potatoes and beetroots are never re-skinned.
 CARRIERS = {
     "red_grapes": ("pitcher_crop", "age", 4),
-    "tomato": ("pumpkin_stem", "age", 7), "brussels_sprouts": ("melon_stem", "age", 7),
     "witloof": ("mangrove_propagule", "age", 4), "lettuce": ("torchflower_crop", "age", 1),
     "cabbage": ("acacia_sapling", "stage", 1),
 }
 GRAPES = ("white_grapes", "red_grapes")
+COMPACT = {"brussels_sprouts": 0, "tomato": 8}
+COMPACT_LEVELS = 5
 
 
 def cross(texture, bottom, top, inset=0.8):
@@ -81,10 +82,6 @@ def tall_models():
             out[f"{MODEL_ROOT}/{crop}_{name}.json"] = {
                 "ambientocclusion": False, "textures": low["textures"],
                 "elements": low["elements"] + shift(top["elements"])}
-    plant = "dunerealms:block/crops/tomato_3"
-    out[f"{MODEL_ROOT}/tomato_tall_3.json"] = {
-        "ambientocclusion": False, "textures": {"plant": plant, "particle": plant},
-        "elements": cross("#plant", 0, 16, 0.8) + cross("#plant", 16, 32, 0.8)}
     out[f"{MODEL_ROOT}/empty.json"] = {
         "textures": {"particle": "dunerealms:block/crops/lettuce_3"}, "elements": []}
     return out
@@ -100,10 +97,7 @@ def model_for(crop, age, maximum, upper=False):
         if age <= 1:
             return f"{crop}_{age}"
         return f"{crop}_tall_3" if age == maximum else f"{crop}_tall_2"
-    ripe = maximum - 1 if crop in ("tomato", "brussels_sprouts") else maximum
-    stage = 3 if age >= ripe else (age * 3) // maximum
-    if crop == "tomato" and stage == 3:
-        return "tomato_tall_3"
+    stage = 3 if age >= maximum else (age * 3) // maximum
     return f"{crop}_{stage}"
 
 
@@ -130,7 +124,31 @@ def block_states():
             else:
                 variants[f"{prop}={value}"] = model()
         states[f"{STATE_ROOT}/{block}.json"] = {"variants": variants}
+    states[f"{STATE_ROOT}/tripwire.json"] = compact_states()
     return states
+
+
+def compact_states():
+    # Native tripwire model and rotation for the N/E/S/W connection mask in RegionalCrops.
+    native_shapes = (("ns", 0), ("n", 0), ("n", 90), ("ne", 0), ("n", 180), ("ns", 0), ("ne", 90), ("nse", 0),
+                     ("n", 270), ("ne", 270), ("ns", 90), ("nse", 270), ("ne", 180), ("nse", 180), ("nse", 90), ("nsew", 0))
+    reserved = {base + age: (crop, age) for crop, base in COMPACT.items() for age in range(COMPACT_LEVELS)}
+    variants = {}
+    for attached in (False, True):
+        for disarmed in (False, True):
+            for mask, (shape, rotation) in enumerate(native_shapes):
+                sides = {side: bool(mask & (1 << bit)) for bit, side in enumerate(SIDES)}
+                properties = dict(attached=attached, disarmed=disarmed, **sides)
+                key = ",".join(f"{prop}={str(value).lower()}" for prop, value in sorted(properties.items()))
+                if disarmed and not attached and mask in reserved:
+                    crop, age = reserved[mask]
+                    variants[key] = {"model": f"dunerealms:block/crops/{crop}_compact_{age}"}
+                else:
+                    prefix = "tripwire_attached_" if attached else "tripwire_"
+                    variants[key] = {"model": f"minecraft:block/{prefix}{shape}"}
+                    if rotation:
+                        variants[key]["y"] = rotation
+    return {"variants": variants}
 
 
 def models():
@@ -173,6 +191,14 @@ def models():
             "elements": cross("#plant", 0, 16, 0.8),
         }
         witloof.append(f"dunerealms:block/crops/{name}")
+    for crop in COMPACT:
+        for age, (sprite, height, inset) in enumerate(((0, 5, 5), (1, 8, 3.5), (2, 10, 2.5), (2, 13, 1.4), (3, 14, 0.8))):
+            texture = f"dunerealms:block/crops/{crop}_{sprite}"
+            overlay[f"{MODEL_ROOT}/{crop}_compact_{age}.json"] = {
+                "ambientocclusion": False,
+                "textures": {"plant": texture, "particle": texture},
+                "elements": cross("#plant", 0, height, inset),
+            }
     overlay.update(tall_models())
     overlay.update(block_states())
     return stages + grown + bare + witloof, overlay
@@ -200,7 +226,7 @@ def build(client=None, output=None, asset_roots=None):
         pngs[target] = found[0]
     pngs.update(crop_growth_art.growth_pngs())
     seed_art = repo / "network/resource-pack/regional-crop-blocks/overlay"
-    for crop in (*CARRIERS, "white_grapes"):
+    for crop in (*CARRIERS, *COMPACT, "white_grapes"):
         texture = f"assets/dunerealms/textures/item/cooking/{crop}_seeds.png"
         pngs[texture] = (seed_art / texture).read_bytes()
     # Cuboid item models use the block atlas so the vine fruit, wood and leaves share one atlas.

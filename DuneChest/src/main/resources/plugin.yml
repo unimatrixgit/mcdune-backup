@@ -1,11 +1,13 @@
-name: DuneChest
+name: DuneTekkit
 version: 1.0.9
 main: com.example.dunechest.DuneChest
 api-version: '1.21.8'
 softdepend: [floodgate, DuneMenus, DuneEss, JarvisTranslator]
-prefix: DuneChest
-description: DuneChest - colour-linked Ender Chests, Speed Hoppers and Auto Crafters
+prefix: DuneTekkit
+provides: [DuneChest]
+description: DuneTekkit - machines, equipment and linked storage
 commands:
   dunechest:
-    description: DuneChest storage panel and admin give
+    description: DuneTekkit storage panel and admin give
+    aliases: [dunetekkit]
     usage: /dunechest panel | /dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon> [amount]

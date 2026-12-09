@@ -59,7 +59,7 @@ final class RegionalCookbook {
                 if(worlds.size()>1)effect=(effect.isBlank()?"":effect+" · ")+"Available on "+worlds.stream().map(REGIONS::get).collect(Collectors.joining(", "))+".";
                 if(row.get("amount").getAsInt()>1)effect=(effect.isBlank()?"":effect+" · ")+"Yield: "+row.get("amount").getAsInt()+".";
                 if (id.equals("sea_salt")) effect = "Mine a coastal salt deposit on Caladan or Kaitain: 9 salt.";
-                if(id.equals("flour_mill"))effect+=" Works on Caladan. Uses native furnace fuels.";
+                if(id.equals("flour_mill"))effect+=" Uses adjacent BatBox power. Hay milling is Caladan-only.";
                 if(id.equals("fermenter"))effect+=" Uses native furnace fuels.";
                 if(id.equals("white_grapes")||id.equals("red_grapes"))
                     effect+=" Plant on hydrated farmland. Pick ripe grapes by hand and leave the vine to regrow.";
@@ -87,7 +87,8 @@ final class RegionalCookbook {
             }
             if(document.has("additionalRecipes"))for(var value:document.getAsJsonArray("additionalRecipes")){
                 var row=value.getAsJsonObject();String output=row.get("output").getAsString();
-                var product=entries.stream().filter(entry->entry.id().equals(output)).findFirst().orElseThrow();
+                var product=entries.stream().filter(entry->entry.id().equals(output)).findFirst()
+                    .orElseGet(() -> vanillaWorkshopOutput(output));
                 var worlds=new ArrayList<String>();row.getAsJsonArray("worlds").forEach(world->worlds.add(world.getAsString()));
                 var inputs=new ArrayList<Ingredient>();for(var input:row.getAsJsonArray("inputs")){
                     var item=input.getAsJsonObject();inputs.add(new Ingredient(item.get("id").getAsString(),item.get("amount").getAsInt()));
@@ -153,6 +154,13 @@ final class RegionalCookbook {
     }
     int rawHydration(String id){return rawHydration.getOrDefault(id,0);}
     Entry entry(String id){return entries.get(id);}
+    private static Entry vanillaWorkshopOutput(String output) {
+        if (!output.startsWith("minecraft:")) throw new IllegalArgumentException("Unknown workshop output " + output);
+        Material material=Material.valueOf(output.substring("minecraft:".length()).toUpperCase(Locale.ROOT));
+        String name=material==Material.POTION?"Water Bottle":material.name().toLowerCase(Locale.ROOT).replace('_',' ');
+        return new Entry(output,name,"", "craft",material,null,"","",List.of(),"");
+    }
+
     static String operation(String station){
         return switch(station){
             case "craft","machine_craft"->"Crafting table";
@@ -162,8 +170,8 @@ final class RegionalCookbook {
             case "furnace"->"Furnace";
             case "dough"->"Dough Maker";
             case "blast"->"Blast Furnace";
-            case "mill"->"Flour Mill";
-            case "fermenter"->"Fermenter";
+            case "mill"->"Macerator";
+            case "fermenter"->"Extractor";
             case "ager"->"Cheese Ager";
             case "wine_ager"->"Wine Aging Barrel";
             case "sparkling_ager"->"Champenoise Barrel";

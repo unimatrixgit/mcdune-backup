@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/ice_maker_front",
+    "north": "dunerealms:block/tekkit/ice_maker_front",
+    "south": "dunerealms:block/tekkit/ice_maker_back",
+    "east": "dunerealms:block/tekkit/ice_maker_side",
+    "west": "dunerealms:block/tekkit/ice_maker_side",
+    "up": "dunerealms:block/tekkit/ice_maker_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

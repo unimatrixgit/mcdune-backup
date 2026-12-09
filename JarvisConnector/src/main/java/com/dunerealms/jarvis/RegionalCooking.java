@@ -48,10 +48,12 @@ final class RegionalCooking {
         var recipes=new ArrayList<>(cooking.recipes());
         recipes.addAll(FoodWorkshops.additionalRecipes(plugin,cooking,server));
         var stations = new RegionalFoodStations(plugin,server,recipes);
+        stations.registerAsphaltTar(cooking);
         if ("kaitain".equals(server) && cooking.product(RegionalFoodStations.KAITAIN_HONEY) != null)
             stations.addKaitainSugarRecipes(cooking);
         FoodWorkshops.start(plugin,cooking,server);
         ExtraFuels.start(plugin);
+        LavaHarvester.start(plugin,cooking);
         new RegionalFoodAcquisition(plugin,cooking);
         new KaitainHoney(plugin,cooking);
         HazelnutPods.start(plugin,cooking,server);

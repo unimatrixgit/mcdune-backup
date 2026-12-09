@@ -22,8 +22,10 @@ final class MachineSupplies {
     ItemStack crate(MachineLedger.Kind kind, MachineRules.Type type) {
         Material material = material(kind);
         String kindName = kind == MachineLedger.Kind.HARVESTER ? "Harvester" : "Refinery";
-        return supply(material, kind.name() + ":" + type.name(), type.label() + " " + kindName,
+        var crate = supply(material, kind.name() + ":" + type.name(), type.label() + " " + kindName,
             kind == MachineLedger.Kind.HARVESTER ? "Set a mining area and home with a Harvester Wand." : "Requires a clear 15 × 30 yard.");
+        if (kind == MachineLedger.Kind.HARVESTER) crate.editMeta(meta -> meta.setItemModel(MachineHomeArtwork.MODEL));
+        return crate;
     }
 
     ItemStack wand() {

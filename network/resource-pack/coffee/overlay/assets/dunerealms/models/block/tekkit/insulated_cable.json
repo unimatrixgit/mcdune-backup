@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/insulated_cable_front",
+    "north": "dunerealms:block/tekkit/insulated_cable_front",
+    "south": "dunerealms:block/tekkit/insulated_cable_front",
+    "east": "dunerealms:block/tekkit/insulated_cable_side",
+    "west": "dunerealms:block/tekkit/insulated_cable_side",
+    "up": "dunerealms:block/tekkit/insulated_cable_top",
+    "down": "dunerealms:block/tekkit/insulated_cable_side"
+  }
+}

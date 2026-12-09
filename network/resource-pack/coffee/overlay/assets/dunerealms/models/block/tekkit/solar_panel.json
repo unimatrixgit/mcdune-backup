@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/solar_panel_front",
+    "north": "dunerealms:block/tekkit/solar_panel_front",
+    "south": "dunerealms:block/tekkit/solar_panel_back",
+    "east": "dunerealms:block/tekkit/solar_panel_side",
+    "west": "dunerealms:block/tekkit/solar_panel_side",
+    "up": "dunerealms:block/tekkit/solar_panel_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

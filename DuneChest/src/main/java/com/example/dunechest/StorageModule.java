@@ -35,6 +35,9 @@ import org.joml.Vector3f;
  * behave normally; only blocks placed from the custom items are tracked.
  */
 public final class StorageModule implements Listener, CommandExecutor {
+    private static final NamespacedKey VOID_CHEST = new NamespacedKey("dunetekkit", "voidring_ender_chest");
+    private static final NamespacedKey VOID_CHEST_MODEL = new NamespacedKey("dunerealms", "tekkit/voidring_ender_chest");
+    private static final int[] VOID_COLORS = { DyeColor.BLACK.ordinal(), DyeColor.PURPLE.ordinal(), DyeColor.LIGHT_BLUE.ordinal() };
     private final JavaPlugin plugin; private final StorageData data; final StorageItems items;
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final Map<String, List<UUID>> displays = new HashMap<>(); private final Map<String, String> signatures = new HashMap<>();
@@ -67,6 +70,11 @@ public final class StorageModule implements Listener, CommandExecutor {
     public StorageModule(JavaPlugin plugin) { this.plugin = plugin; this.data = new StorageData(plugin); this.items = new StorageItems(plugin); }
 
     public void start() {
+        var voidChest = new org.bukkit.inventory.ShapelessRecipe(VOID_CHEST, voidChestItem());
+        voidChest.addIngredient(new org.bukkit.inventory.RecipeChoice.ExactChoice(new ItemStack(Material.ENDER_CHEST)));
+        voidChest.addIngredient(Material.AMETHYST_SHARD);
+        voidChest.addIngredient(Material.ENDER_PEARL);
+        Bukkit.addRecipe(voidChest);
         itemGrader = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
         if (itemGrader != null && itemGrader.isEnabled()) {
             try {
@@ -79,7 +87,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         tasks.add(Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 40L, 2L));
     }
-    public void stop() { tasks.forEach(BukkitTask::cancel); displays.values().forEach(l -> l.forEach(this::kill)); displays.clear(); data.save(); }
+    public void stop() { Bukkit.removeRecipe(VOID_CHEST); tasks.forEach(BukkitTask::cancel); displays.values().forEach(l -> l.forEach(this::kill)); displays.clear(); data.save(); }
 
     /** For the JARVIS Exchange: build a custom item by id (ender_chest, speed_hopper with tier, auto_crafter). */
     public ItemStack issue(String id, int tier) {
@@ -111,13 +119,132 @@ public final class StorageModule implements Listener, CommandExecutor {
         return p.loc = new Location(w, Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
     }
     private BlockFace front(Block b) { return b.getBlockData() instanceof Directional facing ? facing.getFacing() : BlockFace.SOUTH; }
-    private String freq(StorageData.Placed p) { return StorageRules.frequency(p.colors, p.priv ? p.owner : null); }
+    private String freq(StorageData.Placed p) {
+        return p.voidRingChest ? voidRingFrequency(p.owner) : StorageRules.frequency(p.colors, p.priv ? p.owner : null);
+    }
+
+    private static String voidRingFrequency(UUID owner) { return "voidring:" + owner; }
+
+    public boolean hasVoidRing(Player player) { return data.voidRingOwners.contains(player.getUniqueId()); }
+
+    public boolean claimVoidRing(Player player) {
+        UUID owner = player.getUniqueId();
+        if (!Bukkit.isPrimaryThread() || !data.voidRingOwners.add(owner)) return false;
+        data.dirty = true;
+        data.save();
+        if (!data.dirty) return true;
+        data.voidRingOwners.remove(owner);
+        return false;
+    }
+
+    public void releaseUnissuedVoidRing(Player player) {
+        if (Bukkit.isPrimaryThread() && data.voidRingOwners.remove(player.getUniqueId())) {
+            data.dirty = true;
+            data.save();
+        }
+    }
+
+    private static boolean reserved(int[] colors) { return Arrays.equals(colors, VOID_COLORS); }
+
+    private boolean changeColor(Player player, String key, StorageData.Placed placed, int pad, int color) {
+        var next = placed.colors.clone();
+        next[pad] = color;
+        if (reserved(next)) {
+            say(player, "Black / Purple / Light Blue is reserved for the Voidring.");
+            return false;
+        }
+        placed.colors = next;
+        changed(key, placed);
+        return true;
+    }
+
+    public Inventory voidRingInventory(Player player) {
+        UUID owner = player.getUniqueId();
+        boolean registered = data.blocks.values().stream().anyMatch(p -> p.voidRingChest && owner.equals(p.owner));
+        return registered ? data.inventory(voidRingFrequency(owner)) : null;
+    }
+
+    private static ItemStack voidChestItem() {
+        var item = new ItemStack(Material.ENDER_CHEST);
+        item.editMeta(meta -> {
+            meta.displayName(Component.text("Voidring Ender Chest"));
+            meta.setItemModel(VOID_CHEST_MODEL);
+            meta.getPersistentDataContainer().set(VOID_CHEST, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+            meta.lore(List.of(Component.text("Private fixed frequency: Black / Purple / Light Blue")));
+        });
+        return item;
+    }
+
+    private static boolean voidChest(ItemStack stack) {
+        return stack.getType() == Material.ENDER_CHEST && stack.hasItemMeta()
+            && stack.getItemMeta().getPersistentDataContainer().has(VOID_CHEST, org.bukkit.persistence.PersistentDataType.BYTE);
+    }
+    private void openLinkedInventory(Player player, StorageData.Placed placed) {
+        Inventory inventory = data.inventory(freq(placed));
+        if (inventory == null) say(player, "The linked dock is unavailable. Load its chunk to access this inventory.");
+        else player.openInventory(inventory);
+    }
+
     private boolean canUse(Player pl, StorageData.Placed p) { return !p.priv || p.owner == null || p.owner.equals(pl.getUniqueId()) || pl.hasPermission("dune.admin"); }
+
+    public boolean bindHarvesterOutput(Block at, Player owner) {
+        if (!Bukkit.isPrimaryThread() || at.getType() != Material.BARREL || data.at(at) != null) return false;
+        var binding = new StorageData.Placed();
+        binding.kind = StorageData.Kind.ENDER_CHEST;
+        binding.owner = owner.getUniqueId();
+        binding.priv = true;
+        binding.harvesterOutput = true;
+        binding.loc = at.getLocation();
+        var used = new HashSet<String>(data.inventories.keySet());
+        data.blocks.values().forEach(block -> used.add(freq(block)));
+        for (int color = 0; color < 4096; color++) {
+            binding.colors = new int[] { color >> 8, color >> 4 & 15, color & 15 };
+            if (reserved(binding.colors) || used.contains(freq(binding))) continue;
+            String key = StorageData.key(at);
+            data.blocks.put(key, binding);
+            data.dirty = true;
+            data.save();
+            if (data.dirty) { remove(key); return false; }
+            displays(key, at, binding);
+            owner.sendMessage("Ixian output frequency: " + describe(binding.colors) + " (private).");
+            return true;
+        }
+        return false;
+    }
+
+    public ItemStack releaseHarvesterOutput(Block at, UUID owner) {
+        if (!Bukkit.isPrimaryThread()) return null;
+        var binding = data.at(at);
+        if (binding == null || !binding.harvesterOutput || !owner.equals(binding.owner)) return null;
+        var item = items.fromPlaced(binding);
+        remove(StorageData.key(at));
+        return item;
+    }
 
     // ---------- placing / breaking ----------
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void place(BlockPlaceEvent e) {
-        String id = items.typeOf(e.getItemInHand()); if (id == null) return;
-        var p = items.toPlaced(e.getItemInHand(), e.getPlayer().getUniqueId());
+        boolean isVoidChest = voidChest(e.getItemInHand());
+        String id = items.typeOf(e.getItemInHand());
+        if (!isVoidChest && id == null) return;
+        var p = isVoidChest ? new StorageData.Placed() : items.toPlaced(e.getItemInHand(), e.getPlayer().getUniqueId());
+        if (isVoidChest) {
+            UUID owner = e.getPlayer().getUniqueId();
+            if (data.blocks.values().stream().anyMatch(device -> device.voidRingChest && owner.equals(device.owner))) {
+                e.setCancelled(true);
+                say(e.getPlayer(), "You can place one Voidring Ender Chest.");
+                return;
+            }
+            p.kind = StorageData.Kind.ENDER_CHEST;
+            p.owner = e.getPlayer().getUniqueId();
+            p.priv = true;
+            p.voidRingChest = true;
+            p.colors = VOID_COLORS.clone();
+        }
+        if (!isVoidChest && p.kind == StorageData.Kind.ENDER_CHEST && reserved(p.colors)) {
+            e.setCancelled(true);
+            say(e.getPlayer(), "That color combination is reserved for the Voidring.");
+            return;
+        }
         Block b = e.getBlockPlaced();
         if (p.kind == StorageData.Kind.ENDER_CHEST && b.getBlockData() instanceof Barrel bar) {
             bar.setFacing(e.getPlayer().getFacing().getOppositeFace()); bar.setOpen(false); b.setBlockData(bar);
@@ -131,9 +258,15 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void breakBlock(BlockBreakEvent e) {
         var p = data.at(e.getBlock()); if (p == null) return;
+        if (p.voidRingChest && !canUse(e.getPlayer(), p)) { e.setCancelled(true); return; }
+        if (p.harvesterOutput) {
+            e.setCancelled(true);
+            say(e.getPlayer(), "Dismantle the Ixian dock to remove its linked output.");
+            return;
+        }
         boolean drops = e.isDropItems();
         e.setDropItems(false); String key = StorageData.key(e.getBlock());
-        if (drops && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.getBlock().getWorld().dropItemNaturally(e.getBlock().getLocation().add(0.5, 0.5, 0.5), items.fromPlaced(p));
+        if (drops && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.getBlock().getWorld().dropItemNaturally(e.getBlock().getLocation().add(0.5, 0.5, 0.5), p.voidRingChest ? voidChestItem() : items.fromPlaced(p));
         remove(key);
     }
     private void remove(String key) {
@@ -187,16 +320,25 @@ public final class StorageModule implements Listener, CommandExecutor {
                 }
                 e.setCancelled(true);
                 if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
+                if (p.voidRingChest && (isDye(hand.getType()) || hand.getType() == Material.DIAMOND || sneak)) {
+                    say(pl, "Voidring frequency is fixed and private.");
+                    return;
+                }
+                if (p.harvesterOutput && (isDye(hand.getType()) || hand.getType() == Material.DIAMOND)) {
+                    say(pl, "Ixian output frequency: " + describe(p.colors) + " (private).");
+                    return;
+                }
                 if (isDye(hand.getType()) && e.getBlockFace() == BlockFace.UP && e.getInteractionPoint() != null) {
                     int pad = StorageRules.padAt(front(b), e.getInteractionPoint().getX() - b.getX(), e.getInteractionPoint().getZ() - b.getZ());
-                    p.colors[pad] = dyeIndex(hand.getType()); changed(key, p); say(pl, "Frequency: " + describe(p.colors)); return;
+                    if (changeColor(pl,key,p,pad,dyeIndex(hand.getType()))) say(pl, "Frequency: " + describe(p.colors));
+                    return;
                 }
                 if (hand.getType() == Material.DIAMOND) {
                     p.priv = !p.priv; p.owner = p.priv ? pl.getUniqueId() : null; changed(key, p);
                     say(pl, p.priv ? "Ender Chest is now private to you." : "Ender Chest is now shared."); return;
                 }
                 if (sneak) { tuneMenu(pl, key); return; }
-                pl.openInventory(data.inventory(freq(p)));
+                openLinkedInventory(pl, p);
             }
             case SPEED_HOPPER -> { if (sneak && empty) { e.setCancelled(true); openFilter(pl, key, p); } }
             case AUTO_CRAFTER -> { if (sneak && !empty) return; e.setCancelled(true); openRecipe(pl, key, p); }
@@ -235,6 +377,8 @@ public final class StorageModule implements Listener, CommandExecutor {
     private void tuneMenu(Player pl, String key) {
         var p = data.blocks.get(key); if (p == null || p.kind != StorageData.Kind.ENDER_CHEST) return;
         if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
+        if (p.voidRingChest) { say(pl, "Voidring frequency is fixed and private."); return; }
+        if (p.harvesterOutput) { say(pl, "Ixian output frequency: " + describe(p.colors) + " (private)."); return; }
         Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
         // Info line first, then the three pads, then the actions: the renderer lays tiles out in slot order.
         model.setItem(4, legacyIcon(Material.ENDER_EYE, ChatColor.LIGHT_PURPLE + "Frequency", coloured(p.colors),
@@ -246,7 +390,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         model.setItem(14, legacyIcon(Material.DIAMOND, p.priv ? ChatColor.YELLOW + "Private" : ChatColor.GREEN + "Shared", p.priv ? "Click to share it" : "Click to make it private"));
         actions.put(14, () -> { var q = data.blocks.get(key); if (q == null) return; q.priv = !q.priv; q.owner = q.priv ? pl.getUniqueId() : null; changed(key, q); tuneMenu(pl, key); });
         model.setItem(15, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "27 slots shared by this frequency"));
-        actions.put(15, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl, q)) pl.openInventory(data.inventory(freq(q))); });
+        actions.put(15, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl, q)) openLinkedInventory(pl, q); });
         com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest", model, actions);
     }
 
@@ -259,7 +403,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             ItemStack icon = legacyIcon(dye(c), chat(c) + colourName(c) + (cur ? ChatColor.GREEN + " (current)" : ""), cur ? "Already set" : "Set pad " + (pad + 1) + " to this colour");
             if (cur) { ItemMeta m = icon.getItemMeta(); m.setEnchantmentGlintOverride(true); icon.setItemMeta(m); }
             model.setItem(slot, icon);
-            actions.put(slot, () -> { var q = data.blocks.get(key); if (q == null) return; q.colors[pad] = colour; changed(key, q); tuneMenu(pl, key); });
+            actions.put(slot, () -> { var q = data.blocks.get(key); if (q != null && changeColor(pl,key,q,pad,colour)) tuneMenu(pl, key); });
         }
         model.setItem(26, legacyIcon(Material.ARROW, ChatColor.GRAY + "Back"));
         actions.put(26, () -> tuneMenu(pl, key));
@@ -395,7 +539,7 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     private Inventory containerAt(Block b) {
         var p = data.at(b);
-        if (p != null && p.kind == StorageData.Kind.ENDER_CHEST) return data.inventory(freq(p));
+        if (p != null && p.kind == StorageData.Kind.ENDER_CHEST) return p.voidRingChest ? null : data.inventory(freq(p));
         if (p != null && p.kind == StorageData.Kind.AUTO_CRAFTER) return null;
         return b.getState(false) instanceof Container c ? c.getInventory() : null;
     }
@@ -437,11 +581,21 @@ public final class StorageModule implements Listener, CommandExecutor {
             ItemStack s = src.getItem(i); if (s == null || s.getType().isAir() || !ok.test(s)) continue;
             if (src instanceof FurnaceInventory && i != 2) continue;
             int take = Math.min(max - moved, s.getAmount()); ItemStack part = s.clone(); part.setAmount(take);
+            if (harvesterInventory(src) || harvesterInventory(dst)) {
+                var permission = new InventoryMoveItemEvent(src, part.clone(), dst, !pulling);
+                Bukkit.getPluginManager().callEvent(permission);
+                if (permission.isCancelled() || !part.equals(permission.getItem())) continue;
+            }
             int left = insert(dst, part, down);
             int done = take - left; if (done <= 0) continue;
             s.setAmount(s.getAmount() - done); src.setItem(i, s.getAmount() <= 0 ? null : s); moved += done;
         }
         return moved;
+    }
+
+    private boolean harvesterInventory(Inventory inventory) {
+        var binding = data.at(inventory.getLocation());
+        return binding != null && binding.harvesterOutput;
     }
 
     private int insert(Inventory dst, ItemStack part, boolean down) {
@@ -623,7 +777,9 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     private void displays(String key, Block b, StorageData.Placed p) {
         boolean barrel = b.getType() == Material.BARREL;
-        BlockFace f = front(b); Material common = StorageRules.mostCommon(Arrays.asList(data.inventory(freq(p)).getContents()));
+        BlockFace f = front(b);
+        Inventory linked = data.inventory(freq(p));
+        Material common = linked == null ? null : StorageRules.mostCommon(Arrays.asList(linked.getContents()));
         String sig = f + "|" + StorageRules.colorsToString(p.colors) + "|" + common;
         var ids = displays.get(key);
         if (sig.equals(signatures.get(key)) && ids != null && ids.stream().allMatch(id -> { Entity en = Bukkit.getEntity(id); return en != null && en.isValid(); })) return;
@@ -632,7 +788,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         Location centre = b.getLocation().add(0.5, 0.5, 0.5);
         centre.setYaw(switch (f) { case WEST -> 90f; case NORTH -> 180f; case EAST -> -90f; default -> 0f; });
         var body = w.spawn(centre, ItemDisplay.class, id -> {
-            ItemStack shell = items.create(StorageItems.ENDER, 1);
+            ItemStack shell = p.voidRingChest ? voidChestItem() : items.create(StorageItems.ENDER, 1);
             if (barrel) {
                 ItemMeta meta = shell.getItemMeta();
                 meta.setItemModel(new NamespacedKey("dunerealms", "ender_chest_barrel_display"));
@@ -642,7 +798,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.01f, 1.01f, 1.01f), new AxisAngle4f()));
         });
         made.add(body.getUniqueId());
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < (p.voidRingChest ? 0 : 3); i++) {
             double[] c = StorageRules.padCentre(f, i); final int idx = i;
             float width = barrel ? 0.27f : 0.20f;
             float padY = barrel ? 1.012f : 0.879f;

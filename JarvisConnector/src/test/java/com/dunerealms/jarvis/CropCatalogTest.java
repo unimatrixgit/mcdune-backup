@@ -31,10 +31,25 @@ class CropCatalogTest {
             if (!id.equals("corrupted_wheat")) seen.add(carrier);
             assertTrue(CropCatalog.maxAge(carrier) >= 1, id);
         }
-        for (Material common : new Material[] {Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS, Material.SWEET_BERRY_BUSH})
+        for (Material common : new Material[] {Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS,
+                Material.SWEET_BERRY_BUSH, Material.PUMPKIN_STEM, Material.MELON_STEM})
             assertFalse(seen.contains(common), common.name());
         assertEquals(Material.WHEAT, CropCatalog.carrier("corrupted_wheat"));
         assertNull(CropCatalog.carrier("unknown"));
+    }
+
+    @Test
+    void tomatoesAndSproutsUseDisjointFiveStageCarrierCodesAndMigrateLegacyRipeness() {
+        assertEquals(Material.TRIPWIRE, CropCatalog.carrier("tomato"));
+        assertEquals(Material.TRIPWIRE, CropCatalog.carrier("brussels_sprouts"));
+        for (int age = 0; age <= CropCatalog.COMPACT_RIPE; age++) {
+            assertEquals(8 + age, CropCatalog.compactCode("tomato", age));
+            assertEquals(age, CropCatalog.compactCode("brussels_sprouts", age));
+        }
+        assertEquals(0, CropCatalog.compactMigrationAge(0));
+        assertEquals(3, CropCatalog.compactMigrationAge(5));
+        assertEquals(4, CropCatalog.compactMigrationAge(6));
+        assertEquals(4, CropCatalog.compactMigrationAge(7));
     }
 
     @Test

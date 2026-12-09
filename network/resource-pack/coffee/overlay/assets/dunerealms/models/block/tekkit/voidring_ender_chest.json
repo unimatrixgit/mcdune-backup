@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/voidring_ender_chest_front",
+    "north": "dunerealms:block/tekkit/voidring_ender_chest_front",
+    "south": "dunerealms:block/tekkit/voidring_ender_chest_side",
+    "east": "dunerealms:block/tekkit/voidring_ender_chest_side",
+    "west": "dunerealms:block/tekkit/voidring_ender_chest_side",
+    "up": "dunerealms:block/tekkit/voidring_ender_chest_top",
+    "down": "dunerealms:block/tekkit/voidring_ender_chest_bottom"
+  }
+}

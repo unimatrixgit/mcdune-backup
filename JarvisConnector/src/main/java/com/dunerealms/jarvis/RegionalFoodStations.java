@@ -92,6 +92,7 @@ final class RegionalFoodStations implements Listener {
         String local=serverKey.replace('-','_');
         RegionalCraftRemainders remainders=null;
         for (Production row : rows) {
+            if (FoodWorkshops.directMaceration(row.key())) continue;
             if (!local.equals(row.world()) && !(local.equals("kaitain") && row.world().equals("salusa_secundus"))) continue;
             if (productions.putIfAbsent(row.key(),row)!=null || Bukkit.getRecipe(row.key())!=null)
                 throw new IllegalStateException("Duplicate regional recipe "+row.key());
@@ -104,6 +105,12 @@ final class RegionalFoodStations implements Listener {
             }
         }
         Bukkit.getPluginManager().registerEvents(this,plugin);
+    }
+
+    void registerAsphaltTar(RegionalCooking cooking) throws ReflectiveOperationException {
+        var key = new NamespacedKey("dunerealms","macerator_asphalt");
+        var recipe = productions.get(key);
+        if (recipe != null) new RegionalCraftRemainders().install(key,recipe.result(),cooking.item("tar"));
     }
 
     void addKaitainSugarRecipes(RegionalCooking cooking) throws ReflectiveOperationException {
@@ -190,7 +197,7 @@ final class RegionalFoodStations implements Listener {
     }
 
     static boolean permitted(Production row, World world, ItemStack[] matrix) {
-        return world != null && world.getEnvironment()==World.Environment.NORMAL && row.world().equals(world.getName())
+        return world != null && world.getEnvironment()==World.Environment.NORMAL && (row.world().equals(world.getName()) || FoodWorkshops.maceratorRecipe(row.key()) && FoodWorkshops.WORLDS.contains(world.getName()))
             && matches(row.ingredients(),matrix);
     }
 
@@ -230,7 +237,7 @@ final class RegionalFoodStations implements Listener {
 
     /** Why a native recipe match was refused, for the optional debug.recipes log. */
     static String why(Production row, World world, ItemStack[] matrix) {
-        if (world==null || world.getEnvironment()!=World.Environment.NORMAL || !row.world().equals(world.getName()))
+        if (world==null || world.getEnvironment()!=World.Environment.NORMAL || !(row.world().equals(world.getName()) || FoodWorkshops.maceratorRecipe(row.key()) && FoodWorkshops.WORLDS.contains(world.getName())))
             return "wrong world "+(world==null?"null":world.getName())+", recipe is for "+row.world();
         var items=new ArrayList<ItemStack>();
         for (ItemStack item : matrix) if (item!=null&&!item.isEmpty()) items.add(item);

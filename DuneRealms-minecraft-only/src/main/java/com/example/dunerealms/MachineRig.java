@@ -12,7 +12,7 @@ import org.joml.Vector3f;
 /** Non-persistent native block displays. The inventory and route never live on an entity. */
 final class MachineRig implements AutoCloseable {
     private record Part(Material material, float x, float y, float z, float w, float h, float d, boolean load) {}
-    private record Display(BlockDisplay entity, Part part) {}
+    private record Display(org.bukkit.entity.Display entity, Part part) {}
 
     private final List<Display> pieces = new ArrayList<>();
     private float representedFill = -1;
@@ -40,6 +40,21 @@ final class MachineRig implements AutoCloseable {
             new Part(Material.ORANGE_TERRACOTTA, -.43f, .78f, -.66f, .86f, .43f, .69f, true));
         try {
             for (var part : layout) {
+                if (part.material() == hull) {
+                    var item = new org.bukkit.inventory.ItemStack(Material.PAPER);
+                    item.editMeta(meta -> meta.setItemModel(MachineHomeArtwork.MODEL));
+                    var display = home.getWorld().spawn(home, org.bukkit.entity.ItemDisplay.class, entity -> {
+                        entity.setItemStack(item);
+                        entity.setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.NONE);
+                        entity.setPersistent(false);
+                        entity.setTeleportDuration(2);
+                        entity.setTransformation(new Transformation(
+                            new Vector3f(part.x() + part.w() / 2, part.y() + part.h() / 2, part.z() + part.d() / 2),
+                            new Quaternionf(), new Vector3f(part.w(), part.h(), part.d()), new Quaternionf()));
+                    });
+                    pieces.add(new Display(display, part));
+                    continue;
+                }
                 var display = home.getWorld().spawn(home, BlockDisplay.class, entity -> {
                     entity.setBlock(part.material().createBlockData());
                     entity.setPersistent(false);

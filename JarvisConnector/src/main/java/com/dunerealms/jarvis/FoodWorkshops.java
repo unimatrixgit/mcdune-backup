@@ -26,12 +26,16 @@ import org.joml.Vector3f;
 /** Native furnace inventory, fuel, timing and saves; scoped food-machine recipes and skins. */
 final class FoodWorkshops implements Listener {
     private static final Set<String> MACHINES=Set.of("flour_mill","dough_maker","fermenter","cheese_ager","wine_aging_barrel","champenoise_barrel");
-    static final List<String> WORLDS=List.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv");
+    static final List<String> WORLDS=List.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv","salusa_secundus");
     private static final Set<String> DAIRY=Set.of("cream","butter","cheese");
     private static final NamespacedKey TYPE=new NamespacedKey("dunerealms","food_workshop"),
         ORIGINAL=new NamespacedKey("dunerealms","food_workshop_item"),
         SKIN=new NamespacedKey("dunerealms","food_workshop_skin");
     private static final NamespacedKey KNEAD_DOUGH=new NamespacedKey("dunerealms","knead_dough");
+    private static final NamespacedKey MILL_PROGRESS=new NamespacedKey("dunerealms","macerator_progress");
+    private static final NamespacedKey PENDING_TAR=new NamespacedKey("dunerealms","extractor_pending_tar");
+    private static final NamespacedKey PENDING_DIRT=new NamespacedKey("dunerealms","macerator_pending_dirt");
+    private static final NamespacedKey MILL_RECIPE=new NamespacedKey("dunerealms","macerator_recipe");
     private static final NamespacedKey MILK_BATCH=new NamespacedKey("dunerealms","fermenter_pending_milk");
     private final Plugin plugin;
     private final RegionalCooking cooking;
@@ -83,7 +87,7 @@ final class FoodWorkshops implements Listener {
         for(var element:doc.getAsJsonArray("additionalRecipes")){
             var row=element.getAsJsonObject();if(!worlds(row,"worlds",List.of()).contains(local))continue;
             String id=row.get("id").getAsString(),station=row.get("station").getAsString();
-            if(!id.matches("[a-z_]+")||!Set.of("craft","blast","dough","mill","fermenter","ager","wine_ager","sparkling_ager").contains(station))throw new IllegalArgumentException("Invalid workshop recipe");
+            if(!id.matches("[a-z_]+")||!Set.of("craft","furnace","blast","dough","mill","fermenter","ager","wine_ager","sparkling_ager").contains(station))throw new IllegalArgumentException("Invalid workshop recipe");
             var inputs=new ArrayList<RegionalFoodStations.Ingredient>();
             for(var entry:row.getAsJsonArray("inputs")){
                 var input=entry.getAsJsonObject();String key=input.get("id").getAsString();int amount=input.get("amount").getAsInt();
@@ -104,7 +108,9 @@ final class FoodWorkshops implements Listener {
                 else throw new IllegalArgumentException("Unknown workshop ingredient "+key);
                 for(int n=0;n<amount;n++)inputs.add(new RegionalFoodStations.Ingredient(choice,identity,null));
             }
-            ItemStack output=cooking.item(row.get("output").getAsString());int amount=row.get("amount").getAsInt();
+            String outputId=row.get("output").getAsString();
+            ItemStack output=outputId.startsWith("minecraft:")?nativeOutput(outputId):cooking.item(outputId);
+            int amount=row.get("amount").getAsInt();
             if(amount<1||amount>output.getMaxStackSize())throw new IllegalArgumentException("Invalid workshop output count");
             output.setAmount(amount);
             int ticks=row.has("cookTicks")?row.get("cookTicks").getAsInt():100;
@@ -119,6 +125,28 @@ final class FoodWorkshops implements Listener {
         }
         return result;
     }
+    private static ItemStack nativeOutput(String id) {
+        Material material = Material.valueOf(id.substring("minecraft:".length()).toUpperCase(Locale.ROOT));
+        var item = new ItemStack(material);
+        if (material == Material.POTION) {
+            var meta = (org.bukkit.inventory.meta.PotionMeta) item.getItemMeta();
+            meta.setBasePotionType(org.bukkit.potion.PotionType.WATER);
+            meta.setMaxStackSize(64);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    static boolean directMaceration(NamespacedKey key) {
+        return key.getNamespace().equals("dunerealms")
+            && (key.getKey().startsWith("macerator_crush_") || key.getKey().equals("macerator_extract_resin"));
+    }
+
+    static boolean maceratorRecipe(NamespacedKey key) {
+        return key.getNamespace().equals("dunerealms")
+            && (key.getKey().equals("flour_mill") || key.getKey().startsWith("macerator_"));
+    }
+
     static void start(Plugin plugin,RegionalCooking cooking,String server){new FoodWorkshops(plugin,cooking,server);}
     private FoodWorkshops(Plugin plugin,RegionalCooking cooking,String server){
         this.plugin=plugin;this.cooking=cooking;
@@ -131,7 +159,7 @@ final class FoodWorkshops implements Listener {
             });
         }
         Bukkit.getPluginManager().registerEvents(this,plugin);
-        new BatBox(plugin, this);
+        new BatBox(plugin, this, cooking);
         // The native source mirror is changed only after every other cooking listener has accepted completion.
         Bukkit.getScheduler().runTask(plugin,()->{
             Bukkit.getPluginManager().registerEvent(BlockCookEvent.class,this,EventPriority.MONITOR,
@@ -144,9 +172,9 @@ final class FoodWorkshops implements Listener {
     }
     static boolean permitted(String machine,World world){
         return world!=null&&world.getEnvironment()==World.Environment.NORMAL
-            && (machine.equals("flour_mill")?world.getName().equals("caladan"):
+            && ((machine.equals("flour_mill")||machine.equals("fermenter"))?WORLDS.contains(world.getName()):
                 machine.equals("dough_maker")?WORLDS.contains(world.getName()):
-                Set.of("fermenter","cheese_ager","wine_aging_barrel","champenoise_barrel").contains(machine)
+                Set.of("cheese_ager","wine_aging_barrel","champenoise_barrel").contains(machine)
                     &&Set.of("caladan","kaitain","sigma_draconis_iv").contains(world.getName()));
     }
     private String machine(org.bukkit.block.Block block){
@@ -217,6 +245,13 @@ final class FoodWorkshops implements Listener {
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void preservePendingMilk(BlockBreakEvent event){
+        if(event.getBlock().getState(false) instanceof Furnace mill
+            && (mill.getPersistentDataContainer().has(PENDING_DIRT,PersistentDataType.BYTE)
+                || mill.getPersistentDataContainer().has(PENDING_TAR,PersistentDataType.BYTE_ARRAY))) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("Collect the remaining byproduct before breaking this machine.");
+            return;
+        }
         if(!"fermenter".equals(machine(event.getBlock())))return;
         if(event.getBlock().getState(false) instanceof Furnace furnace
             &&furnace.getPersistentDataContainer().has(MILK_BATCH)){
@@ -257,10 +292,76 @@ final class FoodWorkshops implements Listener {
     }
 
     void power(Furnace furnace) {
-        if (!poweredWorkshop(furnace) || !finalizerReady) return;
+        if (!poweredWorkshop(furnace) || !finalizerReady || issueByproduct(furnace)) return;
         BatBox.externalOnly(furnace);
         var row = matching(furnace.getBlock(), furnace.getInventory().getSmelting());
-        if (row != null) BatBox.pulse(furnace, row.result(), row.cookTicks());
+        if (row == null) {
+            var data = furnace.getPersistentDataContainer();
+            data.remove(MILL_PROGRESS);
+            data.remove(MILL_RECIPE);
+        } else if (directMaceration(row.key())) {
+            macerate(furnace,row);
+        } else {
+            BatBox.pulse(furnace,row.result(),row.cookTicks());
+        }
+    }
+
+    private void macerate(Furnace furnace, RegionalFoodStations.Production row) {
+        var inventory = furnace.getInventory();
+        var output = inventory.getResult();
+        var result = row.result();
+        if (output != null && !output.isEmpty()
+            && (!output.isSimilar(result) || output.getAmount() + result.getAmount() > output.getMaxStackSize())) return;
+        if (!BatBox.lit(furnace.getBlock())) return;
+        var data = furnace.getPersistentDataContainer();
+        String id = row.key().getKey();
+        int progress = id.equals(data.get(MILL_RECIPE,PersistentDataType.STRING))
+            ? data.getOrDefault(MILL_PROGRESS,PersistentDataType.INTEGER,0) : 0;
+        // The BatBox visits its adjacent machines once every five ticks.
+        int next = progress + BatBox.POWER_INTERVAL;
+        furnace.setCookTime((short)0);
+        furnace.setBurnTime((short)(BatBox.POWER_INTERVAL + 1));
+        if (next < row.cookTicks()) {
+            data.set(MILL_RECIPE,PersistentDataType.STRING,id);
+            data.set(MILL_PROGRESS,PersistentDataType.INTEGER,next);
+            return;
+        }
+        var input = inventory.getSmelting();
+        if (!RegionalFoodStations.matches(row.ingredients(),new ItemStack[]{input})) return;
+        inventory.setSmelting(input.getAmount()==1?null:input.asQuantity(input.getAmount()-1));
+        inventory.setResult(output == null || output.isEmpty()
+            ? result.clone() : output.asQuantity(output.getAmount()+result.getAmount()));
+        if (row.key().getKey().equals("macerator_crush_flint")) {
+            data.set(PENDING_DIRT,PersistentDataType.BYTE,(byte)1);
+        } else if (id.equals("macerator_extract_resin")) {
+            var tar = cooking.item("tar", furnace.getWorld().getName());
+            data.set(PENDING_TAR,PersistentDataType.BYTE_ARRAY,tar.serializeAsBytes());
+        }
+        data.remove(MILL_PROGRESS);
+        data.remove(MILL_RECIPE);
+    }
+
+    private static boolean issueByproduct(Furnace furnace) {
+        var data = furnace.getPersistentDataContainer();
+        var pendingTar = data.get(PENDING_TAR, PersistentDataType.BYTE_ARRAY);
+        boolean pendingDirt = data.has(PENDING_DIRT, PersistentDataType.BYTE);
+        if (pendingTar == null && !pendingDirt) return false;
+        var inventory = furnace.getInventory();
+        var output = inventory.getResult();
+        if (output == null || output.isEmpty()) {
+            if (pendingTar != null) {
+                inventory.setResult(ItemStack.deserializeBytes(pendingTar));
+                data.remove(PENDING_TAR);
+            } else {
+                inventory.setResult(new ItemStack(Material.DIRT));
+                data.remove(PENDING_DIRT);
+            }
+        }
+        return true;
+    }
+
+    static boolean heavyPower(Furnace furnace) {
+        return "flour_mill".equals(furnace.getPersistentDataContainer().get(TYPE, PersistentDataType.STRING));
     }
 
     static boolean doughMaker(Furnace furnace) {
@@ -275,7 +376,10 @@ final class FoodWorkshops implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placing(BlockPlaceEvent event){
         var item=event.getItemInHand();String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING);
         if(!MACHINES.contains(id==null?"":id))return;
-        boolean authentic=WORLDS.stream().flatMap(origin->cooking.ingredientVariants(id,origin).stream()).anyMatch(item::isSimilar);
+        ItemStack candidate = workshopName(id) == null ? item : renameWorkshop(item,id);
+        boolean authentic=WORLDS.stream().flatMap(origin->cooking.ingredientVariants(id,origin).stream())
+            .map(prototype -> workshopName(id) == null ? prototype : renameWorkshop(prototype,id))
+            .anyMatch(candidate::isSimilar);
         if(!authentic||!permitted(id,event.getBlock().getWorld())||event.getBlock().getType()!=(id.equals("cheese_ager")?Material.SMOKER:Material.FURNACE)
             ||!(event.getBlock().getState()instanceof Furnace)){
             event.setCancelled(true);event.getPlayer().sendMessage("This workshop cannot be placed here.");return;
@@ -284,12 +388,12 @@ final class FoodWorkshops implements Listener {
         tile.getPersistentDataContainer().set(TYPE,PersistentDataType.STRING,id);
         tile.getPersistentDataContainer().set(ORIGINAL,PersistentDataType.BYTE_ARRAY,item.asOne().serializeAsBytes());
         tile.customName(net.kyori.adventure.text.Component.text(switch(id){
-            case "flour_mill"->"Flour Mill";
+            case "flour_mill"->"Macerator";
             case "dough_maker"->"Dough Maker";
             case "cheese_ager"->"Cheese Ager";
             case "wine_aging_barrel"->"Wine Aging Barrel";
             case "champenoise_barrel"->"Champenoise Barrel";
-            default->"Fermenter";
+            default->"Extractor";
         }));
         if(!tile.update(false,false))event.setCancelled(true);
     }
@@ -302,7 +406,10 @@ final class FoodWorkshops implements Listener {
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void drops(BlockDropItemEvent event){
         if(!(event.getBlockState()instanceof Furnace tile))return;
         byte[] raw=tile.getPersistentDataContainer().get(ORIGINAL,PersistentDataType.BYTE_ARRAY);
-        if(raw==null)return;var original=ItemStack.deserializeBytes(raw).asOne();
+        if(raw==null)return;
+        var saved=ItemStack.deserializeBytes(raw).asOne();
+        String id = tile.getPersistentDataContainer().get(TYPE,PersistentDataType.STRING);
+        var original=workshopName(id)==null?saved:renameWorkshop(saved,id);
         for(var item:event.getItems())if(item.getItemStack().getType()==original.getType()){item.setItemStack(original);break;}
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void explode(BlockExplodeEvent event){event.blockList().removeIf(block->machine(block)!=null);}
@@ -314,6 +421,7 @@ final class FoodWorkshops implements Listener {
             var chunk=chunks.removeFirst();if(chunk.isLoaded())for(var tile:chunk.getTileEntities())
                 if(tile instanceof Furnace furnace&&furnace.getPersistentDataContainer().has(TYPE)){
                     BatBox.externalOnly(furnace);
+                    issueByproduct(furnace);
                     continueMilk(tile.getLocation());
                     show(tile.getLocation());
                 }
@@ -323,16 +431,38 @@ final class FoodWorkshops implements Listener {
             if(!at.getWorld().isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4)||machine(at.getBlock())==null){
                 if(display.isValid())display.remove();skins.remove(at);
             }else {
-                if (at.getBlock().getState(false) instanceof Furnace furnace) BatBox.externalOnly(furnace);
+                if (at.getBlock().getState(false) instanceof Furnace furnace) {
+                    BatBox.externalOnly(furnace);
+                    issueByproduct(furnace);
+                }
                 continueMilk(at);
                 checking.addLast(at);
             }
         }
     }
+    private static String workshopName(String id) {
+        if ("flour_mill".equals(id)) return "Macerator";
+        if ("fermenter".equals(id)) return "Extractor";
+        return null;
+    }
+
+    private static ItemStack renameWorkshop(ItemStack item,String id) {
+        var renamed = item.clone();
+        renamed.editMeta(meta -> meta.displayName(net.kyori.adventure.text.Component.text(workshopName(id), net.kyori.adventure.text.format.NamedTextColor.WHITE)));
+        return renamed;
+    }
+
     private void show(Location at){
         if(!at.getWorld().isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4))return;
         String id=machine(at.getBlock());if(id==null||!permitted(id,at.getWorld()))return;
         var old=skins.get(at);if(old!=null&&old.isValid())return;
+        if (workshopName(id)!=null && at.getBlock().getState() instanceof Furnace mill) {
+            var title = net.kyori.adventure.text.Component.text(workshopName(id));
+            if (!title.equals(mill.customName())) {
+                mill.customName(title);
+                mill.update(false,false);
+            }
+        }
         ItemStack skin=cooking.item(id);skin.setAmount(1);
         var facing=((org.bukkit.block.data.Directional)at.getBlock().getBlockData()).getFacing();
         float angle=switch(facing){case EAST->-90;case SOUTH->180;case WEST->90;default->0;};

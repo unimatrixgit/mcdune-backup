@@ -1,1 +1,328 @@
-{"sources":[{"type":"single","resource":"dunerealms:block/coffee_brewer_front"},{"type":"single","resource":"minecraft:block/cherry_planks"}]}
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/lasgun"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/power_cell"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/spent_power_cell"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/coffee_brewer_front"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:block/cherry_planks"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/chopblock_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/chopblock_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/chopblock_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/chopblock_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/chopblock_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/machine_wrench"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/windtrap_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/windtrap_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/windtrap_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/windtrap_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/solar_panel_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/solar_panel_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/solar_panel_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/solar_panel_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/power_transformer_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/power_transformer_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/power_transformer_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/power_transformer_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/insulated_cable_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/insulated_cable_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/insulated_cable_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/dehumidifier_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/dehumidifier_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/dehumidifier_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/dehumidifier_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/ice_maker_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/ice_maker_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/ice_maker_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/ice_maker_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/survey_tnt_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/survey_tnt_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/survey_tnt_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/mining_tnt_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/mining_tnt_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/mining_tnt_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/quarry_tnt_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/quarry_tnt_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/quarry_tnt_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/deep_quarry_tnt_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/deep_quarry_tnt_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/deep_quarry_tnt_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/spice_infused_tnt_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/spice_infused_tnt_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/spice_infused_tnt_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/fusion_reactor_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/fusion_reactor_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/fusion_reactor_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/fusion_reactor_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/uranium_rod"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/cold_fusion_reactor_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/cold_fusion_reactor_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/cold_fusion_reactor_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/cold_fusion_reactor_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/fusion_rod"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/quarry_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/quarry_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/quarry_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/quarry_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/fluid_pump_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/fluid_pump_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/fluid_pump_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/fluid_pump_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/lava_harvester_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/lava_harvester_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/lava_harvester_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/lava_harvester_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/voidring"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/voidring_ender_chest_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/voidring_ender_chest_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/voidring_ender_chest_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/voidring_ender_chest_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/battery_box_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/battery_box_side"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/battery_box_back"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/battery_box_top"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/tekkit/industrial_incinerator_front"
+    }
+  ]
+}

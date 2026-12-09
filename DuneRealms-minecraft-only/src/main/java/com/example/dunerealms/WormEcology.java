@@ -432,7 +432,14 @@ final class WormEcology implements Listener, AutoCloseable {
     @EventHandler(ignoreCancelled = true) public void onVibration(GenericGameEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
         int weight = WormLifeCycle.weight(event.getEvent().getKey().getKey());
-        if (weight > 0) feel(player, weight);
+        if (weight > 0) {
+            var shield = player.getInventory().getItemInOffHand();
+            boolean powered = player.getWorld().getName().equals("arrakis")
+                && shield.getType() == Material.ECHO_SHARD && shield.hasItemMeta()
+                && shield.getItemMeta().getPersistentDataContainer().getOrDefault(
+                    SHIELD_HITS, org.bukkit.persistence.PersistentDataType.INTEGER, 0) > 0;
+            feel(player, powered ? weight * 6 : weight, powered);
+        }
     }
 
     /** A note block played on the sand acts as a thumper. */
@@ -443,10 +450,14 @@ final class WormEcology implements Listener, AutoCloseable {
             if (p.getLocation().distanceSquared(b.getLocation()) <= 100) feel(p, WormLifeCycle.weight("note_block_play"));
     }
 
-    private void feel(Player player, int weight) {
+    private static final org.bukkit.NamespacedKey SHIELD_HITS = new org.bukkit.NamespacedKey("dunetekkit", "shield_hits");
+
+    private void feel(Player player, int weight) { feel(player, weight, false); }
+
+    private void feel(Player player, int weight, boolean poweredShield) {
         var cfg = plugin.getConfig();
         if (!lifecycleEnabled() || !cfg.getBoolean(worms.profile() == WormWorldProfile.SALUSA ? "salusa.vibration-enabled" : "sandworms.vibration.enabled", true)) return;
-        if (!worms.profile().contains(player.getWorld()) || player.isSneaking()
+        if (!worms.profile().contains(player.getWorld()) || (!poweredShield && player.isSneaking())
             || (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE)) return;
         // Only open sand carries the rhythm; rock and sneaking (which makes no vibration) keep a player safe.
         if (!sand(player.getLocation().clone().subtract(0, 0.5, 0).getBlock())) return;

@@ -71,7 +71,8 @@ final class ExtraFuels implements Listener {
         if (item == null || item.isEmpty() || !item.hasItemMeta()) return 0;
         String id = item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
         if (INFUSED_ID.equals(id) && item.getType() == Material.CHARCOAL) return INFUSED_SMELTS;
-        if (ALCHEMICAL_ID.equals(id) && item.getType().isFuel()) return ALCHEMICAL_SMELTS;
+        if ((ALCHEMICAL_ID.equals(id) || "fuel_rod".equals(id)) && item.getType().isFuel()) return ALCHEMICAL_SMELTS;
+        if ("tar".equals(id) && item.getType()==Material.COAL) return LAVA_BUCKET_TICKS / SMELT_TICKS;
         return 0;
     }
 

@@ -48,7 +48,7 @@ class CropBlockAtlasTests(unittest.TestCase):
         block_textures = [p for p in files if "/textures/block/" in p and p.endswith(".png")]
         seed_textures = {Path(p).stem for p in files if "/textures/item/cooking/" in p and p.endswith(".png")}
         self.assertEqual(len(block_textures), 32)
-        self.assertEqual(seed_textures, {f"{name}_seeds" for name in (*crop.CARRIERS, "white_grapes")})
+        self.assertEqual(seed_textures, {f"{name}_seeds" for name in (*crop.CARRIERS, *crop.COMPACT, "white_grapes")})
         self.assertFalse(any("/models/item/" in p for p in files))
         self.assertEqual({p for p in files if "/textures/item/" in p},
                          {f"assets/dunerealms/textures/item/cooking/{name}.png" for name in seed_textures})
@@ -56,11 +56,27 @@ class CropBlockAtlasTests(unittest.TestCase):
     def test_common_crops_and_berry_bushes_stay_vanilla(self):
         files = self.build()
         states = {Path(p).stem for p in files if "/blockstates/" in p}
-        self.assertEqual(states, {"pitcher_crop", "pumpkin_stem", "melon_stem",
+        self.assertEqual(states, {"pitcher_crop", "tripwire",
                                   "mangrove_propagule", "torchflower_crop", "acacia_sapling"})
-        for common in ("wheat", "carrots", "potatoes", "beetroots", "sweet_berry_bush"):
+        for common in ("wheat", "carrots", "potatoes", "beetroots", "sweet_berry_bush", "pumpkin_stem", "melon_stem", "attached_pumpkin_stem", "attached_melon_stem"):
             self.assertNotIn(common, states)
         self.assertFalse(any("/items/" in p for p in files))
+
+    def test_only_reserved_tripwire_states_show_the_five_compact_crop_phases(self):
+        files = self.build()
+        variants = json.loads((self.output / crop.STATE_ROOT / "tripwire.json").read_text())["variants"]
+        self.assertEqual(len(variants), 64)
+        custom = set()
+        for key, variant in variants.items():
+            name = variant["model"]
+            if name.startswith("minecraft:block/tripwire_"):
+                continue
+            self.assertIn("attached=false", key)
+            self.assertIn("disarmed=true", key)
+            self.assertIn(f"{crop.MODEL_ROOT}/{name.split('/')[-1]}.json", files)
+            custom.add(name)
+        self.assertEqual(custom, {f"dunerealms:block/crops/{species}_compact_{age}"
+                                  for species in crop.COMPACT for age in range(crop.COMPACT_LEVELS)})
 
     def test_every_block_state_covers_every_growth_value_and_points_at_a_real_model(self):
         files = self.build()
@@ -88,11 +104,6 @@ class CropBlockAtlasTests(unittest.TestCase):
         for path in (self.output / crop.MODEL_ROOT).glob("*_tall_*.json"):
             for element in json.loads(path.read_text())["elements"]:
                 self.assertTrue(all(-16 <= v <= 32 for v in element["from"] + element["to"]), path)
-        self.assertEqual(crop.model_for("tomato", 7, 7), "tomato_tall_3")
-        self.assertEqual(crop.model_for("tomato", 5, 7), "tomato_2")
-        self.assertEqual(crop.model_for("tomato", 6, 7), "tomato_tall_3")
-        self.assertEqual(crop.model_for("brussels_sprouts", 6, 7), "brussels_sprouts_3")
-        self.assertEqual(crop.model_for("brussels_sprouts", 7, 7), "brussels_sprouts_3")
         self.assertEqual(crop.model_for("witloof", 4, 4), "witloof_3")
         self.assertEqual(crop.model_for("witloof", 3, 4), "witloof_2")
         self.assertEqual(crop.model_for("lettuce", 0, 1), "lettuce_0")

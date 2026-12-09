@@ -24,8 +24,11 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Barrel;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
+import org.bukkit.block.Container;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.type.Tripwire;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -50,8 +53,8 @@ final class IxianFarmJournal {
             String state=b.getBlockData().getAsString();
             return new Snapshot(Part.DOCK,Pos.at(b.getBlock()),state,state,fuel,afterFuel,null,null);
         }
-        static Snapshot chest(Chest b,ItemStack[] after){
-            var contents=b.getBlockInventory().getStorageContents();
+        static Snapshot chest(Container b,ItemStack[] after){
+            var contents=inventory(b).getStorageContents();
             for(int i=0;i<contents.length;i++) if(contents[i]!=null) contents[i]=contents[i].clone();
             String state=b.getBlockData().getAsString();
             return new Snapshot(Part.CHEST,Pos.at(b.getBlock()),state,state,0,0,contents,after);
@@ -77,7 +80,7 @@ final class IxianFarmJournal {
                 && snapshot.position().y()==pos.y()+1 && snapshot.position().z()==pos.z());
     }
 
-    void begin(Barrel dock,Block crop,Chest seeds,Chest left,Chest right,ItemStack[] afterSeeds,
+    void begin(Barrel dock,Block crop,Chest seeds,Container left,Chest right,ItemStack[] afterSeeds,
                ItemStack[] output,int afterFuel,boolean replant,Block retainedPlant,
                Ageable afterPlant) throws IOException {
         if(pending!=null) throw new IOException("Previous Ixian harvest is awaiting recovery");
@@ -85,9 +88,18 @@ final class IxianFarmJournal {
         boolean vertical=replant && (data instanceof org.bukkit.block.data.Bisected || crop.getType()==Material.SUGAR_CANE);
         var young=vertical?Material.WHEAT.createBlockData():data.clone();
         if(young instanceof Ageable age) age.setAge(0);
+        if (young instanceof Tripwire wire && wire.isDisarmed()) {
+            // Compact field crops encode growth in N/E/S. The west bit is the species, not part of growth.
+            wire.setFace(BlockFace.NORTH, false);
+            wire.setFace(BlockFace.EAST, false);
+            wire.setFace(BlockFace.SOUTH, false);
+            wire.setPowered(false);
+            wire.setAttached(false);
+        }
         var snapshots=new ArrayList<>(List.of(Snapshot.dock(dock,afterFuel),Snapshot.chest(seeds,afterSeeds),
-            Snapshot.chest(left,Arrays.copyOfRange(output,0,27)),Snapshot.chest(right,Arrays.copyOfRange(output,27,54)),
+            Snapshot.chest(left,Arrays.copyOfRange(output,0,27)),
             Snapshot.crop(crop,replant?young.getAsString():Material.AIR.createBlockData().getAsString())));
+        if (right != null) snapshots.add(Snapshot.chest(right,Arrays.copyOfRange(output,27,54)));
         if(retainedPlant!=null) snapshots.add(Snapshot.crop(retainedPlant,afterPlant.getAsString()));
         if(vertical) snapshots.add(Snapshot.crop(crop.getRelative(0,1,0),Material.AIR.createBlockData().getAsString()));
         var receipt=new Receipt(UUID.randomUUID(),crop.getWorld().getUID(),List.copyOf(snapshots));
@@ -123,7 +135,7 @@ final class IxianFarmJournal {
             if(!snapshot.state().equals(state)&&!snapshot.afterState().equals(state))
                 throw new IOException("Ixian block no longer matches either recorded state");
             if(snapshot.part()==Part.CHEST){
-                var now=((Chest)at.getState()).getBlockInventory().getStorageContents();
+                var now=inventory((Container)at.getState()).getStorageContents();
                 if(!Arrays.equals(snapshot.contents(),now)&&!Arrays.equals(snapshot.afterContents(),now))
                     throw new IOException("Ixian chest has been edited since the harvest receipt");
             }
@@ -136,8 +148,11 @@ final class IxianFarmJournal {
             Block at=snapshot.position().block(world);
             if(!applied.contains(at.getChunk())) continue;
             switch(snapshot.part()){
-                case CROP->at.setBlockData(Bukkit.createBlockData(snapshot.state()),false);
-                case CHEST->((Chest)at.getState()).getBlockInventory().setStorageContents(snapshot.contents());
+                case CROP->{
+                    at.setBlockData(Bukkit.createBlockData(snapshot.state()),false);
+                    restoreCompactAge(at);
+                }
+                case CHEST->inventory((Container)at.getState()).setStorageContents(snapshot.contents());
                 case DOCK->{
                     var state=(Barrel)at.getState();
                     state.getPersistentDataContainer().set(FUEL,PersistentDataType.INTEGER,snapshot.fuel());
@@ -154,6 +169,21 @@ final class IxianFarmJournal {
     private void clear() throws IOException {
         Files.delete(path);
         pending=null;
+    }
+
+    static void restoreCompactAge(Block at) {
+        if (!(at.getBlockData() instanceof Tripwire wire) || !wire.isDisarmed()) return;
+        String position = (at.getX() & 15) + "_" + at.getY() + "_" + (at.getZ() & 15);
+        var tags = at.getChunk().getPersistentDataContainer();
+        String id = tags.get(new NamespacedKey("dunerealms", "custom_crop_" + position), PersistentDataType.STRING);
+        if (!"tomato".equals(id) && !"brussels_sprouts".equals(id)) return;
+        int age = (wire.hasFace(BlockFace.NORTH) ? 1 : 0) | (wire.hasFace(BlockFace.EAST) ? 2 : 0)
+            | (wire.hasFace(BlockFace.SOUTH) ? 4 : 0);
+        tags.set(new NamespacedKey("dunerealms", "compact_crop_age_" + position), PersistentDataType.INTEGER, age);
+    }
+
+    private static org.bukkit.inventory.Inventory inventory(Container container) {
+        return container instanceof Chest chest ? chest.getBlockInventory() : container.getInventory();
     }
 
     private static LinkedHashSet<Chunk> chunks(Receipt receipt,World world) {
@@ -214,7 +244,7 @@ final class IxianFarmJournal {
             if(in.readInt()!=VERSION) throw new IOException("Unknown harvest journal format");
             UUID id=UUID.fromString(in.readUTF()),world=UUID.fromString(in.readUTF());
             int count=in.readInt();
-            if(count<5 || count>6) throw new IOException("Invalid harvest snapshot count");
+            if(count<4 || count>6) throw new IOException("Invalid harvest snapshot count");
             var before=new ArrayList<Snapshot>();
             for(int i=0;i<count;i++){
                 Part part=Part.valueOf(in.readUTF());
@@ -228,7 +258,8 @@ final class IxianFarmJournal {
             if(in.read()!=-1) throw new IOException("Unexpected trailing harvest journal data");
             if(before.stream().map(Snapshot::position).distinct().count()!=count
                 || before.stream().filter(s->s.part()==Part.DOCK).count()!=1
-                || before.stream().filter(s->s.part()==Part.CHEST).count()!=3)
+                || before.stream().filter(s->s.part()==Part.CHEST).count()<2
+                || before.stream().filter(s->s.part()==Part.CHEST).count()>3)
                 throw new IOException("Invalid harvest journal participants");
             return new Receipt(id,world,List.copyOf(before));
         } catch(IllegalArgumentException invalid){throw new IOException("Invalid harvest journal",invalid);}

@@ -200,6 +200,7 @@ final class OrganisationMenus implements Listener {
   var panel=panel(p,kind.equals("clans")?"Your clan":kind.equals("companies")?"Your companies":"Your political offices",!kind.equals("clans"));
   if(rows.isEmpty())put(panel,22,"No current organisation", "Create or join through the existing website flow",Material.WRITABLE_BOOK,()->website(p,kind));
   else for(int i=0;i<Math.min(rows.size(),36);i++){var row=rows.get(i).getAsJsonObject();put(panel,i,name(row),"Open organisation",Material.PAPER,()->organisation(p,data,kind,row));}
+  if(kind.equals("clans"))put(panel,49,"World Travel","Open Spacing Guild passage",Material.COMPASS,()->travel.accept(p));
   put(panel,45,"Back","Your organisations",Material.ARROW,()->start(p,data));close(panel,p);show(p,panel);
  }
  private void organisation(Player p,JsonObject data,String kind,JsonObject row){
@@ -220,6 +221,7 @@ final class OrganisationMenus implements Listener {
   put(panel,40,"Your Mentat","Your existing personal briefing",Material.BOOK,()->mentat.accept(p));
   put(panel,49,"War report","Home Blocks conquered · Campaign progress\nWar control remains on the website",Material.IRON_SWORD,()->warStatus(p,()->organisation(p,data,kind,row)));
   boolean war=row.has("wars")&&!row.getAsJsonArray("wars").isEmpty();put(panel,43,"War Transport",war?"Deploy for an active war\nShared Imperial boarding windows":"Unavailable · no active clan war",war?Material.CROSSBOW:Material.GRAY_DYE,()->{if(war)wars(p,data,kind,row);else organisation(p,data,kind,row);});
+  if(kind.equals("clans"))put(panel,51,"World Travel","Open Spacing Guild passage",Material.COMPASS,()->travel.accept(p));
   if(contact!=null){
    put(panel,47,"Smuggler Navigator","Travel between Home Blocks you own",Material.COMPASS,
        ()->openSmuggler(p,contact,reference(kind.equals("clans")?"clan":"company",row.get("id").getAsString()),

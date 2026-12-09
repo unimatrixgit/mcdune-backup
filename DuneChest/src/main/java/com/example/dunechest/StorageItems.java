@@ -26,10 +26,10 @@ public final class StorageItems {
 
     StorageItems(Plugin plugin) {
         this.plugin = plugin;
-        type = new NamespacedKey(plugin, "storage_type"); tier = new NamespacedKey(plugin, "storage_tier"); colors = new NamespacedKey(plugin, "storage_colors");
-        owner = new NamespacedKey(plugin, "storage_owner"); priv = new NamespacedKey(plugin, "storage_private");
-        primary = new NamespacedKey(plugin, "beacon_primary"); secondary = new NamespacedKey(plugin, "beacon_secondary");
-        filter = new NamespacedKey(plugin, "storage_filter"); whitelist = new NamespacedKey(plugin, "storage_whitelist");
+        type = new NamespacedKey("dunechest", "storage_type"); tier = new NamespacedKey("dunechest", "storage_tier"); colors = new NamespacedKey("dunechest", "storage_colors");
+        owner = new NamespacedKey("dunechest", "storage_owner"); priv = new NamespacedKey("dunechest", "storage_private");
+        primary = new NamespacedKey("dunechest", "beacon_primary"); secondary = new NamespacedKey("dunechest", "beacon_secondary");
+        filter = new NamespacedKey("dunechest", "storage_filter"); whitelist = new NamespacedKey("dunechest", "storage_whitelist");
     }
 
     public ItemStack create(String id, int tierNumber) {
@@ -182,14 +182,14 @@ public final class StorageItems {
         shaped("speed_hopper_1", mk1, new String[]{"GRG", "RHR", "GRG"}, 'G', Material.GOLD_INGOT, 'R', Material.REDSTONE, 'H', Material.HOPPER);
         shaped("speed_hopper_2", mk2, new String[]{"DRD", "RIR", "DRD"}, 'D', Material.DIAMOND, 'R', Material.REDSTONE_BLOCK, 'I', hopperChoice(mk1, 1));
         shaped("speed_hopper_3", mk3, new String[]{"NRN", "RIR", "NRN"}, 'N', Material.NETHERITE_INGOT, 'R', Material.REDSTONE_BLOCK, 'I', hopperChoice(mk2, 2));
-        var bk = new NamespacedKey(plugin, "dune_beacon"); Bukkit.removeRecipe(bk);
+        var bk = new NamespacedKey("dunechest", "dune_beacon"); Bukkit.removeRecipe(bk);
         var br = new org.bukkit.inventory.ShapelessRecipe(bk, create(BEACON, 1)); br.addIngredient(Material.BEACON); br.addIngredient(Material.ENDER_EYE); Bukkit.addRecipe(br);
         shaped("wrench", create(WRENCH, 1), new String[]{"I I", " I ", " S "}, 'I', Material.IRON_INGOT, 'S', Material.STICK);
         shaped("auto_crafter", crafter, new String[]{"IRI", "RTR", "IDI"}, 'I', Material.IRON_INGOT, 'R', Material.REDSTONE, 'T', Material.CRAFTING_TABLE, 'D', Material.DROPPER);
     }
 
     private void shaped(String key, ItemStack result, String[] shape, Object... ingredients) {
-        var nk = new NamespacedKey(plugin, key); Bukkit.removeRecipe(nk);
+        var nk = new NamespacedKey("dunechest", key); Bukkit.removeRecipe(nk);
         var r = new ShapedRecipe(nk, result); r.shape(shape);
         for (int i = 0; i < ingredients.length; i += 2) {
             char c = (Character) ingredients[i];

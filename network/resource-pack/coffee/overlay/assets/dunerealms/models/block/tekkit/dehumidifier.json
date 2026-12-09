@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/dehumidifier_front",
+    "north": "dunerealms:block/tekkit/dehumidifier_front",
+    "south": "dunerealms:block/tekkit/dehumidifier_back",
+    "east": "dunerealms:block/tekkit/dehumidifier_side",
+    "west": "dunerealms:block/tekkit/dehumidifier_side",
+    "up": "dunerealms:block/tekkit/dehumidifier_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

@@ -108,6 +108,7 @@ final class MachineController implements Listener, AutoCloseable {
         this.harvestWorker = new MachineHarvesterWorker(core, new MachineHarvestCycle(core, harvest, depositRecovery), transfers, protection, worms);
         Bukkit.getPluginManager().registerEvents(yardOwnership, core);
         Bukkit.getPluginManager().registerEvents(this, core);
+        MachineHomeArtwork.start(core);
         Bukkit.getWorlds().forEach(this::startWorld);
         Bukkit.getOnlinePlayers().forEach(this::restoreRoutes);
     }
@@ -403,6 +404,7 @@ final class MachineController implements Listener, AutoCloseable {
     @Override public void close() {
         HandlerList.unregisterAll(this);
         HandlerList.unregisterAll(yardOwnership);
+        MachineHomeArtwork.stop();
         harvestWorker.close();
         yardWorker.close();
         depositRecovery.close();

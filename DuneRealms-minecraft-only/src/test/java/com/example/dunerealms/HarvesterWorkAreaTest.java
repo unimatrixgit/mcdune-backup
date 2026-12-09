@@ -23,6 +23,13 @@ class HarvesterWorkAreaTest {
         }
     }
 
+    @Test
+    void farmScansDockLevelAndFourLevelsOnBothSides() {
+        assertEquals(java.util.List.of(0, -1, 1, -2, 2, -3, 3, -4, 4),
+            java.util.stream.IntStream.range(0, HarvesterWorkArea.FARM_SCAN_LEVELS)
+                .map(HarvesterWorkArea::farmYOffset).boxed().toList());
+    }
+
     private static void checkLimit(HarvesterWorkArea.Profile profile, int side) {
         assertEquals(side * side, HarvesterWorkArea.between(profile, 0, 0, side - 1, side - 1).columns());
         assertThrows(IllegalArgumentException.class, () -> HarvesterWorkArea.between(profile, 0, 0, side, 0));

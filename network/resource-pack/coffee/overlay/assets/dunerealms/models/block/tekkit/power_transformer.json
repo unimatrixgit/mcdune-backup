@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/power_transformer_front",
+    "north": "dunerealms:block/tekkit/power_transformer_front",
+    "south": "dunerealms:block/tekkit/power_transformer_back",
+    "east": "dunerealms:block/tekkit/power_transformer_side",
+    "west": "dunerealms:block/tekkit/power_transformer_side",
+    "up": "dunerealms:block/tekkit/power_transformer_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

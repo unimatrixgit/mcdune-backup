@@ -23,7 +23,7 @@ final class HarvesterLandmarks implements AutoCloseable {
 
     void registerRecipes() {
         recipe("machine_wrench",stock(Material.SHEARS,"wrench","Machine Wrench","Link Landmark Torches to a machine."),
-            new String[]{"I I"," C "," I "},Map.of('I',Material.IRON_INGOT,'C',Material.COPPER_INGOT));
+            new String[]{"C C"," C "," C "},Map.of('C',Material.COPPER_INGOT));
         recipe("landmark_torch",stock(Material.REDSTONE_TORCH,"landmark","Landmark Torch","Marks one corner of a work area.").asQuantity(2),
             new String[]{"T","C","Q"},Map.of('T',Material.REDSTONE_TORCH,'C',Material.COPPER_INGOT,'Q',Material.QUARTZ));
     }
@@ -55,6 +55,7 @@ final class HarvesterLandmarks implements AutoCloseable {
         var item=new ItemStack(material);
         item.editMeta(meta->{
             meta.displayName(Component.text(name));
+            if (id.equals("wrench")) meta.setItemModel(new NamespacedKey("dunerealms","tekkit/machine_wrench"));
             meta.lore(List.of(Component.text(lore)));
             meta.getPersistentDataContainer().set(ID,PersistentDataType.STRING,id);
         });

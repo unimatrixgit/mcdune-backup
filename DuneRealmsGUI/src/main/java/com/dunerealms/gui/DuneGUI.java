@@ -292,6 +292,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
     choices.add(new BedrockForms.Choice(house.get("name").getAsString()+(id.equals(current)?" · Your House":""),"Review and confirm allegiance",()->confirmForm(p,data,id),"https://www.dunerealms.com/assets/seals/"+house.get("seal").getAsString()));
    }
    choices.add(new BedrockForms.Choice(sidebar.enabled(p)?"Hide scoreboard":"Show scoreboard","Personal briefing display",()->{toggleSidebar(p);select(p,data,picked);}));
+   if(current!=null)choices.add(new BedrockForms.Choice("World Travel","Open Spacing Guild passage",()->openGuild(p,null)));
    BedrockForms.show(this,p,"Choose your House","Declare your allegiance. Review a House before confirming.",choices);return;
   }
   Screen screen=screen(p,"Choose your House",0xE300+(chosen==null?0:Arrays.asList(IDS).indexOf(chosen)+1));
@@ -302,6 +303,7 @@ public final class DuneGUI extends JavaPlugin implements Listener,CommandExecuto
   }
   button(screen,p,45,"Close","Return to the lobby",Material.ARROW,p::closeInventory);
   button(screen,p,49,sidebar.enabled(p)?"Hide scoreboard":"Show scoreboard","Toggle your personal briefing",Material.LEVER,()->{toggleSidebar(p);select(p,data,chosen);});
+  if(current!=null)button(screen,p,51,"World Travel","Open Spacing Guild passage",Material.COMPASS,()->openGuild(p,null));
   if(chosen!=null)button(screen,p,53,"Confirm "+houseName(data,chosen),"Write your confirmed House key",Material.LIME_DYE,()->confirm(p,data,chosen));
   if(presentHouseCards(screen.inventory,screen.actions,
     ()->MCGUIMenus.show(p,"Choose your House","",screen.inventory,screen.actions,screen.gate)))return;

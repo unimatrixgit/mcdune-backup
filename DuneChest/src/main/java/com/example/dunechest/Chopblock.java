@@ -1,0 +1,334 @@
+package com.example.dunechest;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.UUID;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
+import org.bukkit.block.Barrel;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Directional;
+import org.bukkit.block.data.Waterlogged;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.event.world.StructureGrowEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
+
+final class Chopblock implements Listener {
+    private static final NamespacedKey ID = key("chopblock");
+    private static final NamespacedKey OWNER = key("chopblock_owner");
+    private static final NamespacedKey SEED = key("chopblock_seed");
+    private static final NamespacedKey GIANT = key("chopblock_giant");
+    private static final NamespacedKey WOOD = key("chopblock_wood");
+    private static final NamespacedKey MODEL = new NamespacedKey("dunerealms", "tekkit/chopblock");
+    private static final int TIME_PER_LOG = 20;
+    private static final int MAX_DOCKS_PER_PULSE = 12;
+    private static final int MAX_TRACKED_WOOD = 512;
+
+    private record Timber(int x, int y, int z, String blockData) {
+        Timber(Block block, String data) { this(block.getX(), block.getY(), block.getZ(), data); }
+        String encode() { return x + "," + y + "," + z + "," + blockData; }
+        static Timber decode(String value) {
+            var fields = value.split(",", 4);
+            return new Timber(Integer.parseInt(fields[0]), Integer.parseInt(fields[1]), Integer.parseInt(fields[2]), fields[3]);
+        }
+    }
+
+    private final Plugin plugin;
+    private final MachineFaces faces = new MachineFaces();
+    private final LinkedHashMap<Block, List<Timber>> docks = new LinkedHashMap<>();
+    private final TekkitPower power = new TekkitPower();
+
+    private Chopblock(Plugin plugin) { this.plugin = plugin; }
+
+    static Chopblock start(Plugin plugin) {
+        var recipe = new ShapedRecipe(ID, item());
+        recipe.shape("CRC", "ABA", "CRC");
+        recipe.setIngredient('C', Material.COPPER_INGOT);
+        recipe.setIngredient('R', Material.REDSTONE);
+        recipe.setIngredient('A', Material.IRON_AXE);
+        recipe.setIngredient('B', Material.BARREL);
+        Bukkit.addRecipe(recipe);
+        var chopblock = new Chopblock(plugin);
+        Bukkit.getPluginManager().registerEvents(chopblock, plugin);
+        for (var world : Bukkit.getWorlds()) for (var chunk : world.getLoadedChunks()) chopblock.track(chunk);
+        Bukkit.getScheduler().runTaskTimer(plugin, chopblock::tick, 20, 10);
+        return chopblock;
+    }
+
+    void stop() { Bukkit.removeRecipe(ID); faces.clear(); }
+
+    private static NamespacedKey key(String id) { return new NamespacedKey("dunetekkit", id); }
+
+    private static ItemStack item() {
+        var result = new ItemStack(Material.BARREL);
+        result.editMeta(meta -> {
+            meta.displayName(Component.text("Chopblock"));
+            meta.setItemModel(MODEL);
+            meta.getPersistentDataContainer().set(ID, PersistentDataType.BYTE, (byte) 1);
+        });
+        return result;
+    }
+
+    private static Barrel dock(Block block) {
+        return block.getType() == Material.BARREL && block.getState(false) instanceof Barrel barrel
+            && barrel.getPersistentDataContainer().has(OWNER, PersistentDataType.STRING) ? barrel : null;
+    }
+
+    private static Material seed(Barrel dock) {
+        var value = dock.getPersistentDataContainer().get(SEED, PersistentDataType.STRING);
+        return value == null ? null : Material.getMaterial(value);
+    }
+
+    private static BlockFace front(Barrel dock) { return ((Directional) dock.getBlockData()).getFacing(); }
+
+    private static BlockFace right(BlockFace front) {
+        return switch (front) {
+            case NORTH -> BlockFace.EAST;
+            case EAST -> BlockFace.SOUTH;
+            case SOUTH -> BlockFace.WEST;
+            default -> BlockFace.NORTH;
+        };
+    }
+
+    private static Block pad(Barrel dock) { return dock.getBlock().getRelative(front(dock), 2); }
+
+    private static boolean onPad(Barrel dock, Block origin) {
+        var pad = pad(dock);
+        return pad.getWorld() == origin.getWorld() && pad.getY() == origin.getY()
+            && Math.abs(pad.getX() - origin.getX()) <= 1 && Math.abs(pad.getZ() - origin.getZ()) <= 1;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void place(BlockPlaceEvent event) {
+        invalidate(event.getBlock());
+        var display = event.getItemInHand();
+        if (display.getType() != Material.BARREL || !display.hasItemMeta()
+            || !display.getItemMeta().getPersistentDataContainer().has(ID, PersistentDataType.BYTE)
+            || !(event.getBlock().getState(false) instanceof Barrel dock)) return;
+        var facing = (Directional) dock.getBlockData();
+        facing.setFacing(event.getPlayer().getFacing());
+        dock.setBlockData(facing);
+        dock.customName(Component.text("Chopblock"));
+        dock.getPersistentDataContainer().set(OWNER, PersistentDataType.STRING, event.getPlayer().getUniqueId().toString());
+        if (dock.update(false, false)) {
+            docks.put(event.getBlock(), List.of());
+            faces.show(event.getBlock(), facing.getFacing(), MODEL);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void drop(BlockDropItemEvent event) {
+        if (!(event.getBlockState() instanceof Barrel dock)
+            || !dock.getPersistentDataContainer().has(OWNER, PersistentDataType.STRING)) return;
+        docks.remove(event.getBlock());
+        faces.remove(event.getBlock());
+        for (var drop : event.getItems()) {
+            if (drop.getItemStack().getType() != Material.BARREL) continue;
+            drop.setItemStack(item());
+            break;
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void select(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || event.getAction() != Action.RIGHT_CLICK_BLOCK
+            || event.getItem() == null || !ChopblockGrowth.planting(event.getItem().getType())) return;
+        var dock = dock(event.getClickedBlock());
+        if (dock == null || !event.getPlayer().getUniqueId().toString()
+            .equals(dock.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING))) return;
+        if (!docks.getOrDefault(dock.getBlock(), List.of()).isEmpty()) return;
+        event.setCancelled(true);
+        var seed = event.getItem().getType();
+        var data = dock.getPersistentDataContainer();
+        data.set(SEED, PersistentDataType.STRING, seed.name());
+        boolean optionalGiant = seed == Material.JUNGLE_SAPLING || seed == Material.SPRUCE_SAPLING;
+        boolean giant = ChopblockGrowth.twoByTwo(seed) || optionalGiant && event.getPlayer().isSneaking();
+        data.set(GIANT, PersistentDataType.BYTE, (byte) (giant ? 1 : 0));
+        dock.update(false, false);
+        event.getPlayer().sendMessage(giant ? "Chopblock set to plant 2×2 trees." : "Chopblock set to plant single trees.");
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void grow(StructureGrowEvent event) {
+        var origin = event.getLocation().getBlock();
+        for (var entry : docks.entrySet()) {
+            if (!entry.getValue().isEmpty() || entry.getKey().getWorld() != origin.getWorld()
+                || Math.abs(entry.getKey().getX() - origin.getX()) > 4
+                || Math.abs(entry.getKey().getZ() - origin.getZ()) > 4) continue;
+            var dock = dock(entry.getKey());
+            if (dock == null || !onPad(dock, origin) || seed(dock) == null) continue;
+            var produced = ChopblockGrowth.wood(event, seed(dock));
+            if (produced.isEmpty() || produced.size() > MAX_TRACKED_WOOD) continue;
+            var timber = produced.stream().map(state -> new Timber(state.getBlock(), state.getBlockData().getAsString()))
+                .sorted(java.util.Comparator.comparingInt(Timber::y).reversed()).toList();
+            var anchor = entry.getKey();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                var current = dock(anchor);
+                if (current != null && docks.getOrDefault(anchor, List.of()).isEmpty()) {
+                    if (ChopblockGrowth.twoByTwo(event)) current.getPersistentDataContainer().set(GIANT, PersistentDataType.BYTE, (byte) 1);
+                    save(current, timber);
+                }
+            });
+            return;
+        }
+    }
+
+    private void invalidate(Block replaced) {
+        for (var entry : docks.entrySet()) {
+            if (entry.getKey().getWorld() != replaced.getWorld() || entry.getValue().isEmpty()
+                || Math.abs(entry.getKey().getX() - replaced.getX()) > 16
+                || Math.abs(entry.getKey().getZ() - replaced.getZ()) > 16) continue;
+            var retained = entry.getValue().stream().filter(wood -> wood.x() != replaced.getX()
+                || wood.y() != replaced.getY() || wood.z() != replaced.getZ()).toList();
+            if (retained.size() != entry.getValue().size()) {
+                var dock = dock(entry.getKey());
+                if (dock != null) save(dock, retained);
+            }
+        }
+    }
+
+    @EventHandler public void load(ChunkLoadEvent event) { track(event.getChunk()); }
+
+    private void track(org.bukkit.Chunk chunk) {
+        for (var tile : chunk.getTileEntities(false)) {
+            if (!(tile instanceof Barrel barrel) || !barrel.getPersistentDataContainer().has(OWNER)) continue;
+            var queued = barrel.getPersistentDataContainer().getOrDefault(WOOD, PersistentDataType.LIST.strings(), List.of());
+            docks.put(barrel.getBlock(), queued.stream().map(Timber::decode).toList());
+            faces.show(barrel.getBlock(), front(barrel), MODEL);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void unload(ChunkUnloadEvent event) {
+        var chunk = event.getChunk();
+        faces.remove(chunk);
+        docks.keySet().removeIf(b -> b.getWorld() == chunk.getWorld() && b.getX() >> 4 == chunk.getX() && b.getZ() >> 4 == chunk.getZ());
+    }
+
+    private void save(Barrel dock, List<Timber> wood) {
+        var data = dock.getPersistentDataContainer();
+        if (wood.isEmpty()) data.remove(WOOD);
+        else data.set(WOOD, PersistentDataType.LIST.strings(), wood.stream().map(Timber::encode).toList());
+        if (dock.update(false, false)) docks.put(dock.getBlock(), wood);
+    }
+
+    private void tick() {
+        var queue = new ArrayList<>(docks.keySet());
+        for (var block : queue.subList(0, Math.min(MAX_DOCKS_PER_PULSE, queue.size()))) {
+            var wood = docks.remove(block);
+            if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) continue;
+            var dock = dock(block);
+            if (dock == null) { faces.remove(block); continue; }
+            docks.put(block, wood);
+            var owner = Bukkit.getPlayer(UUID.fromString(dock.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING)));
+            if (owner == null || owner.getWorld() != block.getWorld() || owner.getGameMode() != GameMode.SURVIVAL) continue;
+            if (wood.isEmpty()) plant(dock, owner);
+            else harvest(dock, owner, wood);
+        }
+    }
+
+    private void harvest(Barrel dock, Player owner, List<Timber> wood) {
+        var world = dock.getWorld();
+        for (int i = 0; i < wood.size(); ++i) {
+            var log = wood.get(i);
+            if (!world.isChunkLoaded(log.x() >> 4, log.z() >> 4)) continue;
+            var block = world.getBlockAt(log.x(), log.y(), log.z());
+            if (block.getBlockData().getAsString().equals(log.blockData())) {
+                var inv = dock.getInventory();
+                var result = new ItemStack(block.getType());
+                int output = room(inv, result);
+                if (output < 0) return;
+                var permission = new BlockBreakEvent(block, owner);
+                permission.setDropItems(false);
+                permission.setExpToDrop(0);
+                Bukkit.getPluginManager().callEvent(permission);
+                if (permission.isCancelled() || !power.draw(dock.getBlock(), TIME_PER_LOG)) return;
+                boolean wet = block.getBlockData() instanceof Waterlogged waterlogged && waterlogged.isWaterlogged();
+                block.setType(wet ? Material.WATER : Material.AIR, true);
+                var existing = inv.getItem(output);
+                inv.setItem(output, existing == null || existing.isEmpty() ? result : existing.asQuantity(existing.getAmount() + 1));
+            }
+            var remainder = new ArrayList<>(wood);
+            remainder.remove(i);
+            save(dock, remainder);
+            return;
+        }
+    }
+
+    private static int room(Inventory inventory, ItemStack result) {
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            var stack = inventory.getItem(slot);
+            if (stack != null && stack.isSimilar(result) && stack.getAmount() < stack.getMaxStackSize()) return slot;
+        }
+        return inventory.firstEmpty();
+    }
+
+    private static void plant(Barrel dock, Player owner) {
+        var seed = seed(dock);
+        if (seed == null) return;
+        var center = pad(dock);
+        var ahead = front(dock);
+        var right = right(ahead);
+        boolean giant = dock.getPersistentDataContainer().getOrDefault(GIANT, PersistentDataType.BYTE, (byte) 0) != 0;
+        var positions = giant ? List.of(center, center.getRelative(ahead), center.getRelative(right),
+            center.getRelative(ahead).getRelative(right)) : List.of(center);
+        var inventory = dock.getInventory();
+        int slot = -1;
+        for (int i = 0; i < inventory.getSize(); i++) {
+            var stack = inventory.getItem(i);
+            if (stack != null && stack.getType() == seed && !stack.hasItemMeta() && stack.getAmount() >= positions.size()) {
+                slot = i;
+                break;
+            }
+        }
+        if (slot < 0) return;
+        var before = new ArrayList<org.bukkit.block.BlockState>();
+        for (var target : positions) {
+            if (!target.getWorld().isChunkLoaded(target.getX() >> 4, target.getZ() >> 4)) return;
+            var type = target.getType();
+            if (!type.isAir() && (seed != Material.MANGROVE_PROPAGULE || type != Material.WATER)) return;
+            var soil = target.getRelative(BlockFace.DOWN).getType();
+            if (!Tag.DIRT.isTagged(soil) && soil != Material.MOSS_BLOCK
+                && !(seed == Material.MANGROVE_PROPAGULE && (soil == Material.MUD || soil == Material.CLAY))) return;
+            before.add(target.getState());
+        }
+        for (int i = 0; i < positions.size(); i++) {
+            var target = positions.get(i);
+            var sapling = seed.createBlockData();
+            if (sapling instanceof Waterlogged waterlogged) waterlogged.setWaterlogged(target.getType() == Material.WATER);
+            target.setBlockData(sapling, false);
+            var place = new BlockPlaceEvent(target, before.get(i), target.getRelative(BlockFace.DOWN),
+                new ItemStack(seed), owner, true, EquipmentSlot.HAND);
+            Bukkit.getPluginManager().callEvent(place);
+            if (place.isCancelled() || !place.canBuild()) {
+                for (int done = i; done >= 0; done--) before.get(done).update(true, false);
+                return;
+            }
+        }
+        var stock = inventory.getItem(slot);
+        int left = stock.getAmount() - positions.size();
+        inventory.setItem(slot, left == 0 ? null : stock.asQuantity(left));
+    }
+
+}

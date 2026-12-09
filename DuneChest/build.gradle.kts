@@ -14,7 +14,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 sourceSets.main { java.srcDir("../gui-common/src/main/java") }
-tasks.jar { archiveFileName.set("DuneChest.jar") }
+tasks.jar { archiveFileName.set("DuneTekkit.jar") }
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(21)) }
 tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
 tasks.test { useJUnitPlatform() }

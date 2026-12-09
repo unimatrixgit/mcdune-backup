@@ -16,6 +16,8 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
+import org.bukkit.block.Container;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -52,6 +54,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private static final NamespacedKey DOCK_FACES = new NamespacedKey("dunerealms", "ixian_farm_dock_faces");
     private final Map<Location, ItemDisplay> dockFaces = new HashMap<>();
     private static final NamespacedKey OWNER = new NamespacedKey("dunerealms", "ixian_farm_owner");
+    private static final NamespacedKey LINKED_OUTPUT = new NamespacedKey("dunerealms", "ixian_linked_output");
+    private static final NamespacedKey CHEST_LINK = new NamespacedKey("dunerealms", "ixian_farm_chest_link");
     private static final NamespacedKey FACING = new NamespacedKey("dunerealms", "ixian_farm_facing");
     private static final NamespacedKey CROP = new NamespacedKey("dunerealms", "ixian_farm_crop");
     private static final NamespacedKey FUEL = new NamespacedKey("dunerealms", "ixian_farm_fuel_remainder");
@@ -63,6 +67,9 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private static final BlockFace[] FACINGS = {BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH, BlockFace.EAST};
     private static final BlockFace[] RIGHT = {BlockFace.WEST, BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH};
     private static final int COLUMNS_PER_STEP = 12;
+    private static final int WORK_PER_TICK = 5;
+    private static final int WORK_PER_SCAN = 32;
+    private int scanCredit = WORK_PER_SCAN - WORK_PER_TICK;
     private static final java.util.Set<String> BACKENDS=java.util.Set.of("arrakis","caladan","kaitain","giedi_prime","sigma_draconis_iv","ordos");
 
     record Fuel(int burned, int remainder) {
@@ -138,13 +145,19 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         Bukkit.getPluginManager().registerEvents(this, core);
         for (World world : Bukkit.getWorlds()) if (fieldWorld(world))
             for (var chunk : world.getLoadedChunks()) restore(chunk);
-        ticker = Bukkit.getScheduler().runTaskTimer(core, this::tick, 20L, 8L);
+        ticker = Bukkit.getScheduler().runTaskTimer(core, () -> {
+            scanCredit += WORK_PER_TICK;
+            if (scanCredit < WORK_PER_SCAN) return;
+            scanCredit -= WORK_PER_SCAN;
+            tick();
+        }, 20L, 1L);
     }
 
     private static ItemStack dockItem() {
         var item = new ItemStack(Material.BARREL);
         item.editMeta(meta -> {
             meta.displayName(net.kyori.adventure.text.Component.text("Ixian Farm Harvester Dock"));
+            meta.setItemModel(DOCK_FACES);
             meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Converts 15% of each harvest"),
                 net.kyori.adventure.text.Component.text("into biofuel for the turtle.")));
             meta.getPersistentDataContainer().set(DOCK, PersistentDataType.BYTE, (byte)1);
@@ -191,26 +204,127 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private void deployChests(Player player, Block dock, int facing) {
-        Block output = dock.getRelative(FACINGS[facing].getOppositeFace());
-        Block secondHalf = output.getRelative(RIGHT[facing]);
-        Block seeds = dock.getRelative(RIGHT[facing]);
-        for (Block target : java.util.List.of(output, secondHalf, seeds)) {
+        var right = RIGHT[facing];
+        Block output = dock.getRelative(right.getOppositeFace());
+        Block seeds = dock.getRelative(right);
+        for (Block target : java.util.List.of(output, seeds)) {
             if (!protection.allowed(player, target, MachineProtection.Edit.PLACE) || !target.getType().isAir()) {
-                player.sendMessage("Ixian dock placed. Its automatic chest setup needs clear space behind and to the right.");
+                player.sendMessage("The Ixian dock needs clear space on its left and right for storage.");
                 return;
             }
         }
-        var left = (org.bukkit.block.data.type.Chest) Material.CHEST.createBlockData();
-        left.setFacing(FACINGS[facing]);
-        left.setType(org.bukkit.block.data.type.Chest.Type.LEFT);
-        var right = (org.bukkit.block.data.type.Chest) left.clone();
-        right.setType(org.bukkit.block.data.type.Chest.Type.RIGHT);
-        var input = (org.bukkit.block.data.type.Chest) Material.TRAPPED_CHEST.createBlockData();
-        input.setFacing(FACINGS[facing]);
-        output.setBlockData(left, false);
-        secondHalf.setBlockData(right, false);
-        seeds.setBlockData(input, false);
-        player.sendMessage("Ixian chests placed. Right-click the dock with seeds to load and start it.");
+        try {
+            var service = storageService();
+            if (service == null) {
+                player.sendMessage("Linked storage is unavailable. The dock has not created its chests.");
+                return;
+            }
+            var input = (org.bukkit.block.data.type.Chest) Material.TRAPPED_CHEST.createBlockData();
+            input.setFacing(FACINGS[facing]);
+            var shell = (org.bukkit.block.data.Directional) Material.BARREL.createBlockData();
+            shell.setFacing(FACINGS[facing]);
+            output.setBlockData(shell, false);
+            var barrel = (Barrel) output.getState(false);
+            barrel.customName(net.kyori.adventure.text.Component.text("Ixian Linked Ender Chest"));
+            String link = UUID.randomUUID().toString();
+            barrel.getPersistentDataContainer().set(CHEST_LINK,PersistentDataType.STRING,link);
+            barrel.getPersistentDataContainer().set(LINKED_OUTPUT,PersistentDataType.BYTE,(byte)1);
+            if (!barrel.update(false,false) || !Boolean.TRUE.equals(service.getClass()
+                .getMethod("bindHarvesterOutput",Block.class,Player.class).invoke(service,output,player))) {
+                output.setType(Material.AIR,false);
+                player.sendMessage("Linked storage could not be created for this dock.");
+                return;
+            }
+            seeds.setBlockData(input, false);
+            if (seeds.getState(false) instanceof Chest stock) {
+                stock.getPersistentDataContainer().set(CHEST_LINK,PersistentDataType.STRING,link);
+                stock.update(false,false);
+            }
+            if (dock.getState(false) instanceof Barrel binding) {
+                binding.getPersistentDataContainer().set(CHEST_LINK,PersistentDataType.STRING,link);
+                binding.update(false,false);
+            }
+            player.sendMessage("Linked output left, seeds right. Place a BatBox directly behind the dock.");
+        } catch (ReflectiveOperationException unavailable) {
+            output.setType(Material.AIR,false);
+            player.sendMessage("Linked storage could not be reached.");
+        }
+    }
+
+    private static Object storageService() throws ReflectiveOperationException {
+        var plugin = Bukkit.getPluginManager().getPlugin("DuneTekkit");
+        return plugin == null || !plugin.isEnabled() ? null : plugin.getClass().getMethod("storage").invoke(plugin);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void dismantle(PlayerInteractEvent event) {
+        if (!enabled || event.getHand() != EquipmentSlot.HAND || event.getAction() != Action.LEFT_CLICK_BLOCK
+            || !event.getPlayer().isSneaking() || !landmarkTools.isWrench(event.getItem())
+            || event.getClickedBlock() == null || !(event.getClickedBlock().getState(false) instanceof Barrel dock)) return;
+        var player = event.getPlayer();
+        var data = dock.getPersistentDataContainer();
+        if (!player.getUniqueId().toString().equals(data.get(OWNER,PersistentDataType.STRING))) return;
+        event.setCancelled(true);
+        var block = dock.getBlock();
+        int facing = data.getOrDefault(FACING,PersistentDataType.INTEGER,0);
+        if (facing < 0 || facing >= FACINGS.length) return;
+        var rear = block.getRelative(FACINGS[facing].getOppositeFace());
+        var targets = java.util.List.of(rear,rear.getRelative(RIGHT[facing]),block.getRelative(RIGHT[facing]),
+            block.getRelative(RIGHT[facing].getOppositeFace()));
+        var chests = new java.util.ArrayList<Container>();
+        String link = data.get(CHEST_LINK,PersistentDataType.STRING);
+        if (link != null) {
+            for (var target : targets) {
+                if (!MachineProtection.loaded(target)) {
+                    player.sendMessage("The connected chests must be loaded to dismantle this dock.");
+                    return;
+                }
+                if (target.getState(false) instanceof Container chest
+                    && link.equals(chest.getPersistentDataContainer().get(CHEST_LINK,PersistentDataType.STRING))) chests.add(chest);
+            }
+        }
+        var blocks = new java.util.ArrayList<Block>();
+        blocks.add(block);
+        for (var chest : chests) blocks.add(chest.getBlock());
+        for (var target : blocks) {
+            if (journal.protects(target.getLocation()) || !protection.allowed(player,target,MachineProtection.Edit.BREAK)) {
+                player.sendMessage("This dock or its storage is currently protected.");
+                return;
+            }
+        }
+        var returned = new java.util.ArrayList<ItemStack>();
+        returned.add(dockItem());
+        for (var stack : dock.getInventory().getContents()) if (stack != null && !stack.isEmpty()) returned.add(stack.clone());
+        for (var chest : chests) {
+            ItemStack returnedChest;
+            if (chest.getPersistentDataContainer().has(LINKED_OUTPUT, PersistentDataType.BYTE)) {
+                try {
+                    var service = storageService();
+                    returnedChest = service == null ? null : (ItemStack) service.getClass()
+                        .getMethod("releaseHarvesterOutput",Block.class,UUID.class)
+                        .invoke(service,chest.getBlock(),player.getUniqueId());
+                } catch (ReflectiveOperationException unavailable) {
+                    returnedChest = null;
+                }
+                if (returnedChest == null) {
+                    player.sendMessage("The linked output could not be released; the dock is still in place.");
+                    return;
+                }
+            } else {
+                returnedChest = new ItemStack(chest.getType());
+            }
+            returned.add(returnedChest);
+            var contents = ownInventory(chest);
+            for (var viewer : java.util.List.copyOf(contents.getViewers())) viewer.closeInventory();
+            for (var stack : contents.getContents()) if (stack != null && !stack.isEmpty()) returned.add(stack.clone());
+        }
+        dock.getInventory().clear();
+        for (var chest : chests) ownInventory(chest).clear();
+        for (var target : blocks) target.setType(Material.AIR,false);
+        removeDockFaces(block.getLocation());
+        for (var stack : returned) player.getInventory().addItem(stack).values()
+            .forEach(extra -> player.getWorld().dropItemNaturally(player.getLocation(),extra));
+        player.sendMessage("Ixian dock dismantled.");
     }
 
     private void showDockFaces(Barrel dock) {
@@ -225,6 +339,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             display.setItemStack(model);
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             display.setPersistent(false);
+            display.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(),
+                new org.joml.Quaternionf(), new org.joml.Vector3f(1.008f), new org.joml.Quaternionf()));
             display.setViewRange(.6F);
         }));
     }
@@ -473,13 +589,14 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             .findFirst().orElse(null);
         int facing = tags.getOrDefault(FACING,PersistentDataType.INTEGER,0);
         Block front = dock.getBlock();
-        Block output = front.getRelative(FACINGS[facing].getOppositeFace());
+        Block rear = front.getRelative(FACINGS[facing].getOppositeFace());
+        Block left = front.getRelative(RIGHT[facing].getOppositeFace());
         Block input = front.getRelative(RIGHT[facing]);
-        if (!MachineProtection.loaded(output) || !MachineProtection.loaded(input)
-            || output.getType()!=Material.CHEST || input.getType()!=Material.TRAPPED_CHEST
-            || !(output.getState() instanceof Chest chest) || !(input.getState() instanceof Chest seeds)
-            || !(chest.getInventory() instanceof DoubleChestInventory contents)
-            || seeds.getInventory().getSize()!=27 || !allowedStorage(player,contents,seeds)) return;
+        if (!MachineProtection.loaded(input) || input.getType() != Material.TRAPPED_CHEST
+            || !(input.getState(false) instanceof Chest seeds) || seeds.getInventory().getSize() != 27
+            || !protection.allowed(player,input,MachineProtection.Edit.BREAK)) return;
+        var contents = harvestOutput(dock, player, left, rear);
+        if (contents == null) return;
         var stock=seeds.getInventory();
         int slot=0;
         while (slot<stock.getSize() && !selection.equals(selection(stock.getItem(slot)))) slot++;
@@ -498,15 +615,21 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             }
             if (!nearDock(front,bounds)) return;
         }
-        int columns=bounds==null?320:bounds.columns();
-        cursor=Math.floorMod(cursor,columns);
-        for (int scanned=0; scanned<COLUMNS_PER_STEP; scanned++) {
-            int forward = cursor/10 + 1;
-            int lateral = cursor%10 - 4;
-            Block target = bounds==null?front.getRelative(FACINGS[facing],forward).getRelative(RIGHT[facing],lateral)
-                : front.getWorld().getBlockAt(bounds.xAt(cursor),front.getY(),bounds.zAt(cursor));
-            cursor = (cursor+1)%columns;
-            cursors.put(key,cursor);
+        int columns = bounds == null ? 320 : bounds.columns();
+        int levels = HarvesterWorkArea.FARM_SCAN_LEVELS;
+        int positions = columns * levels;
+        cursor = Math.floorMod(cursor, positions);
+        for (int scanned = 0; scanned < COLUMNS_PER_STEP * levels; scanned++) {
+            int column = cursor / levels;
+            int y = front.getY() + HarvesterWorkArea.farmYOffset(cursor % levels);
+            cursor = (cursor + 1) % positions;
+            cursors.put(key, cursor);
+            if (y < front.getWorld().getMinHeight() || y >= front.getWorld().getMaxHeight()) continue;
+            int forward = column / 10 + 1;
+            int lateral = column % 10 - 4;
+            Block target = bounds == null
+                ? front.getRelative(FACINGS[facing], forward).getRelative(RIGHT[facing], lateral).getRelative(0, y - front.getY(), 0)
+                : front.getWorld().getBlockAt(bounds.xAt(column), y, bounds.zAt(column));
             if (!MachineProtection.loaded(target)) continue;
             if (regrowing!=null) {
                 if (target.getType()!=regrowing.plant() || regionalCrop(target)!=null) continue;
@@ -583,11 +706,36 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             && half.getHalf() == org.bukkit.block.data.Bisected.Half.TOP;
     }
 
-    private boolean allowedStorage(Player player, DoubleChestInventory output, Chest input) {
-        return output.getLeftSide().getHolder() instanceof Chest left && output.getRightSide().getHolder() instanceof Chest right
-            && protection.allowed(player,left.getBlock(),MachineProtection.Edit.PLACE)
-            && protection.allowed(player,right.getBlock(),MachineProtection.Edit.PLACE)
-            && protection.allowed(player,input.getBlock(),MachineProtection.Edit.BREAK);
+    private record HarvestOutput(Inventory inventory, Container first, Chest second, Block battery) {}
+
+    private HarvestOutput harvestOutput(Barrel dock, Player owner, Block left, Block rear) {
+        String link = dock.getPersistentDataContainer().get(CHEST_LINK,PersistentDataType.STRING);
+        if (link != null && MachineProtection.loaded(left) && left.getState(false) instanceof Barrel output
+            && output.getPersistentDataContainer().has(LINKED_OUTPUT,PersistentDataType.BYTE)
+            && link.equals(output.getPersistentDataContainer().get(CHEST_LINK,PersistentDataType.STRING))) {
+            if (!protection.allowed(owner,left,MachineProtection.Edit.PLACE) || !MachineProtection.loaded(rear)) return null;
+            return new HarvestOutput(output.getInventory(),output,null,rear);
+        }
+        if (!MachineProtection.loaded(rear) || rear.getType() != Material.CHEST || !(rear.getState(false) instanceof Chest original)
+            || !(original.getInventory() instanceof DoubleChestInventory inventory)
+            || !(inventory.getLeftSide().getHolder() instanceof Chest first)
+            || !(inventory.getRightSide().getHolder() instanceof Chest second)
+            || !protection.allowed(owner,first.getBlock(),MachineProtection.Edit.PLACE)
+            || !protection.allowed(owner,second.getBlock(),MachineProtection.Edit.PLACE)) return null;
+        return new HarvestOutput(inventory,first,second,null);
+    }
+
+    private static Inventory ownInventory(Container container) {
+        return container instanceof Chest chest ? chest.getBlockInventory() : container.getInventory();
+    }
+
+    private static boolean useBattery(Block at) throws ReflectiveOperationException {
+        var translator = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if (translator == null || !translator.isEnabled()) return false;
+        try {
+            return Boolean.TRUE.equals(translator.getClass().getMethod("drawTekkitBatteryAt",Block.class,int.class)
+                .invoke(translator,at,6));
+        } catch (NoSuchMethodException absent) { return false; }
     }
 
     private static Block regrowingTarget(Block plant) {
@@ -614,7 +762,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private static boolean harvest(Barrel dock, Block target, Ageable age, Crop crop,
-                                   DoubleChestInventory output, Chest seeds, int slot, ItemStack seed,
+                                   HarvestOutput output, Chest seeds, int slot, ItemStack seed,
                                    IxianFarmJournal journal) throws IOException,ReflectiveOperationException {
         var drops = target.getDrops(new ItemStack(Material.IRON_HOE)).stream().map(ItemStack::clone).toList();
         return storeHarvest(dock,target,markHarvestOrigin(target,drops),crop.produce(),output,seeds,slot,seed,true,null,null,()->{
@@ -639,16 +787,17 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private static boolean storeHarvest(Barrel dock,Block target,java.util.List<ItemStack> drops,Material produce,
-        DoubleChestInventory output,Chest seeds,int slot,ItemStack seed,boolean useSeed,Block retainedPlant,
+        HarvestOutput station,Chest seeds,int slot,ItemStack seed,boolean useSeed,Block retainedPlant,
         Ageable afterPlant,java.util.function.BooleanSupplier replant,
         IxianFarmJournal journal) throws IOException,ReflectiveOperationException {
         int count = drops.stream().filter(drop -> drop.getType()==produce).mapToInt(ItemStack::getAmount).sum();
         if (count==0) return false;
         var tags = dock.getPersistentDataContainer();
         int previousFuel = tags.getOrDefault(FUEL,PersistentDataType.INTEGER,0);
-        var fuel = Fuel.from(count,previousFuel);
+        var fuel = station.battery() == null ? Fuel.from(count,previousFuel) : new Fuel(0,previousFuel);
+        var output = station.inventory();
         var beforeOutput = copyContents(output.getStorageContents());
-        var trial = Bukkit.createInventory(null,54);
+        var trial = Bukkit.createInventory(null,output.getSize());
         trial.setStorageContents(copyContents(beforeOutput));
         var seedInventory = seeds.getBlockInventory();
         var beforeSeeds = copyContents(seedInventory.getStorageContents());
@@ -674,11 +823,10 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         boolean vertical=useSeed && verticalCrop(target);
         var beforeUpper=vertical?target.getRelative(BlockFace.UP).getState():null;
         var beforePlant=retainedPlant==null?null:retainedPlant.getState();
-        if(!(output.getLeftSide().getHolder() instanceof Chest left)
-            || !(output.getRightSide().getHolder() instanceof Chest right)) return false;
         var afterSeeds=seedTrial.getStorageContents();
         var afterOutput=trial.getStorageContents();
-        journal.begin(dock,target,seeds,left,right,afterSeeds,afterOutput,fuel.remainder(),useSeed,retainedPlant,afterPlant);
+        if (station.battery() != null && !useBattery(station.battery())) return false;
+        journal.begin(dock,target,seeds,station.first(),station.second(),afterSeeds,afterOutput,fuel.remainder(),useSeed,retainedPlant,afterPlant);
         tags.set(FUEL,PersistentDataType.INTEGER,fuel.remainder());
         if (!dock.update(false,false)) return false;
         boolean committed=false;
@@ -689,6 +837,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         } finally {
             if (!committed) {
                 beforeCrop.update(true,false);
+                IxianFarmJournal.restoreCompactAge(target);
                 if (beforeUpper!=null) beforeUpper.update(true,false);
                 if (beforePlant!=null) beforePlant.update(true,false);
                 seedInventory.setStorageContents(beforeSeeds);

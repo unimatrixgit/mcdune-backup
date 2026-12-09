@@ -42,6 +42,10 @@ final class RegionalCraftRemainders {
     }
 
     void install(NamespacedKey name, ItemStack result) throws ReflectiveOperationException {
+        install(name,result,null);
+    }
+
+    void install(NamespacedKey name, ItemStack result, ItemStack tar) throws ReflectiveOperationException {
         Object key=keyOf.invoke(null,recipeRegistry,name);
         Object originalHolder=((Optional<?>)lookup.invoke(manager,key)).orElseThrow();
         Object original=valueOf.invoke(originalHolder);
@@ -59,6 +63,10 @@ final class RegionalCraftRemainders {
                     for(int i=0;i<slots;i++){
                         var source=(ItemStack)toBukkit.invoke(null,stackAt.invoke(input,i));
                         sources[i]=source.getType();
+                        if (tar!=null&&source.hasItemMeta()&&"coal_particles".equals(source.getItemMeta()
+                            .getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,org.bukkit.persistence.PersistentDataType.STRING))) {
+                            remainder.set(i,toNative.invoke(null,tar.asOne()));
+                        }
                         sweetenerBottles[i] = RegionalFoodStations.kaitainHoney(source);
                         if(sources[i]==Material.GLASS_BOTTLE&&reusedBottles>0)reusedBottles--;
                     }

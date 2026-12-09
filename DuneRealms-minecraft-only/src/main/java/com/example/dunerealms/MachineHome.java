@@ -37,7 +37,9 @@ final class MachineHome {
         if (data.has(ID) || data.has(OWNER)) return false;
         data.set(ID, PersistentDataType.STRING, binding.machine().toString());
         data.set(OWNER, PersistentDataType.STRING, binding.owner().toString());
-        return barrel.update(false, false);
+        if (!barrel.update(false, false)) return false;
+        MachineHomeArtwork.show(block);
+        return true;
     }
 
     static boolean matches(Block block, MachineLedger.Stock stock) {
