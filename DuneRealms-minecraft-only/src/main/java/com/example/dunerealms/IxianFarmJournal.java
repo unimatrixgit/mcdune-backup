@@ -78,15 +78,17 @@ final class IxianFarmJournal {
     }
 
     void begin(Barrel dock,Block crop,Chest seeds,Chest left,Chest right,ItemStack[] afterSeeds,
-               ItemStack[] output,int afterFuel) throws IOException {
+               ItemStack[] output,int afterFuel,boolean replant,Block retainedPlant,
+               Ageable afterPlant) throws IOException {
         if(pending!=null) throw new IOException("Previous Ixian harvest is awaiting recovery");
         var data=crop.getBlockData();
-        boolean vertical=data instanceof org.bukkit.block.data.Bisected || crop.getType()==Material.SUGAR_CANE;
+        boolean vertical=replant && (data instanceof org.bukkit.block.data.Bisected || crop.getType()==Material.SUGAR_CANE);
         var young=vertical?Material.WHEAT.createBlockData():data.clone();
         if(young instanceof Ageable age) age.setAge(0);
         var snapshots=new ArrayList<>(List.of(Snapshot.dock(dock,afterFuel),Snapshot.chest(seeds,afterSeeds),
             Snapshot.chest(left,Arrays.copyOfRange(output,0,27)),Snapshot.chest(right,Arrays.copyOfRange(output,27,54)),
-            Snapshot.crop(crop,young.getAsString())));
+            Snapshot.crop(crop,replant?young.getAsString():Material.AIR.createBlockData().getAsString())));
+        if(retainedPlant!=null) snapshots.add(Snapshot.crop(retainedPlant,afterPlant.getAsString()));
         if(vertical) snapshots.add(Snapshot.crop(crop.getRelative(0,1,0),Material.AIR.createBlockData().getAsString()));
         var receipt=new Receipt(UUID.randomUUID(),crop.getWorld().getUID(),List.copyOf(snapshots));
         write(receipt);

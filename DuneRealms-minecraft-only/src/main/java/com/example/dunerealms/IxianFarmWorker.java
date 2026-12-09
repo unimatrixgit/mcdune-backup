@@ -73,6 +73,10 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private record Crop(Material plant, Material seed, Material produce) {}
+    private static final Map<Material,Crop> REGROWING = Map.of(
+        Material.PUMPKIN_SEEDS, new Crop(Material.ATTACHED_PUMPKIN_STEM, Material.PUMPKIN_SEEDS, Material.PUMPKIN),
+        Material.MELON_SEEDS, new Crop(Material.ATTACHED_MELON_STEM, Material.MELON_SEEDS, Material.MELON),
+        Material.SUGAR_CANE, new Crop(Material.SUGAR_CANE, Material.SUGAR_CANE, Material.SUGAR_CANE));
     private static final Map<Material,Crop> CROPS = Map.of(
         Material.WHEAT_SEEDS, new Crop(Material.WHEAT, Material.WHEAT_SEEDS, Material.WHEAT),
         Material.CARROT, new Crop(Material.CARROTS, Material.CARROT, Material.CARROT),
@@ -405,7 +409,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private static boolean ordinary(ItemStack stack) {
-        return CROPS.containsKey(stack.getType())
+        return (CROPS.containsKey(stack.getType()) || REGROWING.containsKey(stack.getType()))
             && (!stack.hasItemMeta() || stack.getItemMeta().getPersistentDataContainer().getKeys().stream()
                 .noneMatch(key -> key.getNamespace().equals("executableitems") || key.getKey().equals("regional_food")));
     }
@@ -470,6 +474,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         if (selection==null) return;
         var crop = CROPS.values().stream().filter(c -> c.seed().name().equals(selection))
             .findFirst().orElse(null);
+        var regrowing = REGROWING.values().stream().filter(c -> c.seed().name().equals(selection))
+            .findFirst().orElse(null);
         int facing = tags.getOrDefault(FACING,PersistentDataType.INTEGER,0);
         Block front = dock.getBlock();
         Block output = front.getRelative(FACINGS[facing].getOppositeFace());
@@ -507,7 +513,25 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 : front.getWorld().getBlockAt(bounds.xAt(cursor),front.getY(),bounds.zAt(cursor));
             cursor = (cursor+1)%columns;
             cursors.put(key,cursor);
-            if (!MachineProtection.loaded(target) || target.getRelative(BlockFace.DOWN).getType()!=Material.FARMLAND
+            if (!MachineProtection.loaded(target)) continue;
+            if (regrowing!=null) {
+                if (target.getType()!=regrowing.plant() || regionalCrop(target)!=null) continue;
+                Block produce = regrowingTarget(target);
+                if (produce==null || !protection.allowed(player,produce,MachineProtection.Edit.BREAK)
+                    || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
+                if (!approach(key,target,current,FACINGS[facing])) return;
+                harvestAttempted=true;
+                var reset = regrowingStem(target);
+                var drops = markHarvestOrigin(produce,java.util.List.of(new ItemStack(regrowing.produce())));
+                storeHarvest(dock,produce,drops,regrowing.produce(),contents,seeds,seedSlot,seed,
+                    false,reset==null?null:target,reset,()->{
+                        produce.setType(Material.AIR,false);
+                        if (reset!=null) target.setBlockData(reset,false);
+                        return true;
+                    },journal);
+                return;
+            }
+            if (target.getRelative(BlockFace.DOWN).getType()!=Material.FARMLAND
                 || !protection.allowed(player,target,MachineProtection.Edit.BREAK)
                 || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
             if (crop==null) {
@@ -519,7 +543,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 if (!approach(key,target,current,FACINGS[facing])) return;
                 harvestAttempted=true;
                 storeHarvest(dock,target,drops,drops.getFirst().getType(),
-                    contents,seeds,seedSlot,seed,()->regionalHarvest(target,seed,true)!=null,journal);
+                    contents,seeds,seedSlot,seed,true,null,null,()->regionalHarvest(target,seed,true)!=null,journal);
                 return;
             } else if (target.getType()==crop.plant() && regionalCrop(target)==null
                 && target.getBlockData() instanceof Ageable age && age.getAge()==age.getMaximumAge()) {
@@ -602,10 +626,41 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             && protection.allowed(player,input.getBlock(),MachineProtection.Edit.BREAK);
     }
 
+    private static Block regrowingTarget(Block plant) {
+        if (plant.getType()==Material.SUGAR_CANE) {
+            if (plant.getRelative(BlockFace.DOWN).getType()==Material.SUGAR_CANE) return null;
+            var top=plant.getRelative(BlockFace.UP);
+            if (top.getType()!=Material.SUGAR_CANE) return null;
+            while (top.getRelative(BlockFace.UP).getType()==Material.SUGAR_CANE) top=top.getRelative(BlockFace.UP);
+            return top;
+        }
+        var facing=((org.bukkit.block.data.Directional)plant.getBlockData()).getFacing();
+        var fruit=plant.getRelative(facing);
+        var expected=plant.getType()==Material.ATTACHED_PUMPKIN_STEM?Material.PUMPKIN:Material.MELON;
+        return MachineProtection.loaded(fruit) && fruit.getType()==expected?fruit:null;
+    }
+
+    private static Ageable regrowingStem(Block plant) {
+        if (plant.getType()==Material.SUGAR_CANE) return null;
+        Material stem=plant.getType()==Material.ATTACHED_PUMPKIN_STEM?Material.PUMPKIN_STEM:Material.MELON_STEM;
+        var grown=(Ageable)stem.createBlockData();
+        grown.setAge(grown.getMaximumAge());
+        return grown;
+    }
+
     private static boolean harvest(Barrel dock, Block target, Ageable age, Crop crop,
                                    DoubleChestInventory output, Chest seeds, int slot, ItemStack seed,
                                    IxianFarmJournal journal) throws IOException,ReflectiveOperationException {
         var drops = target.getDrops(new ItemStack(Material.IRON_HOE)).stream().map(ItemStack::clone).toList();
+        return storeHarvest(dock,target,markHarvestOrigin(target,drops),crop.produce(),output,seeds,slot,seed,true,null,null,()->{
+            age.setAge(0);
+            target.setBlockData(age,false);
+            return true;
+        },journal);
+    }
+
+    private static java.util.List<ItemStack> markHarvestOrigin(Block target, java.util.List<ItemStack> drops)
+            throws ReflectiveOperationException {
         var jarvis = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
         if (jarvis != null && jarvis.isEnabled()) {
             try {
@@ -615,15 +670,12 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 // Older backends have no world-aware creation hook.
             }
         }
-        return storeHarvest(dock,target,drops,crop.produce(),output,seeds,slot,seed,()->{
-            age.setAge(0);
-            target.setBlockData(age,false);
-            return true;
-        },journal);
+        return drops;
     }
 
     private static boolean storeHarvest(Barrel dock,Block target,java.util.List<ItemStack> drops,Material produce,
-        DoubleChestInventory output,Chest seeds,int slot,ItemStack seed,java.util.function.BooleanSupplier replant,
+        DoubleChestInventory output,Chest seeds,int slot,ItemStack seed,boolean useSeed,Block retainedPlant,
+        Ageable afterPlant,java.util.function.BooleanSupplier replant,
         IxianFarmJournal journal) throws IOException,ReflectiveOperationException {
         int count = drops.stream().filter(drop -> drop.getType()==produce).mapToInt(ItemStack::getAmount).sum();
         if (count==0) return false;
@@ -637,7 +689,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         var beforeSeeds = copyContents(seedInventory.getStorageContents());
         var seedTrial = Bukkit.createInventory(null,27);
         seedTrial.setStorageContents(copyContents(beforeSeeds));
-        seedTrial.setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
+        if (useSeed) seedTrial.setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
         String cropSeed = selection(seed);
         int fuelLeft = fuel.burned();
         for (var drop : drops) {
@@ -654,13 +706,14 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             if (remainder!=null && !trial.addItem(remainder).isEmpty()) return false;
         }
         var beforeCrop = target.getState();
-        boolean vertical=verticalCrop(target);
+        boolean vertical=useSeed && verticalCrop(target);
         var beforeUpper=vertical?target.getRelative(BlockFace.UP).getState():null;
+        var beforePlant=retainedPlant==null?null:retainedPlant.getState();
         if(!(output.getLeftSide().getHolder() instanceof Chest left)
             || !(output.getRightSide().getHolder() instanceof Chest right)) return false;
         var afterSeeds=seedTrial.getStorageContents();
         var afterOutput=trial.getStorageContents();
-        journal.begin(dock,target,seeds,left,right,afterSeeds,afterOutput,fuel.remainder());
+        journal.begin(dock,target,seeds,left,right,afterSeeds,afterOutput,fuel.remainder(),useSeed,retainedPlant,afterPlant);
         tags.set(FUEL,PersistentDataType.INTEGER,fuel.remainder());
         if (!dock.update(false,false)) return false;
         boolean committed=false;
@@ -672,6 +725,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             if (!committed) {
                 beforeCrop.update(true,false);
                 if (beforeUpper!=null) beforeUpper.update(true,false);
+                if (beforePlant!=null) beforePlant.update(true,false);
                 seedInventory.setStorageContents(beforeSeeds);
                 output.setStorageContents(beforeOutput);
                 if (dock.getBlock().getState() instanceof Barrel binding) {
@@ -683,7 +737,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         journal.finish();
         if (!committed) return false;
         target.getWorld().playSound(target.getLocation(),"block.crop.break",0.7f,1f);
-        target.getWorld().playSound(target.getLocation(),"item.crop.plant",0.7f,1f);
+        if (useSeed) target.getWorld().playSound(target.getLocation(),"item.crop.plant",0.7f,1f);
         return true;
     }
 
