@@ -12680,6 +12680,250 @@
       "lore": [
         "Layers of Kaitain honey cake with whipped cream and fresh strawberries."
       ]
+    },
+    {
+      "id": "caladan_cod_chowder",
+      "name": "Caladan Cod and Potato Chowder",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cod",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 2,
+      "model": "dunerealms:cooking/caladan_cod_chowder",
+      "icon": "caladan_cod_chowder.png",
+      "lore": [
+        "A creamy bowl of cod and potatoes from the Caladan coast."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_cherry_salmon",
+      "name": "Caladan Cherry-Charred Salmon",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_salmon",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:cherry_log",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_salmon",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_cherry_salmon",
+      "icon": "caladan_cherry_salmon.png",
+      "lore": [
+        "Cherrywood smoke and a pinch of coastal sea salt."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_shrimp_penne",
+      "name": "Caladan Shrimp and Tomato Penne",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "coastal_shrimp",
+          "amount": 1
+        },
+        {
+          "id": "penne",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 1,
+      "model": "dunerealms:cooking/caladan_shrimp_penne",
+      "icon": "caladan_shrimp_penne.png",
+      "lore": [
+        "Coastal shrimp folded through penne and a fresh tomato sauce."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_lobster_roll",
+      "name": "Caladan Buttered Lobster Roll",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "rock_lobster",
+          "amount": 1
+        },
+        {
+          "id": "burger_bun",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_lobster_roll",
+      "icon": "caladan_lobster_roll.png",
+      "lore": [
+        "Rock lobster and crisp lettuce in a buttered coastal bun."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_oyster_witloof_gratin",
+      "name": "Caladan Oyster and Witloof Gratin",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "reef_oysters",
+          "amount": 1
+        },
+        {
+          "id": "witloof",
+          "amount": 1
+        },
+        {
+          "id": "cheese",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_oyster_witloof_gratin",
+      "icon": "caladan_oyster_witloof_gratin.png",
+      "lore": [
+        "Reef oysters and tender witloof under a creamy cheese crust."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_coastal_fish_pie",
+      "name": "Caladan Coastal Fish Pie",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_cod",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:cooked_salmon",
+          "amount": 1
+        },
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_coastal_fish_pie",
+      "icon": "caladan_coastal_fish_pie.png",
+      "lore": [
+        "A butter-crust pie filled with cod, salmon and sweet carrots."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
     }
   ],
   "additionalRecipes": [
