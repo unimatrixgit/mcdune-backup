@@ -3484,7 +3484,7 @@
         "sigma_draconis_iv"
       ],
       "id": "flour_mill",
-      "name": "Flour Mill",
+      "name": "Macerator",
       "material": "furnace",
       "inputs": [
         {
@@ -3528,7 +3528,7 @@
         "sigma_draconis_iv"
       ],
       "id": "fermenter",
-      "name": "Fermenter",
+      "name": "Extractor",
       "material": "furnace",
       "inputs": [
         {
@@ -10596,7 +10596,7 @@
   },
   {
     "id": "infused_charcoal",
-    "name": "Infused Charcoal",
+    "name": "Redstone-Infused Charcoal",
     "world": "caladan",
     "station": "harvest",
     "inputs": [],
@@ -14702,6 +14702,398 @@
       "productionWorlds": [
         "giedi_prime"
       ]
+    },
+    {
+      "id": "copper_dust",
+      "name": "Copper Dust",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/copper_dust",
+      "icon": "copper_dust.png",
+      "lore": [
+        "A mineral product made in the Macerator."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "iron_dust",
+      "name": "Iron Dust",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/iron_dust",
+      "icon": "iron_dust.png",
+      "lore": [
+        "A mineral product made in the Macerator."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "gold_dust",
+      "name": "Gold Dust",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/gold_dust",
+      "icon": "gold_dust.png",
+      "lore": [
+        "A mineral product made in the Macerator."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "stone_dust",
+      "name": "Stone Dust",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/stone_dust",
+      "icon": "stone_dust.png",
+      "lore": [
+        "A mineral product made in the Macerator."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "coal_particles",
+      "name": "Coal Particles",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "black_dye",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/coal_particles",
+      "icon": "coal_particles.png",
+      "lore": [
+        "A mineral product made in the Macerator."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "precious_gems",
+      "name": "Precious Gems",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "prismarine_crystals",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/precious_gems",
+      "icon": "precious_gems.png",
+      "lore": [
+        "A cut crystal that can substitute for a diamond or an emerald in supported recipes."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "obsidian_shards",
+      "name": "Obsidian Shards",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "amethyst_shard",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/obsidian_shards",
+      "icon": "obsidian_shards.png",
+      "lore": [
+        "A mineral product made in the Macerator."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "basalt_grit",
+      "name": "Basalt Grit",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/basalt_grit",
+      "icon": "basalt_grit.png",
+      "lore": [
+        "Crushed basalt for paving mixtures."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "asphalt",
+      "name": "Asphalt",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "gray_concrete",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/asphalt",
+      "icon": "asphalt.png",
+      "lore": [
+        "A dark matte road surface made from ground basalt."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "tar",
+      "name": "Tar",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "coal",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tar",
+      "icon": "tar.png",
+      "lore": [
+        "A thick asphalt byproduct that fuels 100 standard smelts, like a lava bucket."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "fuel_rod",
+      "name": "Fuel Rod",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "blaze_rod",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/fuel_rod",
+      "icon": "fuel_rod.png",
+      "lore": [
+        "A refined rod that fuels 500 standard smelts, like Alchemical Coal."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "marble_dust",
+      "name": "Marble Dust",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/marble_dust",
+      "icon": "marble_dust.png",
+      "lore": [
+        "White mineral powder ground from calcite."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "unrefined_quartz",
+      "name": "Unrefined Quartz",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "quartz",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/unrefined_quartz",
+      "icon": "unrefined_quartz.png",
+      "lore": [
+        "Crude quartz fired from Marble Dust. Craft four into one Block of Quartz."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "rubber",
+      "name": "Rubber",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "black_dye",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/rubber",
+      "icon": "rubber.png",
+      "lore": [
+        "A flexible electrical insulator extracted from Pale Oak resin."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
     }
   ],
   "additionalRecipes": [
@@ -16168,6 +16560,1136 @@
         }
       ],
       "amount": 1
+    },
+    {
+      "id": "macerator_crush_lapis_water",
+      "name": "Macerate Lapis Lazuli",
+      "output": "minecraft:potion",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:lapis_lazuli",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_cobblestone_sand",
+      "name": "Macerate Cobblestone",
+      "output": "minecraft:sand",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:cobblestone",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_stone_dust",
+      "name": "Macerate Stone",
+      "output": "stone_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:stone",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_coal_particles",
+      "name": "Macerate Coal",
+      "output": "coal_particles",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:coal",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_charcoal_particles",
+      "name": "Macerate Charcoal",
+      "output": "coal_particles",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:charcoal",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_diamond_gems",
+      "name": "Cut Diamond into Gems",
+      "output": "precious_gems",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:diamond",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_emerald_gems",
+      "name": "Cut Emerald into Gems",
+      "output": "precious_gems",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:emerald",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_obsidian_shards",
+      "name": "Macerate Obsidian",
+      "output": "obsidian_shards",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:obsidian",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_reform_obsidian",
+      "name": "Reform Obsidian",
+      "output": "minecraft:obsidian",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "obsidian_shards",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:deepslate",
+          "amount": 2
+        }
+      ],
+      "amount": 4
+    },
+    {
+      "id": "macerator_crush_copper_dust",
+      "name": "Macerate copper ore",
+      "output": "copper_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:copper_ore",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_deepslate_copper_dust",
+      "name": "Macerate deepslate copper ore",
+      "output": "copper_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:deepslate_copper_ore",
+          "amount": 1
+        }
+      ],
+      "amount": 3,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_copper_ingot_furnace",
+      "name": "Smelt copper dust (furnace)",
+      "output": "minecraft:copper_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "copper_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
+    },
+    {
+      "id": "macerator_copper_ingot_blast",
+      "name": "Smelt copper dust (blast)",
+      "output": "minecraft:copper_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "blast",
+      "inputs": [
+        {
+          "id": "copper_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 100
+    },
+    {
+      "id": "macerator_crush_iron_dust",
+      "name": "Macerate iron ore",
+      "output": "iron_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:iron_ore",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_deepslate_iron_dust",
+      "name": "Macerate deepslate iron ore",
+      "output": "iron_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:deepslate_iron_ore",
+          "amount": 1
+        }
+      ],
+      "amount": 3,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_iron_ingot_furnace",
+      "name": "Smelt iron dust (furnace)",
+      "output": "minecraft:iron_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "iron_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
+    },
+    {
+      "id": "macerator_iron_ingot_blast",
+      "name": "Smelt iron dust (blast)",
+      "output": "minecraft:iron_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "blast",
+      "inputs": [
+        {
+          "id": "iron_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 100
+    },
+    {
+      "id": "macerator_crush_gold_dust",
+      "name": "Macerate gold ore",
+      "output": "gold_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:gold_ore",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_deepslate_gold_dust",
+      "name": "Macerate deepslate gold ore",
+      "output": "gold_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:deepslate_gold_ore",
+          "amount": 1
+        }
+      ],
+      "amount": 3,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_gold_ingot_furnace",
+      "name": "Smelt gold dust (furnace)",
+      "output": "minecraft:gold_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "gold_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
+    },
+    {
+      "id": "macerator_gold_ingot_blast",
+      "name": "Smelt gold dust (blast)",
+      "output": "minecraft:gold_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "blast",
+      "inputs": [
+        {
+          "id": "gold_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 100
+    },
+    {
+      "id": "macerator_white_concrete",
+      "name": "Mix white concrete",
+      "output": "minecraft:white_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:white_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_orange_concrete",
+      "name": "Mix orange concrete",
+      "output": "minecraft:orange_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:orange_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_magenta_concrete",
+      "name": "Mix magenta concrete",
+      "output": "minecraft:magenta_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:magenta_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_light_blue_concrete",
+      "name": "Mix light blue concrete",
+      "output": "minecraft:light_blue_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:light_blue_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_yellow_concrete",
+      "name": "Mix yellow concrete",
+      "output": "minecraft:yellow_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:yellow_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_lime_concrete",
+      "name": "Mix lime concrete",
+      "output": "minecraft:lime_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:lime_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_pink_concrete",
+      "name": "Mix pink concrete",
+      "output": "minecraft:pink_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:pink_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_gray_concrete",
+      "name": "Mix gray concrete",
+      "output": "minecraft:gray_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:gray_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_light_gray_concrete",
+      "name": "Mix light gray concrete",
+      "output": "minecraft:light_gray_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:light_gray_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_cyan_concrete",
+      "name": "Mix cyan concrete",
+      "output": "minecraft:cyan_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:cyan_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_purple_concrete",
+      "name": "Mix purple concrete",
+      "output": "minecraft:purple_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:purple_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_blue_concrete",
+      "name": "Mix blue concrete",
+      "output": "minecraft:blue_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:blue_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_brown_concrete",
+      "name": "Mix brown concrete",
+      "output": "minecraft:brown_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:brown_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_green_concrete",
+      "name": "Mix green concrete",
+      "output": "minecraft:green_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:green_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_red_concrete",
+      "name": "Mix red concrete",
+      "output": "minecraft:red_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:red_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_black_concrete",
+      "name": "Mix black concrete",
+      "output": "minecraft:black_concrete",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "stone_dust",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:black_dye",
+          "amount": 1
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_infused_charcoal",
+      "name": "Fire Coal Particles",
+      "output": "infused_charcoal",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "coal_particles",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
+    },
+    {
+      "id": "macerator_alchemical_coal",
+      "name": "Refire Redstone-Infused Charcoal",
+      "output": "alchemical_coal",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "infused_charcoal",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
+    },
+    {
+      "id": "macerator_crush_basalt_grit",
+      "name": "Macerate Basalt",
+      "output": "basalt_grit",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:basalt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_asphalt",
+      "name": "Mix Asphalt",
+      "output": "asphalt",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "basalt_grit",
+          "amount": 2
+        },
+        {
+          "id": "coal_particles",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "byproduct": "tar",
+      "notes": "Produces one Tar byproduct. Tar fuels 100 standard smelts, like a lava bucket."
+    },
+    {
+      "id": "macerator_refine_tar",
+      "name": "Refine Tar into a Fuel Rod",
+      "output": "fuel_rod",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "fermenter",
+      "inputs": [
+        {
+          "id": "tar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "fermenter",
+      "notes": "Runs in the Extractor on BatBox power. A Fuel Rod fuels 500 standard smelts."
+    },
+    {
+      "id": "macerator_crush_marble_dust",
+      "name": "Macerate Calcite",
+      "output": "marble_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:calcite",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_quartz_block",
+      "name": "Fire Marble Dust into Unrefined Quartz",
+      "output": "unrefined_quartz",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "marble_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "notes": "Smelt Marble Dust in a regular furnace."
+    },
+    {
+      "id": "macerator_press_quartz_block",
+      "name": "Craft a Block of Quartz",
+      "output": "minecraft:quartz_block",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "unrefined_quartz",
+          "amount": 4
+        }
+      ],
+      "amount": 1
+    },
+    {
+      "id": "macerator_crush_flint",
+      "name": "Macerate Flint",
+      "output": "coal_particles",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:flint",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "byproduct": "minecraft:dirt",
+      "notes": "Produces one Dirt after the Coal Particles are collected. A hopper can collect both."
+    },
+    {
+      "id": "macerator_extract_resin",
+      "name": "Extract Rubber from Resin",
+      "output": "rubber",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "fermenter",
+      "inputs": [
+        {
+          "id": "minecraft:resin_clump",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200,
+      "machine": "fermenter",
+      "byproduct": "tar",
+      "notes": "Produces one Tar after the Rubber is collected."
     }
   ],
   "workshops": {
@@ -16252,28 +17774,36 @@
         "minecraft:comparator",
         "minecraft:copper_ingot"
       ],
-      "notes": "Select one crop with its planting stock. Place a double chest behind the dock for output and a trapped chest to its right for seeds. The dock turns 15% of harvested produce into biofuel for the turtle."
+      "notes": "The linked Ender Chest is on the left and the trapped seed chest is on the right. Place a BatBox directly behind the dock. Use planting stock to select a crop.",
+      "model": "dunerealms:ixian_farm_dock_faces",
+      "icon": "ixian_farm_dock.png"
     },
     {
       "id": "machine_wrench",
       "name": "Machine Wrench",
+      "model": "dunerealms:tekkit/machine_wrench",
       "material": "shears",
       "worlds": [
         "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
         "salusa_secundus"
       ],
       "grid": [
-        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
         null,
-        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
         null,
         "minecraft:copper_ingot",
         null,
         null,
-        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
         null
       ],
-      "notes": "Link two Landmark Torches, then use the wrench on the home block to preview and confirm the work area."
+      "notes": "Link two Landmark Torches to mark a work area. Sneak and left-click an owned Ixian dock to dismantle it and its linked chests.",
+      "icon": "machine_wrench.png"
     },
     {
       "id": "landmark_torch",
@@ -16342,7 +17872,9 @@
       "minecraft:sandstone",
       "minecraft:sandstone"
     ],
-    "notes": "Use a Harvester Wand to mark its home and mining area."
+    "notes": "Use a Harvester Wand to mark its home and mining area.",
+      "model": "dunerealms:spice_harvester",
+      "icon": "spice_harvester.png"
   },
   {
     "id": "harvester_house",
@@ -16364,7 +17896,9 @@
       "minecraft:iron_block",
       "minecraft:iron_block"
     ],
-    "notes": "Use a Harvester Wand to mark its home and mining area."
+    "notes": "Use a Harvester Wand to mark its home and mining area.",
+      "model": "dunerealms:spice_harvester",
+      "icon": "spice_harvester.png"
   },
   {
     "id": "refinery_fremen",
@@ -16626,6 +18160,701 @@
     "notes": "A beamless powercore with beacon effects. Build a beacon pyramid beneath it, then choose effects in its settings. It works indoors without open sky.",
     "inGameOnly": true,
     "shapeless": true
-  }
+  },
+    {
+      "id": "chopblock",
+      "name": "Chopblock",
+      "model": "dunerealms:tekkit/chopblock",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot",
+        "minecraft:iron_axe",
+        "minecraft:barrel",
+        "minecraft:iron_axe",
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot"
+      ],
+      "icon": "chopblock.png",
+      "notes": "Place a 3×3 planting pad in front. Use a sapling to select the species, and sneak-use jungle or spruce to select giant 2×2 trees. It follows newly grown trunks and roots up to 12 blocks sideways, 40 up, and 4 down."
+    },
+    {
+      "id": "windtrap",
+      "name": "Windtrap",
+      "model": "dunerealms:tekkit/windtrap",
+      "material": "daylight_detector",
+      "worlds": [
+        "arrakis"
+      ],
+      "grid": [
+        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
+        "minecraft:daylight_detector",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot"
+      ],
+      "notes": "Feeds 2,000 power per tick into a BatBox through copper cabling.",
+      "icon": "windtrap.png"
+    },
+    {
+      "id": "solar_panel",
+      "name": "Solar Panel",
+      "model": "dunerealms:tekkit/solar_panel",
+      "material": "daylight_detector",
+      "worlds": [
+        "caladan",
+        "kaitain",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:glass",
+        "minecraft:diamond",
+        "minecraft:glass",
+        "minecraft:copper_ingot",
+        "minecraft:daylight_detector",
+        "minecraft:copper_ingot",
+        "minecraft:glass",
+        "minecraft:redstone_block",
+        "minecraft:glass"
+      ],
+      "notes": "Feeds 1,000 power per tick in clear daylight. Several panels can share a BatBox.",
+      "icon": "solar_panel.png"
+    },
+    {
+      "id": "power_transformer",
+      "name": "Transformer",
+      "model": "dunerealms:tekkit/power_transformer",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        null,
+        "minecraft:copper_bars",
+        null,
+        "minecraft:redstone",
+        "minecraft:barrel",
+        "minecraft:redstone",
+        null,
+        "minecraft:copper_bars",
+        null
+      ],
+      "notes": "Starts a fresh cable segment after up to 20 copper bars or insulated blocks.",
+      "icon": "power_transformer.png"
+    },
+    {
+      "id": "insulated_cable",
+      "name": "Insulated Copper Cable",
+      "model": "dunerealms:tekkit/insulated_cable",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "amount": 2,
+      "grid": [
+        null,
+        "rubber",
+        null,
+        "minecraft:copper_ingot",
+        "minecraft:barrel",
+        "minecraft:copper_ingot",
+        null,
+        "rubber",
+        null
+      ],
+      "notes": "Full-block copper cable for underwater placement.",
+      "icon": "insulated_cable.png"
+    },
+    {
+      "id": "dehumidifier",
+      "name": "Dehumidifier",
+      "model": "dunerealms:tekkit/dehumidifier",
+      "material": "barrel",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:glass",
+        "minecraft:copper_ingot",
+        "minecraft:redstone_block",
+        "minecraft:barrel",
+        "minecraft:redstone_block",
+        "minecraft:copper_ingot",
+        "minecraft:glass",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Collects surface snow layers within a 50-block radius and converts them into water bottles.",
+      "icon": "dehumidifier.png"
+    },
+    {
+      "id": "ice_maker",
+      "name": "Ice Maker",
+      "model": "dunerealms:tekkit/ice_maker",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "kaitain",
+        "caladan"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:glass",
+        "minecraft:copper_ingot",
+        "minecraft:packed_ice",
+        "minecraft:barrel",
+        "minecraft:packed_ice",
+        "minecraft:copper_ingot",
+        "minecraft:glass",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Converts plain bottled water into ice and returns the glass bottle.",
+      "icon": "ice_maker.png"
+    },
+    {
+      "id": "quarry",
+      "name": "Quarry",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:iron_block",
+        "minecraft:diamond_pickaxe",
+        "minecraft:iron_block",
+        "minecraft:redstone",
+        "minecraft:barrel",
+        "minecraft:redstone",
+        "minecraft:iron_block",
+        "minecraft:copper_block",
+        "minecraft:iron_block"
+      ],
+      "notes": "Place at a chunk edge, facing into the target chunk. Uses BatBox power to mine downward. Lava sources yield Obsidian. Use a Fluid Pump to collect water.",
+      "model": "dunerealms:tekkit/quarry",
+      "icon": "quarry.png"
+    },
+    {
+      "id": "fusion_reactor",
+      "name": "Fusion Reactor",
+      "material": "barrel",
+      "worlds": [
+        "giedi_prime"
+      ],
+      "grid": [
+        "minecraft:copper_block",
+        "minecraft:redstone_block",
+        "minecraft:copper_block",
+        "minecraft:iron_block",
+        "minecraft:barrel",
+        "minecraft:iron_block",
+        "minecraft:copper_block",
+        "minecraft:redstone_block",
+        "minecraft:copper_block"
+      ],
+      "notes": "Uses Uranium Rods to generate up to 4,000 power per tick. Stops consuming fuel when connected BatBoxes are full.",
+      "model": "dunerealms:tekkit/fusion_reactor",
+      "icon": "fusion_reactor.png"
+    },
+    {
+      "id": "cold_fusion_reactor",
+      "name": "Cold Fusion Reactor",
+      "material": "barrel",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "grid": [
+        "minecraft:copper_block",
+        "minecraft:redstone_block",
+        "minecraft:copper_block",
+        "minecraft:packed_ice",
+        "minecraft:barrel",
+        "minecraft:packed_ice",
+        "minecraft:copper_block",
+        "minecraft:redstone_block",
+        "minecraft:copper_block"
+      ],
+      "notes": "Uses Fusion Rods to generate up to 3,000 power per tick. Stops consuming fuel when connected BatBoxes are full.",
+      "model": "dunerealms:tekkit/cold_fusion_reactor",
+      "icon": "cold_fusion_reactor.png"
+    },
+    {
+      "id": "uranium_rod",
+      "name": "Uranium Rod",
+      "material": "blaze_rod",
+      "worlds": [
+        "giedi_prime"
+      ],
+      "grid": [
+        "precious_gems",
+        "fuel_rod",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "shapeless": true,
+      "notes": "Fuel for the Giedi Prime Fusion Reactor. One rod yields up to five minutes at full output.",
+      "model": "dunerealms:tekkit/uranium_rod",
+      "icon": "uranium_rod.png"
+    },
+    {
+      "id": "fusion_rod",
+      "name": "Fusion Rod",
+      "material": "echo_shard",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "grid": [
+        "precious_gems",
+        "minecraft:packed_ice",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "shapeless": true,
+      "notes": "Fuel for the Ordos Cold Fusion Reactor. One rod yields up to five minutes at full output.",
+      "model": "dunerealms:tekkit/fusion_rod",
+      "icon": "fusion_rod.png"
+    },
+    {
+      "id": "fluid_pump",
+      "name": "Fluid Pump",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:piston",
+        "minecraft:copper_ingot",
+        "minecraft:glass",
+        "minecraft:barrel",
+        "minecraft:glass",
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Collects water sources and replicates the buckets. Uses 25% more BatBox power per block than the Quarry.",
+      "model": "dunerealms:tekkit/fluid_pump",
+      "icon": "fluid_pump.png"
+    },
+    {
+      "id": "battery_box",
+      "name": "Power Storage Box",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:redstone_block",
+        "minecraft:copper_ingot",
+        "minecraft:amethyst_shard",
+        "minecraft:barrel",
+        "minecraft:amethyst_shard",
+        "minecraft:copper_ingot",
+        "minecraft:redstone_block",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Holds up to 10,000 power. Remove with a copper Machine Wrench to keep the energy in the item.",
+      "model": "dunerealms:tekkit/battery_box",
+      "icon": "battery_box.png"
+    },
+    {
+      "id": "voidring_ender_chest",
+      "name": "Voidring Ender Chest",
+      "material": "ender_chest",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "shapeless": true,
+      "grid": [
+        "minecraft:ender_chest",
+        "minecraft:amethyst_shard",
+        "minecraft:ender_pearl",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "One chest per owner. Black, purple and light blue is a reserved private frequency.",
+      "model": "dunerealms:tekkit/voidring_ender_chest",
+      "icon": "voidring_ender_chest.png"
+    },
+    {
+      "id": "voidring",
+      "name": "Voidring",
+      "material": "amethyst_shard",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        null,
+        "precious_gems",
+        null,
+        "precious_gems",
+        "minecraft:ender_pearl",
+        "precious_gems",
+        null,
+        "precious_gems",
+        null
+      ],
+      "notes": "Owner-bound ring for the fixed private Voidring chest. Right-click it to access that storage.",
+      "model": "dunerealms:tekkit/voidring",
+      "icon": "voidring.png"
+    },
+    {
+      "id": "industrial_incinerator",
+      "name": "Industrial Incinerator",
+      "material": "barrel",
+      "model": "dunerealms:tekkit/industrial_incinerator",
+      "icon": "industrial_incinerator.png",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:iron_ingot",
+        "minecraft:bricks",
+        "minecraft:iron_ingot",
+        "minecraft:magma_block",
+        "minecraft:furnace",
+        "minecraft:magma_block",
+        "minecraft:iron_ingot",
+        "minecraft:bricks",
+        "minecraft:iron_ingot"
+      ],
+      "notes": "Turns any item, including Stone, into power. Stone yields 1 power. Higher reference EMC values yield more, and power from low-value items accumulates before export."
+    },
+    {
+      "id": "lava_harvester",
+      "name": "Lava Harvester",
+      "material": "barrel",
+      "worlds": [
+        "giedi_prime"
+      ],
+      "model": "dunerealms:tekkit/lava_harvester",
+      "icon": "lava_harvester.png",
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:iron_block",
+        "minecraft:copper_ingot",
+        "minecraft:furnace",
+        "minecraft:barrel",
+        "minecraft:furnace",
+        "minecraft:copper_ingot",
+        "minecraft:magma_block",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Consumes an adjacent lava source on Giedi Prime and produces one Fuel Rod when the output has room."
+    },
+    {
+      "id": "lasgun",
+      "name": "Lasgun",
+      "material": "crossbow",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "model": "dunerealms:tekkit/lasgun",
+      "icon": "lasgun.png",
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot",
+        "minecraft:crossbow",
+        "minecraft:iron_ingot",
+        null,
+        "minecraft:amethyst_shard",
+        null
+      ],
+      "notes": "Uses charged power cells. Spent cells can be recharged at a BatBox."
+    },
+    {
+      "id": "power_cell",
+      "name": "Charged Power Cell",
+      "material": "arrow",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "model": "dunerealms:tekkit/power_cell",
+      "icon": "power_cell.png",
+      "amount": 4,
+      "grid": [
+        null,
+        "minecraft:copper_ingot",
+        null,
+        "minecraft:redstone",
+        "minecraft:amethyst_shard",
+        "minecraft:redstone",
+        null,
+        "minecraft:copper_ingot",
+        null
+      ],
+      "notes": "Ammunition for the Lasgun."
+    },
+    {
+      "id": "personal_shield",
+      "name": "Personal Shield",
+      "material": "echo_shard",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot",
+        "minecraft:amethyst_shard",
+        "minecraft:echo_shard",
+        "minecraft:amethyst_shard",
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Hold in your off hand and recharge at a BatBox."
+    },
+    {
+      "id": "void_crystal",
+      "name": "Void Crystal",
+      "material": "end_crystal",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "shapeless": true,
+      "grid": [
+        "minecraft:end_crystal",
+        "spice",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "Uses genuine Melange Spice and has twice the usual End Crystal blast radius."
+    },
+    {
+      "id": "survey_tnt",
+      "name": "Survey TNT",
+      "material": "tnt",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "model": "dunerealms:tekkit/survey_tnt",
+      "icon": "survey_tnt.png",
+      "shapeless": true,
+      "grid": [
+        "minecraft:tnt",
+        "minecraft:copper_ingot",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "DuneTekkit TNT. Works with redstone ignition."
+    },
+    {
+      "id": "mining_tnt",
+      "name": "Mining TNT",
+      "material": "tnt",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "model": "dunerealms:tekkit/mining_tnt",
+      "icon": "mining_tnt.png",
+      "shapeless": true,
+      "grid": [
+        "survey_tnt",
+        "minecraft:iron_ingot",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "DuneTekkit TNT. Works with redstone ignition."
+    },
+    {
+      "id": "quarry_tnt",
+      "name": "Quarry TNT",
+      "material": "tnt",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "model": "dunerealms:tekkit/quarry_tnt",
+      "icon": "quarry_tnt.png",
+      "shapeless": true,
+      "grid": [
+        "mining_tnt",
+        "minecraft:redstone_block",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "DuneTekkit TNT. Works with redstone ignition."
+    },
+    {
+      "id": "deep_quarry_tnt",
+      "name": "Deep Quarry TNT",
+      "material": "tnt",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "model": "dunerealms:tekkit/deep_quarry_tnt",
+      "icon": "deep_quarry_tnt.png",
+      "shapeless": true,
+      "grid": [
+        "quarry_tnt",
+        "minecraft:diamond",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "DuneTekkit TNT. Works with redstone ignition."
+    },
+    {
+      "id": "spice_infused_tnt",
+      "name": "Spice-Infused TNT",
+      "material": "tnt",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "model": "dunerealms:tekkit/spice_infused_tnt",
+      "icon": "spice_infused_tnt.png",
+      "shapeless": true,
+      "grid": [
+        "deep_quarry_tnt",
+        "spice",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "DuneTekkit TNT. Works with redstone ignition."
+    }
 ]
 }

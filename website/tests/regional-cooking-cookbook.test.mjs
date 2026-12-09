@@ -13,7 +13,7 @@ test('salt is mined on both coastal worlds and hazelnut pods explain native plan
 
 test('all regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
  const recipes=recipeCatalogue(),regional=recipes.filter(r=>r.collection==='Cooking & Baking Beta');
- assert.equal(regional.length,data.items.length+7);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ assert.equal(regional.length,data.items.length+54);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
  assert.ok(data.items.every(row=>row.lore.every(line=>line.trim())));
  for(const spec of data.items){const r=regional.find(r=>r.id===spec.id);assert.ok(r);assert.equal(r.world,spec.world);assert.equal(r.output.equipmentMark,spec.mark);assert.equal(r.output.quality,spec.quality);assert.deepEqual(r.output.lore,spec.lore);assert.equal(r.output.icon,'/recipe-icons/'+spec.icon);
   assert.equal(r.inputs.length,spec.inputs.reduce((n,i)=>n+i.amount,0));
@@ -97,7 +97,7 @@ test('coffee brewing keeps one base bottle before one ingredient',()=>{
  assert.deepEqual(brew('melange_espresso').output.stats.find(stat=>stat.label==='Haste on all worlds'),{label:'Haste on all worlds',value:'Level 2 for 300 seconds'});
  assert.deepEqual(brew('light_spice_espresso').output.stats.find(stat=>stat.label==='Haste on all worlds'),{label:'Haste on all worlds',value:'Level 1 for 30 seconds'});
  const release=JSON.parse(readFileSync(new URL('../web/release.json',import.meta.url)));
- assert.deepEqual([release.stage,release.version,release.scope],['beta','1.0.5.0','The Culinary Update']);
+ assert.deepEqual([release.stage,release.version,release.scope],['beta','1.0.7.0','DuneTekkit']);
  const invalid=structuredClone(data);
  invalid.items.find(row=>row.id==='brewed_coffee').inputs.reverse();
  assert.throws(()=>regionalCookbook(recipeCatalogue().filter(row=>!row.collection),invalid),/Invalid native coffee brew brewed_coffee/);
@@ -115,4 +115,18 @@ test('BatBox shows the exact shaped workshop recipe and touching power rule',()=
  assert.equal(box.output.icon,'/recipe-icons/batbox.png');
  assert.match(box.notes,/Alchemical Coal/);
  assert.match(box.notes,/share one block face/);
+});
+
+test('Macerator and Extractor expose native output and keep the two Tar routes distinct', () => {
+ const rows=recipeCatalogue(), get=id=>rows.find(row=>row.id===id);
+ const lapis=get('macerator_crush_lapis_water');
+ assert.equal(lapis.station,'Macerator');
+ assert.equal(lapis.output.name,'Plain water bottle');
+ assert.equal(lapis.amount,2);
+ const rubber=get('macerator_extract_resin');
+ assert.equal(rubber.station,'Extractor');
+ assert.deepEqual(rubber.inputs.map(i=>i.id),['resin_clump']);
+ assert.equal(rubber.output.id,'rubber');
+ assert.match(rubber.notes,/one Tar/);
+ assert.equal(get('macerator_refine_tar').output.id,'fuel_rod');
 });
