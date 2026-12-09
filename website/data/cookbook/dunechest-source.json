@@ -13,19 +13,19 @@
       "sourceCommit": "ab135b108733f1f1e06c57fd6b188b754ad1c673"
     },
     "icons/dunechest_speed_hopper_1.png": {
-      "source": "network/resource-pack/regional-foods/overlay/assets/dunerealms/textures/block/speed_hopper_1.png",
-      "sha256": "523426f63ad0d68f330f7334685285376942fdedf84ee219655b4a4505a09560",
-      "sourceCommit": "ab135b108733f1f1e06c57fd6b188b754ad1c673"
+      "source": "network/resource-pack/machine-redesign/overlay/assets/dunerealms/textures/block/speed_hopper_1.png",
+      "sha256": "52e030fe0086edcdb429df79f2d817fc52858664c7cdecc8e775eca89977d7b6",
+      "sourceCommit": "f37c59d718ba363f7ceb95dcb7c2987a007ff194"
     },
     "icons/dunechest_speed_hopper_2.png": {
-      "source": "network/resource-pack/regional-foods/overlay/assets/dunerealms/textures/block/speed_hopper_2.png",
-      "sha256": "2601a34de1e93644ebd41dc103e85e2a180d0aaf36b8a17375489487de865d50",
-      "sourceCommit": "ab135b108733f1f1e06c57fd6b188b754ad1c673"
+      "source": "network/resource-pack/machine-redesign/overlay/assets/dunerealms/textures/block/speed_hopper_2.png",
+      "sha256": "e3b14e4749d5010cb3f7ee0752bd714c33c1aeb38a0df3ee74bdf05bd92e4cc0",
+      "sourceCommit": "f37c59d718ba363f7ceb95dcb7c2987a007ff194"
     },
     "icons/dunechest_speed_hopper_3.png": {
-      "source": "network/resource-pack/regional-foods/overlay/assets/dunerealms/textures/block/speed_hopper_3.png",
-      "sha256": "d8d7ac50b3bff48bd90996a883fa90c6457d04fb7e1efbea74835171925554cb",
-      "sourceCommit": "ab135b108733f1f1e06c57fd6b188b754ad1c673"
+      "source": "network/resource-pack/machine-redesign/overlay/assets/dunerealms/textures/block/speed_hopper_3.png",
+      "sha256": "8dcafc6e28237b701bc431ee71d3dde599550b4227321ea3d552b153e9618a7e",
+      "sourceCommit": "f37c59d718ba363f7ceb95dcb7c2987a007ff194"
     },
     "icons/dunechest_wrench.png": {
       "source": "network/resource-pack/regional-foods/overlay/assets/dunerealms/textures/item/wrench.png",
@@ -48,10 +48,10 @@
     },
     "icon": {
       "path": "icons/dunechest_dune_beacon.png",
-      "source": "network/resource-pack/regional-foods/overlay/assets/dunerealms/textures/block/dune_beacon_crystal.png",
-      "sha256": "ec5a3128700f7ea6f6a56aa89b5cd65c06b9b7de4275287ca8ad68d9e460ff67",
-      "presentation": "Exact crystal texture as a flat preview, not a rendered 3D item.",
-      "sourceCommit": "ab135b108733f1f1e06c57fd6b188b754ad1c673"
+      "source": "network/resource-pack/machine-redesign/overlay/assets/dunerealms/textures/block/dune_beacon_frame.png",
+      "sha256": "3c18771a5d64114968294bd9b78d688d81e9ec566fea155c9c532a1557329fc1",
+      "presentation": "Flat view of the Powercore frame texture.",
+      "sourceCommit": "f37c59d718ba363f7ceb95dcb7c2987a007ff194"
     }
   },
   "displayNames": {
