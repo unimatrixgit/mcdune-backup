@@ -13,7 +13,7 @@ test('salt is mined on both coastal worlds and hazelnut pods explain native plan
 
 test('all regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
  const recipes=recipeCatalogue(),regional=recipes.filter(r=>r.collection==='Cooking & Baking Beta');
- assert.equal(regional.length,data.items.length+6);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ assert.equal(regional.length,data.items.length+7);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
  assert.ok(data.items.every(row=>row.lore.every(line=>line.trim())));
  for(const spec of data.items){const r=regional.find(r=>r.id===spec.id);assert.ok(r);assert.equal(r.world,spec.world);assert.equal(r.output.equipmentMark,spec.mark);assert.equal(r.output.quality,spec.quality);assert.deepEqual(r.output.lore,spec.lore);assert.equal(r.output.icon,'/recipe-icons/'+spec.icon);
   assert.equal(r.inputs.length,spec.inputs.reduce((n,i)=>n+i.amount,0));

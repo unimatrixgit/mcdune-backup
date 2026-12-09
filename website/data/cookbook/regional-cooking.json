@@ -10279,7 +10279,8 @@
     ],
     "productionWorlds": [
       "caladan",
-      "kaitain"
+      "kaitain",
+      "sigma_draconis_iv"
     ]
   },
   {
@@ -10304,11 +10305,11 @@
       }
     ],
     "amount": 1,
-    "mark": 3,
-    "quality": "uncommon",
+    "mark": 6,
+    "quality": "rare",
     "kind": "meal",
     "nutrition": 10,
-    "saturation": 11,
+    "saturation": 15,
     "hydration": 0,
     "icon": "caladan_buttered_lobster.png",
     "lore": [
@@ -10344,11 +10345,11 @@
       }
     ],
     "amount": 1,
-    "mark": 3,
-    "quality": "uncommon",
+    "mark": 6,
+    "quality": "rare",
     "kind": "soup",
     "nutrition": 10,
-    "saturation": 11,
+    "saturation": 15,
     "hydration": 23,
     "icon": "caladan_shrimp_bisque.png",
     "lore": [
@@ -10380,11 +10381,11 @@
       }
     ],
     "amount": 1,
-    "mark": 3,
-    "quality": "uncommon",
+    "mark": 6,
+    "quality": "rare",
     "kind": "meal",
     "nutrition": 7,
-    "saturation": 7,
+    "saturation": 11,
     "hydration": 0,
     "icon": "caladan_baked_oysters.png",
     "lore": [
@@ -12710,11 +12711,11 @@
       ],
       "amount": 1,
       "material": "mushroom_stew",
-      "mark": 3,
-      "quality": "uncommon",
+      "mark": 6,
+      "quality": "rare",
       "kind": "meal",
       "nutrition": 10,
-      "saturation": 8,
+      "saturation": 12,
       "hydration": 2,
       "model": "dunerealms:cooking/caladan_cod_chowder",
       "icon": "caladan_cod_chowder.png",
@@ -12746,11 +12747,11 @@
       ],
       "amount": 1,
       "material": "cooked_salmon",
-      "mark": 3,
-      "quality": "uncommon",
+      "mark": 6,
+      "quality": "rare",
       "kind": "meal",
       "nutrition": 8,
-      "saturation": 8,
+      "saturation": 12,
       "hydration": 0,
       "model": "dunerealms:cooking/caladan_cherry_salmon",
       "icon": "caladan_cherry_salmon.png",
@@ -12786,11 +12787,11 @@
       ],
       "amount": 1,
       "material": "mushroom_stew",
-      "mark": 3,
-      "quality": "uncommon",
+      "mark": 6,
+      "quality": "rare",
       "kind": "meal",
       "nutrition": 10,
-      "saturation": 8,
+      "saturation": 12,
       "hydration": 1,
       "model": "dunerealms:cooking/caladan_shrimp_penne",
       "icon": "caladan_shrimp_penne.png",
@@ -12826,11 +12827,11 @@
       ],
       "amount": 1,
       "material": "bread",
-      "mark": 3,
-      "quality": "uncommon",
+      "mark": 6,
+      "quality": "rare",
       "kind": "meal",
       "nutrition": 10,
-      "saturation": 8,
+      "saturation": 12,
       "hydration": 0,
       "model": "dunerealms:cooking/caladan_lobster_roll",
       "icon": "caladan_lobster_roll.png",
@@ -12866,11 +12867,11 @@
       ],
       "amount": 1,
       "material": "baked_potato",
-      "mark": 3,
-      "quality": "uncommon",
+      "mark": 6,
+      "quality": "rare",
       "kind": "meal",
       "nutrition": 10,
-      "saturation": 8,
+      "saturation": 12,
       "hydration": 0,
       "model": "dunerealms:cooking/caladan_oyster_witloof_gratin",
       "icon": "caladan_oyster_witloof_gratin.png",
@@ -12910,11 +12911,11 @@
       ],
       "amount": 1,
       "material": "pumpkin_pie",
-      "mark": 3,
-      "quality": "uncommon",
+      "mark": 6,
+      "quality": "rare",
       "kind": "meal",
       "nutrition": 10,
-      "saturation": 8,
+      "saturation": 12,
       "hydration": 0,
       "model": "dunerealms:cooking/caladan_coastal_fish_pie",
       "icon": "caladan_coastal_fish_pie.png",
@@ -12923,6 +12924,1783 @@
       ],
       "productionWorlds": [
         "caladan"
+      ]
+    },
+    {
+      "id": "kaitain_cod_chowder",
+      "name": "Kaitain Cod and Potato Chowder",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cod",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 2,
+      "model": "dunerealms:cooking/kaitain_cod_chowder",
+      "icon": "kaitain_cod_chowder.png",
+      "lore": [
+        "A creamy bowl of cod and potatoes from the Kaitain coast."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "kaitain_cherry_salmon",
+      "name": "Kaitain Cherry-Charred Salmon",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_salmon",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:cherry_log",
+          "amount": 1
+        },
+        {
+          "id": "sea_salt",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_salmon",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_cherry_salmon",
+      "icon": "kaitain_cherry_salmon.png",
+      "lore": [
+        "Cherrywood smoke and a pinch of coastal sea salt."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "kaitain_shrimp_penne",
+      "name": "Kaitain Shrimp and Tomato Penne",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "coastal_shrimp",
+          "amount": 1
+        },
+        {
+          "id": "penne",
+          "amount": 1
+        },
+        {
+          "id": "tomato_passata",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 1,
+      "model": "dunerealms:cooking/kaitain_shrimp_penne",
+      "icon": "kaitain_shrimp_penne.png",
+      "lore": [
+        "Coastal shrimp folded through penne and a fresh tomato sauce."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "kaitain_lobster_roll",
+      "name": "Kaitain Buttered Lobster Roll",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "rock_lobster",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bread",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_lobster_roll",
+      "icon": "kaitain_lobster_roll.png",
+      "lore": [
+        "Rock lobster and crisp lettuce in a buttered coastal bun."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "kaitain_oyster_sprout_gratin",
+      "name": "Kaitain Oyster and Sprout Gratin",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "reef_oysters",
+          "amount": 1
+        },
+        {
+          "id": "brussels_sprouts",
+          "amount": 1
+        },
+        {
+          "id": "cheese",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_oyster_sprout_gratin",
+      "icon": "kaitain_oyster_sprout_gratin.png",
+      "lore": [
+        "Reef oysters and Brussels sprouts under a creamy cheese crust."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "kaitain_coastal_fish_pie",
+      "name": "Kaitain Coastal Fish Pie",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cooked_cod",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:cooked_salmon",
+          "amount": 1
+        },
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_coastal_fish_pie",
+      "icon": "kaitain_coastal_fish_pie.png",
+      "lore": [
+        "A butter-crust pie filled with cod, salmon and sweet carrots."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "caladan_caviar",
+      "name": "Caladan Coastal Caviar",
+      "world": "caladan",
+      "station": "fish",
+      "inputs": [],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "produce",
+      "nutrition": 2,
+      "saturation": 2,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_caviar",
+      "icon": "caladan_caviar.png",
+      "lore": [
+        "A small jar of roe drawn from the local fishery."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_caviar_toast",
+      "name": "Caladan Coastal Caviar Toast",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "caladan_caviar",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bread",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_caviar_toast",
+      "icon": "caladan_caviar_toast.png",
+      "lore": [
+        "Salted roe spread over buttered toast."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_caviar_potato",
+      "name": "Caladan Coastal Caviar Potato Bites",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "caladan_caviar",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_caviar_potato",
+      "icon": "caladan_caviar_potato.png",
+      "lore": [
+        "Baked potato topped with cool cream and roe."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "caladan_caviar_tartlet",
+      "name": "Caladan Coastal Caviar Tartlet",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "caladan_caviar",
+          "amount": 1
+        },
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/caladan_caviar_tartlet",
+      "icon": "caladan_caviar_tartlet.png",
+      "lore": [
+        "A crisp tartlet filled with butter and caviar."
+      ],
+      "productionWorlds": [
+        "caladan"
+      ]
+    },
+    {
+      "id": "kaitain_caviar",
+      "name": "Kaitain Imperial Caviar",
+      "world": "kaitain",
+      "station": "fish",
+      "inputs": [],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 6,
+      "quality": "rare",
+      "kind": "produce",
+      "nutrition": 2,
+      "saturation": 6,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_caviar",
+      "icon": "kaitain_caviar.png",
+      "lore": [
+        "A small jar of roe drawn from the local fishery."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "kaitain_caviar_toast",
+      "name": "Kaitain Imperial Caviar Toast",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "kaitain_caviar",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bread",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 6,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 10,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_caviar_toast",
+      "icon": "kaitain_caviar_toast.png",
+      "lore": [
+        "Salted roe spread over buttered toast."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "kaitain_caviar_potato",
+      "name": "Kaitain Imperial Caviar Potato Bites",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "kaitain_caviar",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 6,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 10,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_caviar_potato",
+      "icon": "kaitain_caviar_potato.png",
+      "lore": [
+        "Baked potato topped with cool cream and roe."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "kaitain_caviar_tartlet",
+      "name": "Kaitain Imperial Caviar Tartlet",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "kaitain_caviar",
+          "amount": 1
+        },
+        {
+          "id": "baking_dough",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "butter",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 6,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/kaitain_caviar_tartlet",
+      "icon": "kaitain_caviar_tartlet.png",
+      "lore": [
+        "A crisp tartlet filled with butter and caviar."
+      ],
+      "productionWorlds": [
+        "kaitain"
+      ]
+    },
+    {
+      "id": "ordos_wild_salmon",
+      "name": "Ordos Wild Salmon",
+      "world": "sigma_draconis_iv",
+      "station": "fish",
+      "inputs": [],
+      "amount": 1,
+      "material": "salmon",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_wild_salmon",
+      "icon": "ordos_wild_salmon.png",
+      "lore": [
+        "A cold-water salmon caught in the waters of Ordos."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_smoked_wild_salmon",
+      "name": "Ordos Smoked Wild Salmon",
+      "world": "sigma_draconis_iv",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "ordos_wild_salmon",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_salmon",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_smoked_wild_salmon",
+      "icon": "ordos_smoked_wild_salmon.png",
+      "lore": [
+        "Wild salmon smoked slowly for the winter table."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_salmon_potato_chowder",
+      "name": "Ordos Salmon and Potato Chowder",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ordos_wild_salmon",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 9,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_salmon_potato_chowder",
+      "icon": "ordos_salmon_potato_chowder.png",
+      "lore": [
+        "A hot broth of salmon and cellar potatoes."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_salmon_cabbage_rolls",
+      "name": "Ordos Salmon and Cabbage Rolls",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ordos_smoked_wild_salmon",
+          "amount": 1
+        },
+        {
+          "id": "cabbage",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:carrot",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_salmon",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_salmon_cabbage_rolls",
+      "icon": "ordos_salmon_cabbage_rolls.png",
+      "lore": [
+        "Smoked fish and carrots wrapped in local cabbage."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_berry_glazed_salmon",
+      "name": "Ordos Berry-Glazed Salmon",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ordos_smoked_wild_salmon",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "beet_sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_salmon",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 10,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_berry_glazed_salmon",
+      "icon": "ordos_berry_glazed_salmon.png",
+      "lore": [
+        "Tart cold-country berries reduced to a glaze."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_oyster_cabbage_soup",
+      "name": "Ordos Oyster and Cabbage Soup",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "reef_oysters",
+          "amount": 1
+        },
+        {
+          "id": "cabbage",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_oyster_cabbage_soup",
+      "icon": "ordos_oyster_cabbage_soup.png",
+      "lore": [
+        "A hot cabbage broth with cold-water oysters."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_oyster_potato_bake",
+      "name": "Ordos Oyster and Potato Bake",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "reef_oysters",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "cabbage",
+          "amount": 1
+        },
+        {
+          "id": "flour",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 9,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_oyster_potato_bake",
+      "icon": "ordos_oyster_potato_bake.png",
+      "lore": [
+        "Oysters and cabbage baked into a flour-crusted potato."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "spice_shrimp",
+      "name": "Spice Shrimp",
+      "world": "arrakis",
+      "station": "fish",
+      "inputs": [],
+      "amount": 1,
+      "material": "tropical_fish",
+      "mark": 7,
+      "quality": "rare",
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 5,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_shrimp",
+      "icon": "spice_shrimp.png",
+      "lore": [
+        "A rare catch from the waters of Sietch Tabr."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "spice_shrimp_spiced",
+      "name": "Spice Shrimp with Melange",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_shrimp",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 7,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_shrimp_spiced",
+      "icon": "spice_shrimp_spiced.png",
+      "lore": [
+        "Sietch fish seasoned with melange and browned in tallow."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "spice_shrimp_broth",
+      "name": "Spice Shrimp Sietch Broth",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_shrimp",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 7,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_shrimp_broth",
+      "icon": "spice_shrimp_broth.png",
+      "lore": [
+        "A salty pond-catch broth served in a sietch bowl."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "spice_trout",
+      "name": "Spice Trout",
+      "world": "arrakis",
+      "station": "fish",
+      "inputs": [],
+      "amount": 1,
+      "material": "salmon",
+      "mark": 8,
+      "quality": "rare",
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 5,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_trout",
+      "icon": "spice_trout.png",
+      "lore": [
+        "A rare catch from the waters of Sietch Tabr."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "spice_trout_spiced",
+      "name": "Spice Trout with Melange",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_trout",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 8,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_trout_spiced",
+      "icon": "spice_trout_spiced.png",
+      "lore": [
+        "Sietch fish seasoned with melange and browned in tallow."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "spice_trout_broth",
+      "name": "Spice Trout Sietch Broth",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_trout",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 8,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_trout_broth",
+      "icon": "spice_trout_broth.png",
+      "lore": [
+        "A salty pond-catch broth served in a sietch bowl."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "spice_roggevleugel",
+      "name": "Spice Roggevleugel",
+      "world": "arrakis",
+      "station": "fish",
+      "inputs": [],
+      "amount": 1,
+      "material": "cod",
+      "mark": 9,
+      "quality": "very_rare",
+      "kind": "produce",
+      "nutrition": 3,
+      "saturation": 5,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roggevleugel",
+      "icon": "spice_roggevleugel.png",
+      "lore": [
+        "A rare catch from the waters of Sietch Tabr."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "spice_roggevleugel_spiced",
+      "name": "Spice Roggevleugel with Melange",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_roggevleugel",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 9,
+      "quality": "very_rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roggevleugel_spiced",
+      "icon": "spice_roggevleugel_spiced.png",
+      "lore": [
+        "Sietch fish seasoned with melange and browned in tallow."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "spice_roggevleugel_broth",
+      "name": "Spice Roggevleugel Sietch Broth",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_roggevleugel",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 9,
+      "quality": "very_rare",
+      "kind": "meal",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roggevleugel_broth",
+      "icon": "spice_roggevleugel_broth.png",
+      "lore": [
+        "A salty pond-catch broth served in a sietch bowl."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "giedi_charred_hoglin_potato",
+      "name": "Giedi Charred Hoglin and Potato",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_charred_hoglin_potato",
+      "icon": "giedi_charred_hoglin_potato.png",
+      "lore": [
+        "Giedi Prime cooking made from hardy local ingredients."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_berry_glazed_hoglin",
+      "name": "Giedi Berry-Glazed Hoglin",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_berry_glazed_hoglin",
+      "icon": "giedi_berry_glazed_hoglin.png",
+      "lore": [
+        "Giedi Prime cooking made from hardy local ingredients."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_ashland_potato_hash",
+      "name": "Giedi Ashland Potato Hash",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashland_potato_hash",
+      "icon": "giedi_ashland_potato_hash.png",
+      "lore": [
+        "Giedi Prime cooking made from hardy local ingredients."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_hoglin_lettuce_parcels",
+      "name": "Giedi Hoglin and Lettuce Parcels",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_hoglin_lettuce_parcels",
+      "icon": "giedi_hoglin_lettuce_parcels.png",
+      "lore": [
+        "Giedi Prime cooking made from hardy local ingredients."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_crisp_spider_eyes",
+      "name": "Giedi Crisp Spider Eyes",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:spider_eye",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_crisp_spider_eyes",
+      "icon": "giedi_crisp_spider_eyes.png",
+      "lore": [
+        "Giedi Prime cooking made from hardy local ingredients."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_spider_eye_berry_bites",
+      "name": "Giedi Spider Eye and Berry Bites",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:spider_eye",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_spider_eye_berry_bites",
+      "icon": "giedi_spider_eye_berry_bites.png",
+      "lore": [
+        "Giedi Prime cooking made from hardy local ingredients."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_zombie_potato_cakes",
+      "name": "Giedi Zombie and Potato Cakes",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rotten_flesh",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_zombie_potato_cakes",
+      "icon": "giedi_zombie_potato_cakes.png",
+      "lore": [
+        "Giedi Prime cooking made from hardy local ingredients."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_zombie_lettuce_wraps",
+      "name": "Giedi Zombie and Lettuce Wraps",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:rotten_flesh",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_zombie_lettuce_wraps",
+      "icon": "giedi_zombie_lettuce_wraps.png",
+      "lore": [
+        "Giedi Prime cooking made from hardy local ingredients."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "sietch_jerboa_biscuit",
+      "name": "Sietch Jerboa Biscuit",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "sietch_travel_biscuit",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_jerboa_biscuit",
+      "icon": "sietch_jerboa_biscuit.png",
+      "lore": [
+        "Jerboa folded into a seasoned sietch biscuit."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "sietch_brined_jerboa_pot",
+      "name": "Sietch Brined Jerboa Pot",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_raw_meat",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_brined_jerboa_pot",
+      "icon": "sietch_brined_jerboa_pot.png",
+      "lore": [
+        "A sietch pot of brined jerboa cooked in tallow."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "sietch_chukka_crisps",
+      "name": "Sietch Chukka Crisps",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_chukka_crisps",
+      "icon": "sietch_chukka_crisps.png",
+      "lore": [
+        "Brined chukka crisped in local tallow."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "sietch_chukka_spice_biscuit",
+      "name": "Sietch Chukka and Spice Biscuit",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "sietch_travel_biscuit",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_chukka_spice_biscuit",
+      "icon": "sietch_chukka_spice_biscuit.png",
+      "lore": [
+        "A warm sietch biscuit filled with chukka and melange."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ]
+    },
+    {
+      "id": "corrupted_wheat",
+      "name": "IX Corrupted Wheat",
+      "world": "giedi_prime",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "wheat",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat",
+      "icon": "corrupted_wheat.png",
+      "lore": [
+        "This grain grows even on dry tilled soil."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "corrupted_wheat_seeds",
+      "name": "IX Corrupted Wheat Seeds",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:rotten_flesh",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_seeds",
+      "icon": "corrupted_wheat_seeds.png",
+      "lore": [
+        "Plant on dry tilled soil on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "corrupted_flour",
+      "name": "Corrupted Wheat Flour",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_wheat",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_flour",
+      "icon": "corrupted_flour.png",
+      "lore": [
+        "Dark flour ground from two heads of Giedi grain."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "corrupted_dough",
+      "name": "Corrupted Wheat Dough",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "clay_ball",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_dough",
+      "icon": "corrupted_dough.png",
+      "lore": [
+        "Local potato binds the dough without a bucket of water."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "corrupted_wheat_bread",
+      "name": "Harkonnen Black Bread",
+      "world": "giedi_prime",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "corrupted_dough",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "A dense, dark loaf made from Corrupted Wheat."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_ashberry_roll",
+      "name": "Harkonnen Ashberry Roll",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_wheat_bread",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashberry_roll",
+      "icon": "giedi_ashberry_roll.png",
+      "lore": [
+        "Sweet local berries folded into Harkonnen Black Bread."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "roasted_corrupted_wheat",
+      "name": "Roasted Corrupted Wheat",
+      "world": "giedi_prime",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "corrupted_wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "dried_kelp",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/roasted_corrupted_wheat",
+      "icon": "roasted_corrupted_wheat.png",
+      "lore": [
+        "The first smoker pass prepares the grain for double roasting."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "corrupted_fried_coffee",
+      "name": "Corrupted Fried Coffee",
+      "world": "giedi_prime",
+      "station": "smoker",
+      "inputs": [
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cocoa_beans",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_fried_coffee",
+      "icon": "corrupted_fried_coffee.png",
+      "lore": [
+        "Twice-smoked grain with a deep and bitter roast."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "giedi_berry_brew_base",
+      "name": "Giedi Berry Brew Base",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 1,
+      "saturation": 1,
+      "hydration": 4,
+      "model": "dunerealms:cooking/giedi_berry_brew_base",
+      "icon": "giedi_berry_brew_base.png",
+      "lore": [
+        "Pressed local berries in a bottle, ready for the Coffee Brewer."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ]
+    },
+    {
+      "id": "raktajino",
+      "name": "Harkonnen Raktajino",
+      "world": "giedi_prime",
+      "station": "brew",
+      "inputs": [
+        {
+          "id": "giedi_berry_brew_base",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_fried_coffee",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 3,
+      "saturation": 6,
+      "hydration": 6,
+      "model": "dunerealms:cooking/raktajino",
+      "icon": "raktajino.png",
+      "lore": [
+        "A strong brew of twice-smoked grain over pressed Giedi berries."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
       ]
     }
   ],
@@ -14366,6 +16144,30 @@
       "cookTicks": 200,
       "machine": "dough_maker",
       "notes": "Place a water-filled cauldron to the left when facing the Dough Maker. It supplies water without draining. Power the machine with a touching BatBox. A hopper directly above feeds flour sacks, and a hopper directly below collects dough."
+    },
+    {
+      "id": "giedi_coffee_brewer",
+      "name": "Giedi Coffee Brewer",
+      "output": "coffee_brewer",
+      "worlds": [
+        "giedi_prime"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:brewing_stand",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:pale_oak_planks",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:iron_ingot",
+          "amount": 1
+        }
+      ],
+      "amount": 1
     }
   ],
   "workshops": {

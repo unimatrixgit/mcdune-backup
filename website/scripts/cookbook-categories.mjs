@@ -28,7 +28,7 @@ export function cookbookCategory(recipe, product) {
   else if (machines.has(id)||id.startsWith('dunechest_')||id.startsWith('starter-')
     ||/^spice_(?:furnace|smoker|blast_furnace|campfire|soul_campfire|tender)$/.test(id)) category='workshops';
   else if (product?.station==='brew'||['coffee_beans','ground_coffee','roasted_coffee_beans','espresso_grounds'].includes(id)) category='coffee';
-  else if (product?.station==='fish'||/(?:lobster|shrimp|oyster|sandtrout|fish|salmon|cod)/.test(id)) category='seafood';
+  else if (product?.station==='fish'||/(?:lobster|shrimp|oyster|sandtrout|spice_trout|roggevleugel|caviar|fish|salmon|cod)/.test(id)) category='seafood';
   else if (product?.station==='crop'||id.endsWith('_seeds')) category='crops';
   else if (alcoholKinds.has(product?.kind)) category='wine';
   else if (product?.kind==='drink') category='drinks';
