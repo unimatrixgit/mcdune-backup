@@ -34,12 +34,14 @@ final class PowerCables {
                     || !next.getWorld().isChunkLoaded(next.getX() >> 4, next.getZ() >> 4)) continue;
                 var material = next.getType();
                 boolean cable = copperBars(material) || RenewablePower.insulated(next);
-                if (cable || transformer.test(next)) {
+                boolean relay = !cable && transformer.test(next);
+                if (cable || relay) {
                     int bars = cable ? step.bars() + 1 : 0;
                     if (bars <= SEGMENT_LIMIT && bars < distances.getOrDefault(next, Integer.MAX_VALUE)) {
                         distances.put(next, bars);
                         queue.addLast(new Step(next, bars));
                     }
+                    if (relay && endpoint.test(next)) reachable.add(next);
                 } else if (endpoint.test(next)) {
                     reachable.add(next);
                 }

@@ -17,6 +17,16 @@ import static org.mockito.Mockito.when;
 
 class PowerCablesTest {
     @Test
+    void transformerCanStorePowerAndRelayItOnTheSamePath() {
+        var line = new Line();
+        var battery = line.put(0, Material.FURNACE);
+        var transformer = line.put(1, Material.BARREL);
+        var solar = line.put(2, Material.DAYLIGHT_DETECTOR);
+        var endpoints = java.util.Set.of(transformer, solar);
+        assertEquals(endpoints, PowerCables.endpoints(battery, BlockFace.UP, transformer::equals, endpoints::contains));
+    }
+
+    @Test
     void copperSegmentsReachTwentyBarsAndTransformerStartsAnotherSegment() {
         org.junit.jupiter.api.Assumptions.assumeTrue(Material.getMaterial("COPPER_BARS") != null);
         var line = new Line();

@@ -366,9 +366,10 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         var old=landmarks.get(actor);
         if (at.getState() instanceof Barrel dock
             && actor.toString().equals(dock.getPersistentDataContainer().get(OWNER,PersistentDataType.STRING))) {
+            if (!player.isSneaking()) return;
             event.setCancelled(true);
             if (!protection.allowed(player,at,MachineProtection.Edit.PLACE)) return;
-            if (player.isSneaking() || old==null || !old.dock().equals(at.getLocation())) {
+            if (old==null || !old.dock().equals(at.getLocation())) {
                 landmarks.put(actor,new Landmarks(at.getLocation(),null,null,false));
                 player.sendMessage("Ixian dock selected. Use the wrench on two opposite Landmark Torches.");
                 return;

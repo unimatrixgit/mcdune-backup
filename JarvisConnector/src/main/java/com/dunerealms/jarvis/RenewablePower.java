@@ -21,10 +21,9 @@ import org.bukkit.plugin.Plugin;
 final class RenewablePower implements Listener {
     static final int COAL_POWER_PER_TICK = 500;
     static final int WIND_POWER_PER_TICK = 2000;
-    static final int SOLAR_POWER_PER_TICK = 1000;
+    static final int SOLAR_POWER_PER_TICK = 2500;
     static final int RESERVE_TICKS = 2400;
     private static final NamespacedKey BATTERY_CHARGE = new NamespacedKey("dunerealms", "battery_box_charge");
-    private static final NamespacedKey WRENCH = new NamespacedKey("dunerealms", "machine_supply");
     private static final NamespacedKey DEVICE = new NamespacedKey("dunerealms", "power_device");
     private static final Set<String> SOLAR_WORLDS = Set.of("caladan", "kaitain", "salusa_secundus");
 
@@ -57,6 +56,14 @@ final class RenewablePower implements Listener {
 
         ItemStack item() { return item(0); }
 
+        int storageCapacity() {
+            return switch (this) {
+                case STORAGE -> PowerStorage.CAPACITY;
+                case TRANSFORMER -> PowerStorage.TRANSFORMER_CAPACITY;
+                default -> 0;
+            };
+        }
+
         ItemStack item(int charge) {
             var stack = new ItemStack(material);
             stack.editMeta(meta -> {
@@ -64,13 +71,14 @@ final class RenewablePower implements Listener {
                 meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + id));
                 var data = meta.getPersistentDataContainer();
                 data.set(DEVICE, PersistentDataType.STRING, id);
-                if (this == STORAGE) {
-                    int units = Math.clamp(charge, 0, PowerStorage.CAPACITY);
+                int capacity = storageCapacity();
+                if (capacity > 0) {
+                    int units = Math.clamp(charge, 0, capacity);
                     if (units > 0) {
                         meta.setMaxStackSize(1);
                         data.set(BATTERY_CHARGE, PersistentDataType.INTEGER, units);
                     }
-                    meta.lore(java.util.List.of(Component.text("Stored power: " + units * COAL_POWER_PER_TICK + " / 10000")));
+                    meta.lore(java.util.List.of(chargeText(units, capacity)));
                 }
             });
             return stack;
@@ -193,8 +201,12 @@ final class RenewablePower implements Listener {
         if (device == Device.WINDTRAP) return ticks * WIND_POWER_PER_TICK / COAL_POWER_PER_TICK;
         var world = source.getWorld();
         long time = world.getTime();
-        if (device != Device.SOLAR || time >= 12000 || world.hasStorm() || source.getLightFromSky() < 15) return 0;
-        return ticks * SOLAR_POWER_PER_TICK / COAL_POWER_PER_TICK;
+        if (device != Device.SOLAR || time >= 12000 || source.getLightFromSky() < 15) return 0;
+        int percent = world.isThundering() ? 10 : world.hasStorm() ? 25 : 100;
+        int rate = SOLAR_POWER_PER_TICK * percent / 100;
+        // Quantize successive intervals without rounding the same fraction down every pulse.
+        int phase = Math.floorMod(world.getFullTime(), COAL_POWER_PER_TICK);
+        return (phase + ticks) * rate / COAL_POWER_PER_TICK - phase * rate / COAL_POWER_PER_TICK;
     }
 
     private static final NamespacedKey INCINERATOR_BUFFER = new NamespacedKey("dunerealms", "incinerator_burn_remaining");
@@ -253,10 +265,11 @@ final class RenewablePower implements Listener {
             directional.setFacing(facing);
             state.setBlockData(directional);
         }
-        if (device == Device.STORAGE) {
+        int capacity = device.storageCapacity();
+        if (capacity > 0) {
             int charge = event.getItemInHand().getItemMeta().getPersistentDataContainer()
                 .getOrDefault(BATTERY_CHARGE,PersistentDataType.INTEGER,0);
-            state.getPersistentDataContainer().set(BATTERY_CHARGE,PersistentDataType.INTEGER,Math.clamp(charge,0,PowerStorage.CAPACITY));
+            state.getPersistentDataContainer().set(BATTERY_CHARGE,PersistentDataType.INTEGER,Math.clamp(charge,0,capacity));
         }
         if (state.update(false, false)) show(state.getBlock(),device,facing);
     }
@@ -279,10 +292,9 @@ final class RenewablePower implements Listener {
     public void recover(org.bukkit.event.block.BlockBreakEvent event) {
         if (!PowerStorage.isStorage(event.getBlock()) || PowerStorage.available(event.getBlock()) == 0) return;
         var tool = event.getPlayer().getInventory().getItemInMainHand();
-        if (tool.getType() == Material.SHEARS && tool.hasItemMeta()
-            && "wrench".equals(tool.getItemMeta().getPersistentDataContainer().get(WRENCH,PersistentDataType.STRING))) return;
+        if (MachineWrench.isWrench(tool)) return;
         event.setCancelled(true);
-        event.getPlayer().sendMessage("Use the copper Machine Wrench to recover this box with its stored power.");
+        event.getPlayer().sendMessage("Use a machine wrench to recover this block with its stored power.");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -291,8 +303,11 @@ final class RenewablePower implements Listener {
         if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || block == null
             || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND || !PowerStorage.isStorage(block)) return;
         event.setCancelled(true);
-        int charge = PowerStorage.available(block) * COAL_POWER_PER_TICK;
-        event.getPlayer().sendActionBar(Component.text("Stored power: " + charge + " / 10000"));
+        event.getPlayer().sendActionBar(chargeText(PowerStorage.available(block), PowerStorage.capacity(block)));
+    }
+
+    private static Component chargeText(int charge, int capacity) {
+        return Component.text("Stored power: " + charge * COAL_POWER_PER_TICK + " / " + capacity * COAL_POWER_PER_TICK);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

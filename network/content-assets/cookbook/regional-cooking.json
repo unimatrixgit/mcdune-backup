@@ -18219,7 +18219,7 @@
         "minecraft:redstone_block",
         "minecraft:glass"
       ],
-      "notes": "Feeds 1,000 power per tick in clear daylight. Several panels can share a BatBox.",
+      "notes": "Feeds 2,500 power per tick in clear daylight, 625 in rain, 250 in thunderstorms, and zero at night. Several panels can share a BatBox.",
       "icon": "solar_panel.png"
     },
     {
@@ -18246,7 +18246,7 @@
         "minecraft:copper_bars",
         null
       ],
-      "notes": "Starts a fresh cable segment after up to 20 copper bars or insulated blocks.",
+      "notes": "Starts a fresh cable segment after up to 20 copper bars or insulated blocks and stores up to 5,000 power.",
       "icon": "power_transformer.png"
     },
     {

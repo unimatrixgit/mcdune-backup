@@ -61,6 +61,7 @@ final class BatBox implements Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getPluginManager().registerEvents(new NativePowerSlots(workshops), plugin);
         Bukkit.getPluginManager().registerEvents(new ElectricFurnaceDisplay(workshops, poweredDisplays), plugin);
+        Bukkit.getPluginManager().registerEvents(new MachineWrench(), plugin);
         Bukkit.getScheduler().runTask(plugin, () -> {
             Bukkit.recipeIterator().forEachRemaining(registered -> {
                 if (registered instanceof org.bukkit.inventory.CookingRecipe<?> cooking
@@ -143,8 +144,10 @@ final class BatBox implements Listener {
     }
 
     private static boolean canSupply(Furnace box, int ticks) {
-        return renewable(box) + storagePower(box) + stored(box) >= ticks
-            || fuel(box.getInventory().getFuel()) || fuel(box.getInventory().getSmelting());
+        int ready = renewable(box) + storagePower(box) + stored(box);
+        if (ready >= ticks) return true;
+        return ticks - ready <= ExtraFuels.ALCHEMICAL_TICKS
+            && (fuel(box.getInventory().getFuel()) || fuel(box.getInventory().getSmelting()));
     }
 
     private static java.util.Set<Block> storageBoxes(Furnace box) {
@@ -368,7 +371,7 @@ final class BatBox implements Listener {
             int total = demand.getOrDefault(destination, 0) + requested;
             int reserve = renewable(box) + storagePower(box);
             if (reserve >= total) return box;
-            if (fallback == null && total - reserve <= POWER_INTERVAL && canSupply(box, total)) fallback = box;
+            if (fallback == null && canSupply(box, total)) fallback = box;
         }
         return fallback;
     }
@@ -401,7 +404,7 @@ final class BatBox implements Listener {
 
     private static int generationRoom(Furnace box, Map<Block,Integer> demand, boolean destructive) {
         if (destructive) return Math.max(0,POWER_INTERVAL-renewable(box));
-        int freeStorage = storageBoxes(box).stream().mapToInt(block -> PowerStorage.CAPACITY - PowerStorage.available(block)).sum();
+        int freeStorage = storageBoxes(box).stream().mapToInt(block -> PowerStorage.capacity(block) - PowerStorage.available(block)).sum();
         return Math.max(0,Math.min(RenewablePower.RESERVE_TICKS,
             POWER_INTERVAL + freeStorage + demand.getOrDefault(box.getBlock(),0)) - renewable(box));
     }

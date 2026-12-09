@@ -9,6 +9,7 @@ import org.bukkit.persistence.PersistentDataType;
 /** Persistent buffer for the separate Power Storage Box. A unit is 500 power. */
 final class PowerStorage {
     static final int CAPACITY = 20;
+    static final int TRANSFORMER_CAPACITY = CAPACITY / 2;
 
     private static final NamespacedKey DEVICE = new NamespacedKey("dunerealms", "power_device");
     private static final NamespacedKey CHARGE = new NamespacedKey("dunerealms", "battery_box_charge");
@@ -17,9 +18,22 @@ final class PowerStorage {
 
     static boolean isStorage(Block block) { return storage(block) != null; }
 
+    static int capacity(Block block) {
+        var storage = storage(block);
+        return storage == null ? 0 : capacity(storage);
+    }
+
+    private static int capacity(Barrel storage) {
+        return switch (storage.getPersistentDataContainer().getOrDefault(DEVICE, PersistentDataType.STRING, "")) {
+            case "battery_box" -> CAPACITY;
+            case "power_transformer" -> TRANSFORMER_CAPACITY;
+            default -> 0;
+        };
+    }
+
     static int available(Block block) {
         var storage = storage(block);
-        return storage == null ? 0 : bounded(storage.getPersistentDataContainer().get(CHARGE, PersistentDataType.INTEGER));
+        return storage == null ? 0 : bounded(storage.getPersistentDataContainer().get(CHARGE, PersistentDataType.INTEGER), capacity(storage));
     }
 
     static int deposit(Block block, int requested) {
@@ -33,11 +47,11 @@ final class PowerStorage {
     private static Barrel storage(Block block) {
         if (block == null || !block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)
             || block.getType() != Material.BARREL || !(block.getState(false) instanceof Barrel barrel)) return null;
-        return "battery_box".equals(barrel.getPersistentDataContainer().get(DEVICE, PersistentDataType.STRING)) ? barrel : null;
+        return capacity(barrel) > 0 ? barrel : null;
     }
 
-    private static int bounded(Integer stored) {
-        return stored == null ? 0 : Math.max(0, Math.min(CAPACITY, stored));
+    private static int bounded(Integer stored, int capacity) {
+        return stored == null ? 0 : Math.clamp(stored, 0, capacity);
     }
 
     private static int transfer(Block block, int requested, boolean inbound) {
@@ -46,8 +60,9 @@ final class PowerStorage {
         if (storage == null) return 0;
         var tags = storage.getPersistentDataContainer();
         Integer prior = tags.get(CHARGE, PersistentDataType.INTEGER);
-        int current = bounded(prior);
-        int accepted = Math.min(requested, inbound ? CAPACITY - current : current);
+        int capacity = capacity(storage);
+        int current = bounded(prior, capacity);
+        int accepted = Math.min(requested, inbound ? capacity - current : current);
         if (accepted == 0) return 0;
 
         int next = inbound ? current + accepted : current - accepted;
