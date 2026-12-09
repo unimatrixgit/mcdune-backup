@@ -33,7 +33,6 @@ import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
@@ -61,15 +60,8 @@ final class GoldenBuilding implements Listener {
         Bukkit.getPluginManager().registerEvents(listener,plugin);
         for(var world:Bukkit.getWorlds()) for(var chunk:world.getLoadedChunks()) listener.chunks.addLast(chunk);
         Bukkit.getScheduler().runTaskTimer(plugin,listener::tick,1,1);
-        recipe(Material.IRON_DOOR,3,"GG","GG","GG");
-        recipe(Material.IRON_TRAPDOOR,1,"GG","GG");
-        recipe(Material.IRON_BARS,16,"GGG","GGG");
     }
-    private static void recipe(Material material,int count,String...shape){
-        var recipe=new ShapedRecipe(new NamespacedKey("dunerealms",TYPES.get(material)),item(material,count));
-        recipe.shape(shape).setIngredient('G',Material.GOLD_INGOT);
-        Bukkit.addRecipe(recipe);
-    }
+
     private static ItemStack item(Material material,int count){
         String id=TYPES.get(material);
         var result=new ItemStack(material,count);
