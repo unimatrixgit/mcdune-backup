@@ -32,6 +32,7 @@ import org.bukkit.plugin.Plugin;
 
 final class CoffeeBrewing implements Listener {
     static final Set<String> WORLDS = Set.of("caladan", "kaitain");
+    private static final Set<String> BREWER_WORLDS = Set.of("caladan", "kaitain", "giedi_prime");
     private static final NamespacedKey POWERED = new NamespacedKey("dunerealms", "batbox_power_only");
     private static final NamespacedKey BREWER = new NamespacedKey("dunerealms", "coffee_brewer");
     private final Plugin plugin;
@@ -45,7 +46,7 @@ final class CoffeeBrewing implements Listener {
     private final RecipeChoice.ExactChoice brewerItem;
 
     static void start(Plugin plugin, RegionalCooking cooking, String server) {
-        if (WORLDS.contains(server) && cooking.product("coffee_brewer") != null)
+        if (BREWER_WORLDS.contains(server) && cooking.product("coffee_brewer") != null)
             active = new CoffeeBrewing(plugin, cooking, server);
     }
 
@@ -134,7 +135,7 @@ final class CoffeeBrewing implements Listener {
     private boolean isBottle(String id) {
         if (id.equals("minecraft:potion")) return true;
         var product = cooking.product(id);
-        return product != null && product.material() == Material.POTION && product.station().equals("brew");
+        return product != null && product.material() == Material.POTION && (product.station().equals("brew") || id.equals("giedi_berry_brew_base"));
     }
 
     private RecipeChoice choice(String id) {
@@ -153,7 +154,7 @@ final class CoffeeBrewing implements Listener {
     }
 
     private static boolean allowed(World world) {
-        return world.getEnvironment() == World.Environment.NORMAL && WORLDS.contains(world.getName());
+        return world.getEnvironment() == World.Environment.NORMAL && BREWER_WORLDS.contains(world.getName());
     }
 
     static boolean marked(BrewingStand stand) {

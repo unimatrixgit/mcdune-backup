@@ -22,7 +22,7 @@ def build(root, base, vanilla, output, source):
     (output / "java-proof.json").write_bytes(enc(java_proof))
     assets = Assets([overlay])
     rows = [r for r in cat["items"] if f"assets/dunerealms/items/cooking/{r['id']}.json" in records]
-    if len(rows) != len({r["model"] for r in rows}) or len(rows) != 38:
+    if len(rows) != len({r["model"] for r in rows}) or len(rows) != 90:
         raise ValueError("Unexpected coffee and seafood item models")
     for age in range(3):
         rows.append(dict(id=f"coffee_pod_{age}", name=f"Coffee Pods (Stage {age})",

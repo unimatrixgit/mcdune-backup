@@ -31,6 +31,7 @@ public final class NativePlants implements Listener {
   if(world.getName().equals("caladan")&&material.equals("MANGROVE_PROPAGULE")&&"witloof".equals(id))return true;
   if(world.getName().equals("sigma_draconis_iv")&&material.equals("ACACIA_SAPLING")&&"cabbage".equals(id))return true;
   if(!world.getName().equals("giedi_prime"))return false;
+  if(material.equals("WHEAT")&&"corrupted_wheat".equals(id))return true;
   if(material.equals("TORCHFLOWER_CROP")&&"lettuce".equals(id))return true;
   return material.equals("BEETROOTS")&&"lettuce".equals(tags.get(new org.bukkit.NamespacedKey("dunerealms","regional_crop_"+suffix),org.bukkit.persistence.PersistentDataType.STRING));
  }

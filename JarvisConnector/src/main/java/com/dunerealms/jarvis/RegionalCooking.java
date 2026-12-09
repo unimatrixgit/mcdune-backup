@@ -2,6 +2,9 @@ package com.dunerealms.jarvis;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.FoodProperties;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -16,12 +19,14 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
 import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionType;
 
 final class RegionalCooking {
     private static volatile Map<String,Drink> hydratingDrinks=Map.of();
     private static final Set<String> STATIONS=Set.of("craft","smoker","furnace","blast","harvest","forage","milk","crop","ager","ferment","brew","fish");
+    private static final Set<String> SEAFOOD = Set.of("rock_lobster", "coastal_shrimp", "reef_oysters");
     private static final Map<String,Material> LEGACY=Map.of(
         "spice",Material.ORANGE_DYE,"spice_paste",Material.SLIME_BALL,"spice_dough",Material.WHEAT,
         "spice_bread",Material.BREAD,"jerboa_raw_meat",Material.RABBIT,"jerboa_cooked_meat",Material.COOKED_RABBIT,
@@ -137,7 +142,22 @@ final class RegionalCooking {
     Product product(String id){return products.get(id);}
     ItemStack item(String id){return prototypes.get(id).clone();}
     ItemStack item(String id,String origin){
-        return withOrigin(item(id),origin);
+        ItemStack result = withOrigin(item(id),origin);
+        return SEAFOOD.contains(id) && "caladan".equals(origin) ? premiumSeafood(result) : result;
+    }
+
+    private ItemStack premiumSeafood(ItemStack result) {
+        result.editMeta(meta -> {
+            var data = meta.getPersistentDataContainer();
+            data.set(ItemMetadataOverlay.MARK, PersistentDataType.STRING, "6");
+            data.set(ItemMetadataOverlay.QUALITY, PersistentDataType.STRING, CraftingGrades.quality(6));
+            data.set(ItemMetadataOverlay.CLASS, PersistentDataType.STRING, "consumable");
+        });
+        result.setData(DataComponentTypes.FOOD, FoodProperties.food()
+            .nutrition(3).saturation(4).canAlwaysEat(true));
+        result.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable().consumeSeconds(1.6f));
+        metadata.stamp(result);
+        return result;
     }
 
     private ItemStack withOrigin(ItemStack result,String origin){
@@ -148,16 +168,23 @@ final class RegionalCooking {
     }
 
     List<ItemStack> ingredientVariants(String id) {
+        if (SEAFOOD.contains(id)) {
+            var varieties = new ArrayList<>(ingredientVariants(id,"caladan"));
+            varieties.addAll(ingredientVariants(id,"kaitain"));
+            if (id.equals("reef_oysters")) varieties.addAll(ingredientVariants(id,"sigma_draconis_iv"));
+            return varieties;
+        }
         return ingredientVariants(id,product(id).world());
     }
 
     List<ItemStack> ingredientVariants(String id,String origin) {
         boolean local=product(id).world().equals(origin);
-        ItemStack current=local?item(id).asOne():item(id,origin).asOne();
+        ItemStack current=local?item(id).asOne():withOrigin(item(id),origin).asOne();
         ItemStack original=originalPrototypes.get(id).asOne();
         if(!local)original=withOrigin(original,origin);
         var serving=product(id).serving();
         var variants=new ArrayList<ItemStack>(List.of(current,original));
+        if (SEAFOOD.contains(id) && "caladan".equals(origin)) variants.add(premiumSeafood(current.clone()));
         if(serving!=null&&serving.intoxicationChance()>0){
             ItemStack older=original.clone();
             older.editMeta(meta->meta.getPersistentDataContainer().remove(RegionalFoodItem.THIRST));

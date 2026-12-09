@@ -85,17 +85,64 @@ final class RegionalFoodAcquisition implements Listener {
         if (event.getState() != PlayerFishEvent.State.CAUGHT_FISH || !(event.getCaught() instanceof Item catchItem)) return;
         var hook = event.getHook().getLocation();
         var world = hook.getWorld();
-        if (world.getEnvironment() != World.Environment.NORMAL || !CoffeeBrewing.WORLDS.contains(world.getName())
-            || !hook.getBlock().getBiome().getKey().getKey().endsWith("ocean")) return;
+        if (world.getEnvironment() != World.Environment.NORMAL) return;
+        if (world.getName().equals("caladan")) {
+            caladanFishingBonus(event, catchItem);
+            return;
+        }
         Material material = catchItem.getItemStack().getType();
         if (material != Material.COD && material != Material.SALMON && material != Material.TROPICAL_FISH
             && material != Material.PUFFERFISH) return;
         int roll = ThreadLocalRandom.current().nextInt(100);
-        String id = roll < 4 ? "rock_lobster" : roll < 15 ? "coastal_shrimp" : roll < 25 ? "reef_oysters" : null;
+        boolean ocean = hook.getBlock().getBiome().getKey().getKey().endsWith("ocean");
+        String id = switch (world.getName()) {
+            case "kaitain" -> !ocean ? null : roll < 4 ? "rock_lobster" : roll < 15 ? "coastal_shrimp"
+                : roll < 25 ? "reef_oysters" : roll < 30 ? "kaitain_caviar" : null;
+            case "sigma_draconis_iv" -> ocean && roll < 15 ? "reef_oysters"
+                : material == Material.SALMON && roll < 65 ? "ordos_wild_salmon" : null;
+            case "arrakis" -> !sietchTabr(hook.getBlock()) ? null : roll < 12 ? "spice_shrimp"
+                : roll < 19 ? "spice_trout" : roll < 22 ? "spice_roggevleugel" : null;
+            default -> null;
+        };
         if (id != null && cooking.product(id) != null)
             catchItem.setItemStack(cooking.item(id, world.getName()).asOne());
     }
 
+
+    private static boolean sietchTabr(Block hook) {
+        // Use the documented Sietch Tabr core chunks, excluding the terrain-preservation buffer.
+        int chunkX = hook.getX() >> 4;
+        int chunkZ = hook.getZ() >> 4;
+        return chunkX >= 46 && chunkX <= 52 && chunkZ >= 88 && chunkZ <= 92;
+    }
+
+    private void caladanFishingBonus(PlayerFishEvent event, Item vanillaCatch) {
+        var random = ThreadLocalRandom.current();
+        int count = 1 + random.nextInt(2);
+        var rewards = new ArrayList<ItemStack>(count);
+        for (int i = 0; i < count; i++) {
+            int roll = random.nextInt(26);
+            String id = roll < 4 ? "rock_lobster" : roll < 15 ? "coastal_shrimp" : roll < 25 ? "reef_oysters" : "caladan_caviar";
+            if (cooking.product(id) != null) rewards.add(cooking.item(id, "caladan").asOne());
+        }
+        if (rewards.isEmpty()) return;
+        // The native fishing hook launches the catch after PlayerFishEvent returns.
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (event.isCancelled()) return;
+            if (!vanillaCatch.isValid()) {
+                Player player = event.getPlayer();
+                if (player.isOnline() && player.getWorld().equals(vanillaCatch.getWorld())) {
+                    for (ItemStack reward : rewards) player.getWorld().dropItem(player.getLocation(), reward);
+                }
+                return;
+            }
+            var at = vanillaCatch.getLocation();
+            var velocity = vanillaCatch.getVelocity();
+            for (ItemStack reward : rewards) {
+                at.getWorld().dropItem(at, reward, item -> item.setVelocity(velocity));
+            }
+        });
+    }
     private boolean dropSandtrout(EntityDeathEvent event, Frog frog) {
         var world = frog.getWorld();
         if (!world.getName().equals("arrakis") || world.getEnvironment() != World.Environment.NORMAL

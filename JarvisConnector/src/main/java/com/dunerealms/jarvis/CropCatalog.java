@@ -5,11 +5,11 @@ import org.bukkit.Material;
 
 /**
  * Pure rules for the regional crops. Every crop stands as its own vanilla plant block that the resource pack re-skins:
- * none of the common field crops are used, so vanilla wheat, carrots, potatoes and beetroots are untouched.
+ * Corrupted wheat shares the wheat block only on Giedi Prime, with a persistent crop identity and vanilla block artwork.
  */
 final class CropCatalog {
     static final int RIPE = 3;
-    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts");
+    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts", "corrupted_wheat");
 
     private CropCatalog() {}
 
@@ -25,6 +25,7 @@ final class CropCatalog {
             case "brussels_sprouts" -> Material.MELON_STEM;
             case "lettuce" -> Material.TORCHFLOWER_CROP;
             case "cabbage" -> Material.ACACIA_SAPLING;
+            case "corrupted_wheat" -> Material.WHEAT;
             default -> null;
         };
     }
@@ -34,7 +35,7 @@ final class CropCatalog {
         return switch (carrier) {
             case SWEET_BERRY_BUSH -> 3;
             case PITCHER_CROP, MANGROVE_PROPAGULE -> 4;
-            case PUMPKIN_STEM, MELON_STEM -> 7;
+            case PUMPKIN_STEM, MELON_STEM, WHEAT -> 7;
             case TORCHFLOWER_CROP, ACACIA_SAPLING -> 1;
             default -> throw new IllegalArgumentException(carrier.name());
         };

@@ -48,7 +48,7 @@ import org.bukkit.plugin.Plugin;
 
 /**
  * Regional crops as real plant blocks. Each crop is planted as its own vanilla plant (see CropCatalog.carrier) that the
- * resource pack re-skins; no common field crop is used, so growth speed, light and farmland rules, bone meal, sounds and breaking are all vanilla.
+ * resource pack can re-skin. Corrupted wheat uses the native wheat appearance and growth on Giedi Prime.
  * Which regional crop stands at a position is a record in the chunk's persistent data (the block alone cannot say).
  * Players harvest regional crops by breaking the plant.
  */
@@ -63,12 +63,12 @@ final class RegionalCrops implements Listener {
         "white_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
         "red_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
         "witloof", Set.of("caladan"),
-        "brussels_sprouts", Set.of("caladan","kaitain"));
+        "brussels_sprouts", Set.of("caladan","kaitain"), "corrupted_wheat", Set.of("giedi_prime"));
     static Set<String> origins(String id) { return WORLDS.getOrDefault(id, Set.of()); }
     private static final Map<String, Material> CARRIERS = Map.of(
         "tomato", Material.BEETROOT, "lettuce", Material.KELP, "cabbage", Material.DRIED_KELP,
         "white_grapes", Material.GLOW_BERRIES, "red_grapes", Material.SWEET_BERRIES,
-        "witloof", Material.CARROT, "brussels_sprouts", Material.MELON_SLICE);
+        "witloof", Material.CARROT, "brussels_sprouts", Material.MELON_SLICE, "corrupted_wheat", Material.WHEAT);
 
     private final Plugin plugin;
     private final RegionalCooking cooking;
@@ -99,7 +99,7 @@ final class RegionalCrops implements Listener {
         if (id == null || !module.ripe(target)) return null;
         if (seed == null || !seed.hasItemMeta() || !(id + "_seeds").equals(seed.getItemMeta()
             .getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))) return null;
-        if (!id.equals(crop(seed, target.getWorld())) || !hydrated(target.getRelative(BlockFace.DOWN))) return null;
+        if (!id.equals(crop(seed, target.getWorld())) || !farmableSoil(id, target.getRelative(BlockFace.DOWN))) return null;
         var result = module.drops(id, target);
         if (replant) {
             var base = root(target);
@@ -123,8 +123,8 @@ final class RegionalCrops implements Listener {
         return at.getWorld().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4);
     }
 
-    private static boolean hydrated(Block soil) {
-        return soil.getBlockData() instanceof Farmland farmland && farmland.getMoisture() > 0;
+    private static boolean farmableSoil(String crop, Block soil) {
+        return soil.getBlockData() instanceof Farmland farmland && ("corrupted_wheat".equals(crop) || farmland.getMoisture() > 0);
     }
 
     private static NamespacedKey key(Block at) {
