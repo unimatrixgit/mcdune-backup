@@ -1,0 +1,28 @@
+name: DuneTekkit machine textures
+on:
+  push:
+    branches: ['fix/electric-container-flame']
+    paths:
+      - 'network/resource-pack/machine-redesign/**'
+      - 'tools/build_machine_redesign_pack.py'
+      - '.forgejo/workflows/machine-redesign.yml'
+  workflow_dispatch:
+jobs:
+  java-pack:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        uses: actions/checkout@v4
+      - name: Build and verify the immutable Java pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 'https://www.dunerealms.com/downloads/DuneRealms-Network-cd2cfede81df68c5f396fe0bcd77f8a58bbfe6d4.zip' -o machine-baseline.zip
+          python3 tools/build_machine_redesign_pack.py --base machine-baseline.zip --output machine-pack --commit "$GITHUB_SHA"
+      - name: Upload the verified pack and receipt
+        uses: actions/upload-artifact@v3
+        with:
+          name: DuneTekkit-Machine-Textures
+          path: machine-pack/
+          if-no-files-found: error
+          retention-days: 7
