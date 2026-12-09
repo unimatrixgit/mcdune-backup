@@ -24,6 +24,12 @@ def build(root, base, vanilla, output, source):
     rows = [r for r in cat["items"] if f"assets/dunerealms/items/cooking/{r['id']}.json" in records]
     if len(rows) != len({r["model"] for r in rows}) or len(rows) != 90:
         raise ValueError("Unexpected coffee and seafood item models")
+    for row in list(rows):
+        if row["id"] in {"rock_lobster", "coastal_shrimp", "reef_oysters"}:
+            premium = row["id"] + "_caladan_premium"
+            rows.append(dict(row, id=premium, name=row["name"] + " (Caladan)",
+                             model="dunerealms:cooking/" + premium, kind="produce",
+                             nutrition=3, saturation=4))
     for age in range(3):
         rows.append(dict(id=f"coffee_pod_{age}", name=f"Coffee Pods (Stage {age})",
                          material="cocoa_beans", model=f"dunerealms:coffee/pod_{age}", kind="resource"))
@@ -38,10 +44,13 @@ def build(root, base, vanilla, output, source):
         path = "textures/items/coffee_seafood/" + id
         pack[path + ".png"] = sprite
         atlas[icon] = {"textures": path}
+        food = components(row)
+        if id.endswith("_caladan_premium"):
+            food["minecraft:food"] = {"nutrition": 3, "saturation": 4, "can_always_eat": True}
         mapping["items"].setdefault(carrier, []).append({
             "type": "definition", "model": row["model"], "bedrock_identifier": "dunerealms:" + icon,
             "display_name": row["name"], "bedrock_options": {"icon": icon, "allow_offhand": True,
-                "creative_category": "items"}, "components": components(row),
+                "creative_category": "items"}, "components": food,
         })
     identity = "https://www.dunerealms.com/packs/coffee-and-seafood/v1"
     pack["manifest.json"] = enc({"format_version": 2, "header": {

@@ -149,6 +149,8 @@ final class RegionalCooking {
     private ItemStack premiumSeafood(ItemStack result) {
         result.editMeta(meta -> {
             var data = meta.getPersistentDataContainer();
+            String id = data.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING);
+            meta.setItemModel(new NamespacedKey("dunerealms", "cooking/" + id + "_caladan_premium"));
             data.set(ItemMetadataOverlay.MARK, PersistentDataType.STRING, "6");
             data.set(ItemMetadataOverlay.QUALITY, PersistentDataType.STRING, CraftingGrades.quality(6));
             data.set(ItemMetadataOverlay.CLASS, PersistentDataType.STRING, "consumable");
