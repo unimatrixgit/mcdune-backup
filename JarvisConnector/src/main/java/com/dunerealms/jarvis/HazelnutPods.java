@@ -78,7 +78,11 @@ final class HazelnutPods implements Listener {
     }
 
     private NamespacedKey key(Block block) {
-        return new NamespacedKey("dunerealms", podPrefix + (block.getX() & 15) + "/" + block.getY() + "/" + (block.getZ() & 15));
+        return key(block, podPrefix);
+    }
+
+    private static NamespacedKey key(Block block, String prefix) {
+        return new NamespacedKey("dunerealms", prefix + (block.getX() & 15) + "/" + block.getY() + "/" + (block.getZ() & 15));
     }
 
     private static boolean loaded(Block block) {
@@ -88,6 +92,35 @@ final class HazelnutPods implements Listener {
     private boolean marked(Block block) {
         return local(block.getWorld()) && loaded(block)
             && block.getChunk().getPersistentDataContainer().has(key(block), PersistentDataType.BYTE);
+    }
+
+    static ItemStack orchardYield(JarvisTranslator plugin, Block block) {
+        if (!loaded(block) || block.getType() != Material.COCOA
+            || !(block.getBlockData() instanceof org.bukkit.block.data.type.Cocoa pod)
+            || pod.getAge() != pod.getMaximumAge()) return null;
+        Block log = block.getRelative(pod.getFacing());
+        if (!loaded(log)) return null;
+        var support = Bukkit.getTag(Tag.REGISTRY_BLOCKS, NamespacedKey.minecraft("supports_cocoa"), Material.class);
+        if (support == null || !support.isTagged(log.getType())) return null;
+        var tags = block.getChunk().getPersistentDataContainer();
+        boolean hazelnut = tags.has(key(block, "hazelnut_pod/"), PersistentDataType.BYTE);
+        boolean coffee = tags.has(key(block, "coffee_pod/"), PersistentDataType.BYTE);
+        if (!hazelnut && !coffee) {
+            var cocoa = new ItemStack(Material.COCOA_BEANS, 3);
+            plugin.markCreatedItem(cocoa, block.getWorld());
+            return cocoa;
+        }
+        if (hazelnut && coffee) return null;
+        String product = hazelnut ? "hazelnuts" : "coffee_beans";
+        for (var registered : org.bukkit.event.HandlerList.getRegisteredListeners(plugin)) {
+            if (registered.getListener() instanceof HazelnutPods pods && pods.product.equals(product)
+                && pods.marked(block) && pods.support(log)) {
+                var result = pods.cooking.item(product, pods.worldName);
+                result.setAmount(3);
+                return result;
+            }
+        }
+        return null;
     }
 
     private boolean support(Block block) {

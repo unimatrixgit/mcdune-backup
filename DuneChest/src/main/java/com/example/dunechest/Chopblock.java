@@ -38,6 +38,8 @@ final class Chopblock implements Listener {
     private static final NamespacedKey ID = key("chopblock");
     private static final NamespacedKey OWNER = key("chopblock_owner");
     private static final NamespacedKey SEED = key("chopblock_seed");
+    private static final NamespacedKey ORCHARD = key("chopblock_orchard");
+    private static final NamespacedKey REGIONAL_ITEM = new NamespacedKey("dunerealms", "regional_food");
     private static final NamespacedKey GIANT = key("chopblock_giant");
     private static final NamespacedKey WOOD = key("chopblock_wood");
     private static final NamespacedKey MODEL = new NamespacedKey("dunerealms", "tekkit/chopblock");
@@ -57,6 +59,7 @@ final class Chopblock implements Listener {
     private final Plugin plugin;
     private final MachineFaces faces = new MachineFaces();
     private final LinkedHashMap<Block, List<Timber>> docks = new LinkedHashMap<>();
+    private final java.util.Map<Block, Integer> orchardCursor = new java.util.HashMap<>();
     private final TekkitPower power = new TekkitPower();
 
     private Chopblock(Plugin plugin) { this.plugin = plugin; }
@@ -142,6 +145,7 @@ final class Chopblock implements Listener {
         if (!(event.getBlockState() instanceof Barrel dock)
             || !dock.getPersistentDataContainer().has(OWNER, PersistentDataType.STRING)) return;
         docks.remove(event.getBlock());
+        orchardCursor.remove(event.getBlock());
         faces.remove(event.getBlock());
         for (var drop : event.getItems()) {
             if (drop.getItemStack().getType() != Material.BARREL) continue;
@@ -153,20 +157,41 @@ final class Chopblock implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void select(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND || event.getAction() != Action.RIGHT_CLICK_BLOCK
-            || event.getItem() == null || !ChopblockGrowth.planting(event.getItem().getType())) return;
+            || event.getItem() == null) return;
+        var seed = event.getItem().getType();
+        boolean pods = orchardStock(event.getItem());
+        if (!pods && !ChopblockGrowth.planting(seed)) return;
         var dock = dock(event.getClickedBlock());
         if (dock == null || !event.getPlayer().getUniqueId().toString()
             .equals(dock.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING))) return;
         if (!docks.getOrDefault(dock.getBlock(), List.of()).isEmpty()) return;
         event.setCancelled(true);
-        var seed = event.getItem().getType();
         var data = dock.getPersistentDataContainer();
+        if (pods) {
+            data.set(ORCHARD, PersistentDataType.BYTE, (byte) 1);
+            data.remove(SEED);
+            data.remove(GIANT);
+            if (dock.update(false, false)) {
+                orchardCursor.remove(dock.getBlock());
+                event.getPlayer().sendMessage("Chopblock set to harvest ripe orchard pods 18 blocks ahead and 9 wide.");
+            }
+            return;
+        }
+        data.remove(ORCHARD);
+        orchardCursor.remove(dock.getBlock());
         data.set(SEED, PersistentDataType.STRING, seed.name());
         boolean optionalGiant = seed == Material.JUNGLE_SAPLING || seed == Material.SPRUCE_SAPLING;
         boolean giant = ChopblockGrowth.twoByTwo(seed) || optionalGiant && event.getPlayer().isSneaking();
         data.set(GIANT, PersistentDataType.BYTE, (byte) (giant ? 1 : 0));
         dock.update(false, false);
         event.getPlayer().sendMessage(giant ? "Chopblock set to plant 2×2 trees." : "Chopblock set to plant single trees.");
+    }
+
+    private static boolean orchardStock(ItemStack item) {
+        if (!item.hasItemMeta()) return item.getType() == Material.COCOA_BEANS;
+        var id = item.getItemMeta().getPersistentDataContainer().get(REGIONAL_ITEM, PersistentDataType.STRING);
+        return "hazelnuts".equals(id) || "coffee_beans".equals(id)
+            || item.getType() == Material.COCOA_BEANS && id == null;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -224,6 +249,7 @@ final class Chopblock implements Listener {
         var chunk = event.getChunk();
         faces.remove(chunk);
         docks.keySet().removeIf(b -> b.getWorld() == chunk.getWorld() && b.getX() >> 4 == chunk.getX() && b.getZ() >> 4 == chunk.getZ());
+        orchardCursor.keySet().retainAll(docks.keySet());
     }
 
     private void save(Barrel dock, List<Timber> wood) {
@@ -243,8 +269,59 @@ final class Chopblock implements Listener {
             docks.put(block, wood);
             var owner = Bukkit.getPlayer(UUID.fromString(dock.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING)));
             if (owner == null || owner.getWorld() != block.getWorld() || owner.getGameMode() != GameMode.SURVIVAL) continue;
-            if (wood.isEmpty()) plant(dock, owner);
-            else harvest(dock, owner, wood);
+            if (!wood.isEmpty()) harvest(dock, owner, wood);
+            else if (dock.getPersistentDataContainer().has(ORCHARD, PersistentDataType.BYTE)) orchard(dock, owner);
+            else plant(dock, owner);
+        }
+    }
+
+    private void orchard(Barrel dock, Player owner) {
+        final int width = 9, depth = 18, layers = 45;
+        final int cells = depth * width * layers;
+        var anchor = dock.getBlock();
+        var world = anchor.getWorld();
+        var ahead = front(dock);
+        var side = right(ahead);
+        int next = orchardCursor.getOrDefault(anchor, 0);
+        for (int checked = 0; checked < width * depth * 2; checked++) {
+            int cell = next;
+            next = (next + 1) % cells;
+            int y = anchor.getY() + cell / (width * depth) - 4;
+            int forward = 1 + cell / width % depth;
+            int sideways = cell % width - width / 2;
+            int x = anchor.getX() + ahead.getModX() * forward + side.getModX() * sideways;
+            int z = anchor.getZ() + ahead.getModZ() * forward + side.getModZ() * sideways;
+            if (y < world.getMinHeight() || y >= world.getMaxHeight() || !world.isChunkLoaded(x >> 4, z >> 4)) continue;
+            var block = world.getBlockAt(x, y, z);
+            if (block.getType() != Material.COCOA || !(block.getBlockData() instanceof org.bukkit.block.data.type.Cocoa pod)
+                || pod.getAge() != pod.getMaximumAge()) continue;
+            var result = orchardYield(block);
+            if (result == null) continue;
+            var inventory = dock.getInventory();
+            int output = room(inventory, result);
+            if (output < 0) { next = cell; break; }
+            var permission = new BlockBreakEvent(block, owner);
+            permission.setDropItems(false);
+            permission.setExpToDrop(0);
+            Bukkit.getPluginManager().callEvent(permission);
+            if (permission.isCancelled() || !block.getBlockData().equals(pod)) continue;
+            if (!power.draw(anchor, TIME_PER_LOG)) { next = cell; break; }
+            pod.setAge(0);
+            block.setBlockData(pod, false);
+            var existing = inventory.getItem(output);
+            inventory.setItem(output, existing == null || existing.isEmpty() ? result : existing.asQuantity(existing.getAmount() + result.getAmount()));
+            break;
+        }
+        orchardCursor.put(anchor, next);
+    }
+
+    private static ItemStack orchardYield(Block block) {
+        var jarvis = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if (jarvis == null || !jarvis.isEnabled()) return null;
+        try {
+            return (ItemStack) jarvis.getClass().getMethod("orchardYield", Block.class).invoke(jarvis, block);
+        } catch (ReflectiveOperationException unavailable) {
+            return null;
         }
     }
 
@@ -279,7 +356,7 @@ final class Chopblock implements Listener {
     private static int room(Inventory inventory, ItemStack result) {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             var stack = inventory.getItem(slot);
-            if (stack != null && stack.isSimilar(result) && stack.getAmount() < stack.getMaxStackSize()) return slot;
+            if (stack != null && stack.isSimilar(result) && stack.getAmount() + result.getAmount() <= stack.getMaxStackSize()) return slot;
         }
         return inventory.firstEmpty();
     }

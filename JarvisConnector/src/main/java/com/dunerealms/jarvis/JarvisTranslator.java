@@ -21,6 +21,10 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public boolean drawTekkitPower(org.bukkit.block.Block machine, int ticks) {
         return isEnabled() && Bukkit.isPrimaryThread() && ticks > 0 && ticks <= 200 && BatBox.draw(machine, ticks);
     }
+    public org.bukkit.inventory.ItemStack orchardYield(org.bukkit.block.Block pod) {
+        return isEnabled() && Bukkit.isPrimaryThread() ? HazelnutPods.orchardYield(this, pod) : null;
+    }
+
     public void withConfirmedSpiceHarvest(org.bukkit.event.block.BlockBreakEvent original,Runnable reward){
         if(questObservations==null)reward.run();
         else questObservations.confirmedSpiceHarvest(original,reward);
