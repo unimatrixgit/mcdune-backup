@@ -24,7 +24,7 @@ class RecipeShadowTest {
  private static List<Row> craftRows(com.google.gson.JsonObject doc){
   var rows=new ArrayList<Row>();
   for(JsonElement e:doc.getAsJsonArray("items")){var o=e.getAsJsonObject();
-   if(o.get("station").getAsString().equals("craft"))rows.add(new Row(o.get("id").getAsString(),worlds(o,"world"),expand(o.getAsJsonArray("inputs"))));}
+   if(o.get("station").getAsString().equals("craft"))rows.add(new Row(o.get("id").getAsString(),worlds(o,o.has("productionWorlds")?"productionWorlds":"world"),expand(o.getAsJsonArray("inputs"))));}
   for(JsonElement e:doc.getAsJsonArray("additionalRecipes")){var o=e.getAsJsonObject();
    if(o.get("station").getAsString().equals("craft"))rows.add(new Row(o.get("id").getAsString(),worlds(o,"worlds"),expand(o.getAsJsonArray("inputs"))));}
   return rows;

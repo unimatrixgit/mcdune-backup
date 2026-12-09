@@ -14,7 +14,11 @@ class RegionalWorkshopCookbookTest {
    assertTrue(book.region(world).stream().allMatch(row->row.region().equals(world)));
   }
   assertTrue(book.region("caladan").stream().anyMatch(row->row.id().equals("mill_flour_sack")));
-  assertFalse(book.region("kaitain").stream().anyMatch(row->row.id().equals("mill_flour_sack")));
+  for(String world:Set.of("kaitain","sigma_draconis_iv"))
+    assertTrue(book.region(world).stream().anyMatch(row->row.id().equals("mill_flour_sack")));
+   var caladan = book.region("caladan").stream().map(RegionalCookbook.Entry::id).collect(Collectors.toSet());
+   assertTrue(caladan.containsAll(Set.of("beef_mince","roast_beef","beef_stock")));
+   assertFalse(caladan.contains("beef_burger"));
   assertEquals(6,book.entry("flour_sack").inputs().getFirst().amount());
   assertTrue(book.entry("unpack_flour_sack").effect().contains("6 Flour"));
   assertTrue(book.entry("fermenter_cheese").effect().contains("empty milk bucket"));
