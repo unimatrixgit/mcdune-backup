@@ -3,9 +3,9 @@
   "textures": {
     "particle": "dunerealms:block/tekkit/electric_furnace_front",
     "north": "dunerealms:block/tekkit/electric_furnace_front",
-    "south": "dunerealms:block/tekkit/electric_cooker_side",
-    "east": "dunerealms:block/tekkit/electric_cooker_side",
-    "west": "dunerealms:block/tekkit/electric_cooker_side",
+    "south": "dunerealms:block/tekkit/electric_furnace_side",
+    "east": "dunerealms:block/tekkit/electric_furnace_side",
+    "west": "dunerealms:block/tekkit/electric_furnace_side",
     "up": "dunerealms:block/tekkit/electric_cooker_top",
     "down": "dunerealms:block/tekkit/electric_cooker_top"
   }
