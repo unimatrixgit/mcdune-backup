@@ -11,6 +11,7 @@ from pathlib import Path
 
 BASE_COMMIT = "208f173d7ae30e5a5cbdf038298230cde1d45545"
 BASE_SHA256 = "167ac7bace72da3de997059ec38bedd34841e9332e0d0ff7c3b099a140037ce4"
+NETWORK_PACK_ID = "c24c7cf5-a292-539d-971f-a96d8b838162"
 COOKERS = ("electric_furnace", "electric_blast_furnace", "electric_smoker")
 
 
@@ -46,6 +47,7 @@ def build(overlay, output, commit):
             result.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED)
     archive = target.read_bytes()
     receipt = {"sourceCommit": commit, "baselineSha256": BASE_SHA256, "file": target.name,
+               "packId": NETWORK_PACK_ID,
                "sha256": hashlib.sha256(archive).hexdigest(), "sha1": hashlib.sha1(archive).hexdigest(),
                "assets": sorted(additions)}
     (output / "proof.json").write_text(json.dumps(receipt, indent=2) + "\n")
