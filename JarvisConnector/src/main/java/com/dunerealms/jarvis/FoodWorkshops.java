@@ -14,7 +14,9 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.*;
@@ -388,17 +390,15 @@ final class FoodWorkshops implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void placing(BlockPlaceEvent event){
         var item=event.getItemInHand();String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING);
         if(!MACHINES.contains(id==null?"":id))return;
-        ItemStack candidate = workshopName(id) == null ? item : renameWorkshop(item,id);
-        boolean authentic=WORLDS.stream().flatMap(origin->cooking.ingredientVariants(id,origin).stream())
-            .map(prototype -> workshopName(id) == null ? prototype : renameWorkshop(prototype,id))
-            .anyMatch(candidate::isSimilar);
+        ItemStack candidate = canonicalWorkshopName(item,id);
+        boolean authentic=authenticWorkshop(candidate,id);
         if(!authentic||!permitted(id,event.getBlock().getWorld())||event.getBlock().getType()!=(id.equals("cheese_ager")?Material.SMOKER:Material.FURNACE)
             ||!(event.getBlock().getState()instanceof Furnace)){
             event.setCancelled(true);event.getPlayer().sendMessage("This workshop cannot be placed here.");return;
         }
         var tile=(Furnace)event.getBlock().getState();
         tile.getPersistentDataContainer().set(TYPE,PersistentDataType.STRING,id);
-        tile.getPersistentDataContainer().set(ORIGINAL,PersistentDataType.BYTE_ARRAY,item.asOne().serializeAsBytes());
+        tile.getPersistentDataContainer().set(ORIGINAL,PersistentDataType.BYTE_ARRAY,candidate.asOne().serializeAsBytes());
         tile.customName(net.kyori.adventure.text.Component.text(switch(id){
             case "flour_mill"->"Macerator";
             case "dough_maker"->"Dough Maker";
@@ -421,7 +421,7 @@ final class FoodWorkshops implements Listener {
         if(raw==null)return;
         var saved=ItemStack.deserializeBytes(raw).asOne();
         String id = tile.getPersistentDataContainer().get(TYPE,PersistentDataType.STRING);
-        var original=workshopName(id)==null?saved:renameWorkshop(saved,id);
+        var original=canonicalWorkshopName(saved,id);
         for(var item:event.getItems())if(item.getItemStack().getType()==original.getType()){item.setItemStack(original);break;}
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void explode(BlockExplodeEvent event){event.blockList().removeIf(block->machine(block)!=null);}
@@ -458,10 +458,47 @@ final class FoodWorkshops implements Listener {
         return null;
     }
 
-    private static ItemStack renameWorkshop(ItemStack item,String id) {
+    static ItemStack canonicalWorkshopName(ItemStack item,String id) {
+        String title=workshopName(id);
+        if(title==null)return item;
+        var name=net.kyori.adventure.text.Component.text(title,net.kyori.adventure.text.format.NamedTextColor.WHITE);
+        if(name.equals(item.getItemMeta().displayName()))return item;
         var renamed = item.clone();
-        renamed.editMeta(meta -> meta.displayName(net.kyori.adventure.text.Component.text(workshopName(id), net.kyori.adventure.text.format.NamedTextColor.WHITE)));
+        renamed.editMeta(meta -> meta.displayName(name));
         return renamed;
+    }
+
+    private boolean authenticWorkshop(ItemStack candidate,String id) {
+        return WORLDS.stream().flatMap(origin->cooking.ingredientVariants(id,origin).stream())
+            .map(prototype->canonicalWorkshopName(prototype,id)).anyMatch(candidate::isSimilar);
+    }
+
+    private ItemStack migrateWorkshopName(ItemStack item) {
+        if(item==null||!item.hasItemMeta())return item;
+        String id=item.getItemMeta().getPersistentDataContainer().get(RegionalFoodItem.ENGINE_ID,PersistentDataType.STRING);
+        var updated=canonicalWorkshopName(item,id);
+        return updated!=item&&authenticWorkshop(updated,id)?updated:item;
+    }
+
+    @EventHandler(priority=EventPriority.MONITOR)
+    public void renameLegacyInventory(PlayerJoinEvent event) {
+        Bukkit.getScheduler().runTask(plugin,()->{
+            if(!event.getPlayer().isOnline())return;
+            var inventory=event.getPlayer().getInventory();
+            for(int slot=0;slot<inventory.getSize();slot++){
+                var previous=inventory.getItem(slot);
+                var updated=migrateWorkshopName(previous);
+                if(updated!=previous)inventory.setItem(slot,updated);
+            }
+        });
+    }
+
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void renameLegacyPickup(EntityPickupItemEvent event) {
+        if(!(event.getEntity() instanceof org.bukkit.entity.Player))return;
+        var item=event.getItem().getItemStack();
+        var updated=migrateWorkshopName(item);
+        if(updated!=item)event.getItem().setItemStack(updated);
     }
 
     private void show(Location at){
