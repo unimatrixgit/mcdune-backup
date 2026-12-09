@@ -93,7 +93,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private final HarvesterLandmarks landmarkTools = new HarvesterLandmarks();
     private final BukkitTask ticker;
     private final Map<Location,Integer> cursors = new HashMap<>();
-    private final Map<Location,IxianTurtle> turtles = new HashMap<>();
     private final ArrayDeque<Location> queue = new ArrayDeque<>();
     private final Map<UUID,Landmarks> landmarks = new HashMap<>();
 
@@ -342,7 +341,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 var location = dock.getLocation();
                 cursors.remove(location);
                 queue.remove(location);
-                removeTurtle(location);
                 player.sendMessage("Ixian dock paused.");
             }
             return;
@@ -451,7 +449,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 || !dock.getPersistentDataContainer().has(OWNER,PersistentDataType.STRING)
                 || !dock.getPersistentDataContainer().has(RUNNING,PersistentDataType.BYTE)) {
                 cursors.remove(key);
-                removeTurtle(key);
                 continue;
             }
             try {
@@ -467,10 +464,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private void scan(Location key, Barrel dock) throws IOException,ReflectiveOperationException {
         var tags = dock.getPersistentDataContainer();
         var player = MachineProtection.owner(UUID.fromString(tags.get(OWNER,PersistentDataType.STRING)),dock.getWorld());
-        if (player==null) {
-            removeTurtle(key);
-            return;
-        }
+        if (player==null) return;
         String selection = tags.get(CROP,PersistentDataType.STRING);
         if (selection==null) return;
         var crop = CROPS.values().stream().filter(c -> c.seed().name().equals(selection))
@@ -507,7 +501,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         int columns=bounds==null?320:bounds.columns();
         cursor=Math.floorMod(cursor,columns);
         for (int scanned=0; scanned<COLUMNS_PER_STEP; scanned++) {
-            int current=cursor;
             int forward = cursor/10 + 1;
             int lateral = cursor%10 - 4;
             Block target = bounds==null?front.getRelative(FACINGS[facing],forward).getRelative(RIGHT[facing],lateral)
@@ -520,10 +513,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 Block produce = regrowingTarget(target);
                 if (produce==null || !protection.allowed(player,produce,MachineProtection.Edit.BREAK)
                     || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
-                // Bamboo can block the turtle's straight-line path through a dense stand.
-                if (target.getType()==Material.BAMBOO) {
-                    removeTurtle(key);
-                } else if (!approach(key,target,current,FACINGS[facing])) return;
                 harvestAttempted=true;
                 var reset = regrowingStem(target);
                 var drops = markHarvestOrigin(produce,java.util.List.of(new ItemStack(regrowing.produce())));
@@ -544,46 +533,17 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                     && !protection.allowed(player,target.getRelative(BlockFace.UP),MachineProtection.Edit.BREAK)) continue;
                 var drops=regionalHarvest(target,seed,false);
                 if (drops==null || drops.isEmpty()) continue;
-                if (!approach(key,target,current,FACINGS[facing])) return;
                 harvestAttempted=true;
                 storeHarvest(dock,target,drops,drops.getFirst().getType(),
                     contents,seeds,seedSlot,seed,true,null,null,()->regionalHarvest(target,seed,true)!=null,journal);
                 return;
             } else if (target.getType()==crop.plant() && regionalCrop(target)==null
                 && target.getBlockData() instanceof Ageable age && age.getAge()==age.getMaximumAge()) {
-                if (!approach(key,target,current,FACINGS[facing])) return;
                 harvestAttempted=true;
                 harvest(dock,target,age,crop,contents,seeds,seedSlot,seed,journal);
                 return;
             }
         }
-    }
-
-    private boolean approach(Location home,Block target,int column,BlockFace facing) {
-        var turtle=turtles.get(home);
-        if (turtle==null || !turtle.valid()) {
-            removeTurtle(home);
-            Block exit = home.getBlock().getRelative(facing);
-            if (!MachineProtection.loaded(exit) || exit.getType().isSolid()) return false;
-            turtle=new IxianTurtle(exit.getLocation().add(.5,.8,.5));
-            turtles.put(home,turtle);
-        }
-        return switch (turtle.approach(target.getLocation())) {
-            case ARRIVED -> true;
-            case MOVING -> {
-                cursors.put(home,column);
-                yield false;
-            }
-            case BLOCKED -> {
-                removeTurtle(home);
-                yield false;
-            }
-        };
-    }
-
-    private void removeTurtle(Location key) {
-        var turtle=turtles.remove(key);
-        if (turtle!=null) turtle.close();
     }
 
     private static String regionalCrop(Block block) {
@@ -806,8 +766,6 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         landmarkTools.close();
         dockFaces.values().forEach(ItemDisplay::remove);
         dockFaces.clear();
-        turtles.values().forEach(IxianTurtle::close);
-        turtles.clear();
         cursors.clear();
         queue.clear();
         landmarks.clear();
