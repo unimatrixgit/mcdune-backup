@@ -12,11 +12,11 @@
     "maximum": 100,
     "initial": 100,
     "perMinute": {
-      "arrakis": 2,
-      "caladan": 1,
-      "kaitain": 1,
-      "giedi_prime": 1,
-      "sigma_draconis_iv": 1
+      "arrakis": 1.5,
+      "caladan": 0.75,
+      "kaitain": 0.75,
+      "giedi_prime": 0.75,
+      "sigma_draconis_iv": 0.75
     },
     "plainWaterRestore": 35,
     "offlineDecay": false,
