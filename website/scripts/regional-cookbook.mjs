@@ -78,7 +78,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   if(!Array.isArray(row.grid)||row.grid.length!==9||!row.worlds.length||row.worlds.some(world=>!cookingWorlds[world]))throw Error('Invalid machine grid '+row.id);
   const grid=row.grid.map(id=>id===null?null:item(id));
   const productionWorldLabels=Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]]));
-  return {id:row.id,station:stations.craft,inputs:grid.filter(Boolean),grid,
+  return {id:row.id,station:row.acquisition?stations.harvest:stations.craft,inputs:grid.filter(Boolean),grid,acquisition:Boolean(row.acquisition),
    output:{id:row.id,name:row.name,material:row.material,custom:true,summary:row.notes,
     ...(row.id==='redstone_timer'?{icon:'/recipe-icons/redstone_timer.png'}:row.icon?{icon:'/recipe-icons/'+row.icon}:{})},
    amount:row.amount??1,shaped:!row.shapeless,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels,
