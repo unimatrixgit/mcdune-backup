@@ -212,8 +212,7 @@ final class WormEcology implements Listener, AutoCloseable {
         if (list.isEmpty()) pdc.remove(spiceKey); else pdc.set(spiceKey, PersistentDataType.STRING, String.join(";", list));
     }
     void markMakersSpice(Block b) {
-        b.setType(makersSpiceMaterial());
-        mark(b);
+        if (MachineDepositGeneration.place(b, makersSpiceMaterial())) mark(b);
     }
     private void mark(Block b) {
         List<String> list = marks(b.getChunk());

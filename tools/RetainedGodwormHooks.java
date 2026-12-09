@@ -21,7 +21,12 @@ public final class RetainedGodwormHooks {
             write(reader,node,args[1]);
             return;
         }
-        if (!CORE.equals(node.name)) throw new IllegalStateException("Expected retained DuneCore or Arrakis WormHooks");
+        if (ECOLOGY.equals(node.name) && args[2].equals("arrakis")) {
+            patchEcology(node);
+            write(reader,node,args[1]);
+            return;
+        }
+        if (!CORE.equals(node.name)) throw new IllegalStateException("Unexpected retained Godworm adapter target");
         boolean arrakis=args[2].equals("arrakis");
         var enable=method(node,"onEnable","()V");
         if (find(enable,i -> call(i,EQUIPMENT,"start")).size()!=0) throw new IllegalStateException("Already patched");
@@ -68,6 +73,62 @@ public final class RetainedGodwormHooks {
         method(node,"onDisable","()V").instructions.insert(
             new MethodInsnNode(Opcodes.INVOKESTATIC,EQUIPMENT,"stop","()V",false));
         write(reader,node,args[1]);
+    }
+    private static void patchEcology(ClassNode ecology){
+        filterPlayers(method(ecology,"hatch","(Lorg/bukkit/Location;J)Z"));
+        var feel=method(ecology,"feel","(Lorg/bukkit/entity/Player;I)V");
+        if (ecology.fields.stream().noneMatch(f -> f.name.equals("meters") && f.desc.equals("Ljava/util/Map;")))
+            throw new IllegalStateException("Vibration meter field missing");
+        var clear=new InsnList();
+        clear.add(new VarInsnNode(Opcodes.ALOAD,0));
+        clear.add(new FieldInsnNode(Opcodes.GETFIELD,ECOLOGY,"meters","Ljava/util/Map;"));
+        clear.add(new VarInsnNode(Opcodes.ALOAD,1));
+        clear.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,"org/bukkit/entity/Player","getUniqueId","()Ljava/util/UUID;",true));
+        clear.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,"java/util/Map","remove","(Ljava/lang/Object;)Ljava/lang/Object;",true));
+        clear.add(new InsnNode(Opcodes.POP));
+        feel.instructions.insertBefore(firstExecutable(feel.instructions.getFirst()),guard(1,clear));
+
+        var callbacks=ecology.methods.stream().filter(m -> m.name.startsWith("lambda$summon$")
+            && m.desc.equals("(Ljava/util/UUID;Lorg/bukkit/entity/Player;Lorg/bukkit/World;)V")).toList();
+        if (callbacks.size()!=1) throw new IllegalStateException("Unexpected delayed vibration callbacks");
+        var delayed=callbacks.getFirst();
+        var random=find(delayed,i -> call(i,"java/util/concurrent/ThreadLocalRandom","current"));
+        var cleanup=find(delayed,i -> call(i,"java/util/Set","remove"));
+        if (random.size()!=1 || cleanup.size()!=1 || delayed.instructions.indexOf(cleanup.getFirst())>=delayed.instructions.indexOf(random.getFirst()))
+            throw new IllegalStateException("Delayed vibration cleanup must run before the armour check");
+        delayed.instructions.insertBefore(random.getFirst(),guard(2,new InsnList()));
+
+        var maker=method(ecology,"markMakersSpice","(Lorg/bukkit/block/Block;)V");
+        var placements=find(maker,i -> call(i,PKG+"MachineDepositGeneration","placeRetained"));
+        if (placements.size()!=1) throw new IllegalStateException("Unexpected retained spice placement count");
+        var placement=(MethodInsnNode)placements.getFirst();
+        if (!placement.desc.equals("(Lorg/bukkit/block/Block;Lorg/bukkit/Material;)V"))
+            throw new IllegalStateException("Unexpected retained spice placement signature");
+        placement.name="place";
+        placement.desc="(Lorg/bukkit/block/Block;Lorg/bukkit/Material;)Z";
+        var ok=new LabelNode();
+        var placementResult=new InsnList();
+        placementResult.add(new JumpInsnNode(Opcodes.IFNE,ok));
+        placementResult.add(new InsnNode(Opcodes.RETURN));
+        placementResult.add(ok);
+        placementResult.add(new FrameNode(Opcodes.F_SAME,0,null,0,null));
+        maker.instructions.insert(placement,placementResult);
+    }
+    private static AbstractInsnNode firstExecutable(AbstractInsnNode node){
+        for(var cursor=node;cursor!=null;cursor=cursor.getNext()) if(cursor.getOpcode()>=0) return cursor;
+        throw new IllegalStateException("Expected executable method");
+    }
+    private static InsnList guard(int player,InsnList onWearing){
+        var proceed=new LabelNode();
+        var code=new InsnList();
+        code.add(new VarInsnNode(Opcodes.ALOAD,player));
+        code.add(new MethodInsnNode(Opcodes.INVOKESTATIC,EQUIPMENT,"wearing","(Lorg/bukkit/entity/Player;)Z",false));
+        code.add(new JumpInsnNode(Opcodes.IFEQ,proceed));
+        code.add(onWearing);
+        code.add(new InsnNode(Opcodes.RETURN));
+        code.add(proceed);
+        code.add(new FrameNode(Opcodes.F_SAME,0,null,0,null));
+        return code;
     }
     private static void filterPlayers(MethodNode method){
         var queries=find(method,i -> call(i,"org/bukkit/World","getPlayers"));
