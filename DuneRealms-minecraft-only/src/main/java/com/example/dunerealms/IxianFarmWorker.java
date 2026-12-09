@@ -76,7 +76,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private static final Map<Material,Crop> REGROWING = Map.of(
         Material.PUMPKIN_SEEDS, new Crop(Material.ATTACHED_PUMPKIN_STEM, Material.PUMPKIN_SEEDS, Material.PUMPKIN),
         Material.MELON_SEEDS, new Crop(Material.ATTACHED_MELON_STEM, Material.MELON_SEEDS, Material.MELON),
-        Material.SUGAR_CANE, new Crop(Material.SUGAR_CANE, Material.SUGAR_CANE, Material.SUGAR_CANE));
+        Material.SUGAR_CANE, new Crop(Material.SUGAR_CANE, Material.SUGAR_CANE, Material.SUGAR_CANE),
+        Material.BAMBOO, new Crop(Material.BAMBOO, Material.BAMBOO, Material.BAMBOO));
     private static final Map<Material,Crop> CROPS = Map.of(
         Material.WHEAT_SEEDS, new Crop(Material.WHEAT, Material.WHEAT_SEEDS, Material.WHEAT),
         Material.CARROT, new Crop(Material.CARROTS, Material.CARROT, Material.CARROT),
@@ -627,11 +628,12 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private static Block regrowingTarget(Block plant) {
-        if (plant.getType()==Material.SUGAR_CANE) {
-            if (plant.getRelative(BlockFace.DOWN).getType()==Material.SUGAR_CANE) return null;
+        Material species=plant.getType();
+        if (species==Material.SUGAR_CANE || species==Material.BAMBOO) {
+            if (plant.getRelative(BlockFace.DOWN).getType()==species) return null;
             var top=plant.getRelative(BlockFace.UP);
-            if (top.getType()!=Material.SUGAR_CANE) return null;
-            while (top.getRelative(BlockFace.UP).getType()==Material.SUGAR_CANE) top=top.getRelative(BlockFace.UP);
+            if (top.getType()!=species) return null;
+            while (top.getRelative(BlockFace.UP).getType()==species) top=top.getRelative(BlockFace.UP);
             return top;
         }
         var facing=((org.bukkit.block.data.Directional)plant.getBlockData()).getFacing();
@@ -641,7 +643,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private static Ageable regrowingStem(Block plant) {
-        if (plant.getType()==Material.SUGAR_CANE) return null;
+        if (plant.getType()==Material.SUGAR_CANE || plant.getType()==Material.BAMBOO) return null;
         Material stem=plant.getType()==Material.ATTACHED_PUMPKIN_STEM?Material.PUMPKIN_STEM:Material.MELON_STEM;
         var grown=(Ageable)stem.createBlockData();
         grown.setAge(grown.getMaximumAge());
