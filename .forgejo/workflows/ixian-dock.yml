@@ -2,7 +2,7 @@ name: Ixian Dock
 on:
   workflow_dispatch:
   push:
-    branches: ['fix/ixian-dock-drops', 'fix/ixian-seed-overflow', 'fix/ixian-harvest-origin', 'fix/ixian-fruit-cane']
+    branches: ['fix/ixian-dock-drops', 'fix/ixian-seed-overflow', 'fix/ixian-harvest-origin', 'fix/ixian-fruit-cane', 'fix/ixian-bamboo-harvest']
 jobs:
   dock:
     runs-on: dune-ci

@@ -520,7 +520,10 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 Block produce = regrowingTarget(target);
                 if (produce==null || !protection.allowed(player,produce,MachineProtection.Edit.BREAK)
                     || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
-                if (!approach(key,target,current,FACINGS[facing])) return;
+                // Bamboo can block the turtle's straight-line path through a dense stand.
+                if (target.getType()==Material.BAMBOO) {
+                    removeTurtle(key);
+                } else if (!approach(key,target,current,FACINGS[facing])) return;
                 harvestAttempted=true;
                 var reset = regrowingStem(target);
                 var drops = markHarvestOrigin(produce,java.util.List.of(new ItemStack(regrowing.produce())));
