@@ -48,6 +48,35 @@ class IncineratorEmcTest {
         assertEquals(128,result.get("minecraft:blaze_rod"));
     }
 
+    @Test
+    void valuesGenuineMelangeAndLightSpiceIndependentlyOfDye() {
+        var melange = mockItem(org.bukkit.Material.ORANGE_DYE, "spice", null, false);
+        var light = mockItem(org.bukkit.Material.YELLOW_DYE, "light_spice", "salusa_secundus", true);
+        var counterfeit = mockItem(org.bukkit.Material.YELLOW_DYE, "light_spice", null, false);
+        var dye = mockItem(org.bukkit.Material.ORANGE_DYE, null, null, false);
+        assertEquals(32768, IncineratorEmc.value(melange));
+        assertEquals(8192, IncineratorEmc.value(light));
+        assertEquals(1, IncineratorEmc.value(counterfeit));
+        assertEquals(1, IncineratorEmc.value(dye));
+    }
+
+    private static org.bukkit.inventory.ItemStack mockItem(org.bukkit.Material material, String id,
+                                                           String world, boolean light) {
+        var stack = org.mockito.Mockito.mock(org.bukkit.inventory.ItemStack.class);
+        var meta = org.mockito.Mockito.mock(org.bukkit.inventory.meta.ItemMeta.class);
+        var data = org.mockito.Mockito.mock(org.bukkit.persistence.PersistentDataContainer.class);
+        org.mockito.Mockito.when(stack.getType()).thenReturn(material);
+        org.mockito.Mockito.when(stack.hasItemMeta()).thenReturn(true);
+        org.mockito.Mockito.when(stack.getItemMeta()).thenReturn(meta);
+        org.mockito.Mockito.when(meta.getPersistentDataContainer()).thenReturn(data);
+        var stringType = org.bukkit.persistence.PersistentDataType.STRING;
+        org.mockito.Mockito.when(data.get(new org.bukkit.NamespacedKey("dunerealms","item"),stringType)).thenReturn(id);
+        org.mockito.Mockito.when(data.get(new org.bukkit.NamespacedKey("dunerealms","origin_world"),stringType)).thenReturn(world);
+        if (light) org.mockito.Mockito.when(data.get(new org.bukkit.NamespacedKey("dunerealms","salusa_light_spice"),
+            org.bukkit.persistence.PersistentDataType.BYTE)).thenReturn((byte) 1);
+        return stack;
+    }
+
     private static IncineratorEmc.Conversion conversion(String input,int count, Map<String,Integer> outputs) {
         return new IncineratorEmc.Conversion(List.of(new IncineratorEmc.Ingredient(
             List.of(new IncineratorEmc.Option(input,null)),count)),outputs);

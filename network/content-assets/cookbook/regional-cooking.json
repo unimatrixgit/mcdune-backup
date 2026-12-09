@@ -18574,7 +18574,7 @@
         "minecraft:bricks",
         "minecraft:iron_ingot"
       ],
-      "notes": "Turns any item, including Stone, into power. Stone yields 1 power. Higher reference EMC values yield more, and power from low-value items accumulates before export."
+      "notes": "Turns any item, including Stone, into power. Stone yields 1 power. Genuine Melange yields 32,768 and Salusa Light Spice yields 8,192. Power from low-value items accumulates before export."
     },
     {
       "id": "lava_harvester",
@@ -18843,6 +18843,165 @@
         null
       ],
       "notes": "DuneTekkit TNT. Works with redstone ignition."
+    },
+    {
+      "id": "worm_scute",
+      "name": "Worm Scute",
+      "material": "armadillo_scute",
+      "model": "dunerealms:tekkit/worm_scute",
+      "icon": "worm_scute.png",
+      "worlds": [
+        "arrakis"
+      ],
+      "grid": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "Genuine Arrakis sandworms drop four Worm Scutes on death.",
+      "acquisition": true
+    },
+    {
+      "id": "godworm_helmet",
+      "name": "Godworm Emperor Helmet",
+      "material": "netherite_helmet",
+      "model": "dunerealms:tekkit/godworm_helmet",
+      "icon": "godworm_helmet.png",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "worm_scute",
+        "worm_scute",
+        "worm_scute",
+        "worm_scute",
+        null,
+        "worm_scute",
+        null,
+        null,
+        null
+      ],
+      "notes": "Wear all four Godworm Emperor pieces for +5 hearts, Haste I and Speed I. On Arrakis the set also prevents the wearer from triggering sandworm spawns."
+    },
+    {
+      "id": "godworm_chestplate",
+      "name": "Godworm Emperor Chestplate",
+      "material": "netherite_chestplate",
+      "model": "dunerealms:tekkit/godworm_chestplate",
+      "icon": "godworm_chestplate.png",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "worm_scute",
+        null,
+        "worm_scute",
+        "worm_scute",
+        "worm_scute",
+        "worm_scute",
+        "worm_scute",
+        "worm_scute",
+        "worm_scute"
+      ],
+      "notes": "Wear all four Godworm Emperor pieces for +5 hearts, Haste I and Speed I. On Arrakis the set also prevents the wearer from triggering sandworm spawns."
+    },
+    {
+      "id": "godworm_leggings",
+      "name": "Godworm Emperor Leggings",
+      "material": "netherite_leggings",
+      "model": "dunerealms:tekkit/godworm_leggings",
+      "icon": "godworm_leggings.png",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "worm_scute",
+        "worm_scute",
+        "worm_scute",
+        "worm_scute",
+        null,
+        "worm_scute",
+        "worm_scute",
+        null,
+        "worm_scute"
+      ],
+      "notes": "Wear all four Godworm Emperor pieces for +5 hearts, Haste I and Speed I. On Arrakis the set also prevents the wearer from triggering sandworm spawns."
+    },
+    {
+      "id": "godworm_boots",
+      "name": "Godworm Emperor Boots",
+      "material": "netherite_boots",
+      "model": "dunerealms:tekkit/godworm_boots",
+      "icon": "godworm_boots.png",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "worm_scute",
+        null,
+        "worm_scute",
+        "worm_scute",
+        null,
+        "worm_scute",
+        null,
+        null,
+        null
+      ],
+      "notes": "Wear all four Godworm Emperor pieces for +5 hearts, Haste I and Speed I. On Arrakis the set also prevents the wearer from triggering sandworm spawns."
+    },
+    {
+      "id": "godworm_stillsuit",
+      "name": "Winged Godworm Emperor Stillsuit",
+      "material": "netherite_chestplate",
+      "model": "dunerealms:tekkit/godworm_stillsuit",
+      "icon": "godworm_stillsuit.png",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "godworm_chestplate",
+        "minecraft:elytra",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "notes": "Built-in Elytra flight. Counts toward the Godworm Emperor full set bonus.",
+      "shapeless": true
     }
 ]
 }

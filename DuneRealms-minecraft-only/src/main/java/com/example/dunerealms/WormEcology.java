@@ -192,6 +192,7 @@ final class WormEcology implements Listener, AutoCloseable {
         int x = at.getBlockX(), z = at.getBlockZ(), y = w.getHighestBlockYAt(x, z);
         Block ground = w.getBlockAt(x, y, z);
         Player nearest = w.getPlayers().stream().filter(p -> p.getLocation().distanceSquared(at) < 96 * 96)
+            .filter(p -> worms.profile() == WormWorldProfile.SALUSA || !GodwormEquipment.wearing(p))
             .min(Comparator.comparingDouble(p -> p.getLocation().distanceSquared(at))).orElse(null);
         Sniffer worm = spawnWorm(new Location(w, x + 0.5, y + 2, z + 0.5), nearest, birth);
         if (worm == null || !worm.isValid() || worm.isDead()) return false;
@@ -455,6 +456,10 @@ final class WormEcology implements Listener, AutoCloseable {
     private void feel(Player player, int weight) { feel(player, weight, false); }
 
     private void feel(Player player, int weight, boolean poweredShield) {
+        if (immuneToSummoning(player)) {
+            meters.remove(player.getUniqueId());
+            return;
+        }
         var cfg = plugin.getConfig();
         if (!lifecycleEnabled() || !cfg.getBoolean(worms.profile() == WormWorldProfile.SALUSA ? "salusa.vibration-enabled" : "sandworms.vibration.enabled", true)) return;
         if (!worms.profile().contains(player.getWorld()) || (!poweredShield && player.isSneaking())
@@ -476,6 +481,10 @@ final class WormEcology implements Listener, AutoCloseable {
         summon(player);
     }
 
+    private static boolean immuneToSummoning(Player player) {
+        return player.getWorld().getName().equals("arrakis") && GodwormEquipment.wearing(player);
+    }
+
     /** Sculk-style warning, three seconds of rumbling, then the worm rises out of the dunes. */
     private void summon(Player player) {
         UUID id = player.getUniqueId();
@@ -488,7 +497,7 @@ final class WormEcology implements Listener, AutoCloseable {
         delayed.put(id, Bukkit.getScheduler().runTaskLater(plugin, () -> {
             delayed.remove(id);
             if (!summoning.remove(id)) return;
-            if (!player.isOnline() || !player.getWorld().equals(w)) return;
+            if (!player.isOnline() || !player.getWorld().equals(w) || immuneToSummoning(player)) return;
             Random rng = java.util.concurrent.ThreadLocalRandom.current();
             for (int attempt = 0; attempt < 12; attempt++) {
                 double angle = rng.nextDouble() * Math.PI * 2;

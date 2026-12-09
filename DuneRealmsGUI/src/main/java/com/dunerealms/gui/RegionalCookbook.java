@@ -115,11 +115,12 @@ final class RegionalCookbook {
                 row.getAsJsonArray("grid").forEach(cell -> grid.add(new Ingredient(
                     cell.isJsonNull() ? "minecraft:air" : cell.getAsString(), 1)));
                 if (grid.size() != 9 || worlds.isEmpty()) throw new IllegalArgumentException("Invalid machine recipe " + id);
+                boolean acquisition = row.has("acquisition") && row.get("acquisition").getAsBoolean();
                 productionWorlds.put(id, List.copyOf(worlds));
-                entries.add(new Entry(id, row.get("name").getAsString(), worlds.getFirst(), "machine_craft",
+                entries.add(new Entry(id, row.get("name").getAsString(), worlds.getFirst(), acquisition ? "harvest" : "machine_craft",
                     Material.valueOf(row.get("material").getAsString().toUpperCase(Locale.ROOT)), row.has("model") ? NamespacedKey.fromString(row.get("model").getAsString()) : null,
-                    "Workshops & Tools", row.get("notes").getAsString(), List.copyOf(grid),
-                    row.has("shapeless") && row.get("shapeless").getAsBoolean()
+                    "Workshops & Tools", row.get("notes").getAsString(), acquisition ? List.of() : List.copyOf(grid),
+                    acquisition ? "" : row.has("shapeless") && row.get("shapeless").getAsBoolean()
                         ? "Arrange the ingredients in any order." : "Arrange the ingredients exactly as shown."));
             }
             var rawHydration=new java.util.HashMap<String,Integer>();

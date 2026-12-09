@@ -171,7 +171,9 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
 
         announcements = new ArrakisAnnouncements(this);
         sandwormMobs = new SandwormMobs(this, wormKey);
+        GodwormEquipment.start(this);
         wormEcology = new WormEcology(this, sandwormMobs);
+        new GodwormSpiceTrail(this, wormEcology);
         if (Bukkit.getWorld("kaitain") == null) thumper = new Thumper(this, sandwormMobs);
         SalusaWorms.startIfKaitain(this);
         World loadedArrakis = Bukkit.getWorld("arrakis");
@@ -185,6 +187,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         IxianFarmWorker.startDeferred(this);
     }
     @Override public void onDisable() {
+        GodwormEquipment.stop();
         MachineController.stop(this);
         IxianFarmWorker.stop(this);
         OrdosCold.close(this);
@@ -1060,6 +1063,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         Random rng = java.util.concurrent.ThreadLocalRandom.current();
         for (Player player : world.getPlayers()) {
             if (max > 0 && count >= max) break;
+            if (GodwormEquipment.wearing(player)) continue;
             if (rng.nextDouble() > getConfig().getDouble("sandworms.spawn-chance", 0.35)) continue;
             boolean nearby = world.getNearbyEntities(player.getLocation(), 48, 32, 48).stream().anyMatch(this::isWorm);
             if (nearby) continue;
@@ -1133,6 +1137,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
         if (isWorm(e.getEntity())) {
             e.getDrops().clear(); e.setDroppedExp(0);
             if (e.getEntity().getPersistentDataContainer().has(new NamespacedKey("dunerealms", "tame_conversion"), PersistentDataType.BYTE)) return;
+            e.getDrops().add(GodwormEquipment.scutes(4));
             generateWormSpiceField(e.getEntity().getLocation(), true, WormLifeCycle.spiceFactor(sandwormMobs.sizeOf(e.getEntity())));
         }
     }

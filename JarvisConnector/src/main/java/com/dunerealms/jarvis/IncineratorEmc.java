@@ -30,6 +30,7 @@ final class IncineratorEmc {
     private static final int FALLBACK = 1;
     private static final NamespacedKey CORE_ITEM = new NamespacedKey("dunerealms", "item");
     private static final Map<String,Integer> ANCHORS = Map.ofEntries(
+        Map.entry("dunerealms:spice", 32768), Map.entry("dunerealms:light_spice", 8192),
         Map.entry("minecraft:stone", 1), Map.entry("minecraft:cobblestone", 1),
         Map.entry("minecraft:dirt", 1), Map.entry("minecraft:sand", 1),
         Map.entry("minecraft:coal", 128), Map.entry("minecraft:charcoal", 128),
@@ -88,7 +89,13 @@ final class IncineratorEmc {
             var data = meta.getPersistentDataContainer();
             for (var key : List.of(RegionalFoodItem.FOOD_ID, RegionalFoodItem.ENGINE_ID, CORE_ITEM)) {
                 String id = data.get(key,PersistentDataType.STRING);
-                if (id != null && !id.isBlank()) return id.contains(":") ? id : "dunerealms:" + id;
+                if (id == null || id.isBlank()) continue;
+                String identity = id.contains(":") ? id : "dunerealms:" + id;
+                if (identity.equals("dunerealms:spice") && !ExchangeInventory.rawSpice(stack)
+                    || identity.equals("dunerealms:light_spice") && !ExchangeInventory.saleSpice(stack,"light")) {
+                    return nativeKey(stack.getType());
+                }
+                return identity;
             }
             var model = meta.getItemModel();
             if (model != null) return model.toString();

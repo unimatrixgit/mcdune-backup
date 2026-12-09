@@ -323,6 +323,30 @@
     {
       "type": "single",
       "resource": "dunerealms:block/tekkit/industrial_incinerator_front"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/worm_scute"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/godworm_helmet"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/godworm_chestplate"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/godworm_leggings"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/godworm_boots"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/tekkit/godworm_stillsuit"
     }
   ]
 }
