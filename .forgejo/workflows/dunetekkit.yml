@@ -42,7 +42,7 @@ jobs:
             curl --fail --silent --show-error --retry 3 "https://repo.maven.apache.org/maven2/org/ow2/asm/$module/9.9.1/$module-9.9.1.jar" -o "$module-9.9.1.jar"
           done
           printf "%s\n" "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd  asm-9.9.1.jar" "0f3555096b720b820bbacab0b515589bee0200bee099bda14c561738ae837ba1  asm-tree-9.9.1.jar" | sha256sum -c -
-          javac -cp "asm-9.9.1.jar:asm-tree-9.9.1.jar" -d classes ../../tools/CombinedRetainedMerge.java ../../tools/RetainedGodwormHooks.java ../../tools/dunetekkit-retained/CreakingRetainedMerge.java ../../tools/dunetekkit-retained/RetainedTravelMerge.java ../../tools/dunetekkit-retained/VerifyCrops.java
+          javac -cp "asm-9.9.1.jar:asm-tree-9.9.1.jar" -d classes ../../tools/CombinedRetainedMerge.java ../../tools/RetainedGodwormHooks.java ../../tools/dunetekkit-retained/CreakingRetainedMerge.java ../../tools/dunetekkit-retained/RetainedTravelMerge.java ../../tools/dunetekkit-retained/VerifyCrops.java ../../tools/dunetekkit-retained/VerifyIxianClosure.java ../../tools/dunetekkit-retained/MachineBoundaryVerifier.java
           cp ../../tools/verify_dunetekkit_release.py ../../tools/plan_dunetekkit_migration.py .
           cp -r ../../tools/dunetekkit-retained .
       - name: Collect source-bound build inputs

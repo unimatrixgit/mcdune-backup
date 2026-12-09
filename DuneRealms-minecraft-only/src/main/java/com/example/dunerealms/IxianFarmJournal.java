@@ -28,6 +28,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.block.Container;
 import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.type.Tripwire;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -85,8 +86,9 @@ final class IxianFarmJournal {
                Ageable afterPlant) throws IOException {
         if(pending!=null) throw new IOException("Previous Ixian harvest is awaiting recovery");
         var data=crop.getBlockData();
-        boolean vertical=replant && (data instanceof org.bukkit.block.data.Bisected || crop.getType()==Material.SUGAR_CANE);
-        var young=vertical?Material.WHEAT.createBlockData():data.clone();
+        boolean vertical=replant && (data instanceof Bisected || crop.getType()==Material.SUGAR_CANE
+            || whiteVineUpper(crop));
+        var young=data.clone();
         if(young instanceof Ageable age) age.setAge(0);
         if (young instanceof Tripwire wire && wire.isDisarmed()) {
             // Compact field crops encode growth in N/E/S. The west bit is the species, not part of growth.
@@ -107,6 +109,13 @@ final class IxianFarmJournal {
         pending=receipt;
         for(var chunk:chunks(receipt,crop.getWorld()))
             chunk.getPersistentDataContainer().set(MARKER,PersistentDataType.STRING,receipt.id().toString());
+    }
+
+    private static boolean whiteVineUpper(Block crop) {
+        if (crop.getType()!=Material.MANGROVE_PROPAGULE) return false;
+        var upper=crop.getRelative(BlockFace.UP);
+        return upper.getType()==Material.PITCHER_CROP && upper.getBlockData() instanceof Bisected half
+            && half.getHalf()==Bisected.Half.TOP;
     }
 
     void finish() throws IOException,ReflectiveOperationException {
