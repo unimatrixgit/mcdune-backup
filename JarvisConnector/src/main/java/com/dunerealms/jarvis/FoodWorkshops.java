@@ -291,6 +291,18 @@ final class FoodWorkshops implements Listener {
         return id != null && permitted(id, furnace.getWorld());
     }
 
+    record ManualProgress(int ticks, int duration) {}
+
+    ManualProgress manualProgress(Furnace furnace) {
+        if (!heavyPower(furnace)) return null;
+        var row = matching(furnace.getBlock(), furnace.getInventory().getSmelting());
+        if (row == null || !directMaceration(row.key())) return null;
+        var data = furnace.getPersistentDataContainer();
+        int ticks = row.key().getKey().equals(data.get(MILL_RECIPE,PersistentDataType.STRING))
+            ? data.getOrDefault(MILL_PROGRESS,PersistentDataType.INTEGER,0) : 0;
+        return new ManualProgress(ticks, row.cookTicks());
+    }
+
     void power(Furnace furnace) {
         if (!poweredWorkshop(furnace) || !finalizerReady || issueByproduct(furnace)) return;
         BatBox.externalOnly(furnace);

@@ -15133,7 +15133,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill"
     },
     {
@@ -16582,7 +16582,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16606,7 +16606,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16630,7 +16630,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16654,7 +16654,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16678,7 +16678,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16702,7 +16702,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16726,7 +16726,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16750,7 +16750,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16799,7 +16799,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16823,7 +16823,7 @@
         }
       ],
       "amount": 3,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16891,7 +16891,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16915,7 +16915,7 @@
         }
       ],
       "amount": 3,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -16983,7 +16983,7 @@
         }
       ],
       "amount": 2,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -17007,7 +17007,7 @@
         }
       ],
       "amount": 3,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -17519,7 +17519,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -17570,7 +17570,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "fermenter",
       "notes": "Runs in the Extractor on BatBox power. A Fuel Rod fuels 500 standard smelts."
     },
@@ -17594,7 +17594,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
     },
@@ -17662,7 +17662,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "flour_mill",
       "byproduct": "minecraft:dirt",
       "notes": "Produces one Dirt after the Coal Particles are collected. A hopper can collect both."
@@ -17687,7 +17687,7 @@
         }
       ],
       "amount": 1,
-      "cookTicks": 200,
+      "cookTicks": 400,
       "machine": "fermenter",
       "byproduct": "tar",
       "notes": "Produces one Tar after the Rubber is collected."

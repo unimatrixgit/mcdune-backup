@@ -41,6 +41,7 @@ final class BatBox implements Listener {
 
     private final FoodWorkshops workshops;
     private final Map<Block, ItemDisplay> boxes = new HashMap<>();
+    private final java.util.Set<Block> poweredDisplays = new java.util.HashSet<>();
     private final List<org.bukkit.inventory.CookingRecipe<?>> blasting = new ArrayList<>();
 
     BatBox(Plugin plugin, FoodWorkshops workshops, RegionalCooking catalogue) {
@@ -54,6 +55,7 @@ final class BatBox implements Listener {
         Bukkit.addRecipe(recipe);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getPluginManager().registerEvents(new NativePowerSlots(workshops), plugin);
+        Bukkit.getPluginManager().registerEvents(new ElectricFurnaceDisplay(workshops, poweredDisplays), plugin);
         Bukkit.getScheduler().runTask(plugin, () -> {
             Bukkit.recipeIterator().forEachRemaining(registered -> {
                 if (registered instanceof org.bukkit.inventory.CookingRecipe<?> cooking
@@ -250,6 +252,7 @@ final class BatBox implements Listener {
     static final int POWER_INTERVAL = 5;
 
     private void tick() {
+        poweredDisplays.clear();
         var connected = new java.util.LinkedHashMap<Block, List<Block>>();
         var generators = new java.util.LinkedHashMap<Block, List<Block>>();
         for (var it = boxes.entrySet().iterator(); it.hasNext();) {
@@ -278,6 +281,7 @@ final class BatBox implements Listener {
         });
         generators.forEach((source, supplies) -> creditGenerator(source,supplies,expectedDemand));
         var working = new HashMap<Block, Integer>();
+        var displaySupplies = new HashMap<Block, Block>();
         try {
             for (var connection : connected.entrySet()) {
                 var cooker = cooker(connection.getKey());
@@ -292,7 +296,10 @@ final class BatBox implements Listener {
                 else if (workshops.poweredWorkshop(cooker)) workshops.power(cooker);
                 else if (!FoodWorkshops.doughMaker(cooker)) powerCooker(cooker);
                 var fuel = cooker.getInventory().getFuel();
-                if (cooker.getBurnTime() > 0 && (fuel == null || fuel.isEmpty())) working.merge(box.getBlock(), demand, Integer::sum);
+                if (cooker.getBurnTime() > 0 && (fuel == null || fuel.isEmpty())) {
+                    working.merge(box.getBlock(), demand, Integer::sum);
+                    if (externalConsumer(cooker)) displaySupplies.put(connection.getKey(), box.getBlock());
+                }
             }
         } finally {
             ACTIVE_SUPPLIES.clear();
@@ -305,6 +312,9 @@ final class BatBox implements Listener {
             entry.getValue().setBrightness(burning ? new org.bukkit.entity.Display.Brightness(15, 15)
                 : new org.bukkit.entity.Display.Brightness(13, 0));
             if (burning && pay(box,draw)) {
+                displaySupplies.forEach((machine, supply) -> {
+                    if (supply.equals(entry.getKey())) poweredDisplays.add(machine);
+                });
                 box.setBurnTime((short) 40);
                 box.update(false,false);
             }
@@ -380,7 +390,7 @@ final class BatBox implements Listener {
         if (input == null || input.isEmpty()) return;
         for (var recipe : blasting)
             if (recipe instanceof BlastingRecipe && recipe.getInputChoice().test(input)) {
-                pulse(furnace, recipe.getResult(), recipe.getCookingTime());
+                pulse(furnace, recipe.getResult(), 130);
                 return;
             }
     }
