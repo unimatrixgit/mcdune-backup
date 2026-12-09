@@ -55,6 +55,7 @@ def main():
         run("compose-jarvis-crops.py", "--preimages", a.preimages, "--retained-merge", scoped,
             "--donor", donors/"jarvistranslator.jar", "--output", work/"jarvis", "--classpath", classpath)
         gui_stage = work/"gui-stage"
+        gui_stage.mkdir()
         (gui_stage/"preimages").symlink_to(a.preimages.resolve(), target_is_directory=True)
         (gui_stage/"retained-merge").symlink_to(scoped.resolve(), target_is_directory=True)
         run("merge-gui.py", "--stage", gui_stage, "--output", work/"gui", "--helper-classes", a.tools/"classes",
