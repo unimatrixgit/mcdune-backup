@@ -21,7 +21,7 @@ import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
-/** Crafting and persisted fuel metering for the two planetary reactor types. */
+/** Crafting and persisted fuel metering for the Reactor Core. */
 final class FusionFuel implements Listener {
     private static final String GEMS = "precious_gems";
     private static final String FUEL_ROD = "fuel_rod";
@@ -30,61 +30,75 @@ final class FusionFuel implements Listener {
     private static final int TICKS_PER_ROD = 6_000;
 
     enum Kind {
-        GIEDI("giedi_prime", "uranium_rod", "Uranium Rod", Material.BLAZE_ROD, 4_000),
-        ORDOS("sigma_draconis_iv", "fusion_rod", "Fusion Rod", Material.ECHO_SHARD, 3_000);
+        GIEDI("giedi_prime", "uranium_rod", "Uranium Rod", Material.BLAZE_ROD),
+        ORDOS("sigma_draconis_iv", "fusion_rod", "Cold Fusion Rod", Material.ECHO_SHARD),
+        WATER("caladan", "heavy_water_power_cell", "Heavy Water Power Cell", Material.PRISMARINE_CRYSTALS),
+        ARRAKIS("arrakis", "spice", "Melange Spice", Material.ORANGE_DYE),
+        SALUSA("salusa_secundus", "light_spice", "Light Spice", Material.YELLOW_DYE);
 
         final String world;
         final String id;
         final String label;
         final Material material;
-        final int powerPerTick;
         final NamespacedKey recipe;
         final NamespacedKey remaining;
 
-        Kind(String world, String id, String label, Material material, int powerPerTick) {
+        Kind(String world, String id, String label, Material material) {
             this.world = world;
             this.id = id;
             this.label = label;
             this.material = material;
-            this.powerPerTick = powerPerTick;
             recipe = new NamespacedKey("dunerealms", id);
             remaining = new NamespacedKey("dunerealms", id + "_remaining_charge");
         }
 
         boolean allowed(World candidate) {
-            return candidate.getEnvironment() == World.Environment.NORMAL && world.equals(candidate.getName());
+            return candidate.getEnvironment() == World.Environment.NORMAL
+                && (world.equals(candidate.getName()) || this == WATER && candidate.getName().equals("kaitain"));
         }
 
         ItemStack item() {
             var stack = new ItemStack(material);
             stack.editMeta(meta -> {
                 meta.displayName(Component.text(label));
-                meta.lore(List.of(Component.text("Generates up to " + powerPerTick + " power per tick for 5 minutes.")));
-                meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + id));
+                meta.lore(List.of(Component.text("Generates up to " + POWER_PER_TICK + " power per tick for 5 minutes.")));
+                if (this != WATER) meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + id));
                 meta.getPersistentDataContainer().set(ID, PersistentDataType.STRING, id);
             });
             ItemOrigin.created(stack, world);
             return stack;
         }
 
-        int chargePerTick() { return powerPerTick / RenewablePower.COAL_POWER_PER_TICK; }
+        int chargePerTick() { return POWER_PER_TICK / RenewablePower.COAL_POWER_PER_TICK; }
     }
+
+    static final int POWER_PER_TICK = 400 * RenewablePower.SOLAR_POWER_PER_TICK;
 
     private FusionFuel() {}
 
+    static Kind forWorld(World world) {
+        for (var kind : Kind.values()) if (kind.allowed(world)) return kind;
+        return null;
+    }
+
     static void register(Plugin plugin, RegionalCooking cooking) {
-        if (cooking.product(GEMS) == null) return;
-        var gems = new RecipeChoice.ExactChoice(FoodWorkshops.variants(cooking, GEMS));
-        if (cooking.product(FUEL_ROD) != null)
-            register(Kind.GIEDI, gems, new RecipeChoice.ExactChoice(FoodWorkshops.variants(cooking, FUEL_ROD)));
-        register(Kind.ORDOS, gems, cooking.craftIngredient(Material.PACKED_ICE, null, Kind.ORDOS.world).choice());
+        if (cooking.product(GEMS) != null) {
+            var gems = new RecipeChoice.ExactChoice(FoodWorkshops.variants(cooking, GEMS));
+            if (cooking.product(FUEL_ROD) != null)
+                register(Kind.GIEDI, gems, new RecipeChoice.ExactChoice(FoodWorkshops.variants(cooking, FUEL_ROD)));
+            register(Kind.ORDOS, gems, cooking.craftIngredient(Material.PACKED_ICE, null, Kind.ORDOS.world).choice());
+        }
+        if (cooking.product("sea_salt") != null) {
+            var salt = new RecipeChoice.ExactChoice(FoodWorkshops.variants(cooking, "sea_salt"));
+            register(Kind.WATER, new RecipeChoice.MaterialChoice(Material.WATER_BUCKET), salt,
+                new RecipeChoice.MaterialChoice(Material.IRON_INGOT));
+        }
         Bukkit.getPluginManager().registerEvents(new FusionFuel(), plugin);
     }
 
-    private static void register(Kind kind, RecipeChoice gems, RecipeChoice second) {
+    private static void register(Kind kind, RecipeChoice... ingredients) {
         var recipe = new ShapelessRecipe(kind.recipe, kind.item());
-        recipe.addIngredient(gems);
-        recipe.addIngredient(second);
+        for (var ingredient : ingredients) recipe.addIngredient(ingredient);
         Bukkit.addRecipe(recipe);
     }
 
@@ -113,6 +127,8 @@ final class FusionFuel implements Listener {
     }
 
     private static boolean genuine(Kind kind, ItemStack stack) {
+        if (kind == Kind.ARRAKIS) return ExchangeInventory.rawSpice(stack);
+        if (kind == Kind.SALUSA) return ExchangeInventory.saleSpice(stack, "light");
         if (stack == null || stack.isEmpty() || stack.getType() != kind.material || !stack.hasItemMeta()) return false;
         var data = stack.getItemMeta().getPersistentDataContainer();
         return !data.has(PREVIEW) && kind.id.equals(data.get(ID, PersistentDataType.STRING));

@@ -37,6 +37,7 @@ final class RenewablePower implements Listener {
         INSULATED("insulated_cable", "Insulated Copper Cable", Material.BARREL),
         FUSION("fusion_reactor", "Fusion Reactor", Material.BARREL),
         COLD_FUSION("cold_fusion_reactor", "Cold Fusion Reactor", Material.BARREL),
+        REACTOR("reactor_core", "Reactor Core", Material.BARREL),
         STORAGE("battery_box", "Power Storage Box", Material.BARREL),
         INCINERATOR("industrial_incinerator", "Industrial Incinerator", Material.BARREL);
 
@@ -67,8 +68,10 @@ final class RenewablePower implements Listener {
         ItemStack item(int charge) {
             var stack = new ItemStack(material);
             stack.editMeta(meta -> {
-                meta.displayName(Component.text(label));
-                meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + id));
+                meta.displayName(Component.text(reactor() ? REACTOR.label : label));
+                meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + (this == REACTOR ? FUSION.id : id)));
+                if (reactor()) meta.lore(java.util.List.of(Component.text(
+                    "Up to " + FusionFuel.POWER_PER_TICK + " power per tick. Fuel depends on the world.")));
                 var data = meta.getPersistentDataContainer();
                 data.set(DEVICE, PersistentDataType.STRING, id);
                 int capacity = storageCapacity();
@@ -84,14 +87,15 @@ final class RenewablePower implements Listener {
             return stack;
         }
 
+        boolean reactor() { return this == REACTOR || this == FUSION || this == COLD_FUSION; }
+
         boolean allowed(World world) {
             if (world.getEnvironment() != World.Environment.NORMAL) return false;
             return switch (this) {
                 case WINDTRAP -> world.getName().equals("arrakis");
                 case SOLAR -> SOLAR_WORLDS.contains(world.getName());
                 case TRANSFORMER, INSULATED, STORAGE, INCINERATOR -> FoodWorkshops.WORLDS.contains(world.getName());
-                case FUSION -> FusionFuel.Kind.GIEDI.allowed(world);
-                case COLD_FUSION -> FusionFuel.Kind.ORDOS.allowed(world);
+                case FUSION, COLD_FUSION, REACTOR -> FusionFuel.forWorld(world) != null;
             };
         }
     }
@@ -119,8 +123,7 @@ final class RenewablePower implements Listener {
             Bukkit.addRecipe(cable);
         }
         FusionFuel.register(plugin, cooking);
-        registerReactor(Device.FUSION, Material.IRON_BLOCK);
-        registerReactor(Device.COLD_FUSION, Material.PACKED_ICE);
+        registerReactor(Device.REACTOR, Material.IRON_BLOCK);
         var storage = new ShapedRecipe(new NamespacedKey("dunerealms", Device.STORAGE.id), Device.STORAGE.item());
         storage.shape("CRC", "ABA", "CRC");
         storage.setIngredient('C', Material.COPPER_INGOT);
@@ -187,7 +190,7 @@ final class RenewablePower implements Listener {
             case INSULATED -> PowerGrid.Role.CABLE;
             case TRANSFORMER -> PowerGrid.Role.TRANSFORMER;
             case STORAGE -> PowerGrid.Role.STORAGE;
-            case WINDTRAP, SOLAR, FUSION, COLD_FUSION, INCINERATOR -> PowerGrid.Role.SOURCE;
+            case WINDTRAP, SOLAR, FUSION, COLD_FUSION, REACTOR, INCINERATOR -> PowerGrid.Role.SOURCE;
         };
     }
 
@@ -195,8 +198,7 @@ final class RenewablePower implements Listener {
     static boolean insulated(Block block) { return device(block) == Device.INSULATED; }
 
     static boolean source(Block block) {
-        var device = device(block);
-        return device == Device.WINDTRAP || device == Device.SOLAR || device == Device.FUSION || device == Device.COLD_FUSION || device == Device.INCINERATOR;
+        return role(block) == PowerGrid.Role.SOURCE;
     }
 
     /** Include networks that have storage and generators but no BatBox. */
@@ -211,9 +213,9 @@ final class RenewablePower implements Listener {
     static int generatedCharge(Block source, int ticks, int capacity) {
         var device = device(source);
         if (capacity <= 0 || device == null || !device.allowed(source.getWorld())) return 0;
-        if ((device == Device.FUSION || device == Device.COLD_FUSION) && source.getState(false) instanceof org.bukkit.block.Barrel barrel) {
-            var fuel = device == Device.FUSION ? FusionFuel.Kind.GIEDI : FusionFuel.Kind.ORDOS;
-            return FusionFuel.generate(barrel, fuel, ticks, capacity);
+        if (device.reactor() && source.getState(false) instanceof org.bukkit.block.Barrel barrel) {
+            var fuel = FusionFuel.forWorld(source.getWorld());
+            return fuel == null ? 0 : FusionFuel.generate(barrel, fuel, ticks, capacity);
         }
         if (device == Device.INCINERATOR && source.getState(false) instanceof org.bukkit.block.Barrel barrel)
             return incinerate(barrel,ticks,capacity);
@@ -320,7 +322,14 @@ final class RenewablePower implements Listener {
     public void inspect(org.bukkit.event.player.PlayerInteractEvent event) {
         var block = event.getClickedBlock();
         if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || block == null
-            || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND || !PowerStorage.isStorage(block)) return;
+            || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        var device = device(block);
+        if (device != null && device.reactor()) {
+            var fuel = FusionFuel.forWorld(block.getWorld());
+            if (fuel != null) event.getPlayer().sendActionBar(Component.text("Reactor Core fuel: " + fuel.label));
+            return;
+        }
+        if (!PowerStorage.isStorage(block)) return;
         event.setCancelled(true);
         event.getPlayer().sendActionBar(chargeText(PowerStorage.available(block), PowerStorage.capacity(block)));
     }
