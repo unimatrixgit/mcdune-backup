@@ -36,14 +36,6 @@ final class PowerStorage {
         return storage == null ? 0 : bounded(storage.getPersistentDataContainer().get(CHARGE, PersistentDataType.INTEGER), capacity(storage));
     }
 
-    static int freeSpace(Block block) {
-        var storage = storage(block);
-        if (storage == null) return 0;
-        int capacity = capacity(storage);
-        var stored = storage.getPersistentDataContainer().get(CHARGE, PersistentDataType.INTEGER);
-        return capacity - bounded(stored, capacity);
-    }
-
     static int deposit(Block block, int requested) {
         return transfer(block, requested, true);
     }
