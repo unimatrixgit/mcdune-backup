@@ -14,6 +14,11 @@ def size(path):
     return struct.unpack(">II", data[16:24])
 
 
+def pixels(path):
+    from PIL import Image
+    return list(Image.open(path).convert("RGBA").getdata())
+
+
 class MachineArtTest(unittest.TestCase):
     def test_every_texture_is_a_32px_png_and_matches_the_generator(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -24,7 +29,7 @@ class MachineArtTest(unittest.TestCase):
             for rel in art.build():
                 target = OVERLAY / rel
                 if target.exists():
-                    self.assertEqual(target.read_bytes(), (root / rel).read_bytes(), rel)
+                    self.assertEqual(pixels(target), pixels(root / rel), rel)  # zlib bytes differ by version, pixels do not
         for path in OVERLAY.glob("textures/block/**/*.png"):
             self.assertEqual(size(path), (32, 32), path)
 
