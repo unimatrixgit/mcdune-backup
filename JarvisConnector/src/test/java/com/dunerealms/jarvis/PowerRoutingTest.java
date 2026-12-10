@@ -232,4 +232,19 @@ class PowerRoutingTest {
         assertTrue(PowerRouting.downstream(world, storage).contains(box));
         assertTrue(PowerRouting.upstream(world, storage).contains(generator));
     }
+
+    @Test
+    void powerPassesThroughTheBatBoxStorageAndTransformerWithTwentyCablesBetweenEach() {
+        var world = new World();
+        var generator = world.put(0, 0, 0, Kind.SOURCE);
+        var batBox = world.put(21, 0, 0, Kind.RELAY, null);
+        var storage = world.put(42, 0, 0, Kind.RELAY, null);
+        var transformer = world.put(63, 0, 0, Kind.RELAY, null);
+        var machine = world.put(84, 0, 0, Kind.CONSUMER);
+        for (int x = 1; x < 84; x++) {
+            if (x % 21 != 0) world.put(x, 0, 0, Kind.CABLE);
+        }
+        assertEquals(Set.of(batBox, storage, transformer, machine), PowerRouting.downstream(world, generator));
+        assertEquals(Set.of(generator, batBox, storage, transformer), PowerRouting.upstream(world, machine));
+    }
 }

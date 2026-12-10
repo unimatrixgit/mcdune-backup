@@ -35,7 +35,7 @@ final class PowerRouting {
         CABLE,      // conducts both ways, 20 per segment
         SOURCE,     // generator: gives out on every side
         BUFFER,     // BatBox or power storage: takes in on every side but the front, gives out at the front
-        RELAY,      // transformer: a buffer that also starts a new cable segment at its front
+        RELAY,      // a storage device that also starts a new cable segment
         CONSUMER    // machine: takes in on every side
     }
 

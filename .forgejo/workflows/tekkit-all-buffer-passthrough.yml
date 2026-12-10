@@ -1,0 +1,40 @@
+name: Tekkit storage pass-through
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/tekkit-all-buffer-passthrough']
+
+jobs:
+  titles:
+    runs-on: dune-ci-yousmp
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Verify cable routing and build Jarvis
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          mkdir -p tekkit-passthrough-stage
+          cp JarvisConnector/build/libs/jarvistranslator.jar tekkit-passthrough-stage/
+          printf '%s\n' "$GITHUB_SHA" > tekkit-passthrough-stage/SOURCE_COMMIT
+          (cd tekkit-passthrough-stage && sha256sum jarvistranslator.jar SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Tekkit-Passthrough
+          path: tekkit-passthrough-stage/
+          if-no-files-found: error

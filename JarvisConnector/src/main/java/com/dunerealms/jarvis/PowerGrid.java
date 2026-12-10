@@ -60,8 +60,7 @@ final class PowerGrid implements PowerRouting.Layout<Block> {
         return switch (role(block)) {
             case CABLE -> PowerRouting.Kind.CABLE;
             case SOURCE -> PowerRouting.Kind.SOURCE;
-            case TRANSFORMER -> PowerRouting.Kind.RELAY;
-            case STORAGE, BATBOX -> PowerRouting.Kind.BUFFER;
+            case TRANSFORMER, STORAGE, BATBOX -> PowerRouting.Kind.RELAY;
             case CONSUMER -> PowerRouting.Kind.CONSUMER;
             case NONE -> PowerRouting.Kind.NONE;
         };
