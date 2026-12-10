@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -88,14 +89,29 @@ final class RegionalCooking {
         JsonObject doc=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();
         if(doc.get("schema").getAsInt()!=1)throw new IllegalArgumentException("Invalid cooking catalogue");
         for(var element:doc.getAsJsonArray("items")){
-            Product row=FoodWorkshops.localProduct(plugin,parse(element.getAsJsonObject()),element.getAsJsonObject());
+            var definition = element.getAsJsonObject();
+            Product row=FoodWorkshops.localProduct(plugin,parse(definition),definition);
             if(products.putIfAbsent(row.id(),row)!=null)throw new IllegalArgumentException("Duplicate regional product "+row.id());
-            ItemStack item=RegionalFoodItem.output(engine.nativeItem(row.id()),row.id(),row.material(),row.model(),row.world(),
+            ItemStack prototype = definition.has("nativePrototype") && definition.get("nativePrototype").getAsBoolean()
+                ? ordosPrototype(definition, row) : engine.nativeItem(row.id());
+            ItemStack item=RegionalFoodItem.output(prototype,row.id(),row.material(),row.model(),row.world(),
                 row.mark(),row.amount(),row.lore(),row.serving(),metadata);
             item=FoodWorkshops.canonicalWorkshopName(item,row.id());
             originalPrototypes.put(row.id(),item);
             prototypes.put(row.id(),RegionalFoodItem.styled(item,row.lore(),row.serving()));
         }
+    }
+
+    private static ItemStack ordosPrototype(JsonObject definition, Product row) {
+        if (!row.world().equals("sigma_draconis_iv"))
+            throw new IllegalArgumentException("Invalid Ordos native prototype: " + row.id());
+        var prototype = new ItemStack(row.material());
+        prototype.editMeta(meta -> {
+            meta.displayName(Component.text(text(definition, "name")));
+            // The regional ingredient and crop matchers also check the existing item identity key.
+            meta.getPersistentDataContainer().set(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING, row.id());
+        });
+        return prototype;
     }
 
     private static Product parse(JsonObject row) {

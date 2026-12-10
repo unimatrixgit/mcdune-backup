@@ -15126,7 +15126,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "scottish_turnip",
@@ -15149,7 +15150,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_haggis",
@@ -15185,7 +15187,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_mashed_potatoes",
@@ -15217,7 +15220,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_mashed_neeps",
@@ -15253,7 +15257,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_rumbledethumps",
@@ -15289,7 +15294,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_venison_stovies",
@@ -15329,7 +15335,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_cullen_skink",
@@ -15369,7 +15376,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_scottish_fishcakes",
@@ -15405,7 +15413,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_fish_and_chips",
@@ -15445,7 +15454,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_scottish_whisky",
@@ -15486,7 +15496,8 @@
         "strength": 4,
         "chance": 0.35,
         "nauseaSeconds": 40
-      }
+      },
+      "nativePrototype": true
     },
     {
       "id": "ordos_scotch_ale",
@@ -15527,7 +15538,8 @@
         "strength": 1,
         "chance": 0.1,
         "nauseaSeconds": 12
-      }
+      },
+      "nativePrototype": true
     },
     {
       "id": "ordos_amber_soda",
@@ -15563,7 +15575,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_scottish_shortbread",
@@ -15599,7 +15612,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_cranachan",
@@ -15643,7 +15657,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_clootie_dumpling",
@@ -15683,7 +15698,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_scottish_tablet",
@@ -15719,7 +15735,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_scottish_oatcakes",
@@ -15755,7 +15772,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     },
     {
       "id": "ordos_selkirk_bannock",
@@ -15795,7 +15813,8 @@
       ],
       "productionWorlds": [
         "sigma_draconis_iv"
-      ]
+      ],
+      "nativePrototype": true
     }
   ],
   "additionalRecipes": [
