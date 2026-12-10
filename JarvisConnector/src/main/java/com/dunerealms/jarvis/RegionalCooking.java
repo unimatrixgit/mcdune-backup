@@ -35,6 +35,7 @@ final class RegionalCooking {
     private final Map<String,Product> products=new LinkedHashMap<>();
     private final Map<String,ItemStack> prototypes=new LinkedHashMap<>();
     private final Map<String,ItemStack> originalPrototypes=new LinkedHashMap<>();
+    private final Map<String,ItemStack> previousStyledPrototypes = new LinkedHashMap<>();
     private final ItemMetadataOverlay metadata;
 
     record Product(String id, String world, Material material, String model, String station,
@@ -96,7 +97,17 @@ final class RegionalCooking {
                 ? nativePrototype(definition, row) : engine.nativeItem(row.id());
             ItemStack item=RegionalFoodItem.output(prototype,row.id(),row.material(),row.model(),row.world(),
                 row.mark(),row.amount(),row.lore(),row.serving(),metadata);
-            originalPrototypes.put(row.id(),item);
+            if (definition.has("previousDisplayName")) {
+                ItemStack previous = item.clone();
+                if (definition.has("nativePrototype") && definition.get("nativePrototype").getAsBoolean()) {
+                    previous.editMeta(meta -> meta.displayName(Component.text(text(definition, "previousDisplayName"))));
+                }
+                originalPrototypes.put(row.id(), previous);
+                previousStyledPrototypes.put(row.id(), RegionalFoodItem.styled(previous, row.lore(), row.serving()));
+                item.editMeta(meta -> meta.displayName(Component.text(text(definition, "name"))));
+            } else {
+                originalPrototypes.put(row.id(), item);
+            }
             prototypes.put(row.id(),RegionalFoodItem.styled(item,row.lore(),row.serving()));
         }
     }
@@ -202,6 +213,11 @@ final class RegionalCooking {
         if(!local)original=withOrigin(original,origin);
         var serving=product(id).serving();
         var variants=new ArrayList<ItemStack>(List.of(current,original));
+        var previous = previousStyledPrototypes.get(id);
+        if (previous != null) {
+            var previousAtOrigin = local ? previous.asOne() : withOrigin(previous.asOne(), origin);
+            variants.add(previousAtOrigin);
+        }
         if (SEAFOOD.contains(id) && "caladan".equals(origin)) variants.add(premiumSeafood(current.clone()));
         if(serving!=null&&serving.intoxicationChance()>0){
             ItemStack older=original.clone();

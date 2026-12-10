@@ -34,7 +34,8 @@
   "items": [
     {
       "id": "witloof_soup",
-      "name": "Caladan Cream of Witloof Soup",
+      "name": "Cream of Witloof Soup",
+      "previousDisplayName": "Caladan Cream of Witloof Soup",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -83,7 +84,8 @@
     },
     {
       "id": "caladan_roasted_malt",
-      "name": "Caladan Roasted Malt",
+      "name": "Roasted Malt",
+      "previousDisplayName": "Caladan Roasted Malt",
       "world": "caladan",
       "station": "furnace",
       "inputs": [
@@ -111,7 +113,8 @@
     },
     {
       "id": "caladan_dark_beer",
-      "name": "Caladan Dark Beer",
+      "name": "Dark Beer",
+      "previousDisplayName": "Caladan Dark Beer",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -241,7 +244,8 @@
     },
     {
       "id": "witloof",
-      "name": "Caladan Witloof",
+      "name": "Witloof",
+      "previousDisplayName": "Caladan Witloof",
       "world": "caladan",
       "station": "crop",
       "inputs": [],
@@ -2122,7 +2126,8 @@
     },
     {
       "id": "dark_chocolate",
-      "name": "Caladan Dark Chocolate",
+      "name": "Dark Chocolate",
+      "previousDisplayName": "Caladan Dark Chocolate",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -2155,7 +2160,8 @@
     },
     {
       "id": "milk_chocolate",
-      "name": "Caladan Milk Chocolate",
+      "name": "Milk Chocolate",
+      "previousDisplayName": "Caladan Milk Chocolate",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -2184,7 +2190,8 @@
     },
     {
       "id": "white_chocolate",
-      "name": "Caladan White Chocolate",
+      "name": "White Chocolate",
+      "previousDisplayName": "Caladan White Chocolate",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -2217,7 +2224,8 @@
     },
     {
       "id": "seashell_praline",
-      "name": "Caladan Seashell Praline",
+      "name": "Seashell Praline",
+      "previousDisplayName": "Caladan Seashell Praline",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -2346,7 +2354,8 @@
     {
       "id": "praline_box",
       "nativePrototype": true,
-      "name": "Caladan Praline Box",
+      "name": "Praline Box",
+      "previousDisplayName": "Caladan Praline Box",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -2449,7 +2458,8 @@
     },
     {
       "id": "wheat_ale",
-      "name": "Caladan Wheat Ale",
+      "name": "Wheat Ale",
+      "previousDisplayName": "Caladan Wheat Ale",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -2592,7 +2602,8 @@
     },
     {
       "id": "sietch_curing_brine",
-      "name": "Sietch Curing Brine",
+      "name": "Curing Brine",
+      "previousDisplayName": "Sietch Curing Brine",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -2704,7 +2715,8 @@
     },
     {
       "id": "sietch_trail_ration",
-      "name": "Sietch Trail Ration",
+      "name": "Trail Ration",
+      "previousDisplayName": "Sietch Trail Ration",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -2770,7 +2782,8 @@
     },
     {
       "id": "sietch_biscuit_dough",
-      "name": "Sietch Biscuit Dough",
+      "name": "Biscuit Dough",
+      "previousDisplayName": "Sietch Biscuit Dough",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -2799,7 +2812,8 @@
     },
     {
       "id": "sietch_travel_biscuit",
-      "name": "Sietch Travel Biscuit",
+      "name": "Travel Biscuit",
+      "previousDisplayName": "Sietch Travel Biscuit",
       "world": "arrakis",
       "station": "smoker",
       "inputs": [
@@ -2853,7 +2867,8 @@
     },
     {
       "id": "sietch_spice_cordial",
-      "name": "Sietch Spice Cordial",
+      "name": "Spice Cordial",
+      "previousDisplayName": "Sietch Spice Cordial",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -3778,7 +3793,8 @@
     },
     {
       "id": "caladan_leek_style_potage",
-      "name": "Caladan Potato Potage",
+      "name": "Potato Potage",
+      "previousDisplayName": "Caladan Potato Potage",
       "material": "mushroom_stew",
       "world": "caladan",
       "model": "dunerealms:cooking/caladan_leek_style_potage",
@@ -3864,7 +3880,8 @@
     },
     {
       "id": "caladan_tomato_bisque",
-      "name": "Caladan Tomato Bisque",
+      "name": "Tomato Bisque",
+      "previousDisplayName": "Caladan Tomato Bisque",
       "material": "mushroom_stew",
       "world": "caladan",
       "model": "dunerealms:cooking/caladan_tomato_bisque",
@@ -3905,7 +3922,8 @@
     },
     {
       "id": "caladan_harvest_soup",
-      "name": "Caladan Harvest Soup",
+      "name": "Harvest Soup",
+      "previousDisplayName": "Caladan Harvest Soup",
       "material": "mushroom_stew",
       "world": "caladan",
       "model": "dunerealms:cooking/caladan_harvest_soup",
@@ -4683,7 +4701,8 @@
     },
     {
       "id": "kaitain_minestrone",
-      "name": "Kaitain Minestrone",
+      "name": "Minestrone",
+      "previousDisplayName": "Kaitain Minestrone",
       "material": "mushroom_stew",
       "world": "kaitain",
       "model": "dunerealms:cooking/kaitain_minestrone",
@@ -4724,7 +4743,8 @@
     },
     {
       "id": "kaitain_tomato_brodo",
-      "name": "Kaitain Tomato Brodo",
+      "name": "Tomato Brodo",
+      "previousDisplayName": "Kaitain Tomato Brodo",
       "material": "mushroom_stew",
       "world": "kaitain",
       "model": "dunerealms:cooking/kaitain_tomato_brodo",
@@ -4761,7 +4781,8 @@
     },
     {
       "id": "kaitain_pork_broth",
-      "name": "Kaitain Pork Broth",
+      "name": "Pork Broth",
+      "previousDisplayName": "Kaitain Pork Broth",
       "material": "mushroom_stew",
       "world": "kaitain",
       "model": "dunerealms:cooking/kaitain_pork_broth",
@@ -4798,7 +4819,8 @@
     },
     {
       "id": "kaitain_mycelium_soup",
-      "name": "Kaitain Mycelium Soup",
+      "name": "Mycelium Soup",
+      "previousDisplayName": "Kaitain Mycelium Soup",
       "material": "mushroom_stew",
       "world": "kaitain",
       "model": "dunerealms:cooking/kaitain_mycelium_soup",
@@ -5262,7 +5284,8 @@
     },
     {
       "id": "ordos_cabbage_soup",
-      "name": "Ordos Cabbage Soup",
+      "name": "Cabbage Soup",
+      "previousDisplayName": "Ordos Cabbage Soup",
       "material": "mushroom_stew",
       "world": "sigma_draconis_iv",
       "model": "dunerealms:cooking/ordos_cabbage_soup",
@@ -5299,7 +5322,8 @@
     },
     {
       "id": "ordos_sausage_broth",
-      "name": "Ordos Sausage Broth",
+      "name": "Sausage Broth",
+      "previousDisplayName": "Ordos Sausage Broth",
       "material": "mushroom_stew",
       "world": "sigma_draconis_iv",
       "model": "dunerealms:cooking/ordos_sausage_broth",
@@ -5336,7 +5360,8 @@
     },
     {
       "id": "ordos_creamy_mycelium_soup",
-      "name": "Ordos Creamy Mycelium Soup",
+      "name": "Creamy Mycelium Soup",
+      "previousDisplayName": "Ordos Creamy Mycelium Soup",
       "material": "mushroom_stew",
       "world": "sigma_draconis_iv",
       "model": "dunerealms:cooking/ordos_creamy_mycelium_soup",
@@ -5377,7 +5402,8 @@
     },
     {
       "id": "ordos_berry_root_soup",
-      "name": "Ordos Berry and Root Soup",
+      "name": "Berry and Root Soup",
+      "previousDisplayName": "Ordos Berry and Root Soup",
       "material": "mushroom_stew",
       "world": "sigma_draconis_iv",
       "model": "dunerealms:cooking/ordos_berry_root_soup",
@@ -5414,7 +5440,8 @@
     },
     {
       "id": "sietch_jerboa_broth",
-      "name": "Sietch Jerboa Broth",
+      "name": "Jerboa Broth",
+      "previousDisplayName": "Sietch Jerboa Broth",
       "material": "mushroom_stew",
       "world": "arrakis",
       "model": "dunerealms:cooking/sietch_jerboa_broth",
@@ -5525,7 +5552,8 @@
     },
     {
       "id": "arrakis_melange_stew",
-      "name": "Arrakis Melange Stew",
+      "name": "Melange Stew",
+      "previousDisplayName": "Arrakis Melange Stew",
       "material": "mushroom_stew",
       "world": "arrakis",
       "model": "dunerealms:cooking/arrakis_melange_stew",
@@ -5562,7 +5590,8 @@
     },
     {
       "id": "giedi_hoglin_broth",
-      "name": "Giedi Hoglin Broth",
+      "name": "Hoglin Broth",
+      "previousDisplayName": "Giedi Hoglin Broth",
       "material": "mushroom_stew",
       "world": "giedi_prime",
       "model": "dunerealms:cooking/giedi_hoglin_broth",
@@ -5599,7 +5628,8 @@
     },
     {
       "id": "giedi_potato_soup",
-      "name": "Giedi Potato Soup",
+      "name": "Potato Soup",
+      "previousDisplayName": "Giedi Potato Soup",
       "material": "mushroom_stew",
       "world": "giedi_prime",
       "model": "dunerealms:cooking/giedi_potato_soup",
@@ -5636,7 +5666,8 @@
     },
     {
       "id": "giedi_industrial_ration_soup",
-      "name": "Giedi Industrial Ration Soup",
+      "name": "Industrial Ration Soup",
+      "previousDisplayName": "Giedi Industrial Ration Soup",
       "material": "mushroom_stew",
       "world": "giedi_prime",
       "model": "dunerealms:cooking/giedi_industrial_ration_soup",
@@ -5673,7 +5704,8 @@
     },
     {
       "id": "giedi_smoked_hoglin_stew",
-      "name": "Giedi Smoked Hoglin Stew",
+      "name": "Smoked Hoglin Stew",
+      "previousDisplayName": "Giedi Smoked Hoglin Stew",
       "material": "mushroom_stew",
       "world": "giedi_prime",
       "model": "dunerealms:cooking/giedi_smoked_hoglin_stew",
@@ -5710,7 +5742,8 @@
     },
     {
       "id": "salusa_rabbit_broth",
-      "name": "Salusa Rabbit Broth",
+      "name": "Rabbit Broth",
+      "previousDisplayName": "Salusa Rabbit Broth",
       "material": "mushroom_stew",
       "world": "salusa_secundus",
       "model": "dunerealms:cooking/salusa_rabbit_broth",
@@ -5743,7 +5776,8 @@
     },
     {
       "id": "salusa_roast_rabbit_soup",
-      "name": "Salusa Roast Rabbit Soup",
+      "name": "Roast Rabbit Soup",
+      "previousDisplayName": "Salusa Roast Rabbit Soup",
       "material": "mushroom_stew",
       "world": "salusa_secundus",
       "model": "dunerealms:cooking/salusa_roast_rabbit_soup",
@@ -5776,7 +5810,8 @@
     },
     {
       "id": "salusa_desert_rabbit_stew",
-      "name": "Salusa Desert Rabbit Stew",
+      "name": "Desert Rabbit Stew",
+      "previousDisplayName": "Salusa Desert Rabbit Stew",
       "material": "mushroom_stew",
       "world": "salusa_secundus",
       "model": "dunerealms:cooking/salusa_desert_rabbit_stew",
@@ -5809,7 +5844,8 @@
     },
     {
       "id": "salusa_fungal_rabbit_soup",
-      "name": "Salusa Fungal Rabbit Soup",
+      "name": "Fungal Rabbit Soup",
+      "previousDisplayName": "Salusa Fungal Rabbit Soup",
       "material": "mushroom_stew",
       "world": "salusa_secundus",
       "model": "dunerealms:cooking/salusa_fungal_rabbit_soup",
@@ -9999,7 +10035,8 @@
     },
     {
       "id": "caladan_mocha",
-      "name": "Caladan Mocha",
+      "name": "Mocha",
+      "previousDisplayName": "Caladan Mocha",
       "material": "potion",
       "world": "caladan",
       "model": "dunerealms:cooking/caladan_mocha",
@@ -10035,7 +10072,8 @@
     },
     {
       "id": "caladan_cold_brew",
-      "name": "Caladan Cold Brew",
+      "name": "Cold Brew",
+      "previousDisplayName": "Caladan Cold Brew",
       "material": "potion",
       "world": "caladan",
       "model": "dunerealms:cooking/caladan_cold_brew",
@@ -10071,7 +10109,8 @@
     },
     {
       "id": "corrino_cappuccino",
-      "name": "Corrino Cappuccino",
+      "name": "Cappuccino",
+      "previousDisplayName": "Corrino Cappuccino",
       "material": "potion",
       "world": "kaitain",
       "model": "dunerealms:cooking/corrino_cappuccino",
@@ -10107,7 +10146,8 @@
     },
     {
       "id": "corrino_macchiato",
-      "name": "Corrino Macchiato",
+      "name": "Macchiato",
+      "previousDisplayName": "Corrino Macchiato",
       "material": "potion",
       "world": "kaitain",
       "model": "dunerealms:cooking/corrino_macchiato",
@@ -10319,7 +10359,8 @@
   },
   {
     "id": "caladan_buttered_lobster",
-    "name": "Caladan Buttered Lobster",
+    "name": "Buttered Lobster",
+    "previousDisplayName": "Caladan Buttered Lobster",
     "material": "cooked_cod",
     "world": "caladan",
     "model": "dunerealms:cooking/caladan_buttered_lobster",
@@ -10355,7 +10396,8 @@
   },
   {
     "id": "caladan_shrimp_bisque",
-    "name": "Caladan Shrimp Bisque",
+    "name": "Shrimp Bisque",
+    "previousDisplayName": "Caladan Shrimp Bisque",
     "material": "mushroom_stew",
     "world": "caladan",
     "model": "dunerealms:cooking/caladan_shrimp_bisque",
@@ -10395,7 +10437,8 @@
   },
   {
     "id": "caladan_baked_oysters",
-    "name": "Caladan Baked Oysters",
+    "name": "Baked Oysters",
+    "previousDisplayName": "Caladan Baked Oysters",
     "material": "cooked_cod",
     "world": "caladan",
     "model": "dunerealms:cooking/caladan_baked_oysters",
@@ -10431,7 +10474,8 @@
   },
   {
     "id": "corrino_lobster_tagliatelle",
-    "name": "Corrino Lobster Tagliatelle",
+    "name": "Lobster Tagliatelle",
+    "previousDisplayName": "Corrino Lobster Tagliatelle",
     "material": "cooked_cod",
     "world": "kaitain",
     "model": "dunerealms:cooking/corrino_lobster_tagliatelle",
@@ -10467,7 +10511,8 @@
   },
   {
     "id": "corrino_shrimp_pasta",
-    "name": "Corrino Tomato Shrimp Pasta",
+    "name": "Tomato Shrimp Pasta",
+    "previousDisplayName": "Corrino Tomato Shrimp Pasta",
     "material": "cooked_salmon",
     "world": "kaitain",
     "model": "dunerealms:cooking/corrino_shrimp_pasta",
@@ -10503,7 +10548,8 @@
   },
   {
     "id": "corrino_salt_oysters",
-    "name": "Corrino Salt-Baked Oysters",
+    "name": "Salt-Baked Oysters",
+    "previousDisplayName": "Corrino Salt-Baked Oysters",
     "material": "cooked_cod",
     "world": "kaitain",
     "model": "dunerealms:cooking/corrino_salt_oysters",
@@ -10590,7 +10636,8 @@
   },
   {
     "id": "sietch_sandtrout_stew",
-    "name": "Sietch Sandtrout Stew",
+    "name": "Sandtrout Stew",
+    "previousDisplayName": "Sietch Sandtrout Stew",
     "material": "rabbit_stew",
     "world": "arrakis",
     "model": "dunerealms:cooking/sietch_sandtrout_stew",
@@ -11185,7 +11232,8 @@
   },
     {
       "id": "kaitain_honey_beer",
-      "name": "Kaitain Honey Beer",
+      "name": "Honey Beer",
+      "previousDisplayName": "Kaitain Honey Beer",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -11223,7 +11271,8 @@
     },
     {
       "id": "kaitain_honey_liqueur",
-      "name": "Kaitain Honey Liqueur",
+      "name": "Honey Liqueur",
+      "previousDisplayName": "Kaitain Honey Liqueur",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -11261,7 +11310,8 @@
     },
     {
       "id": "kaitain_honey_bread_mix",
-      "name": "Kaitain Honey Bread Mix",
+      "name": "Honey Bread Mix",
+      "previousDisplayName": "Kaitain Honey Bread Mix",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -11290,7 +11340,8 @@
     },
     {
       "id": "kaitain_honey_bread",
-      "name": "Kaitain Honey Bread",
+      "name": "Honey Bread",
+      "previousDisplayName": "Kaitain Honey Bread",
       "world": "kaitain",
       "station": "smoker",
       "inputs": [
@@ -11315,7 +11366,8 @@
     },
     {
       "id": "kaitain_honey_cake_mix",
-      "name": "Kaitain Honey Cake Mix",
+      "name": "Honey Cake Mix",
+      "previousDisplayName": "Kaitain Honey Cake Mix",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -11352,7 +11404,8 @@
     },
     {
       "id": "kaitain_honey_cake",
-      "name": "Kaitain Honey Cake",
+      "name": "Honey Cake",
+      "previousDisplayName": "Kaitain Honey Cake",
       "world": "kaitain",
       "station": "smoker",
       "inputs": [
@@ -11377,7 +11430,8 @@
     },
     {
       "id": "kaitain_honey",
-      "name": "Kaitain Honey",
+      "name": "Honey",
+      "previousDisplayName": "Kaitain Honey",
       "world": "kaitain",
       "station": "forage",
       "inputs": [],
@@ -11944,7 +11998,8 @@
     },
     {
       "id": "corrino_ciambellone_mix",
-      "name": "Corrino Ciambellone Mix",
+      "name": "Ciambellone Mix",
+      "previousDisplayName": "Corrino Ciambellone Mix",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -11981,7 +12036,8 @@
     },
     {
       "id": "corrino_ciambellone",
-      "name": "Corrino Ciambellone",
+      "name": "Ciambellone",
+      "previousDisplayName": "Corrino Ciambellone",
       "world": "kaitain",
       "station": "smoker",
       "inputs": [
@@ -12006,7 +12062,8 @@
     },
     {
       "id": "corrino_berry_crostata_mix",
-      "name": "Corrino Berry Crostata Mix",
+      "name": "Berry Crostata Mix",
+      "previousDisplayName": "Corrino Berry Crostata Mix",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -12043,7 +12100,8 @@
     },
     {
       "id": "corrino_berry_crostata",
-      "name": "Corrino Berry Crostata",
+      "name": "Berry Crostata",
+      "previousDisplayName": "Corrino Berry Crostata",
       "world": "kaitain",
       "station": "smoker",
       "inputs": [
@@ -12068,7 +12126,8 @@
     },
     {
       "id": "corrino_torta_di_mele_mix",
-      "name": "Corrino Torta di Mele Mix",
+      "name": "Torta di Mele Mix",
+      "previousDisplayName": "Corrino Torta di Mele Mix",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -12105,7 +12164,8 @@
     },
     {
       "id": "corrino_torta_di_mele",
-      "name": "Corrino Torta di Mele",
+      "name": "Torta di Mele",
+      "previousDisplayName": "Corrino Torta di Mele",
       "world": "kaitain",
       "station": "smoker",
       "inputs": [
@@ -12130,7 +12190,8 @@
     },
     {
       "id": "corrino_frollini_mix",
-      "name": "Corrino Frollini Mix",
+      "name": "Frollini Mix",
+      "previousDisplayName": "Corrino Frollini Mix",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -12167,7 +12228,8 @@
     },
     {
       "id": "corrino_frollini",
-      "name": "Corrino Frollini",
+      "name": "Frollini",
+      "previousDisplayName": "Corrino Frollini",
       "world": "kaitain",
       "station": "smoker",
       "inputs": [
@@ -12192,7 +12254,8 @@
     },
     {
       "id": "ordos_skolebrod_mix",
-      "name": "Ordos Skolebrød Mix",
+      "name": "Skolebrød Mix",
+      "previousDisplayName": "Ordos Skolebrød Mix",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -12229,7 +12292,8 @@
     },
     {
       "id": "ordos_skolebrod",
-      "name": "Ordos Skolebrød",
+      "name": "Skolebrød",
+      "previousDisplayName": "Ordos Skolebrød",
       "world": "sigma_draconis_iv",
       "station": "smoker",
       "inputs": [
@@ -12254,7 +12318,8 @@
     },
     {
       "id": "ordos_skillingsbolle_mix",
-      "name": "Ordos Berry Skillingsbolle Mix",
+      "name": "Berry Skillingsbolle Mix",
+      "previousDisplayName": "Ordos Berry Skillingsbolle Mix",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -12287,7 +12352,8 @@
     },
     {
       "id": "ordos_skillingsbolle",
-      "name": "Ordos Berry Skillingsbolle",
+      "name": "Berry Skillingsbolle",
+      "previousDisplayName": "Ordos Berry Skillingsbolle",
       "world": "sigma_draconis_iv",
       "station": "smoker",
       "inputs": [
@@ -12312,7 +12378,8 @@
     },
     {
       "id": "ordos_krumkake_mix",
-      "name": "Ordos Krumkake Mix",
+      "name": "Krumkake Mix",
+      "previousDisplayName": "Ordos Krumkake Mix",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -12345,7 +12412,8 @@
     },
     {
       "id": "ordos_krumkake",
-      "name": "Ordos Krumkake",
+      "name": "Krumkake",
+      "previousDisplayName": "Ordos Krumkake",
       "world": "sigma_draconis_iv",
       "station": "smoker",
       "inputs": [
@@ -12370,7 +12438,8 @@
     },
     {
       "id": "ordos_sirupsnipper_mix",
-      "name": "Ordos Sirupsnipper Mix",
+      "name": "Sirupsnipper Mix",
+      "previousDisplayName": "Ordos Sirupsnipper Mix",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -12403,7 +12472,8 @@
     },
     {
       "id": "ordos_sirupsnipper",
-      "name": "Ordos Sirupsnipper",
+      "name": "Sirupsnipper",
+      "previousDisplayName": "Ordos Sirupsnipper",
       "world": "sigma_draconis_iv",
       "station": "smoker",
       "inputs": [
@@ -12890,7 +12960,8 @@
     {
       "id": "caladan_oyster_witloof_gratin",
       "nativePrototype": true,
-      "name": "Caladan Oyster and Witloof Gratin",
+      "name": "Oyster and Witloof Gratin",
+      "previousDisplayName": "Caladan Oyster and Witloof Gratin",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -13138,7 +13209,8 @@
     {
       "id": "kaitain_oyster_sprout_gratin",
       "nativePrototype": true,
-      "name": "Kaitain Oyster and Sprout Gratin",
+      "name": "Oyster and Sprout Gratin",
+      "previousDisplayName": "Kaitain Oyster and Sprout Gratin",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -13223,7 +13295,8 @@
     },
     {
       "id": "caladan_caviar",
-      "name": "Caladan Coastal Caviar",
+      "name": "Coastal Caviar",
+      "previousDisplayName": "Caladan Coastal Caviar",
       "world": "caladan",
       "station": "fish",
       "inputs": [],
@@ -13247,7 +13320,8 @@
     {
       "id": "caladan_caviar_toast",
       "nativePrototype": true,
-      "name": "Caladan Coastal Caviar Toast",
+      "name": "Coastal Caviar Toast",
+      "previousDisplayName": "Caladan Coastal Caviar Toast",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -13284,7 +13358,8 @@
     {
       "id": "caladan_caviar_potato",
       "nativePrototype": true,
-      "name": "Caladan Coastal Caviar Potato Bites",
+      "name": "Coastal Caviar Potato Bites",
+      "previousDisplayName": "Caladan Coastal Caviar Potato Bites",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -13321,7 +13396,8 @@
     {
       "id": "caladan_caviar_tartlet",
       "nativePrototype": true,
-      "name": "Caladan Coastal Caviar Tartlet",
+      "name": "Coastal Caviar Tartlet",
+      "previousDisplayName": "Caladan Coastal Caviar Tartlet",
       "world": "caladan",
       "station": "craft",
       "inputs": [
@@ -13361,7 +13437,8 @@
     },
     {
       "id": "kaitain_caviar",
-      "name": "Kaitain Imperial Caviar",
+      "name": "Imperial Caviar",
+      "previousDisplayName": "Kaitain Imperial Caviar",
       "world": "kaitain",
       "station": "fish",
       "inputs": [],
@@ -13385,7 +13462,8 @@
     {
       "id": "kaitain_caviar_toast",
       "nativePrototype": true,
-      "name": "Kaitain Imperial Caviar Toast",
+      "name": "Imperial Caviar Toast",
+      "previousDisplayName": "Kaitain Imperial Caviar Toast",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -13422,7 +13500,8 @@
     {
       "id": "kaitain_caviar_potato",
       "nativePrototype": true,
-      "name": "Kaitain Imperial Caviar Potato Bites",
+      "name": "Imperial Caviar Potato Bites",
+      "previousDisplayName": "Kaitain Imperial Caviar Potato Bites",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -13459,7 +13538,8 @@
     {
       "id": "kaitain_caviar_tartlet",
       "nativePrototype": true,
-      "name": "Kaitain Imperial Caviar Tartlet",
+      "name": "Imperial Caviar Tartlet",
+      "previousDisplayName": "Kaitain Imperial Caviar Tartlet",
       "world": "kaitain",
       "station": "craft",
       "inputs": [
@@ -13499,7 +13579,8 @@
     },
     {
       "id": "ordos_wild_salmon",
-      "name": "Ordos Wild Salmon",
+      "name": "Wild Salmon",
+      "previousDisplayName": "Ordos Wild Salmon",
       "world": "sigma_draconis_iv",
       "station": "fish",
       "inputs": [],
@@ -13522,7 +13603,8 @@
     },
     {
       "id": "ordos_smoked_wild_salmon",
-      "name": "Ordos Smoked Wild Salmon",
+      "name": "Smoked Wild Salmon",
+      "previousDisplayName": "Ordos Smoked Wild Salmon",
       "world": "sigma_draconis_iv",
       "station": "smoker",
       "inputs": [
@@ -13551,7 +13633,8 @@
     {
       "id": "ordos_salmon_potato_chowder",
       "nativePrototype": true,
-      "name": "Ordos Salmon and Potato Chowder",
+      "name": "Salmon and Potato Chowder",
+      "previousDisplayName": "Ordos Salmon and Potato Chowder",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -13592,7 +13675,8 @@
     {
       "id": "ordos_salmon_cabbage_rolls",
       "nativePrototype": true,
-      "name": "Ordos Salmon and Cabbage Rolls",
+      "name": "Salmon and Cabbage Rolls",
+      "previousDisplayName": "Ordos Salmon and Cabbage Rolls",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -13629,7 +13713,8 @@
     {
       "id": "ordos_berry_glazed_salmon",
       "nativePrototype": true,
-      "name": "Ordos Berry-Glazed Salmon",
+      "name": "Berry-Glazed Salmon",
+      "previousDisplayName": "Ordos Berry-Glazed Salmon",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -13666,7 +13751,8 @@
     {
       "id": "ordos_oyster_cabbage_soup",
       "nativePrototype": true,
-      "name": "Ordos Oyster and Cabbage Soup",
+      "name": "Oyster and Cabbage Soup",
+      "previousDisplayName": "Ordos Oyster and Cabbage Soup",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -13707,7 +13793,8 @@
     {
       "id": "ordos_oyster_potato_bake",
       "nativePrototype": true,
-      "name": "Ordos Oyster and Potato Bake",
+      "name": "Oyster and Potato Bake",
+      "previousDisplayName": "Ordos Oyster and Potato Bake",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -13806,7 +13893,8 @@
     },
     {
       "id": "spice_shrimp_broth",
-      "name": "Spice Shrimp Sietch Broth",
+      "name": "Spice Shrimp Broth",
+      "previousDisplayName": "Spice Shrimp Sietch Broth",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -13901,7 +13989,8 @@
     },
     {
       "id": "spice_trout_broth",
-      "name": "Spice Trout Sietch Broth",
+      "name": "Spice Trout Broth",
+      "previousDisplayName": "Spice Trout Sietch Broth",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -13996,7 +14085,8 @@
     },
     {
       "id": "spice_roggevleugel_broth",
-      "name": "Spice Roggevleugel Sietch Broth",
+      "name": "Spice Roggevleugel Broth",
+      "previousDisplayName": "Spice Roggevleugel Sietch Broth",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -14033,7 +14123,8 @@
     {
       "id": "giedi_charred_hoglin_potato",
       "nativePrototype": true,
-      "name": "Giedi Charred Hoglin and Potato",
+      "name": "Charred Hoglin and Potato",
+      "previousDisplayName": "Giedi Charred Hoglin and Potato",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14070,7 +14161,8 @@
     {
       "id": "giedi_berry_glazed_hoglin",
       "nativePrototype": true,
-      "name": "Giedi Berry-Glazed Hoglin",
+      "name": "Berry-Glazed Hoglin",
+      "previousDisplayName": "Giedi Berry-Glazed Hoglin",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14107,7 +14199,8 @@
     {
       "id": "giedi_ashland_potato_hash",
       "nativePrototype": true,
-      "name": "Giedi Ashland Potato Hash",
+      "name": "Ashland Potato Hash",
+      "previousDisplayName": "Giedi Ashland Potato Hash",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14144,7 +14237,8 @@
     {
       "id": "giedi_hoglin_lettuce_parcels",
       "nativePrototype": true,
-      "name": "Giedi Hoglin and Lettuce Parcels",
+      "name": "Hoglin and Lettuce Parcels",
+      "previousDisplayName": "Giedi Hoglin and Lettuce Parcels",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14181,7 +14275,8 @@
     {
       "id": "giedi_crisp_spider_eyes",
       "nativePrototype": true,
-      "name": "Giedi Crisp Spider Eyes",
+      "name": "Crisp Spider Eyes",
+      "previousDisplayName": "Giedi Crisp Spider Eyes",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14218,7 +14313,8 @@
     {
       "id": "giedi_spider_eye_berry_bites",
       "nativePrototype": true,
-      "name": "Giedi Spider Eye and Berry Bites",
+      "name": "Spider Eye and Berry Bites",
+      "previousDisplayName": "Giedi Spider Eye and Berry Bites",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14255,7 +14351,8 @@
     {
       "id": "giedi_zombie_potato_cakes",
       "nativePrototype": true,
-      "name": "Giedi Zombie and Potato Cakes",
+      "name": "Zombie and Potato Cakes",
+      "previousDisplayName": "Giedi Zombie and Potato Cakes",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14292,7 +14389,8 @@
     {
       "id": "giedi_zombie_lettuce_wraps",
       "nativePrototype": true,
-      "name": "Giedi Zombie and Lettuce Wraps",
+      "name": "Zombie and Lettuce Wraps",
+      "previousDisplayName": "Giedi Zombie and Lettuce Wraps",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14328,7 +14426,8 @@
     },
     {
       "id": "sietch_jerboa_biscuit",
-      "name": "Sietch Jerboa Biscuit",
+      "name": "Jerboa Biscuit",
+      "previousDisplayName": "Sietch Jerboa Biscuit",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -14364,7 +14463,8 @@
     },
     {
       "id": "sietch_brined_jerboa_pot",
-      "name": "Sietch Brined Jerboa Pot",
+      "name": "Brined Jerboa Pot",
+      "previousDisplayName": "Sietch Brined Jerboa Pot",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -14404,7 +14504,8 @@
     },
     {
       "id": "sietch_chukka_crisps",
-      "name": "Sietch Chukka Crisps",
+      "name": "Chukka Crisps",
+      "previousDisplayName": "Sietch Chukka Crisps",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -14440,7 +14541,8 @@
     },
     {
       "id": "sietch_chukka_spice_biscuit",
-      "name": "Sietch Chukka and Spice Biscuit",
+      "name": "Chukka and Spice Biscuit",
+      "previousDisplayName": "Sietch Chukka and Spice Biscuit",
       "world": "arrakis",
       "station": "craft",
       "inputs": [
@@ -14476,7 +14578,8 @@
     },
     {
       "id": "corrupted_wheat",
-      "name": "IX Corrupted Wheat",
+      "name": "Corrupted Wheat",
+      "previousDisplayName": "IX Corrupted Wheat",
       "world": "giedi_prime",
       "station": "crop",
       "inputs": [],
@@ -14499,7 +14602,8 @@
     },
     {
       "id": "corrupted_wheat_seeds",
-      "name": "IX Corrupted Wheat Seeds",
+      "name": "Corrupted Wheat Seeds",
+      "previousDisplayName": "IX Corrupted Wheat Seeds",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14595,7 +14699,8 @@
     },
     {
       "id": "corrupted_wheat_bread",
-      "name": "Harkonnen Black Bread",
+      "name": "Black Bread",
+      "previousDisplayName": "Harkonnen Black Bread",
       "world": "giedi_prime",
       "station": "smoker",
       "inputs": [
@@ -14624,7 +14729,8 @@
     {
       "id": "giedi_ashberry_roll",
       "nativePrototype": true,
-      "name": "Harkonnen Ashberry Roll",
+      "name": "Ashberry Roll",
+      "previousDisplayName": "Harkonnen Ashberry Roll",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14712,7 +14818,8 @@
     },
     {
       "id": "giedi_berry_brew_base",
-      "name": "Giedi Berry Brew Base",
+      "name": "Berry Brew Base",
+      "previousDisplayName": "Giedi Berry Brew Base",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
@@ -14744,7 +14851,8 @@
     },
     {
       "id": "raktajino",
-      "name": "Harkonnen Raktajino",
+      "name": "Raktajino",
+      "previousDisplayName": "Harkonnen Raktajino",
       "world": "giedi_prime",
       "station": "brew",
       "inputs": [
@@ -15226,6 +15334,7 @@
     {
       "id": "ordos_haggis",
       "name": "Scottish Haggis",
+      "previousDisplayName": "Ordos Haggis",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15263,6 +15372,7 @@
     {
       "id": "ordos_mashed_potatoes",
       "name": "Scottish Mashed Potatoes",
+      "previousDisplayName": "Mashed Potatoes",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15296,6 +15406,7 @@
     {
       "id": "ordos_mashed_neeps",
       "name": "Scottish Mashed Neeps",
+      "previousDisplayName": "Mashed Neeps",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15333,6 +15444,7 @@
     {
       "id": "ordos_rumbledethumps",
       "name": "Scottish Rumbledethumps",
+      "previousDisplayName": "Rumbledethumps",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15370,6 +15482,7 @@
     {
       "id": "ordos_venison_stovies",
       "name": "Scottish Venison Stovies",
+      "previousDisplayName": "Venison Stovies",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15411,6 +15524,7 @@
     {
       "id": "ordos_cullen_skink",
       "name": "Scottish Cullen Skink",
+      "previousDisplayName": "Cullen Skink",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15489,6 +15603,7 @@
     {
       "id": "ordos_fish_and_chips",
       "name": "Scottish Fish & Chips",
+      "previousDisplayName": "Fish & Chips",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15530,6 +15645,7 @@
     {
       "id": "ordos_scottish_whisky",
       "name": "Scottish Whisky",
+      "previousDisplayName": "Ordos Scottish Whisky",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15572,6 +15688,7 @@
     {
       "id": "ordos_scotch_ale",
       "name": "Scottish Ale",
+      "previousDisplayName": "Ordos Scotch Ale",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15614,6 +15731,7 @@
     {
       "id": "ordos_amber_soda",
       "name": "Scottish Amber Soda",
+      "previousDisplayName": "Ordos Amber Soda",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15688,6 +15806,7 @@
     {
       "id": "ordos_cranachan",
       "name": "Scottish Cranachan",
+      "previousDisplayName": "Ordos Cranachan",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15733,6 +15852,7 @@
     {
       "id": "ordos_clootie_dumpling",
       "name": "Scottish Clootie Dumpling",
+      "previousDisplayName": "Clootie Dumpling",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15848,6 +15968,7 @@
     {
       "id": "ordos_selkirk_bannock",
       "name": "Scottish Selkirk Bannock",
+      "previousDisplayName": "Selkirk Bannock",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
