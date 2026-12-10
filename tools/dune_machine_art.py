@@ -373,6 +373,21 @@ SINGLES = {
 FACE_NAMES = {"front", "back", "side", "top", "bottom"}
 
 
+POWER_BLOCKS = ("tekkit/battery_box", "tekkit/power_transformer", "workshop/batbox")
+
+
+def output_mark(t):
+    """Front of a BatBox, storage box or transformer: a brass socket under a spice-orange arrow, pointing out."""
+    t.art(["...yy...", "..yOOy..", ".yOOOOy.", "yyOOOOyy", "bbbbbbbb", "bkkkkkkb", "bbbbbbbb"], x=4, y=8)
+    return t
+
+
+def input_mark(t):
+    """Every other side: a small blue input port, so the front is the only face that looks different."""
+    t.art(["UUUU", "uwwu", "UUUU"], x=6, y=12)
+    return t
+
+
 def build():
     out, base = {}, "textures/block/"
     for key, faces in MACHINES.items():
@@ -388,6 +403,11 @@ def build():
             else:
                 path = f"{base}{key}_{face}.png"
             out[path] = vt(vanilla, mat)
+    for key in POWER_BLOCKS:
+        for face in ("front", "side", "back", "top"):
+            path = f"{base}{key}_{face}.png"
+            if path in out:
+                out[path] = output_mark(out[path]) if face == "front" else input_mark(out[path])
     for key, lit in LIT.items():
         mat = MACHINES[key]["front"][1]
         out[f"{base}{key}_lit_front.png"] = vt(lit, mat)
