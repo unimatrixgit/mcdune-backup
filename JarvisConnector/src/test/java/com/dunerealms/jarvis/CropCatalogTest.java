@@ -23,18 +23,25 @@ class CropCatalogTest {
         throw new IllegalStateException("regional-crop-blocks overlay not found");
     }
 
+    private static boolean usesVanillaAppearance(String id) {
+        return Set.of("corrupted_wheat", "scottish_turnip").contains(id);
+    }
+
     @Test
-    void noCommonFieldCropOrBerryBushIsUsed() {
+    void noCommonFieldCropOrBerryBushIsReskinned() {
         Set<Material> seen = new HashSet<>();
         for (String id : CropCatalog.ids()) {
             Material carrier = CropCatalog.carrier(id);
-            if (!id.equals("corrupted_wheat")) seen.add(carrier);
+            if (!usesVanillaAppearance(id)) seen.add(carrier);
             assertTrue(CropCatalog.maxAge(carrier) >= 1, id);
         }
         for (Material common : new Material[] {Material.WHEAT, Material.CARROTS, Material.POTATOES, Material.BEETROOTS,
                 Material.SWEET_BERRY_BUSH, Material.PUMPKIN_STEM, Material.MELON_STEM})
             assertFalse(seen.contains(common), common.name());
         assertEquals(Material.WHEAT, CropCatalog.carrier("corrupted_wheat"));
+        assertEquals(Material.BEETROOTS, CropCatalog.carrier("scottish_turnip"));
+        assertEquals(3, CropCatalog.ripeAge(Material.BEETROOTS));
+        assertEquals(Set.of("sigma_draconis_iv"), RegionalCrops.origins("scottish_turnip"));
         assertNull(CropCatalog.carrier("unknown"));
     }
 
@@ -59,14 +66,14 @@ class CropCatalogTest {
             list.forEach(path -> names.add(path.getFileName().toString()));
         }
         Set<String> expected = new TreeSet<>();
-        for (String id : CropCatalog.ids()) if (!id.equals("corrupted_wheat")) expected.add(CropCatalog.carrier(id).name().toLowerCase(Locale.ROOT) + ".json");
+        for (String id : CropCatalog.ids()) if (!usesVanillaAppearance(id)) expected.add(CropCatalog.carrier(id).name().toLowerCase(Locale.ROOT) + ".json");
         assertEquals(expected, names);
     }
 
     @Test
     void everyCropHasRipeArtworkInThePack() {
         for (String id : CropCatalog.ids()) {
-            if (id.equals("corrupted_wheat")) continue;
+            if (usesVanillaAppearance(id)) continue;
             String ripe = "witloof".equals(id) ? "witloof" : id + "_3";
             assertTrue(Files.isRegularFile(pack().resolve("dunerealms/textures/block/crops/" + ripe + ".png")), id);
         }
