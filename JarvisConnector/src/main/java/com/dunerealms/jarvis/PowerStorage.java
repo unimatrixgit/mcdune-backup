@@ -31,6 +31,15 @@ final class PowerStorage {
         };
     }
 
+    record Level(int capacity, int available) {}
+
+    /** Capacity and stored power from one read of the block, or null if it is not a storage block. */
+    static Level level(Block block) {
+        var storage = storage(block);
+        return storage == null ? null : new Level(capacity(storage),
+            bounded(storage.getPersistentDataContainer().get(CHARGE, PersistentDataType.INTEGER), capacity(storage)));
+    }
+
     static int available(Block block) {
         var storage = storage(block);
         return storage == null ? 0 : bounded(storage.getPersistentDataContainer().get(CHARGE, PersistentDataType.INTEGER), capacity(storage));

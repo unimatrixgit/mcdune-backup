@@ -78,7 +78,7 @@ final class RenewablePower implements Listener {
                         meta.setMaxStackSize(1);
                         data.set(BATTERY_CHARGE, PersistentDataType.INTEGER, units);
                     }
-                    meta.lore(java.util.List.of(chargeText(units, capacity)));
+                    meta.lore(java.util.List.of(chargeText(units, capacity), SIDES));
                 }
             });
             return stack;
@@ -177,6 +177,18 @@ final class RenewablePower implements Listener {
         if (block.getType() != Material.DAYLIGHT_DETECTOR && block.getType() != Material.BARREL) return null;
         return block.getState(false) instanceof TileState tile
             ? Device.of(tile.getPersistentDataContainer().get(DEVICE, PersistentDataType.STRING)) : null;
+    }
+
+    /** How the power network sees a barrel or daylight-detector device. */
+    static PowerGrid.Role role(Block block) {
+        var device = device(block);
+        if (device == null) return PowerGrid.Role.NONE;
+        return switch (device) {
+            case INSULATED -> PowerGrid.Role.CABLE;
+            case TRANSFORMER -> PowerGrid.Role.TRANSFORMER;
+            case STORAGE -> PowerGrid.Role.STORAGE;
+            case WINDTRAP, SOLAR, FUSION, COLD_FUSION, INCINERATOR -> PowerGrid.Role.SOURCE;
+        };
     }
 
     static boolean transformer(Block block) { return device(block) == Device.TRANSFORMER; }
@@ -305,6 +317,8 @@ final class RenewablePower implements Listener {
         event.setCancelled(true);
         event.getPlayer().sendActionBar(chargeText(PowerStorage.available(block), PowerStorage.capacity(block)));
     }
+
+    static final Component SIDES = Component.text("Power in: every side but the front. Power out: the marked front.");
 
     private static Component chargeText(int charge, int capacity) {
         return Component.text("Stored power: " + charge * COAL_POWER_PER_TICK + " / " + capacity * COAL_POWER_PER_TICK);

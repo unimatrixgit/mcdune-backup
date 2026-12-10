@@ -79,10 +79,10 @@ final class BatBox implements Listener {
             meta.displayName(Component.text("BatBox"));
             meta.setItemModel(MODEL);
             meta.getPersistentDataContainer().set(BOX, PersistentDataType.BYTE, (byte) 1);
-            if (charge > 0) {
-                meta.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, charge);
-                meta.lore(List.of(Component.text("Stored power: " + charge / TICKS_PER_CRAFT + " cycles")));
-            }
+            meta.lore(charge > 0
+                ? List.of(Component.text("Stored power: " + charge / TICKS_PER_CRAFT + " cycles"), RenewablePower.SIDES)
+                : List.of(RenewablePower.SIDES));
+            if (charge > 0) meta.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, charge);
         });
         return item;
     }
@@ -164,6 +164,10 @@ final class BatBox implements Listener {
             && !item.getItemMeta().getPersistentDataContainer().has(new NamespacedKey("dunerealms", "preview_only"));
     }
 
+    static boolean isBatBox(Block at) { return battery(at) != null; }
+
+    static boolean isCooker(Block at) { return cooker(at) != null; }
+
     private static Furnace battery(Block at) {
         return at.getWorld().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4)
             && at.getState(false) instanceof Furnace furnace && marked(furnace) ? furnace : null;
@@ -181,25 +185,14 @@ final class BatBox implements Listener {
     }
 
     private static java.util.Set<Block> storageBoxes(Furnace box) {
-        return PowerCables.endpoints(box.getBlock(), BlockFace.UP, RenewablePower::transformer, PowerStorage::isStorage);
+        return PowerGrid.now().storagesFeeding(box.getBlock());
     }
 
     private static int storagePower(Furnace box) {
-        return storageBoxes(box).stream().mapToInt(PowerStorage::available).sum();
-    }
-
-    private static void parkRenewablePower(Furnace box) {
-        int initial = renewable(box);
-        int remaining = initial;
-        if (remaining > 0) for (var storage : storageBoxes(box)) {
-            remaining -= PowerStorage.deposit(storage, remaining);
-            if (remaining == 0) break;
-        }
-        remaining = Math.min(remaining, POWER_INTERVAL);
-        if (remaining != initial) {
-            box.getPersistentDataContainer().set(RESERVE, PersistentDataType.INTEGER, remaining);
-            box.update(false,false);
-        }
+        var grid = PowerGrid.now();
+        int total = 0;
+        for (var storage : grid.storagesFeeding(box.getBlock())) total += grid.available(storage);
+        return total;
     }
 
     private static Furnace supply(Block machine, int ticks) {
@@ -208,9 +201,7 @@ final class BatBox implements Listener {
             var box = battery(assigned);
             return box != null && canSupply(box, ticks) ? box : null;
         }
-        var nearby = PowerCables.endpoints(machine, BlockFace.DOWN, RenewablePower::transformer,
-            block -> block.getType() == Material.FURNACE && battery(block) != null);
-        return preferred(nearby, ticks);
+        return preferred(PowerGrid.now().feeders(machine, PowerGrid.Role.BATBOX), ticks);
     }
 
     private static Furnace preferred(Iterable<Block> blocks, int ticks) {
@@ -239,22 +230,23 @@ final class BatBox implements Listener {
         int fromReserve = Math.min(renewable(box), ticks);
         int remainder = ticks - fromReserve;
         var withdrawn = new java.util.LinkedHashMap<Block,Integer>();
+        var grid = PowerGrid.now();
         if (remainder > 0) for (var storage : storageBoxes(box)) {
-            int drained = PowerStorage.withdraw(storage, remainder);
+            int drained = grid.withdraw(storage, remainder);
             if (drained > 0) withdrawn.put(storage, drained);
             remainder -= drained;
             if (remainder == 0) break;
         }
         int coal = stored(box);
         if (coal < remainder) {
-            if (!loadCoal(box)) { withdrawn.forEach(PowerStorage::deposit); return false; }
+            if (!loadCoal(box)) { withdrawn.forEach(grid::deposit); return false; }
             coal += ExtraFuels.ALCHEMICAL_TICKS;
         }
         var data = box.getPersistentDataContainer();
         data.set(RESERVE, PersistentDataType.INTEGER, renewable(box) - fromReserve);
         data.set(CHARGE, PersistentDataType.INTEGER, coal - remainder);
         if (box.update(false, false)) return true;
-        withdrawn.forEach(PowerStorage::deposit);
+        withdrawn.forEach(grid::deposit);
         return false;
     }
 
@@ -274,7 +266,7 @@ final class BatBox implements Listener {
             inv.setFuel(coal.getAmount() == 1 ? null : coal.asQuantity(coal.getAmount() - 1));
             return true;
         }
-        var fed = inv.getSmelting(); // a hopper above the BatBox drops items into the input slot
+        var fed = inv.getSmelting(); // hoppers on any side drop items into the input slot
         if (!fuel(fed)) return false;
         inv.setSmelting(fed.getAmount() == 1 ? null : fed.asQuantity(fed.getAmount() - 1));
         return true;
@@ -323,8 +315,9 @@ final class BatBox implements Listener {
     private void tick() {
         updateElectricFaces();
         poweredDisplays.clear();
+        var grid = PowerGrid.now();
         var connected = new java.util.LinkedHashMap<Block, List<Block>>();
-        var generators = new java.util.LinkedHashMap<Block, List<Block>>();
+        var generators = new java.util.LinkedHashSet<Block>();
         for (var it = boxes.entrySet().iterator(); it.hasNext();) {
             var entry = it.next();
             var origin = entry.getKey();
@@ -333,12 +326,13 @@ final class BatBox implements Listener {
                 it.remove();
                 continue;
             }
-            for (var device : PowerCables.endpoints(origin, BlockFace.UP, RenewablePower::transformer,
-                block -> RenewablePower.source(block) || cooker(block) != null)) {
-                if (RenewablePower.source(device)) {
-                    generators.computeIfAbsent(device, key -> new ArrayList<>()).add(origin);
-                } else {
-                    connected.computeIfAbsent(device, key -> new ArrayList<>()).add(origin);
+            for (var machine : grid.reaches(origin, PowerGrid.Role.CONSUMER))
+                connected.computeIfAbsent(machine, key -> new ArrayList<>()).add(origin);
+            for (var feeder : grid.feeders(origin)) {
+                switch (grid.role(feeder)) {
+                    case SOURCE -> generators.add(feeder);
+                    case STORAGE, TRANSFORMER -> generators.addAll(grid.feeders(feeder, PowerGrid.Role.SOURCE));
+                    default -> { }
                 }
             }
         }
@@ -349,7 +343,7 @@ final class BatBox implements Listener {
                 || cooker.getInventory().getSmelting().isEmpty()) return;
             for (var supply : supplies) expectedDemand.merge(supply,POWER_INTERVAL,Integer::sum);
         });
-        generators.forEach((source, supplies) -> creditGenerator(source,supplies,expectedDemand));
+        for (var source : generators) creditGenerator(grid, source, expectedDemand);
         var working = new HashMap<Block, Integer>();
         var displaySupplies = new HashMap<Block, Block>();
         try {
@@ -386,7 +380,6 @@ final class BatBox implements Listener {
                 box.setBurnTime((short) 40);
                 box.update(false,false);
             }
-            parkRenewablePower(box);
             if (!burning) continue;
             for (var viewer : box.getInventory().getViewers()) viewer.sendActionBar(chargeStatus(box));
         }
@@ -411,31 +404,38 @@ final class BatBox implements Listener {
         return block.getState(false) instanceof Furnace furnace && !marked(furnace) ? furnace : null;
     }
 
-    private static void creditGenerator(Block source, List<Block> destinations, Map<Block,Integer> demand) {
+    /** A generator fills BatBox reserves first, then every power storage box and transformer it feeds. */
+    private static void creditGenerator(PowerGrid grid, Block source, Map<Block,Integer> demand) {
         boolean destructive = RenewablePower.destructiveSource(source);
-        int capacity = 0;
-        for (var destination : destinations) {
-            var box = battery(destination);
-            if (box != null) capacity += generationRoom(box,demand,destructive);
+        var boxes = new ArrayList<Furnace>();
+        var stores = new ArrayList<Block>();
+        for (var sink : grid.reaches(source)) {
+            switch (grid.role(sink)) {
+                case BATBOX -> { var box = battery(sink); if (box != null) boxes.add(box); }
+                case STORAGE, TRANSFORMER -> { if (!destructive) stores.add(sink); }
+                default -> { }
+            }
         }
+        int capacity = 0;
+        for (var box : boxes) capacity += generationRoom(box, demand);
+        for (var store : stores) capacity += grid.free(store);
         int charge = RenewablePower.generatedCharge(source, POWER_INTERVAL, capacity);
-        for (var destination : destinations) {
+        for (var box : boxes) {
             if (charge <= 0) return;
-            var box = battery(destination);
-            if (box == null) continue;
-            int current = renewable(box);
-            int added = Math.min(charge, generationRoom(box,demand,destructive));
+            int added = Math.min(charge, generationRoom(box, demand));
             if (added <= 0) continue;
-            box.getPersistentDataContainer().set(RESERVE, PersistentDataType.INTEGER, current + added);
+            box.getPersistentDataContainer().set(RESERVE, PersistentDataType.INTEGER, renewable(box) + added);
             if (box.update(false, false)) charge -= added;
+        }
+        for (var store : stores) {
+            if (charge <= 0) return;
+            charge -= grid.deposit(store, charge);
         }
     }
 
-    private static int generationRoom(Furnace box, Map<Block,Integer> demand, boolean destructive) {
-        if (destructive) return Math.max(0,POWER_INTERVAL-renewable(box));
-        int freeStorage = storageBoxes(box).stream().mapToInt(block -> PowerStorage.capacity(block) - PowerStorage.available(block)).sum();
-        return Math.max(0,Math.min(RenewablePower.RESERVE_TICKS,
-            POWER_INTERVAL + freeStorage + demand.getOrDefault(box.getBlock(),0)) - renewable(box));
+    /** Reserve a BatBox can still take: what its machines will use over the next interval. */
+    private static int generationRoom(Furnace box, Map<Block,Integer> demand) {
+        return Math.max(0, POWER_INTERVAL + demand.getOrDefault(box.getBlock(), 0) - renewable(box));
     }
 
     private void powerCooker(Furnace furnace) {
@@ -479,6 +479,12 @@ final class BatBox implements Listener {
         if (event.getBlock().getState(false) instanceof Furnace furnace
             && (marked(furnace) || furnace instanceof BlastFurnace || electric(furnace))) event.setCancelled(true);
     }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void networkPlaced(BlockPlaceEvent event) { PowerGrid.invalidate(); }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void networkBroken(org.bukkit.event.block.BlockBreakEvent event) { PowerGrid.invalidate(); }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void place(BlockPlaceEvent event) {
