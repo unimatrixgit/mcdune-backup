@@ -1,0 +1,15 @@
+name: Machine textures
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/tekkit-textures-ci"]
+jobs:
+  textures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pillow
+      - run: python -m unittest test_dune_machine_art test_verify_dunetekkit_release
+        working-directory: tools
