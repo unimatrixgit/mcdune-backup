@@ -376,11 +376,89 @@ FACE_NAMES = {"front", "back", "side", "top", "bottom"}
 POWER_BLOCKS = ("tekkit/battery_box", "tekkit/power_transformer", "workshop/batbox")
 
 
-def port_mark(t):
-    """Every face of a BatBox, storage box or transformer takes power in and gives it out: a brass socket with a
-    blue input ring around a spice-orange output core, the same on all sides."""
-    t.art(["bbbbbb", "bUuuUb", "buOOub", "buOOub", "bUuuUb", "bbbbbb"], x=5, y=10)
+def shaded(mat, seed, lo=1, hi=3):
+    """Speckled body of one material, like a vanilla block face."""
+    t = Tile()
+    for y in range(S):
+        for x in range(S):
+            t.put(x, y, PAL[mat][lo + noise(x, y, seed) % (hi - lo + 1)])
     return t
+
+
+def bevel(t, mat, light=4, dark=0):
+    """One-cell bevelled edge: lit top-left, shaded bottom-right, like a vanilla block."""
+    p = PAL[mat]
+    for i in range(S):
+        t.put(i, 0, p[light]); t.put(0, i, p[light]); t.put(i, S - 1, p[dark]); t.put(S - 1, i, p[dark])
+    return t
+
+
+SOCKET = ["kkkkkk", "kBccBk", "kcOOck", "kcOOck", "kBccBk", "kkkkkk"]
+
+
+def socket(t, y=9):
+    """The same brass cable socket on every face: any side takes power in and gives it out."""
+    return t.art(SOCKET, x=5, y=y)
+
+
+def batbox_face(face):
+    """Tekkit Classic BatBox: a wooden crate strapped with metal, sockets on the faces, a charge gauge on the front."""
+    t = Tile()
+    for y in range(S):
+        for x in range(S):
+            plank = (y // 4) % 2
+            t.put(x, y, PAL["spruce"][2 + (noise(x, y, 11 + plank) % 3) - (1 if y % 4 == 3 else 0)])
+    for y in range(S):  # seams between planks
+        if y % 4 == 3:
+            for x in range(S):
+                t.put(x, y, PAL["spruce"][0])
+    if face == "top":
+        t.rect(2, 2, 12, 12, PAL["steel"][2]); t.rect(3, 3, 10, 10, PAL["steel"][1])
+        for x in (4, 7, 10):
+            t.art(["kkk", "kCk", "kBk"], x=x, y=6)
+        bevel(t, "steel")
+        return t
+    for y in range(S):  # riveted metal corner posts and bands
+        for x in (0, 1, 14, 15):
+            t.put(x, y, PAL["steel"][2 if x in (0, 14) else 1])
+    for x in range(S):
+        t.put(x, 0, PAL["steel"][3]); t.put(x, 15, PAL["steel"][0])
+    for y in (3, 12):
+        t.put(0, y, PAL["steel"][4]); t.put(15, y, PAL["steel"][4])
+    if face == "front":
+        t.art(["kkkkkkkk", "kdddddsk", "kdYYOOsk", "kdYYOOsk", "kdddddsk", "kkkkkkkk"], x=4, y=2)  # charge gauge
+        return socket(t, 9)
+    return socket(t, 5)
+
+
+def storage_face(face):
+    """Tekkit Classic MFE-style storage box: a bolted steel case with a window of spice battery cells."""
+    t = shaded("steel", 21)
+    bevel(t, "steel")
+    if face == "top":
+        t.rect(2, 2, 12, 12, PAL["steel"][1])
+        for x in (3, 6, 9):
+            for y in (3, 8):
+                t.art(["kkk", "kCk", "kBk", "kkk"], x=x, y=y)
+        return t
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        t.put(x, y, PAL["brass"][4])
+    t.art(["kkkkkkkkkkkk", "kddddddddddk", "kdoOoOoOoOdk", "kdYOYOYOYOdk", "kdoOoOoOoOdk", "kkkkkkkkkkkk"],
+          x=2, y=2)
+    return socket(t, 9)
+
+
+def transformer_face(face):
+    """Tekkit Classic transformer: a steel case with a copper-wound coil core between two terminals."""
+    t = shaded("steel", 31)
+    bevel(t, "steel")
+    if face == "top":
+        for i, c in enumerate(("kkkkkkkk", "kBBBBBBk", "kBkkkkBk", "kBkCCkBk", "kBkCCkBk", "kBkkkkBk", "kBBBBBBk", "kkkkkkkk")):
+            t.art([c], x=4, y=4 + i)
+        return t
+    t.art(["kkkkkkkkkkkk", "kcBcBcBcBcBk", "kbmbmbmbmbmk", "kBcBcBcBcBck", "kbmbmbmbmbmk", "kcBcBcBcBcBk",
+           "kkkkkkkkkkkk"], x=2, y=2)  # copper windings
+    return socket(t, 10)
 
 
 def build():
@@ -398,11 +476,12 @@ def build():
             else:
                 path = f"{base}{key}_{face}.png"
             out[path] = vt(vanilla, mat)
-    for key in POWER_BLOCKS:
+    for key, draw in (("workshop/batbox", batbox_face), ("tekkit/battery_box", storage_face),
+                      ("tekkit/power_transformer", transformer_face)):
         for face in ("front", "side", "back", "top"):
             path = f"{base}{key}_{face}.png"
             if path in out:
-                out[path] = port_mark(out[path])
+                out[path] = draw("side" if face == "back" else face)
     for key, lit in LIT.items():
         mat = MACHINES[key]["front"][1]
         out[f"{base}{key}_lit_front.png"] = vt(lit, mat)
