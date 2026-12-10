@@ -15094,6 +15094,707 @@
         "sigma_draconis_iv",
         "salusa_secundus"
       ]
+    },
+    {
+      "id": "scottish_turnip_seeds",
+      "name": "Scottish Turnip Seeds",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:beetroot_seeds",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:snowball",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/scottish_turnip_seeds",
+      "icon": "scottish_turnip_seeds.png",
+      "lore": [
+        "Cold-weather planting stock for Scottish turnips."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "scottish_turnip",
+      "name": "Scottish Turnip",
+      "world": "sigma_draconis_iv",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "beetroot",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "produce",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 0,
+      "model": "dunerealms:cooking/scottish_turnip",
+      "icon": "scottish_turnip.png",
+      "lore": [
+        "A hardy golden-fleshed neep grown on Ordos."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_haggis",
+      "name": "Ordos Haggis",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:mutton",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:dried_kelp",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_mutton",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_haggis",
+      "icon": "ordos_haggis.png",
+      "lore": [
+        "A peppery Highland-style pudding of mutton and grain."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_mashed_potatoes",
+      "name": "Mashed Potatoes",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:baked_potato",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_mashed_potatoes",
+      "icon": "ordos_mashed_potatoes.png",
+      "lore": [
+        "Creamy mashed tatties."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_mashed_neeps",
+      "name": "Mashed Neeps",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "scottish_turnip",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "beetroot_soup",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_mashed_neeps",
+      "icon": "ordos_mashed_neeps.png",
+      "lore": [
+        "Golden Ordos turnips mashed smooth."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_rumbledethumps",
+      "name": "Rumbledethumps",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ordos_mashed_potatoes",
+          "amount": 1
+        },
+        {
+          "id": "cabbage",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_rumbledethumps",
+      "icon": "ordos_rumbledethumps.png",
+      "lore": [
+        "A Scottish Borders-style bake of tatties and cabbage."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_venison_stovies",
+      "name": "Venison Stovies",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "venison_steak",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 2
+        },
+        {
+          "id": "scottish_turnip",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "rabbit_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_venison_stovies",
+      "icon": "ordos_venison_stovies.png",
+      "lore": [
+        "A slow-cooked Ordos take on Scottish stovies."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_cullen_skink",
+      "name": "Cullen Skink",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ordos_smoked_wild_salmon",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_cullen_skink",
+      "icon": "ordos_cullen_skink.png",
+      "lore": [
+        "A creamy Cullen-style soup made with Ordos smoked salmon."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_scottish_fishcakes",
+      "name": "Scottish Smoked Salmon Fishcakes",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ordos_smoked_wild_salmon",
+          "amount": 1
+        },
+        {
+          "id": "ordos_mashed_potatoes",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_salmon",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_scottish_fishcakes",
+      "icon": "ordos_scottish_fishcakes.png",
+      "lore": [
+        "Smoked salmon and tatties in crisp fishcakes."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_fish_and_chips",
+      "name": "Fish & Chips",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:cod",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potato",
+          "amount": 2
+        },
+        {
+          "id": "flour",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_fish_and_chips",
+      "icon": "ordos_fish_and_chips.png",
+      "lore": [
+        "Crisp battered cod served with thick-cut chips."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_scottish_whisky",
+      "name": "Ordos Scottish Whisky",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 3
+        },
+        {
+          "id": "beet_syrup",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 4,
+      "model": "dunerealms:cooking/ordos_scottish_whisky",
+      "icon": "ordos_scottish_whisky.png",
+      "lore": [
+        "A strong Ordos grain spirit inspired by Scottish whisky."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ],
+      "alcohol": {
+        "strength": 4,
+        "chance": 0.35,
+        "nauseaSeconds": 40
+      }
+    },
+    {
+      "id": "ordos_scotch_ale",
+      "name": "Ordos Scotch Ale",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "beer",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 15,
+      "model": "dunerealms:cooking/ordos_scotch_ale",
+      "icon": "ordos_scotch_ale.png",
+      "lore": [
+        "A rich, malt-forward Scottish-style ale."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ],
+      "alcohol": {
+        "strength": 1,
+        "chance": 0.1,
+        "nauseaSeconds": 12
+      }
+    },
+    {
+      "id": "ordos_amber_soda",
+      "name": "Ordos Amber Soda",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "beet_syrup",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 4,
+      "saturation": 4,
+      "hydration": 25,
+      "model": "dunerealms:cooking/ordos_amber_soda",
+      "icon": "ordos_amber_soda.png",
+      "lore": [
+        "A bright, fizzy Scottish-inspired soft drink."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_scottish_shortbread",
+      "name": "Scottish Shortbread",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "flour",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_scottish_shortbread",
+      "icon": "ordos_scottish_shortbread.png",
+      "lore": [
+        "Crumbly golden Scottish biscuits."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_cranachan",
+      "name": "Ordos Cranachan",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ordos_scottish_whisky",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_cranachan",
+      "icon": "ordos_cranachan.png",
+      "lore": [
+        "A Highland dessert of berries, grains, dairy and a splash of whisky."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_clootie_dumpling",
+      "name": "Clootie Dumpling",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "flour",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:egg",
+          "amount": 1
+        },
+        {
+          "id": "beet_syrup",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_clootie_dumpling",
+      "icon": "ordos_clootie_dumpling.png",
+      "lore": [
+        "A rich Scottish-style fruit pudding."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_scottish_tablet",
+      "name": "Scottish Tablet",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:sugar",
+          "amount": 3
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "beet_syrup",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_scottish_tablet",
+      "icon": "ordos_scottish_tablet.png",
+      "lore": [
+        "A firm, crumbly milk-and-sugar confection."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_scottish_oatcakes",
+      "name": "Scottish Oatcakes",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:wheat",
+          "amount": 2
+        },
+        {
+          "id": "flour",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:potion",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "material": "cookie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_scottish_oatcakes",
+      "icon": "ordos_scottish_oatcakes.png",
+      "lore": [
+        "Crisp Scottish griddle cakes made with Ordos grain."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "ordos_selkirk_bannock",
+      "name": "Selkirk Bannock",
+      "world": "sigma_draconis_iv",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "flour",
+          "amount": 2
+        },
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:sugar",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ordos_selkirk_bannock",
+      "icon": "ordos_selkirk_bannock.png",
+      "lore": [
+        "A soft Scottish fruit loaf baked with Ordos berries."
+      ],
+      "productionWorlds": [
+        "sigma_draconis_iv"
+      ]
     }
   ],
   "additionalRecipes": [

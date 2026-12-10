@@ -28,12 +28,14 @@ export function cookbookCategory(recipe, product) {
   else if (machines.has(id)||id.startsWith('dunechest_')||id.startsWith('starter-')
     ||/^spice_(?:furnace|smoker|blast_furnace|campfire|soul_campfire|tender)$/.test(id)) category='workshops';
   else if (product?.station==='brew'||['coffee_beans','ground_coffee','roasted_coffee_beans','espresso_grounds'].includes(id)) category='coffee';
-  else if (product?.station==='fish'||/(?:lobster|shrimp|oyster|sandtrout|spice_trout|roggevleugel|caviar|fish|salmon|cod)/.test(id)) category='seafood';
+  else if (id==='ordos_cullen_skink'||product?.station==='fish'||/(?:lobster|shrimp|oyster|sandtrout|spice_trout|roggevleugel|caviar|fish|salmon|cod)/.test(id)) category='seafood';
   else if (product?.station==='crop'||id.endsWith('_seeds')) category='crops';
   else if (alcoholKinds.has(product?.kind)) category='wine';
   else if (product?.kind==='drink') category='drinks';
   else if (product?.kind==='soup'||/(?:^|_)(?:broth|soup|stew|stock)$/.test(id)) category='soups';
   else if (pastaTypes.has(id)||/(?:spaghetti|penne|tagliatelle|pasta|pizza)/.test(id)) category='pasta';
+  else if (['ordos_scottish_shortbread','ordos_scottish_oatcakes','ordos_selkirk_bannock'].includes(id)) category='baking';
+  else if (['ordos_cranachan','ordos_clootie_dumpling','ordos_scottish_tablet'].includes(id)) category='desserts';
   else if (/(?:cake|tart|praline|chocolate|cookie|biscuit|pudding|pastry|dessert)/.test(id)) category='desserts';
   else if (/(?:bread|baguette|croissant|flour|dough|bun|loaf)/.test(id)) category='baking';
   else if (!product&&/(?:spice|water_vial|water_of_life)/.test(id)) category='spice';
