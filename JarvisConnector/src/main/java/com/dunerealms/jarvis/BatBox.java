@@ -349,7 +349,9 @@ final class BatBox implements Listener {
                 || cooker.getInventory().getSmelting().isEmpty()) return;
             for (var supply : supplies) expectedDemand.merge(supply,POWER_INTERVAL,Integer::sum);
         });
-        generators.forEach((source, supplies) -> creditGenerator(source,supplies,expectedDemand));
+        // Generator credits only affect BatBox reserves. The storage blocks change later in this update.
+        var freeStorageByBox = new HashMap<Block, Integer>();
+        generators.forEach((source, supplies) -> creditGenerator(source, supplies, expectedDemand, freeStorageByBox));
         var working = new HashMap<Block, Integer>();
         var displaySupplies = new HashMap<Block, Block>();
         try {
@@ -411,12 +413,13 @@ final class BatBox implements Listener {
         return block.getState(false) instanceof Furnace furnace && !marked(furnace) ? furnace : null;
     }
 
-    private static void creditGenerator(Block source, List<Block> destinations, Map<Block,Integer> demand) {
+    private static void creditGenerator(Block source, List<Block> destinations, Map<Block, Integer> demand,
+                                        Map<Block, Integer> freeStorageByBox) {
         boolean destructive = RenewablePower.destructiveSource(source);
         int capacity = 0;
         for (var destination : destinations) {
             var box = battery(destination);
-            if (box != null) capacity += generationRoom(box,demand,destructive);
+            if (box != null) capacity += generationRoom(box, demand, freeStorageByBox, destructive);
         }
         int charge = RenewablePower.generatedCharge(source, POWER_INTERVAL, capacity);
         for (var destination : destinations) {
@@ -424,16 +427,18 @@ final class BatBox implements Listener {
             var box = battery(destination);
             if (box == null) continue;
             int current = renewable(box);
-            int added = Math.min(charge, generationRoom(box,demand,destructive));
+            int added = Math.min(charge, generationRoom(box, demand, freeStorageByBox, destructive));
             if (added <= 0) continue;
             box.getPersistentDataContainer().set(RESERVE, PersistentDataType.INTEGER, current + added);
             if (box.update(false, false)) charge -= added;
         }
     }
 
-    private static int generationRoom(Furnace box, Map<Block,Integer> demand, boolean destructive) {
+    private static int generationRoom(Furnace box, Map<Block, Integer> demand,
+                                      Map<Block, Integer> freeStorageByBox, boolean destructive) {
         if (destructive) return Math.max(0,POWER_INTERVAL-renewable(box));
-        int freeStorage = storageBoxes(box).stream().mapToInt(block -> PowerStorage.capacity(block) - PowerStorage.available(block)).sum();
+        int freeStorage = freeStorageByBox.computeIfAbsent(box.getBlock(),
+            ignored -> storageBoxes(box).stream().mapToInt(PowerStorage::freeSpace).sum());
         return Math.max(0,Math.min(RenewablePower.RESERVE_TICKS,
             POWER_INTERVAL + freeStorage + demand.getOrDefault(box.getBlock(),0)) - renewable(box));
     }
