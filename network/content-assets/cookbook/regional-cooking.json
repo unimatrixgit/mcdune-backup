@@ -153,6 +153,7 @@
     },
     {
       "id": "caladan_beef_stew_fries",
+      "nativePrototype": true,
       "name": "Flemish Beef Stew with Fries",
       "world": "caladan",
       "station": "craft",
@@ -194,6 +195,7 @@
     },
     {
       "id": "caladan_beef_stew_mash",
+      "nativePrototype": true,
       "name": "Flemish Beef Stew with Mashed Potatoes",
       "world": "caladan",
       "station": "craft",
@@ -291,6 +293,7 @@
     },
     {
       "id": "witloof_ham_cheese",
+      "nativePrototype": true,
       "name": "Witloof and Ham Gratin with Purée",
       "world": "caladan",
       "station": "craft",
@@ -608,6 +611,7 @@
     },
     {
       "id": "pork_rinds",
+      "nativePrototype": true,
       "name": "Pork Rinds",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -637,6 +641,7 @@
     },
     {
       "id": "pork_burger",
+      "nativePrototype": true,
       "name": "Pork Burger",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -674,6 +679,7 @@
     },
     {
       "id": "winter_root_salad",
+      "nativePrototype": true,
       "name": "Winter-root Salad",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -894,6 +900,7 @@
     },
     {
       "id": "beef_stock",
+      "nativePrototype": true,
       "name": "Beef Stock",
       "world": "kaitain",
       "station": "craft",
@@ -1071,6 +1078,7 @@
     },
     {
       "id": "beef_burger",
+      "nativePrototype": true,
       "name": "Beef Burger",
       "world": "kaitain",
       "station": "craft",
@@ -1243,6 +1251,7 @@
     },
     {
       "id": "red_mushroom_broth",
+      "nativePrototype": true,
       "name": "Red Mushroom Broth",
       "world": "kaitain",
       "station": "craft",
@@ -1280,6 +1289,7 @@
     },
     {
       "id": "brown_mushroom_broth",
+      "nativePrototype": true,
       "name": "Brown Mushroom Broth",
       "world": "kaitain",
       "station": "craft",
@@ -1317,6 +1327,7 @@
     },
     {
       "id": "mooshroom_burger",
+      "nativePrototype": true,
       "name": "Mooshroom Burger",
       "world": "kaitain",
       "station": "craft",
@@ -1983,6 +1994,7 @@
     },
     {
       "id": "vegetable_burger",
+      "nativePrototype": true,
       "name": "Vegetable Burger",
       "world": "caladan",
       "station": "craft",
@@ -2333,6 +2345,7 @@
     },
     {
       "id": "praline_box",
+      "nativePrototype": true,
       "name": "Caladan Praline Box",
       "world": "caladan",
       "station": "craft",
@@ -3023,6 +3036,7 @@
     },
     {
       "id": "hoglin_burger",
+      "nativePrototype": true,
       "name": "Hoglin Burger",
       "world": "giedi_prime",
       "station": "craft",
@@ -3180,6 +3194,7 @@
     },
     {
       "id": "vat_protein_burger",
+      "nativePrototype": true,
       "name": "Vat-protein Burger",
       "world": "giedi_prime",
       "station": "craft",
@@ -3217,6 +3232,7 @@
     },
     {
       "id": "industrial_protein_slab",
+      "nativePrototype": true,
       "name": "Industrial Protein Slab",
       "world": "giedi_prime",
       "station": "craft",
@@ -3686,6 +3702,7 @@
     },
     {
       "id": "potato_croquettes",
+      "nativePrototype": true,
       "name": "Potato Croquettes",
       "world": "caladan",
       "station": "craft",
@@ -3723,6 +3740,7 @@
     },
     {
       "id": "potato_gratin",
+      "nativePrototype": true,
       "name": "Potato Gratin",
       "world": "caladan",
       "station": "craft",
@@ -3932,6 +3950,7 @@
     },
     {
       "id": "cherry_charred_steak",
+      "nativePrototype": true,
       "name": "Cherry-Wood-Charred Steak",
       "world": "caladan",
       "station": "craft",
@@ -4152,6 +4171,7 @@
     },
     {
       "id": "pancetta",
+      "nativePrototype": true,
       "name": "Pancetta",
       "world": "kaitain",
       "station": "craft",
@@ -4359,6 +4379,7 @@
     },
     {
       "id": "margherita_pizza",
+      "nativePrototype": true,
       "name": "Margherita Pizza",
       "world": "kaitain",
       "station": "craft",
@@ -4392,6 +4413,7 @@
     },
     {
       "id": "guanciale_pizza",
+      "nativePrototype": true,
       "name": "Guanciale Pizza",
       "world": "kaitain",
       "station": "craft",
@@ -4429,6 +4451,7 @@
     },
     {
       "id": "mycelium_pizza",
+      "nativePrototype": true,
       "name": "Mycelium Pizza",
       "world": "kaitain",
       "station": "craft",
@@ -4466,6 +4489,7 @@
     },
     {
       "id": "spaghetti_carbonara",
+      "nativePrototype": true,
       "name": "Spaghetti Carbonara",
       "world": "kaitain",
       "station": "craft",
@@ -4507,6 +4531,7 @@
     },
     {
       "id": "penne_arrabbiata",
+      "nativePrototype": true,
       "name": "Penne Arrabbiata",
       "world": "kaitain",
       "station": "craft",
@@ -4544,6 +4569,7 @@
     },
     {
       "id": "tagliatelle_al_ragu",
+      "nativePrototype": true,
       "name": "Tagliatelle al Ragù",
       "world": "kaitain",
       "station": "craft",
@@ -4581,6 +4607,7 @@
     },
     {
       "id": "spaghetti_al_pomodoro",
+      "nativePrototype": true,
       "name": "Spaghetti al Pomodoro",
       "world": "kaitain",
       "station": "craft",
@@ -4618,6 +4645,7 @@
     },
     {
       "id": "tagliatelle_ai_funghi",
+      "nativePrototype": true,
       "name": "Tagliatelle ai Funghi",
       "world": "kaitain",
       "station": "craft",
@@ -5006,6 +5034,7 @@
     },
     {
       "id": "mooshroom_sauerbraten",
+      "nativePrototype": true,
       "name": "Mooshroom Sauerbraten",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -5039,6 +5068,7 @@
     },
     {
       "id": "smoked_mooshroom_sausage",
+      "nativePrototype": true,
       "name": "Smoked Mooshroom Sausage",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -5126,6 +5156,7 @@
     },
     {
       "id": "bratwurst_sauerkraut",
+      "nativePrototype": true,
       "name": "Bratwurst and Sauerkraut",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -5159,6 +5190,7 @@
     },
     {
       "id": "kassler_sauerkraut",
+      "nativePrototype": true,
       "name": "Kassler and Sauerkraut",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -5192,6 +5224,7 @@
     },
     {
       "id": "ham_sauerkraut_pot",
+      "nativePrototype": true,
       "name": "Ham and Sauerkraut Pot",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -10769,6 +10802,7 @@
   },
   {
     "id": "sprouts_bacon_potato",
+    "nativePrototype": true,
     "name": "Stoemp with Sprouts and Bacon",
     "world": "caladan",
     "station": "craft",
@@ -10810,6 +10844,7 @@
   },
   {
     "id": "sprouts_cheese_gratin",
+    "nativePrototype": true,
     "name": "Gratinated Sprouts in Cheese Sauce",
     "world": "caladan",
     "station": "craft",
@@ -10850,6 +10885,7 @@
   },
   {
     "id": "braised_witloof",
+    "nativePrototype": true,
     "name": "Butter-Braised Witloof",
     "world": "caladan",
     "station": "craft",
@@ -10932,6 +10968,7 @@
   },
   {
     "id": "witloof_apple_salad",
+    "nativePrototype": true,
     "name": "Witloof and Apple Salad",
     "world": "caladan",
     "station": "craft",
@@ -10972,6 +11009,7 @@
   },
   {
     "id": "hutsepot",
+    "nativePrototype": true,
     "name": "Hutsepot",
     "world": "caladan",
     "station": "craft",
@@ -11041,6 +11079,7 @@
   },
   {
     "id": "venison_stew",
+    "nativePrototype": true,
     "name": "Ardennes Venison Stew",
     "world": "sigma_draconis_iv",
     "station": "craft",
@@ -11078,6 +11117,7 @@
   },
   {
     "id": "venison_pie",
+    "nativePrototype": true,
     "name": "Venison and Mushroom Pie",
     "world": "sigma_draconis_iv",
     "station": "craft",
@@ -11115,6 +11155,7 @@
   },
   {
     "id": "venison_jerky",
+    "nativePrototype": true,
     "name": "Venison Jerky",
     "world": "sigma_draconis_iv",
     "station": "craft",
@@ -12652,6 +12693,7 @@
     },
     {
       "id": "imperial_cake",
+      "nativePrototype": true,
       "name": "Imperial Cake",
       "world": "kaitain",
       "station": "craft",
@@ -12729,6 +12771,7 @@
     },
     {
       "id": "caladan_cherry_salmon",
+      "nativePrototype": true,
       "name": "Caladan Cherry-Charred Salmon",
       "world": "caladan",
       "station": "craft",
@@ -12805,6 +12848,7 @@
     },
     {
       "id": "caladan_lobster_roll",
+      "nativePrototype": true,
       "name": "Caladan Buttered Lobster Roll",
       "world": "caladan",
       "station": "craft",
@@ -12845,6 +12889,7 @@
     },
     {
       "id": "caladan_oyster_witloof_gratin",
+      "nativePrototype": true,
       "name": "Caladan Oyster and Witloof Gratin",
       "world": "caladan",
       "station": "craft",
@@ -12885,6 +12930,7 @@
     },
     {
       "id": "caladan_coastal_fish_pie",
+      "nativePrototype": true,
       "name": "Caladan Coastal Fish Pie",
       "world": "caladan",
       "station": "craft",
@@ -12973,6 +13019,7 @@
     },
     {
       "id": "kaitain_cherry_salmon",
+      "nativePrototype": true,
       "name": "Kaitain Cherry-Charred Salmon",
       "world": "kaitain",
       "station": "craft",
@@ -13049,6 +13096,7 @@
     },
     {
       "id": "kaitain_lobster_roll",
+      "nativePrototype": true,
       "name": "Kaitain Buttered Lobster Roll",
       "world": "kaitain",
       "station": "craft",
@@ -13089,6 +13137,7 @@
     },
     {
       "id": "kaitain_oyster_sprout_gratin",
+      "nativePrototype": true,
       "name": "Kaitain Oyster and Sprout Gratin",
       "world": "kaitain",
       "station": "craft",
@@ -13129,6 +13178,7 @@
     },
     {
       "id": "kaitain_coastal_fish_pie",
+      "nativePrototype": true,
       "name": "Kaitain Coastal Fish Pie",
       "world": "kaitain",
       "station": "craft",
@@ -13196,6 +13246,7 @@
     },
     {
       "id": "caladan_caviar_toast",
+      "nativePrototype": true,
       "name": "Caladan Coastal Caviar Toast",
       "world": "caladan",
       "station": "craft",
@@ -13232,6 +13283,7 @@
     },
     {
       "id": "caladan_caviar_potato",
+      "nativePrototype": true,
       "name": "Caladan Coastal Caviar Potato Bites",
       "world": "caladan",
       "station": "craft",
@@ -13268,6 +13320,7 @@
     },
     {
       "id": "caladan_caviar_tartlet",
+      "nativePrototype": true,
       "name": "Caladan Coastal Caviar Tartlet",
       "world": "caladan",
       "station": "craft",
@@ -13331,6 +13384,7 @@
     },
     {
       "id": "kaitain_caviar_toast",
+      "nativePrototype": true,
       "name": "Kaitain Imperial Caviar Toast",
       "world": "kaitain",
       "station": "craft",
@@ -13367,6 +13421,7 @@
     },
     {
       "id": "kaitain_caviar_potato",
+      "nativePrototype": true,
       "name": "Kaitain Imperial Caviar Potato Bites",
       "world": "kaitain",
       "station": "craft",
@@ -13403,6 +13458,7 @@
     },
     {
       "id": "kaitain_caviar_tartlet",
+      "nativePrototype": true,
       "name": "Kaitain Imperial Caviar Tartlet",
       "world": "kaitain",
       "station": "craft",
@@ -13494,6 +13550,7 @@
     },
     {
       "id": "ordos_salmon_potato_chowder",
+      "nativePrototype": true,
       "name": "Ordos Salmon and Potato Chowder",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -13534,6 +13591,7 @@
     },
     {
       "id": "ordos_salmon_cabbage_rolls",
+      "nativePrototype": true,
       "name": "Ordos Salmon and Cabbage Rolls",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -13570,6 +13628,7 @@
     },
     {
       "id": "ordos_berry_glazed_salmon",
+      "nativePrototype": true,
       "name": "Ordos Berry-Glazed Salmon",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -13606,6 +13665,7 @@
     },
     {
       "id": "ordos_oyster_cabbage_soup",
+      "nativePrototype": true,
       "name": "Ordos Oyster and Cabbage Soup",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -13646,6 +13706,7 @@
     },
     {
       "id": "ordos_oyster_potato_bake",
+      "nativePrototype": true,
       "name": "Ordos Oyster and Potato Bake",
       "world": "sigma_draconis_iv",
       "station": "craft",
@@ -13971,6 +14032,7 @@
     },
     {
       "id": "giedi_charred_hoglin_potato",
+      "nativePrototype": true,
       "name": "Giedi Charred Hoglin and Potato",
       "world": "giedi_prime",
       "station": "craft",
@@ -14007,6 +14069,7 @@
     },
     {
       "id": "giedi_berry_glazed_hoglin",
+      "nativePrototype": true,
       "name": "Giedi Berry-Glazed Hoglin",
       "world": "giedi_prime",
       "station": "craft",
@@ -14043,6 +14106,7 @@
     },
     {
       "id": "giedi_ashland_potato_hash",
+      "nativePrototype": true,
       "name": "Giedi Ashland Potato Hash",
       "world": "giedi_prime",
       "station": "craft",
@@ -14079,6 +14143,7 @@
     },
     {
       "id": "giedi_hoglin_lettuce_parcels",
+      "nativePrototype": true,
       "name": "Giedi Hoglin and Lettuce Parcels",
       "world": "giedi_prime",
       "station": "craft",
@@ -14115,6 +14180,7 @@
     },
     {
       "id": "giedi_crisp_spider_eyes",
+      "nativePrototype": true,
       "name": "Giedi Crisp Spider Eyes",
       "world": "giedi_prime",
       "station": "craft",
@@ -14151,6 +14217,7 @@
     },
     {
       "id": "giedi_spider_eye_berry_bites",
+      "nativePrototype": true,
       "name": "Giedi Spider Eye and Berry Bites",
       "world": "giedi_prime",
       "station": "craft",
@@ -14187,6 +14254,7 @@
     },
     {
       "id": "giedi_zombie_potato_cakes",
+      "nativePrototype": true,
       "name": "Giedi Zombie and Potato Cakes",
       "world": "giedi_prime",
       "station": "craft",
@@ -14223,6 +14291,7 @@
     },
     {
       "id": "giedi_zombie_lettuce_wraps",
+      "nativePrototype": true,
       "name": "Giedi Zombie and Lettuce Wraps",
       "world": "giedi_prime",
       "station": "craft",
@@ -14554,6 +14623,7 @@
     },
     {
       "id": "giedi_ashberry_roll",
+      "nativePrototype": true,
       "name": "Harkonnen Ashberry Roll",
       "world": "giedi_prime",
       "station": "craft",

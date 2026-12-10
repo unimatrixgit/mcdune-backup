@@ -93,7 +93,7 @@ final class RegionalCooking {
             Product row=FoodWorkshops.localProduct(plugin,parse(definition),definition);
             if(products.putIfAbsent(row.id(),row)!=null)throw new IllegalArgumentException("Duplicate regional product "+row.id());
             ItemStack prototype = definition.has("nativePrototype") && definition.get("nativePrototype").getAsBoolean()
-                ? ordosPrototype(definition, row) : engine.nativeItem(row.id());
+                ? nativePrototype(definition, row) : engine.nativeItem(row.id());
             ItemStack item=RegionalFoodItem.output(prototype,row.id(),row.material(),row.model(),row.world(),
                 row.mark(),row.amount(),row.lore(),row.serving(),metadata);
             originalPrototypes.put(row.id(),item);
@@ -101,9 +101,7 @@ final class RegionalCooking {
         }
     }
 
-    private static ItemStack ordosPrototype(JsonObject definition, Product row) {
-        if (!row.world().equals("sigma_draconis_iv"))
-            throw new IllegalArgumentException("Invalid Ordos native prototype: " + row.id());
+    private static ItemStack nativePrototype(JsonObject definition, Product row) {
         var prototype = new ItemStack(row.material());
         prototype.editMeta(meta -> {
             meta.displayName(Component.text(text(definition, "name")));
