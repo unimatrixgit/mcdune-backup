@@ -14429,7 +14429,7 @@
     },
     {
       "id": "corrupted_wheat_seeds",
-      "name": "Corrupted Wheat Seeds",
+      "name": "IX Corrupted Wheat Seeds",
       "world": "giedi_prime",
       "station": "craft",
       "inputs": [
