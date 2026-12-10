@@ -96,7 +96,6 @@ final class RegionalCooking {
                 ? ordosPrototype(definition, row) : engine.nativeItem(row.id());
             ItemStack item=RegionalFoodItem.output(prototype,row.id(),row.material(),row.model(),row.world(),
                 row.mark(),row.amount(),row.lore(),row.serving(),metadata);
-            item=FoodWorkshops.canonicalWorkshopName(item,row.id());
             originalPrototypes.put(row.id(),item);
             prototypes.put(row.id(),RegionalFoodItem.styled(item,row.lore(),row.serving()));
         }
