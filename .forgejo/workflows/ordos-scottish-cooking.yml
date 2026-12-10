@@ -38,6 +38,17 @@ jobs:
           python3 tools/build_ordos_scottish_pack.py --base baseline-java.zip --output ordos-release --commit "$GITHUB_SHA"
           cp JarvisConnector/build/libs/jarvistranslator.jar ordos-release/
           cp DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar ordos-release/
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+          from json import loads
+          root = Path("ordos-release")
+          proof = loads((root / "proof.json").read_text())
+          with ZipFile(root / "ordos-item-definitions.zip", "x", ZIP_DEFLATED) as archive:
+              for item in proof["itemIds"]:
+                  path = Path("DuneRealmsGUI/executableitems/culinary") / f"{item}.yml"
+                  archive.write(path, path.name)
+          PY
           printf '%s\n' "$GITHUB_SHA" > ordos-release/SOURCE_COMMIT
           (cd ordos-release && sha256sum -- *.jar *.zip proof.json SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
