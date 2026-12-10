@@ -15225,7 +15225,7 @@
     },
     {
       "id": "ordos_haggis",
-      "name": "Ordos Haggis",
+      "name": "Scottish Haggis",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15262,7 +15262,7 @@
     },
     {
       "id": "ordos_mashed_potatoes",
-      "name": "Mashed Potatoes",
+      "name": "Scottish Mashed Potatoes",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15295,7 +15295,7 @@
     },
     {
       "id": "ordos_mashed_neeps",
-      "name": "Mashed Neeps",
+      "name": "Scottish Mashed Neeps",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15332,7 +15332,7 @@
     },
     {
       "id": "ordos_rumbledethumps",
-      "name": "Rumbledethumps",
+      "name": "Scottish Rumbledethumps",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15369,7 +15369,7 @@
     },
     {
       "id": "ordos_venison_stovies",
-      "name": "Venison Stovies",
+      "name": "Scottish Venison Stovies",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15410,7 +15410,7 @@
     },
     {
       "id": "ordos_cullen_skink",
-      "name": "Cullen Skink",
+      "name": "Scottish Cullen Skink",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15488,7 +15488,7 @@
     },
     {
       "id": "ordos_fish_and_chips",
-      "name": "Fish & Chips",
+      "name": "Scottish Fish & Chips",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15529,7 +15529,7 @@
     },
     {
       "id": "ordos_scottish_whisky",
-      "name": "Ordos Scottish Whisky",
+      "name": "Scottish Whisky",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15571,7 +15571,7 @@
     },
     {
       "id": "ordos_scotch_ale",
-      "name": "Ordos Scotch Ale",
+      "name": "Scottish Ale",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15613,7 +15613,7 @@
     },
     {
       "id": "ordos_amber_soda",
-      "name": "Ordos Amber Soda",
+      "name": "Scottish Amber Soda",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15687,7 +15687,7 @@
     },
     {
       "id": "ordos_cranachan",
-      "name": "Ordos Cranachan",
+      "name": "Scottish Cranachan",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15732,7 +15732,7 @@
     },
     {
       "id": "ordos_clootie_dumpling",
-      "name": "Clootie Dumpling",
+      "name": "Scottish Clootie Dumpling",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
@@ -15847,7 +15847,7 @@
     },
     {
       "id": "ordos_selkirk_bannock",
-      "name": "Selkirk Bannock",
+      "name": "Scottish Selkirk Bannock",
       "world": "sigma_draconis_iv",
       "station": "craft",
       "inputs": [
