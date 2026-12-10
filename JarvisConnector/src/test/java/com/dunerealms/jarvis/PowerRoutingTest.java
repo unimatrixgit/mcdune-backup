@@ -201,4 +201,35 @@ class PowerRoutingTest {
         }
         assertEquals(afterFirst, counting.walks); // 200 repeat questions cost no further cable walking
     }
+
+    @Test
+    void whenThereIsNoMarkedFrontEverySideOfABatBoxTakesInAndGivesOut() {
+        var world = new World();
+        var box = world.put(0, 0, 0, Kind.BUFFER, null);
+        var in = Set.of(world.put(-1, 0, 0, Kind.SOURCE), world.put(1, 0, 0, Kind.SOURCE), world.put(0, 1, 0, Kind.SOURCE),
+            world.put(0, -1, 0, Kind.SOURCE), world.put(0, 0, 1, Kind.SOURCE), world.put(0, 0, -1, Kind.SOURCE));
+        assertEquals(in, PowerRouting.upstream(world, box));
+
+        var out = new World();
+        var source = out.put(0, 0, 0, Kind.BUFFER, null);
+        var machines = Set.of(out.put(-1, 0, 0, Kind.CONSUMER), out.put(1, 0, 0, Kind.CONSUMER), out.put(0, 1, 0, Kind.CONSUMER),
+            out.put(0, -1, 0, Kind.CONSUMER), out.put(0, 0, 1, Kind.CONSUMER), out.put(0, 0, -1, Kind.CONSUMER));
+        assertEquals(machines, PowerRouting.downstream(out, source));
+    }
+
+    @Test
+    void storageAndTransformersPassPowerBothWaysAlongACable() {
+        var world = new World();
+        var generator = world.put(0, 0, 0, Kind.SOURCE);
+        var storage = world.put(1, 0, 0, Kind.BUFFER, null);
+        world.put(2, 0, 0, Kind.CABLE);
+        var box = world.put(3, 0, 0, Kind.BUFFER, null);
+        var transformer = world.put(0, 0, 3, Kind.RELAY, null);
+        world.put(0, 0, 1, Kind.CABLE);
+        world.put(0, 0, 2, Kind.CABLE);
+        assertTrue(PowerRouting.downstream(world, generator).containsAll(Set.of(storage, transformer)));
+        assertTrue(PowerRouting.upstream(world, box).contains(storage));
+        assertTrue(PowerRouting.downstream(world, storage).contains(box));
+        assertTrue(PowerRouting.upstream(world, storage).contains(generator));
+    }
 }
