@@ -69,12 +69,14 @@ final class RegionalCrops implements Listener {
         "white_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
         "red_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
         "witloof", Set.of("caladan"),
-        "brussels_sprouts", Set.of("caladan","kaitain"), "corrupted_wheat", Set.of("giedi_prime"));
+        "brussels_sprouts", Set.of("caladan","kaitain"), "corrupted_wheat", Set.of("giedi_prime"),
+        "scottish_turnip", Set.of("sigma_draconis_iv"));
     static Set<String> origins(String id) { return WORLDS.getOrDefault(id, Set.of()); }
     private static final Map<String, Material> CARRIERS = Map.of(
         "tomato", Material.BEETROOT, "lettuce", Material.KELP, "cabbage", Material.DRIED_KELP,
         "white_grapes", Material.GLOW_BERRIES, "red_grapes", Material.SWEET_BERRIES,
-        "witloof", Material.CARROT, "brussels_sprouts", Material.MELON_SLICE, "corrupted_wheat", Material.WHEAT);
+        "witloof", Material.CARROT, "brussels_sprouts", Material.MELON_SLICE, "corrupted_wheat", Material.WHEAT,
+        "scottish_turnip", Material.BEETROOT);
 
     private final Plugin plugin;
     private final RegionalCooking cooking;

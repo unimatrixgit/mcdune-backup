@@ -10,7 +10,7 @@ import org.bukkit.Material;
 final class CropCatalog {
     static final int RIPE = 3;
     static final int COMPACT_RIPE = 4;
-    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts", "corrupted_wheat");
+    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts", "corrupted_wheat", "scottish_turnip");
 
     private CropCatalog() {}
 
@@ -48,6 +48,7 @@ final class CropCatalog {
             case "lettuce" -> Material.TORCHFLOWER_CROP;
             case "cabbage" -> Material.ACACIA_SAPLING;
             case "corrupted_wheat" -> Material.WHEAT;
+            case "scottish_turnip" -> Material.BEETROOTS;
             default -> null;
         };
     }
@@ -55,7 +56,7 @@ final class CropCatalog {
     /** Highest growth value of a carrier: its age, or for a sapling its stage. */
     static int maxAge(Material carrier) {
         return switch (carrier) {
-            case SWEET_BERRY_BUSH -> 3;
+            case SWEET_BERRY_BUSH, BEETROOTS -> 3;
             case PITCHER_CROP, MANGROVE_PROPAGULE -> 4;
             case PUMPKIN_STEM, MELON_STEM, WHEAT -> 7;
             case TORCHFLOWER_CROP, ACACIA_SAPLING -> 1;

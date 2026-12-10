@@ -537,7 +537,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             || metadata.has(new NamespacedKey("dunerealms","preview_only"))) return null;
         return switch (id) {
             case "lettuce_seeds", "cabbage_seeds", "tomato_seeds", "witloof_seeds", "brussels_sprouts_seeds",
-                 "white_grapes_seeds", "red_grapes_seeds", "corrupted_wheat_seeds" -> id;
+                 "white_grapes_seeds", "red_grapes_seeds", "corrupted_wheat_seeds", "scottish_turnip_seeds" -> id;
             default -> null;
         };
     }
