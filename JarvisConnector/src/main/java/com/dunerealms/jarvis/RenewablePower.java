@@ -325,7 +325,7 @@ final class RenewablePower implements Listener {
         event.getPlayer().sendActionBar(chargeText(PowerStorage.available(block), PowerStorage.capacity(block)));
     }
 
-    static final Component SIDES = Component.text("Power in: every side but the front. Power out: the marked front.");
+    static final Component SIDES = Component.text("Power in and out: every side.");
 
     private static Component chargeText(int charge, int capacity) {
         return Component.text("Stored power: " + charge * COAL_POWER_PER_TICK + " / " + capacity * COAL_POWER_PER_TICK);

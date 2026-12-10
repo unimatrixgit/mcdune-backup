@@ -42,12 +42,22 @@ final class PowerRouting {
     interface Layout<T> {
         Kind kind(T node);
 
-        /** Front of a BUFFER or RELAY. */
+        /** Marked output side of a BUFFER or RELAY, or null when every side takes in and gives out. */
         Dir front(T node);
 
         T step(T node, Dir dir);
 
         boolean loaded(T node);
+    }
+
+    private static <T> boolean takesIn(Layout<T> layout, T node, Dir entered) {
+        var front = layout.front(node);
+        return front == null || front != entered;
+    }
+
+    private static <T> boolean givesOut(Layout<T> layout, T node, Dir entered) {
+        var front = layout.front(node);
+        return front == null || front == entered;
     }
 
     private record Step<T>(T node, int bars, boolean relay) {}
@@ -63,14 +73,20 @@ final class PowerRouting {
             case SOURCE -> {
                 for (var dir : Dir.values()) enterDown(layout, origin, dir, 0, reached, best, queue);
             }
-            case BUFFER, RELAY -> enterDown(layout, origin, layout.front(origin), 0, reached, best, queue);
+            case BUFFER, RELAY -> {
+                var front = layout.front(origin);
+                if (front != null) enterDown(layout, origin, front, 0, reached, best, queue);
+                else for (var dir : Dir.values()) enterDown(layout, origin, dir, 0, reached, best, queue);
+            }
             default -> { }
         }
         while (!queue.isEmpty()) {
             var step = queue.removeFirst();
             if (best.getOrDefault(step.node(), Integer.MAX_VALUE) < step.bars()) continue;
-            if (step.relay()) {
+            if (step.relay() && layout.front(step.node()) != null) {
                 enterDown(layout, step.node(), layout.front(step.node()), 0, reached, best, queue);
+            } else if (step.relay()) {
+                for (var dir : Dir.values()) enterDown(layout, step.node(), dir, 0, reached, best, queue);
             } else {
                 for (var dir : Dir.values()) enterDown(layout, step.node(), dir, step.bars(), reached, best, queue);
             }
@@ -93,7 +109,7 @@ final class PowerRouting {
                 }
             }
             case RELAY -> {
-                if (layout.front(next) == entered) return; // that side is its output
+                if (!takesIn(layout, next, entered)) return; // that side is its output
                 reached.add(next);
                 if (0 < best.getOrDefault(next, Integer.MAX_VALUE)) {
                     best.put(next, 0);
@@ -101,7 +117,7 @@ final class PowerRouting {
                 }
             }
             case BUFFER -> {
-                if (layout.front(next) != entered) reached.add(next);
+                if (takesIn(layout, next, entered)) reached.add(next);
             }
             case CONSUMER -> reached.add(next);
             default -> { }
@@ -149,7 +165,7 @@ final class PowerRouting {
             }
             case SOURCE -> reached.add(next);
             case RELAY -> {
-                if (layout.front(next) != entered) return; // only its output side feeds us
+                if (!givesOut(layout, next, entered)) return; // only its output side feeds us
                 reached.add(next);
                 if (0 < best.getOrDefault(next, Integer.MAX_VALUE)) {
                     best.put(next, 0);
@@ -157,7 +173,7 @@ final class PowerRouting {
                 }
             }
             case BUFFER -> {
-                if (layout.front(next) == entered) reached.add(next);
+                if (givesOut(layout, next, entered)) reached.add(next);
             }
             default -> { }
         }

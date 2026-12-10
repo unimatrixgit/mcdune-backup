@@ -8,7 +8,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.Directional;
 
 /**
  * One server tick's view of the power network. Cable routes, block roles and storage levels are worked out once and
@@ -34,7 +33,6 @@ final class PowerGrid implements PowerRouting.Layout<Block> {
     static void invalidate() { current = null; }
 
     private final Map<Block, Role> roles = new HashMap<>();
-    private final Map<Block, PowerRouting.Dir> fronts = new HashMap<>();
     private final RouteCache<Block> routes = new RouteCache<>(this);
     private final Map<Block, int[]> levels = new HashMap<>();
 
@@ -69,12 +67,8 @@ final class PowerGrid implements PowerRouting.Layout<Block> {
         };
     }
 
-    /** The marked output side of a BatBox, storage box or transformer. */
-    @Override public PowerRouting.Dir front(Block block) {
-        return fronts.computeIfAbsent(block, at ->
-            at.getBlockData() instanceof Directional directional
-                ? PowerRouting.Dir.valueOf(directional.getFacing().name()) : PowerRouting.Dir.NORTH);
-    }
+    /** Every side of a BatBox, storage box or transformer takes in and gives out, so there is no marked front. */
+    @Override public PowerRouting.Dir front(Block block) { return null; }
 
     @Override public Block step(Block block, PowerRouting.Dir dir) {
         return block.getRelative(BlockFace.valueOf(dir.name()));
