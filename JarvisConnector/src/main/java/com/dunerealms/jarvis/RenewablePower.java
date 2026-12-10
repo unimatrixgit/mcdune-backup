@@ -199,6 +199,13 @@ final class RenewablePower implements Listener {
         return device == Device.WINDTRAP || device == Device.SOLAR || device == Device.FUSION || device == Device.COLD_FUSION || device == Device.INCINERATOR;
     }
 
+    /** Include networks that have storage and generators but no BatBox. */
+    void collectLoadedSources(PowerGrid grid, Set<Block> sources) {
+        for (var block : faces.keySet()) {
+            if (grid.loaded(block) && grid.role(block) == PowerGrid.Role.SOURCE) sources.add(block);
+        }
+    }
+
     static boolean destructiveSource(Block block) { return device(block) == Device.INCINERATOR; }
 
     static int generatedCharge(Block source, int ticks, int capacity) {

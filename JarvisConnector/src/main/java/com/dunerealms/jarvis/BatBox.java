@@ -42,6 +42,7 @@ final class BatBox implements Listener {
     private static final Map<Block, Block> ACTIVE_SUPPLIES = new HashMap<>();
 
     private final FoodWorkshops workshops;
+    private final RenewablePower renewablePower;
     private final Map<Block, ItemDisplay> boxes = new HashMap<>();
     private final Map<Block, ItemDisplay> electricFaces = new HashMap<>();
     private final java.util.Set<Block> poweredDisplays = new java.util.HashSet<>();
@@ -49,7 +50,7 @@ final class BatBox implements Listener {
 
     BatBox(Plugin plugin, FoodWorkshops workshops, RegionalCooking catalogue) {
         this.workshops = workshops;
-        new RenewablePower(plugin, catalogue);
+        this.renewablePower = new RenewablePower(plugin, catalogue);
         var recipe = new ShapedRecipe(BOX, item(0));
         recipe.shape("CRC", "RFR", "CRC");
         recipe.setIngredient('C', Material.COPPER_INGOT);
@@ -336,6 +337,7 @@ final class BatBox implements Listener {
                 }
             }
         }
+        renewablePower.collectLoadedSources(grid, generators);
         var expectedDemand = new HashMap<Block,Integer>();
         connected.forEach((machine, supplies) -> {
             var cooker = cooker(machine);
