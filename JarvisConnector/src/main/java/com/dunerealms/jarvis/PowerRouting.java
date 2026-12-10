@@ -114,9 +114,11 @@ final class PowerRouting {
         var best = new HashMap<T, Integer>();
         var queue = new ArrayDeque<Step<T>>();
         var kind = layout.kind(origin);
-        if (kind == Kind.BUFFER || kind == Kind.RELAY || kind == Kind.CONSUMER) {
+        boolean buffered = kind == Kind.BUFFER || kind == Kind.RELAY;
+        // External plugins request power at their own machine blocks, which have no local role.
+        if (buffered || kind == Kind.CONSUMER || kind == Kind.NONE) {
             for (var dir : Dir.values()) {
-                if (kind != Kind.CONSUMER && dir == layout.front(origin)) continue;
+                if (buffered && dir == layout.front(origin)) continue;
                 enterUp(layout, origin, dir, 0, reached, best, queue);
             }
         }

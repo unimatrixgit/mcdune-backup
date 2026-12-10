@@ -71,6 +71,18 @@ class PowerRoutingTest {
     }
 
     @Test
+    void externalMachinesCanRequestPowerWithoutBecomingCableSegments() {
+        var world = new World();
+        var box = world.put(0, 0, 0, Kind.BUFFER);
+        var external = new Pos(1, 0, 0);
+        var unreachable = new Pos(2, 0, 0);
+        assertEquals(Set.of(box), PowerRouting.upstream(world, external));
+        assertTrue(PowerRouting.upstream(world, unreachable).isEmpty());
+        world.put(0, 0, 0, Kind.BUFFER, Dir.WEST);
+        assertTrue(PowerRouting.upstream(world, external).isEmpty());
+    }
+
+    @Test
     void cablesCarryPowerBothWays() {
         var world = new World();
         var generator = world.put(0, 0, 0, Kind.SOURCE);
