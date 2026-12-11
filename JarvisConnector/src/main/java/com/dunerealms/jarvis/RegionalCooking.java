@@ -129,7 +129,10 @@ final class RegionalCooking {
         String id=text(row,"id"),world=text(row,"world"),station=text(row,"station"),kind=text(row,"kind"),model=text(row,"model");
         int mark=row.get("mark").getAsInt(),amount=row.get("amount").getAsInt();
         var material=Material.valueOf(text(row,"material").toUpperCase(Locale.ROOT));
-        boolean validModel=model.equals("dunerealms:cooking/"+id)
+        boolean localArtwork = row.has("localIngredients") && row.get("localIngredients").getAsBoolean()
+            && row.has("nativePrototype") && row.get("nativePrototype").getAsBoolean()
+            && model.matches("dunerealms:cooking/[a-z_]+");
+        boolean validModel=localArtwork || model.equals("dunerealms:cooking/"+id)
             || (id.endsWith("_must")||id.endsWith("_base")||id.endsWith("_tirage"))&&kind.equals("resource")&&model.equals("dunerealms:cooking/wine_must")
             ||kind.equals("wine")&&(id.endsWith("_cellared")||id.endsWith("_reserve"))
                 &&model.equals("dunerealms:cooking/"+id.substring(0,id.lastIndexOf('_')))
