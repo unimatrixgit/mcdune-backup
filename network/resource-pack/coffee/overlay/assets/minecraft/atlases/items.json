@@ -382,6 +382,30 @@
       "type": "single",
       "resource": "dunerealms:item/tekkit/voidring_universal",
       "sprite": "dunerealms:item/tekkit/voidring_universal"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/cooking/sootroot"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/cooking/sootroot_seeds"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/cooking/slag_pepper"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/cooking/slag_pepper_seeds"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/cooking/ashcap_mushroom"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:item/cooking/ashcap_mushroom_seeds"
     }
   ]
 }

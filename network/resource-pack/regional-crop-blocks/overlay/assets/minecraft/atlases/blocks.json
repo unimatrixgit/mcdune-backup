@@ -127,6 +127,66 @@
     {
       "type": "single",
       "resource": "dunerealms:block/crops/brussels_sprouts_3"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/sootroot_0"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/sootroot_1"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/sootroot_2"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/sootroot_3"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/slag_pepper_0"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/slag_pepper_1"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/slag_pepper_2"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/slag_pepper_3"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/ashcap_mushroom_0"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/ashcap_mushroom_1"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/ashcap_mushroom_2"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/ashcap_mushroom_3"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/sootroot_4"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/slag_pepper_4"
+    },
+    {
+      "type": "single",
+      "resource": "dunerealms:block/crops/ashcap_mushroom_4"
     }
   ]
 }

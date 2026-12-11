@@ -10,14 +10,20 @@ import org.bukkit.Material;
 final class CropCatalog {
     static final int RIPE = 3;
     static final int COMPACT_RIPE = 4;
-    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts", "corrupted_wheat", "scottish_turnip");
+    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts", "corrupted_wheat", "scottish_turnip", "sootroot", "slag_pepper", "ashcap_mushroom");
 
     private CropCatalog() {}
 
     static List<String> ids() { return IDS; }
     static boolean known(String id) { return IDS.contains(id); }
     static boolean grape(String id) { return "white_grapes".equals(id) || "red_grapes".equals(id); }
-    static boolean compact(String id) { return "tomato".equals(id) || "brussels_sprouts".equals(id); }
+    static boolean compact(String id) {
+        return "tomato".equals(id) || "brussels_sprouts".equals(id) || giediCrop(id);
+    }
+
+    static boolean giediCrop(String id) {
+        return "sootroot".equals(id) || "slag_pepper".equals(id) || "ashcap_mushroom".equals(id);
+    }
 
     static Material legacyStem(String id) {
         if ("tomato".equals(id)) return Material.PUMPKIN_STEM;
@@ -32,7 +38,13 @@ final class CropCatalog {
     }
 
     static int compactCode(String id, int age) {
-        return ("tomato".equals(id) ? 8 : 0) + Math.max(0, Math.min(COMPACT_RIPE, age));
+        int base = switch (id) {
+            case "tomato" -> 8;
+            case "slag_pepper" -> 5;
+            case "ashcap_mushroom" -> 10;
+            default -> 0;
+        };
+        return base + Math.max(0, Math.min(COMPACT_RIPE, age));
     }
 
     static int compactMigrationAge(int oldAge) {
@@ -44,7 +56,7 @@ final class CropCatalog {
         return switch (id) {
             case "white_grapes", "witloof" -> Material.MANGROVE_PROPAGULE;
             case "red_grapes" -> Material.PITCHER_CROP;
-            case "tomato", "brussels_sprouts" -> Material.TRIPWIRE;
+            case "tomato", "brussels_sprouts", "sootroot", "slag_pepper", "ashcap_mushroom" -> Material.TRIPWIRE;
             case "lettuce" -> Material.TORCHFLOWER_CROP;
             case "cabbage" -> Material.ACACIA_SAPLING;
             case "corrupted_wheat" -> Material.WHEAT;

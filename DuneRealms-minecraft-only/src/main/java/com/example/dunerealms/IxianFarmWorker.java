@@ -537,7 +537,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             || metadata.has(new NamespacedKey("dunerealms","preview_only"))) return null;
         return switch (id) {
             case "lettuce_seeds", "cabbage_seeds", "tomato_seeds", "witloof_seeds", "brussels_sprouts_seeds",
-                 "white_grapes_seeds", "red_grapes_seeds", "corrupted_wheat_seeds", "scottish_turnip_seeds" -> id;
+                 "white_grapes_seeds", "red_grapes_seeds", "corrupted_wheat_seeds", "scottish_turnip_seeds",
+                 "sootroot_seeds", "slag_pepper_seeds", "ashcap_mushroom_seeds" -> id;
             default -> null;
         };
     }
@@ -646,7 +647,10 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                     },journal);
                 return;
             }
-            if (target.getRelative(BlockFace.DOWN).getType()!=Material.FARMLAND
+            Material soil = target.getRelative(BlockFace.DOWN).getType();
+            boolean supportedSoil = selection.equals("ashcap_mushroom_seeds")
+                ? soil == Material.MYCELIUM || soil == Material.COARSE_DIRT : soil == Material.FARMLAND;
+            if (!supportedSoil
                 || !protection.allowed(player,target,MachineProtection.Edit.BREAK)
                 || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
             if (crop==null) {

@@ -79,7 +79,7 @@
   "spawners": {
     "ambient": [],
     "axolotls": [],
-    "creature": [],
+    "creature": [{"type":"minecraft:cow","weight":8,"minCount":2,"maxCount":3}],
     "misc": [],
     "monster": [
       {

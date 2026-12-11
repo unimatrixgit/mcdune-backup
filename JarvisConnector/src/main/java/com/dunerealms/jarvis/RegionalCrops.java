@@ -35,6 +35,7 @@ import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockGrowEvent;
+import org.bukkit.event.block.BlockFadeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockPhysicsEvent;
 import org.bukkit.event.entity.EntityDamageByBlockEvent;
@@ -62,21 +63,27 @@ final class RegionalCrops implements Listener {
     private static final BlockFace[] COMPACT_BITS = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
     private static RegionalCrops active;
     private static final NamespacedKey PREVIEW = new NamespacedKey("dunerealms", "preview_only");
-    private static final Map<String, Set<String>> WORLDS = Map.of(
-        "tomato", Set.of("caladan","kaitain"),
-        "lettuce", Set.of("caladan","kaitain","sigma_draconis_iv","giedi_prime"),
-        "cabbage", Set.of("sigma_draconis_iv"),
-        "white_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
-        "red_grapes", Set.of("caladan","kaitain","sigma_draconis_iv"),
-        "witloof", Set.of("caladan"),
-        "brussels_sprouts", Set.of("caladan","kaitain"), "corrupted_wheat", Set.of("giedi_prime"),
-        "scottish_turnip", Set.of("sigma_draconis_iv"));
+    private static final Map<String, Set<String>> WORLDS = Map.ofEntries(
+        Map.entry("tomato", Set.of("caladan","kaitain")),
+        Map.entry("lettuce", Set.of("caladan","kaitain","sigma_draconis_iv","giedi_prime")),
+        Map.entry("cabbage", Set.of("sigma_draconis_iv")),
+        Map.entry("white_grapes", Set.of("caladan","kaitain","sigma_draconis_iv")),
+        Map.entry("red_grapes", Set.of("caladan","kaitain","sigma_draconis_iv")),
+        Map.entry("witloof", Set.of("caladan")),
+        Map.entry("brussels_sprouts", Set.of("caladan","kaitain")), Map.entry("corrupted_wheat", Set.of("giedi_prime")),
+        Map.entry("scottish_turnip", Set.of("sigma_draconis_iv")),
+        Map.entry("sootroot", Set.of("giedi_prime")),
+        Map.entry("slag_pepper", Set.of("giedi_prime")),
+        Map.entry("ashcap_mushroom", Set.of("giedi_prime")));
     static Set<String> origins(String id) { return WORLDS.getOrDefault(id, Set.of()); }
-    private static final Map<String, Material> CARRIERS = Map.of(
-        "tomato", Material.BEETROOT, "lettuce", Material.KELP, "cabbage", Material.DRIED_KELP,
-        "white_grapes", Material.GLOW_BERRIES, "red_grapes", Material.SWEET_BERRIES,
-        "witloof", Material.CARROT, "brussels_sprouts", Material.MELON_SLICE, "corrupted_wheat", Material.WHEAT,
-        "scottish_turnip", Material.BEETROOT);
+    private static final Map<String, Material> CARRIERS = Map.ofEntries(
+        Map.entry("tomato", Material.BEETROOT), Map.entry("lettuce", Material.KELP), Map.entry("cabbage", Material.DRIED_KELP),
+        Map.entry("white_grapes", Material.GLOW_BERRIES), Map.entry("red_grapes", Material.SWEET_BERRIES),
+        Map.entry("witloof", Material.CARROT), Map.entry("brussels_sprouts", Material.MELON_SLICE), Map.entry("corrupted_wheat", Material.WHEAT),
+        Map.entry("scottish_turnip", Material.BEETROOT),
+        Map.entry("sootroot", Material.BEETROOT),
+        Map.entry("slag_pepper", Material.BEETROOT),
+        Map.entry("ashcap_mushroom", Material.BROWN_MUSHROOM));
 
     private final Plugin plugin;
     private final RegionalCooking cooking;
@@ -95,7 +102,7 @@ final class RegionalCrops implements Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getScheduler().runTask(plugin, () -> {
             for (World world : Bukkit.getWorlds()) {
-                if (!allowed("white_grapes", world)) continue;
+                if (!world(world)) continue;
                 for (var chunk : world.getLoadedChunks()) refreshCrops(chunk);
             }
         });
@@ -136,7 +143,21 @@ final class RegionalCrops implements Listener {
     }
 
     private static boolean farmableSoil(String crop, Block soil) {
-        return soil.getBlockData() instanceof Farmland farmland && ("corrupted_wheat".equals(crop) || farmland.getMoisture() > 0);
+        if ("ashcap_mushroom".equals(crop)) return ashcapSoil(soil.getType());
+        return soil.getBlockData() instanceof Farmland farmland
+            && ("corrupted_wheat".equals(crop) || CropCatalog.giediCrop(crop) || farmland.getMoisture() > 0);
+    }
+
+    private static boolean ashcapSoil(Material soil) {
+        return soil == Material.MYCELIUM || soil == Material.COARSE_DIRT;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void retainDryCropFarmland(BlockFadeEvent event) {
+        Block soil = event.getBlock();
+        if (soil.getType() != Material.FARMLAND || event.getNewState().getType() != Material.DIRT) return;
+        String id = recorded(soil.getRelative(BlockFace.UP));
+        if ("sootroot".equals(id) || "slag_pepper".equals(id)) event.setCancelled(true);
     }
 
     private static NamespacedKey key(Block at) {
@@ -309,11 +330,12 @@ final class RegionalCrops implements Listener {
         var soil = event.getClickedBlock();
         var seed = event.getItem();
         String id = seedIdentity(seed);
-        if (soil == null || id == null || soil.getType() != Material.FARMLAND || event.getBlockFace() != BlockFace.UP
+        if (soil == null || id == null || !(soil.getType() == Material.FARMLAND || ashcapSoil(soil.getType())) || event.getBlockFace() != BlockFace.UP
             || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) return;
         event.setUseItemInHand(Event.Result.DENY);
         var player = event.getPlayer();
-        if (!validSeed(seed, id, soil.getWorld()) ||
+        if (!validSeed(seed, id, soil.getWorld())
+            || ("ashcap_mushroom".equals(id) != ashcapSoil(soil.getType())) ||
             player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.CREATIVE) return;
         var at = soil.getRelative(BlockFace.UP);
         if (!at.getType().isAir()) return;
@@ -333,7 +355,8 @@ final class RegionalCrops implements Listener {
             Bukkit.getPluginManager().callEvent(place);
             var held = player.getInventory().getItem(event.getHand());
             if (place.isCancelled() || !place.canBuild() || !validSeed(held, id, at.getWorld())
-                || !at.getBlockData().equals(data) || soil.getType() != Material.FARMLAND) return;
+                || !at.getBlockData().equals(data) || ("ashcap_mushroom".equals(id) ? !ashcapSoil(soil.getType())
+                    : soil.getType() != Material.FARMLAND)) return;
             if (player.getGameMode() == GameMode.SURVIVAL)
                 player.getInventory().setItem(event.getHand(), held.subtract(1));
             planted = true;
@@ -365,6 +388,7 @@ final class RegionalCrops implements Listener {
         // Disarmed string is a transient native shears-breaking state, not a placed tripwire.
         var wire = (Tripwire) Material.TRIPWIRE.createBlockData();
         wire.setDisarmed(true);
+        wire.setAttached(CropCatalog.giediCrop(id));
         int code = CropCatalog.compactCode(id, age);
         for (int bit = 0; bit < COMPACT_BITS.length; bit++) wire.setFace(COMPACT_BITS[bit], (code & 1 << bit) != 0);
         return wire;
@@ -392,7 +416,9 @@ final class RegionalCrops implements Listener {
         var random = ThreadLocalRandom.current();
         for (var base : List.copyOf(compactCrops)) {
             String id = repairCompactCrop(base);
-            if (id != null && random.nextInt(12) == 0 && base.getLightLevel() >= 9) advanceCompactCrop(base, id, 1);
+            if (id == null || random.nextInt(12) != 0) continue;
+            boolean rightLight = "ashcap_mushroom".equals(id) ? base.getLightLevel() < 9 : base.getLightLevel() >= 9;
+            if (rightLight) advanceCompactCrop(base, id, 1);
         }
     }
 
@@ -473,7 +499,7 @@ final class RegionalCrops implements Listener {
         Block at = event.getBlock();
         Block base = root(at);
         String id = recorded(base);
-        if (id == null || base.getRelative(BlockFace.DOWN).getType() != Material.FARMLAND) return;
+        if (id == null || !farmableSoil(id, base.getRelative(BlockFace.DOWN))) return;
         switch (base.getType()) {
             case MANGROVE_PROPAGULE, ACACIA_SAPLING, SWEET_BERRY_BUSH, TRIPWIRE -> event.setCancelled(true);
             default -> { }
@@ -624,7 +650,7 @@ final class RegionalCrops implements Listener {
 
     @EventHandler
     public void loadCrops(ChunkLoadEvent event) {
-        if (!allowed("white_grapes", event.getWorld())) return;
+        if (!world(event.getWorld())) return;
         var chunk = event.getChunk();
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (chunk.isLoaded()) refreshCrops(chunk);

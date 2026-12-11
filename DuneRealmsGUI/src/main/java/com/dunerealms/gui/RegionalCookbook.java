@@ -67,8 +67,9 @@ final class RegionalCookbook {
                 else if(id.equals("witloof"))effect+=" Sow on Caladan farmland. The Ixian Farm Harvester can replant it.";
                 else if(id.equals("brussels_sprouts"))effect+=" Sow on Caladan or Kaitain farmland. The Ixian Farm Harvester can replant it.";
                 else if(id.equals("venison_cuts"))effect=" Hunt the reindeer herds of the Ordos tundra on Sigmadraken IV.";
-                else if(row.get("station").getAsString().equals("crop"))effect+=" Plant its seeds on farmland.";
-                if(id.endsWith("_seeds"))effect+=" Also found in local structure chests.";
+                else if(row.get("station").getAsString().equals("crop"))effect += row.has("notes")
+                    ? " " + row.get("notes").getAsString() : " Plant its seeds on farmland.";
+                if(id.endsWith("_seeds") && !row.has("localIngredients"))effect+=" Also found in local structure chests.";
                 if(id.equals("cheese_ager"))effect+=" Uses native furnace fuels.";
                 if(id.equals("wine_aging_barrel")||id.equals("champenoise_barrel"))effect+=" Uses native furnace fuels.";
                 if (id.equals("kaitain_honey")) effect = "Use an empty glass bottle on a full beehive or bee nest on Kaitain.";

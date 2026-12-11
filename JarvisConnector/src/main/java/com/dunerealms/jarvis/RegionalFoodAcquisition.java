@@ -43,7 +43,7 @@ final class RegionalFoodAcquisition implements Listener {
     private final Plugin plugin;
     private final RegionalCooking cooking;
     private final Map<UUID,Milk> milking=new HashMap<>();
-    private record Milk(MushroomCow source,EquipmentSlot hand) {}
+    private record Milk(org.bukkit.entity.Cow source,EquipmentSlot hand, String product) {}
 
     RegionalFoodAcquisition(Plugin plugin,RegionalCooking cooking){
         this.plugin=plugin;
@@ -55,6 +55,10 @@ final class RegionalFoodAcquisition implements Listener {
         return world.getEnvironment()==World.Environment.NORMAL&&java.util.Set.of("kaitain","sigma_draconis_iv").contains(world.getName());
     }
 
+    private static boolean mutatedCowWorld(World world) {
+        return world.getEnvironment() == World.Environment.NORMAL && world.getName().equals("giedi_prime");
+    }
+
     @EventHandler(priority=EventPriority.HIGHEST)
     public void death(EntityDeathEvent event){
         var entity=event.getEntity();
@@ -63,7 +67,9 @@ final class RegionalFoodAcquisition implements Listener {
         if (entity instanceof Frog frog && dropSandtrout(event, frog)) return;
         String id;
         Material raw,cooked;
-        if(entity instanceof MushroomCow&&mooshroomWorld(world)){
+        if (entity instanceof org.bukkit.entity.Cow && mutatedCowWorld(world) && cooking.product("mutated_beef") != null) {
+            id="mutated_beef";raw=Material.BEEF;cooked=Material.COOKED_BEEF;
+        }else if(entity instanceof MushroomCow&&mooshroomWorld(world)){
             id="mooshroom_cuts";raw=Material.BEEF;cooked=Material.COOKED_BEEF;
         }else if(entity.getType()==EntityType.HOGLIN&&world.getEnvironment()==World.Environment.NETHER
                   &&world.getName().equals("giedi_prime_nether")){
@@ -163,11 +169,16 @@ final class RegionalFoodAcquisition implements Listener {
 
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void beginMilk(PlayerInteractEntityEvent event){
-        if(!(event.getRightClicked() instanceof MushroomCow source)||!source.isAdult()
-            ||source.hasMetadata("NPC")||!mooshroomWorld(source.getWorld())
-            ||event.getPlayer().getInventory().getItem(event.getHand()).getType()!=Material.BUCKET)return;
+        if (!(event.getRightClicked() instanceof org.bukkit.entity.Cow source) || !source.isAdult()
+            || source.hasMetadata("NPC")
+            || event.getPlayer().getInventory().getItem(event.getHand()).getType() != Material.BUCKET) return;
+        String product;
+        if (mutatedCowWorld(source.getWorld())) product = "polluted_milk";
+        else if (source instanceof MushroomCow && mooshroomWorld(source.getWorld())) product = "mooshroom_milk";
+        else return;
+        if (cooking.product(product) == null) return;
         UUID player=event.getPlayer().getUniqueId();
-        var intent=new Milk(source,event.getHand());
+        var intent=new Milk(source,event.getHand(),product);
         milking.put(player,intent);
         Bukkit.getScheduler().runTask(plugin,()->milking.remove(player,intent));
     }
@@ -178,7 +189,7 @@ final class RegionalFoodAcquisition implements Listener {
         var intent=milking.remove(event.getPlayer().getUniqueId());
         if(intent==null||intent.hand()!=event.getHand()||!intent.source().isValid()
             ||!intent.source().getLocation().getBlock().equals(event.getBlockClicked()))return;
-        event.setItemStack(cooking.item("mooshroom_milk",intent.source().getWorld().getName()));
+        event.setItemStack(cooking.item(intent.product(),intent.source().getWorld().getName()));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

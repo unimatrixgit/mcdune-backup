@@ -31,7 +31,8 @@ final class RegionalCooking {
     private static final Map<String,Material> LEGACY=Map.of(
         "spice",Material.ORANGE_DYE,"spice_paste",Material.SLIME_BALL,"spice_dough",Material.WHEAT,
         "spice_bread",Material.BREAD,"jerboa_raw_meat",Material.RABBIT,"jerboa_cooked_meat",Material.COOKED_RABBIT,
-        "chukka_cooked_meat",Material.COOKED_CHICKEN);
+        "chukka_cooked_meat",Material.COOKED_CHICKEN,"chukka_egg",Material.EGG);
+    private final Set<String> localIngredientRecipes = new java.util.HashSet<>();
     private final Map<String,Product> products=new LinkedHashMap<>();
     private final Map<String,ItemStack> prototypes=new LinkedHashMap<>();
     private final Map<String,ItemStack> originalPrototypes=new LinkedHashMap<>();
@@ -92,6 +93,8 @@ final class RegionalCooking {
         for(var element:doc.getAsJsonArray("items")){
             var definition = element.getAsJsonObject();
             Product row=FoodWorkshops.localProduct(plugin,parse(definition),definition);
+            if (definition.has("localIngredients") && definition.get("localIngredients").getAsBoolean())
+                localIngredientRecipes.add(row.id());
             if(products.putIfAbsent(row.id(),row)!=null)throw new IllegalArgumentException("Duplicate regional product "+row.id());
             ItemStack prototype = definition.has("nativePrototype") && definition.get("nativePrototype").getAsBoolean()
                 ? nativePrototype(definition, row) : engine.nativeItem(row.id());
@@ -288,6 +291,9 @@ final class RegionalCooking {
                     }
                     choice=new RecipeChoice.MaterialChoice(material);
                     id=null;
+                }else if (localIngredientRecipes.contains(row.id()) && (id.equals("strawberries") || !RegionalCrops.origins(id).isEmpty())) {
+                    origin = row.world();
+                    choice = new RecipeChoice.ExactChoice(ingredientVariants(id, origin));
                 }else if(id.equals("mooshroom_cuts")||id.equals("mooshroom_milk")){
                     origin=row.world().equals("sigma_draconis_iv")?"sigma_draconis_iv":"kaitain";
                     choice=new RecipeChoice.ExactChoice(ingredientVariants(id,origin));

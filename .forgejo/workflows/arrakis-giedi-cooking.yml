@@ -1,0 +1,49 @@
+name: Arrakis and Giedi Prime cooking
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/arrakis-giedi-live']
+
+jobs:
+  cooking:
+    runs-on: dune-ci-yousmp
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 "https://www.dunerealms.com/git/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test changed plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plugin in JarvisConnector DuneRealms-minecraft-only DuneTerrain DuneRealmsGUI; do
+            gradle --no-daemon -p "$plugin" test jar
+          done
+      - name: Stage tested donors, pack inputs, and biome changes
+        run: |
+          set -euo pipefail
+          mkdir stage
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar DuneTerrain/build/libs/DuneRealms-Terrain.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar stage/
+          git archive --format=zip -o stage/pack-source.zip HEAD network/resource-pack/regional-crop-blocks/overlay network/resource-pack/coffee/overlay
+          git archive --format=zip -o stage/giedi-datapack.zip HEAD:DuneTerrain/planet-datapacks/giedi_prime
+          printf '%s\n' "$GITHUB_SHA" > stage/SOURCE_COMMIT
+          (cd stage && sha256sum -- *.jar *.zip SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: Arrakis-Giedi-Cooking
+          path: stage/
+          if-no-files-found: error
+

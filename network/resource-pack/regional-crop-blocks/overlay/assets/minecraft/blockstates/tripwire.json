@@ -168,59 +168,49 @@
       "model": "minecraft:block/tripwire_attached_nsew"
     },
     "attached=true,disarmed=true,east=false,north=false,south=false,west=false": {
-      "model": "minecraft:block/tripwire_attached_ns"
+      "model": "dunerealms:block/crops/sootroot_0"
     },
     "attached=true,disarmed=true,east=false,north=true,south=false,west=false": {
-      "model": "minecraft:block/tripwire_attached_n"
+      "model": "dunerealms:block/crops/sootroot_1"
     },
     "attached=true,disarmed=true,east=true,north=false,south=false,west=false": {
-      "model": "minecraft:block/tripwire_attached_n",
-      "y": 90
+      "model": "dunerealms:block/crops/sootroot_2"
     },
     "attached=true,disarmed=true,east=true,north=true,south=false,west=false": {
-      "model": "minecraft:block/tripwire_attached_ne"
+      "model": "dunerealms:block/crops/sootroot_3"
     },
     "attached=true,disarmed=true,east=false,north=false,south=true,west=false": {
-      "model": "minecraft:block/tripwire_attached_n",
-      "y": 180
+      "model": "dunerealms:block/crops/sootroot_4"
     },
     "attached=true,disarmed=true,east=false,north=true,south=true,west=false": {
-      "model": "minecraft:block/tripwire_attached_ns"
+      "model": "dunerealms:block/crops/slag_pepper_0"
     },
     "attached=true,disarmed=true,east=true,north=false,south=true,west=false": {
-      "model": "minecraft:block/tripwire_attached_ne",
-      "y": 90
+      "model": "dunerealms:block/crops/slag_pepper_1"
     },
     "attached=true,disarmed=true,east=true,north=true,south=true,west=false": {
-      "model": "minecraft:block/tripwire_attached_nse"
+      "model": "dunerealms:block/crops/slag_pepper_2"
     },
     "attached=true,disarmed=true,east=false,north=false,south=false,west=true": {
-      "model": "minecraft:block/tripwire_attached_n",
-      "y": 270
+      "model": "dunerealms:block/crops/slag_pepper_3"
     },
     "attached=true,disarmed=true,east=false,north=true,south=false,west=true": {
-      "model": "minecraft:block/tripwire_attached_ne",
-      "y": 270
+      "model": "dunerealms:block/crops/slag_pepper_4"
     },
     "attached=true,disarmed=true,east=true,north=false,south=false,west=true": {
-      "model": "minecraft:block/tripwire_attached_ns",
-      "y": 90
+      "model": "dunerealms:block/crops/ashcap_mushroom_0"
     },
     "attached=true,disarmed=true,east=true,north=true,south=false,west=true": {
-      "model": "minecraft:block/tripwire_attached_nse",
-      "y": 270
+      "model": "dunerealms:block/crops/ashcap_mushroom_1"
     },
     "attached=true,disarmed=true,east=false,north=false,south=true,west=true": {
-      "model": "minecraft:block/tripwire_attached_ne",
-      "y": 180
+      "model": "dunerealms:block/crops/ashcap_mushroom_2"
     },
     "attached=true,disarmed=true,east=false,north=true,south=true,west=true": {
-      "model": "minecraft:block/tripwire_attached_nse",
-      "y": 180
+      "model": "dunerealms:block/crops/ashcap_mushroom_3"
     },
     "attached=true,disarmed=true,east=true,north=false,south=true,west=true": {
-      "model": "minecraft:block/tripwire_attached_nse",
-      "y": 90
+      "model": "dunerealms:block/crops/ashcap_mushroom_4"
     },
     "attached=true,disarmed=true,east=true,north=true,south=true,west=true": {
       "model": "minecraft:block/tripwire_attached_nsew"
