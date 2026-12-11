@@ -40,7 +40,7 @@ final class MachineGrid {
         int remaining = Math.min(requested, sourceAvailable(source));
         if (remaining <= 0) return 0;
         if (BatBox.isBatBox(source)) return BatBox.drawGenerator(source, remaining);
-        int drawn = RenewablePower.generatedCharge(source, BatBox.POWER_INTERVAL, remaining);
+        int drawn = Math.min(remaining, RenewablePower.generatedCharge(source, BatBox.POWER_INTERVAL, remaining));
         if (drawn > 0) committed.merge(source, drawn, Integer::sum);
         return drawn;
     }
