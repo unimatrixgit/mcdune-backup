@@ -45,6 +45,13 @@
     "items/spice_bread.yml": "8f024767296f108796e4dce8f961eae91d51d5096754bcea1ddf7d2603a00d2b",
     "items/spice_cake.yml": "6d678e95d8abae316c1fb183ba93884718e4130c8afeabcfc7c14a1a76a9294b",
     "starter-repair-parts.json": "fb83afeca6704e24370ce9695267a7800c5c20b9f4006f15ca75f756a9e6185c",
-    "survival-food-recipes.json": "6efd5efd9b82fd6b750a46c5683c582ea92a2daaf91e2e51aef7c7c6f7a65ca7"
+    "survival-food-recipes.json": "6efd5efd9b82fd6b750a46c5683c582ea92a2daaf91e2e51aef7c7c6f7a65ca7",
+    "regional-cooking.json": "4ebe279b30be2f5f91a035e61a94255f11b3b2a429c2cb03a3d5611cb92b27bb",
+    "icons/sootroot.png": "f53bad3d4f3914cc2313a918ce10dc6cbb9717cbb07a85d4c25df72da927ccf4",
+    "icons/sootroot_seeds.png": "fb1579e2265d3c4a1340bbf4415d3e796e2e9dc1bc1fa3e84094531a5ebe27b9",
+    "icons/slag_pepper.png": "2d04ba9bdb66258bfd3c36da5f938669e668d4ad2fb5ace0e39aed062598d388",
+    "icons/slag_pepper_seeds.png": "68b5700c494d07b72a1dc65682751960f70f8a9d32555e38eb1dc7e89c2397e9",
+    "icons/ashcap_mushroom.png": "02d79b68e93ebef18f9df0e89c85da9c743edd4369270bf991e00e8495cba589",
+    "icons/ashcap_mushroom_seeds.png": "6fa9535db79a3aa922c5b9fc5ea26e52e4f17838e440b23c4833518769f22c55"
   }
 }

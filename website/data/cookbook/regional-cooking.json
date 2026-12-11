@@ -15795,6 +15795,3058 @@
       "productionWorlds": [
         "sigma_draconis_iv"
       ]
+    },
+    {
+      "id": "chukka_pepper_skewers",
+      "name": "Melange Chukka Skewers",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roasted_chukka",
+      "icon": "spice_roasted_chukka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "jerboa_hand_pie",
+      "name": "Jerboa Hand Pie",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_jerboa_biscuit",
+      "icon": "sietch_jerboa_biscuit.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "dried_sandtrout_strips",
+      "name": "Dried Sandtrout Strips",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roasted_sandtrout",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_rabbit",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 9,
+      "hydration": 0,
+      "model": "dunerealms:cooking/roasted_sandtrout",
+      "icon": "roasted_sandtrout.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "spice_shrimp_fritters",
+      "name": "Spice Shrimp Fritters",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_shrimp",
+          "amount": 1
+        },
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 7,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_shrimp_spiced",
+      "icon": "spice_shrimp_spiced.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "spice_trout_cakes",
+      "name": "Spice Trout Cakes",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_trout",
+          "amount": 1
+        },
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 8,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_trout_spiced",
+      "icon": "spice_trout_spiced.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "seared_roggevleugel",
+      "name": "Seared Roggevleugel",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_roggevleugel",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 9,
+      "quality": "very_rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roggevleugel_spiced",
+      "icon": "spice_roggevleugel_spiced.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "sandtrout_and_egg_scramble",
+      "name": "Sandtrout and Egg Scramble",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roasted_sandtrout",
+          "amount": 1
+        },
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "model": "dunerealms:cooking/chukka_spice_soup",
+      "icon": "chukka_spice_soup.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "strawberry_spice_leather",
+      "name": "Strawberry Spice Leather",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_trail_ration",
+      "icon": "sietch_trail_ration.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "brined_chukka_bites",
+      "name": "Brined Chukka Bites",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        },
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_chukka_crisps",
+      "icon": "sietch_chukka_crisps.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "strawberry_glazed_jerboa",
+      "name": "Strawberry Glazed Jerboa",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_rabbit",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/melange_cured_jerboa",
+      "icon": "melange_cured_jerboa.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "strawberry_glazed_chukka",
+      "name": "Strawberry Glazed Chukka",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roasted_chukka",
+      "icon": "spice_roasted_chukka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "chukka_and_jerboa_camp_roast",
+      "name": "Chukka and Jerboa Camp Roast",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roasted_chukka",
+      "icon": "spice_roasted_chukka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "spiced_egg_bites",
+      "name": "Spiced Egg Bites",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "jerboa_tallow",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_chukka_crisps",
+      "icon": "sietch_chukka_crisps.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "peppered_shrimp_and_trout",
+      "name": "Spiced Shrimp and Trout",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_shrimp",
+          "amount": 1
+        },
+        {
+          "id": "spice_trout",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 7,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_shrimp_spiced",
+      "icon": "spice_shrimp_spiced.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "trout_and_roggevleugel_platter",
+      "name": "Trout and Roggevleugel Platter",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_trout",
+          "amount": 1
+        },
+        {
+          "id": "spice_roggevleugel",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 8,
+      "quality": "rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_trout_spiced",
+      "icon": "spice_trout_spiced.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "brined_shrimp_and_roggevleugel",
+      "name": "Brined Shrimp and Roggevleugel",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "spice_shrimp",
+          "amount": 1
+        },
+        {
+          "id": "spice_roggevleugel",
+          "amount": 1
+        },
+        {
+          "id": "sietch_curing_brine",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_cod",
+      "mark": 9,
+      "quality": "very_rare",
+      "kind": "meal",
+      "nutrition": 9,
+      "saturation": 11,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roggevleugel_spiced",
+      "icon": "spice_roggevleugel_spiced.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "chukka_and_shrimp_stew",
+      "name": "Chukka and Shrimp Stew",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "spice_shrimp",
+          "amount": 1
+        },
+        {
+          "id": "spice_shrimp_broth",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "model": "dunerealms:cooking/chukka_spice_soup",
+      "icon": "chukka_spice_soup.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "jerboa_and_trout_stew",
+      "name": "Jerboa and Trout Stew",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "jerboa_cooked_meat",
+          "amount": 1
+        },
+        {
+          "id": "spice_trout",
+          "amount": 1
+        },
+        {
+          "id": "spice_trout_broth",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "model": "dunerealms:cooking/sietch_jerboa_broth",
+      "icon": "sietch_jerboa_broth.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "sandtrout_and_roggevleugel_stew",
+      "name": "Sandtrout and Roggevleugel Stew",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roasted_sandtrout",
+          "amount": 1
+        },
+        {
+          "id": "spice_roggevleugel",
+          "amount": 1
+        },
+        {
+          "id": "spice_roggevleugel_broth",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "rabbit_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 11,
+      "saturation": 12,
+      "hydration": 18,
+      "model": "dunerealms:cooking/sietch_sandtrout_stew",
+      "icon": "sietch_sandtrout_stew.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "spiced_egg_drop_soup",
+      "name": "Spiced Egg Drop Soup",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        },
+        {
+          "id": "chukka_spice_soup",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "model": "dunerealms:cooking/chukka_spice_soup",
+      "icon": "chukka_spice_soup.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "strawberry_custard",
+      "name": "Strawberry Custard",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_trail_ration",
+      "icon": "sietch_trail_ration.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "spiced_strawberry_cream",
+      "name": "Spiced Strawberry Cream",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "chukka_egg",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sietch_trail_ration",
+      "icon": "sietch_trail_ration.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "strawberry_melange_tea",
+      "name": "Strawberry Melange Tea",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "melange_tea",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/melange_tea",
+      "icon": "melange_tea.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "strawberry_cordial",
+      "name": "Strawberry Cordial",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "strawberries",
+          "amount": 2
+        },
+        {
+          "id": "melange_tea",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/sietch_spice_cordial",
+      "icon": "sietch_spice_cordial.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "strawberry_melange_liqueur",
+      "name": "Strawberry Melange Liqueur",
+      "world": "arrakis",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "strawberry_cordial",
+          "amount": 1
+        },
+        {
+          "id": "melange_seasoning",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "liqueur",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 6,
+      "model": "dunerealms:cooking/melange_liqueur",
+      "icon": "melange_liqueur.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Arrakis."
+      ],
+      "productionWorlds": [
+        "arrakis"
+      ],
+      "nativePrototype": true,
+      "alcohol": {
+        "chance": 0.25,
+        "nauseaSeconds": 40,
+        "strength": 3
+      },
+      "localIngredients": true
+    },
+    {
+      "id": "fermented_whey",
+      "name": "Fermented Whey",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream",
+      "icon": "cream.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "ingredients"
+    },
+    {
+      "id": "sootroot_mash",
+      "name": "Sootroot Mash",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "sootroot",
+          "amount": 1
+        },
+        {
+          "id": "sootroot",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_flour",
+      "icon": "corrupted_flour.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "ingredients"
+    },
+    {
+      "id": "slag_pepper_paste",
+      "name": "Slag Pepper Paste",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "slag_pepper",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_flour",
+      "icon": "corrupted_flour.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "ingredients"
+    },
+    {
+      "id": "ashcap_gravy",
+      "name": "Ashcap Gravy",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ashcap_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream",
+      "icon": "cream.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "ingredients"
+    },
+    {
+      "id": "cultured_cream",
+      "name": "Cultured Cream",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream",
+      "icon": "cream.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "ingredients"
+    },
+    {
+      "id": "smoked_beef_mince",
+      "name": "Smoked Beef Mince",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mutated_beef",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/beef_mince",
+      "icon": "beef_mince.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "ingredients"
+    },
+    {
+      "id": "sootroot_blackbread",
+      "name": "Sootroot Blackbread",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "baking"
+    },
+    {
+      "id": "corrupted_wheat_crackers",
+      "name": "Corrupted Wheat Crackers",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "baking"
+    },
+    {
+      "id": "cultured_cream_biscuits",
+      "name": "Cultured Cream Biscuits",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "baking"
+    },
+    {
+      "id": "slag_pepper_flatbread",
+      "name": "Slag Pepper Flatbread",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "baking"
+    },
+    {
+      "id": "ashcap_beef_hand_pie",
+      "name": "Ashcap Beef Hand Pie",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "smoked_beef_mince",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "baking"
+    },
+    {
+      "id": "ash_rind_cheese",
+      "name": "Ash-Rind Cheese",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/brie",
+      "icon": "brie.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "cheese"
+    },
+    {
+      "id": "smoked_curd_cheese",
+      "name": "Smoked Curd Cheese",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_fried_coffee",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/brie",
+      "icon": "brie.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "cheese"
+    },
+    {
+      "id": "slag_pepper_cheese",
+      "name": "Slag Pepper Cheese",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/brie",
+      "icon": "brie.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "cheese"
+    },
+    {
+      "id": "ashcap_cream_cheese",
+      "name": "Ashcap Cream Cheese",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_mushroom",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream_cheese",
+      "icon": "cream_cheese.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "cheese"
+    },
+    {
+      "id": "double_roast_raktajino",
+      "name": "Double-Roast Raktajino",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "raktajino",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_fried_coffee",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 3,
+      "saturation": 6,
+      "hydration": 6,
+      "model": "dunerealms:cooking/raktajino",
+      "icon": "raktajino.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "coffee"
+    },
+    {
+      "id": "cultured_cream_raktajino",
+      "name": "Cultured Cream Raktajino",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "raktajino",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 3,
+      "saturation": 6,
+      "hydration": 6,
+      "model": "dunerealms:cooking/raktajino",
+      "icon": "raktajino.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "coffee"
+    },
+    {
+      "id": "strawberry_raktajino",
+      "name": "Strawberry Raktajino",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "raktajino",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 3,
+      "saturation": 6,
+      "hydration": 6,
+      "model": "dunerealms:cooking/raktajino",
+      "icon": "raktajino.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "coffee"
+    },
+    {
+      "id": "smoked_grain_coffee",
+      "name": "Smoked Grain Coffee",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_fried_coffee",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 4,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 3,
+      "saturation": 6,
+      "hydration": 6,
+      "model": "dunerealms:cooking/raktajino",
+      "icon": "raktajino.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "coffee"
+    },
+    {
+      "id": "strawberry_blackbread_pudding",
+      "name": "Strawberry Blackbread Pudding",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "sootroot_blackbread",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_strawberry_sharlotka",
+      "icon": "giedi_strawberry_sharlotka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "desserts"
+    },
+    {
+      "id": "strawberry_coffee_cake",
+      "name": "Strawberry Coffee Cake",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "raktajino",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_strawberry_sharlotka",
+      "icon": "giedi_strawberry_sharlotka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "desserts"
+    },
+    {
+      "id": "cultured_cream_and_strawberry_tart",
+      "name": "Cultured Cream and Strawberry Tart",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_strawberry_sharlotka",
+      "icon": "giedi_strawberry_sharlotka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "desserts"
+    },
+    {
+      "id": "sootroot_custard",
+      "name": "Sootroot Custard",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        },
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_strawberry_sharlotka",
+      "icon": "giedi_strawberry_sharlotka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "desserts"
+    },
+    {
+      "id": "baked_strawberry_cheesecake",
+      "name": "Baked Strawberry Cheesecake",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ash_rind_cheese",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_wheat_crackers",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "pumpkin_pie",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "snack",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_strawberry_sharlotka",
+      "icon": "giedi_strawberry_sharlotka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "desserts"
+    },
+    {
+      "id": "pressed_strawberry_juice",
+      "name": "Pressed Strawberry Juice",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/berry_cordial",
+      "icon": "berry_cordial.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "drinks"
+    },
+    {
+      "id": "cultured_strawberry_milk",
+      "name": "Cultured Strawberry Milk",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/mooshroom_milkshake",
+      "icon": "mooshroom_milkshake.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "drinks"
+    },
+    {
+      "id": "strawberry_whey_fizz",
+      "name": "Strawberry Whey Fizz",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "strawberries",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/berry_cordial",
+      "icon": "berry_cordial.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "drinks"
+    },
+    {
+      "id": "roasted_grain_milk",
+      "name": "Roasted Grain Milk",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "drink",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 30,
+      "model": "dunerealms:cooking/mooshroom_milkshake",
+      "icon": "mooshroom_milkshake.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "drinks"
+    },
+    {
+      "id": "pepper_smoked_beef_ribs",
+      "name": "Pepper-Smoked Beef Ribs",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mutated_beef",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roasted_chukka",
+      "icon": "spice_roasted_chukka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meat"
+    },
+    {
+      "id": "ashcap_roast_beef",
+      "name": "Ashcap Roast Beef",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mutated_beef",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roasted_chukka",
+      "icon": "spice_roasted_chukka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meat"
+    },
+    {
+      "id": "slag_pepper_beef_sausage",
+      "name": "Slag Pepper Beef Sausage",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "smoked_beef_mince",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        },
+        {
+          "id": "polluted_milk",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roasted_chukka",
+      "icon": "spice_roasted_chukka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meat"
+    },
+    {
+      "id": "pepper_smoked_hoglin_ribs",
+      "name": "Pepper-Smoked Hoglin Ribs",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/furnace_roasted_hoglin",
+      "icon": "furnace_roasted_hoglin.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meat"
+    },
+    {
+      "id": "ashcap_stuffed_hoglin",
+      "name": "Ashcap-Stuffed Hoglin",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/furnace_roasted_hoglin",
+      "icon": "furnace_roasted_hoglin.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meat"
+    },
+    {
+      "id": "sootroot_and_hoglin_hash",
+      "name": "Sootroot and Hoglin Hash",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashland_potato_hash",
+      "icon": "giedi_ashland_potato_hash.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meals"
+    },
+    {
+      "id": "slag_pepper_beef_ration_wrap",
+      "name": "Slag Pepper Beef Ration Wrap",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "slag_pepper_flatbread",
+          "amount": 1
+        },
+        {
+          "id": "smoked_beef_mince",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hoglin_burger",
+      "icon": "hoglin_burger.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meals"
+    },
+    {
+      "id": "beef_and_lettuce_rolls",
+      "name": "Beef and Lettuce Rolls",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "mutated_beef",
+          "amount": 1
+        },
+        {
+          "id": "lettuce",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hoglin_burger",
+      "icon": "hoglin_burger.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meals"
+    },
+    {
+      "id": "sootroot_and_cheese_patties",
+      "name": "Sootroot and Cheese Patties",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        },
+        {
+          "id": "ash_rind_cheese",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashland_potato_hash",
+      "icon": "giedi_ashland_potato_hash.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meals"
+    },
+    {
+      "id": "ashcap_black_noodles",
+      "name": "Ashcap Black Noodles",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "pasta"
+    },
+    {
+      "id": "smoked_beef_and_pepper_flatbread_pizza",
+      "name": "Smoked Beef and Pepper Flatbread Pizza",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "slag_pepper_flatbread",
+          "amount": 1
+        },
+        {
+          "id": "smoked_beef_mince",
+          "amount": 1
+        },
+        {
+          "id": "ash_rind_cheese",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "pasta"
+    },
+    {
+      "id": "baked_cheese_noodles",
+      "name": "Baked Cheese Noodles",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ashcap_black_noodles",
+          "amount": 1
+        },
+        {
+          "id": "smoked_curd_cheese",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashland_potato_hash",
+      "icon": "giedi_ashland_potato_hash.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "pasta"
+    },
+    {
+      "id": "beef_and_ashcap_ravioli",
+      "name": "Beef and Ashcap Ravioli",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "smoked_beef_mince",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashland_potato_hash",
+      "icon": "giedi_ashland_potato_hash.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "pasta"
+    },
+    {
+      "id": "sootroot_and_hoglin_stew",
+      "name": "Sootroot and Hoglin Stew",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "model": "dunerealms:cooking/giedi_smoked_hoglin_stew",
+      "icon": "giedi_smoked_hoglin_stew.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "soups"
+    },
+    {
+      "id": "cream_of_ashcap_soup",
+      "name": "Cream of Ashcap Soup",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "ashcap_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "model": "dunerealms:cooking/giedi_hoglin_broth",
+      "icon": "giedi_hoglin_broth.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "soups"
+    },
+    {
+      "id": "smoked_beef_and_pepper_stew",
+      "name": "Smoked Beef and Pepper Stew",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "smoked_beef_mince",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 14,
+      "saturation": 14,
+      "hydration": 23,
+      "model": "dunerealms:cooking/giedi_smoked_hoglin_stew",
+      "icon": "giedi_smoked_hoglin_stew.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "soups"
+    },
+    {
+      "id": "sootroot_and_cheese_soup",
+      "name": "Sootroot and Cheese Soup",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        },
+        {
+          "id": "smoked_curd_cheese",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "model": "dunerealms:cooking/giedi_hoglin_broth",
+      "icon": "giedi_hoglin_broth.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "soups"
+    },
+    {
+      "id": "sootroot_vodka",
+      "name": "Sootroot Vodka",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        },
+        {
+          "id": "roasted_corrupted_wheat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "vodka",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 4,
+      "model": "dunerealms:cooking/potato_vodka",
+      "icon": "potato_vodka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "alcohol": {
+        "chance": 0.35,
+        "nauseaSeconds": 45,
+        "strength": 4
+      },
+      "localIngredients": true,
+      "category": "wine"
+    },
+    {
+      "id": "slag_pepper_berry_wine",
+      "name": "Slag Pepper Berry Wine",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pressed_strawberry_juice",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "potion",
+      "mark": 8,
+      "quality": "rare",
+      "kind": "wine",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 22,
+      "model": "dunerealms:cooking/caladan_chardonnay",
+      "icon": "caladan_chardonnay.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "alcohol": {
+        "chance": 0.2,
+        "nauseaSeconds": 30,
+        "strength": 2
+      },
+      "localIngredients": true,
+      "category": "wine"
+    },
+    {
+      "id": "strawberry_cream_liqueur",
+      "name": "Strawberry Cream Liqueur",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "pressed_strawberry_juice",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        },
+        {
+          "id": "sootroot_vodka",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "liqueur",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 6,
+      "model": "dunerealms:cooking/cream_liqueur",
+      "icon": "cream_liqueur.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "alcohol": {
+        "chance": 0.25,
+        "nauseaSeconds": 40,
+        "strength": 3
+      },
+      "localIngredients": true,
+      "category": "wine"
+    },
+    {
+      "id": "mutated_beef",
+      "name": "Mutated Beef",
+      "world": "giedi_prime",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "beef",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/hoglin_cuts",
+      "icon": "hoglin_cuts.png",
+      "lore": [
+        "Produced on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "polluted_milk",
+      "name": "Polluted Milk",
+      "world": "giedi_prime",
+      "station": "milk",
+      "inputs": [],
+      "amount": 1,
+      "material": "milk_bucket",
+      "mark": 5,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/mooshroom_milk",
+      "icon": "mooshroom_milk.png",
+      "lore": [
+        "Produced on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "sootroot",
+      "name": "Sootroot",
+      "world": "giedi_prime",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "beetroot",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sootroot",
+      "icon": "sootroot.png",
+      "lore": [
+        "Produced on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "notes": "Grow on dry farmland. The Ixian Farm Harvester accepts Sootroot Seeds."
+    },
+    {
+      "id": "slag_pepper",
+      "name": "Slag Pepper",
+      "world": "giedi_prime",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "beetroot",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/slag_pepper",
+      "icon": "slag_pepper.png",
+      "lore": [
+        "Produced on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "notes": "Grow on well-lit dry farmland. The Ixian Farm Harvester accepts Slag Pepper Seeds."
+    },
+    {
+      "id": "ashcap_mushroom",
+      "name": "Ashcap Mushroom",
+      "world": "giedi_prime",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "brown_mushroom",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ashcap_mushroom",
+      "icon": "ashcap_mushroom.png",
+      "lore": [
+        "Produced on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "notes": "Grow in dim light on mycelium or coarse dirt. The Ixian Farm Harvester accepts Ashcap Spores."
+    },
+    {
+      "id": "sootroot_seeds",
+      "name": "Sootroot Seeds",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_wheat_seeds",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/sootroot_seeds",
+      "icon": "sootroot_seeds.png",
+      "lore": [
+        "Produced on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "slag_pepper_seeds",
+      "name": "Slag Pepper Seeds",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_wheat_seeds",
+          "amount": 1
+        },
+        {
+          "id": "strawberries",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/slag_pepper_seeds",
+      "icon": "slag_pepper_seeds.png",
+      "lore": [
+        "Produced on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "ashcap_mushroom_seeds",
+      "name": "Ashcap Spores",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "corrupted_wheat_seeds",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ashcap_mushroom_seeds",
+      "icon": "ashcap_mushroom_seeds.png",
+      "lore": [
+        "Produced on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
     }
   ],
   "additionalRecipes": [

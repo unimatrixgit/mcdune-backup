@@ -24,7 +24,8 @@ const pastaTypes = new Set(['spaghetti','penne','tagliatelle']);
 export function cookbookCategory(recipe, product) {
   const id = recipe.output.id;
   let category;
-  if (['cheese','cheese_ager'].includes(id)||id.endsWith('_curd')||product?.inputs.some(input=>input.id===id+'_curd')) category='cheese';
+  if (Object.hasOwn(categoryLabels, product?.category)) category=product.category;
+  else if (['cheese','cheese_ager'].includes(id)||id.endsWith('_curd')||product?.inputs.some(input=>input.id===id+'_curd')) category='cheese';
   else if (machines.has(id)||id.startsWith('dunechest_')||id.startsWith('starter-')
     ||/^spice_(?:furnace|smoker|blast_furnace|campfire|soul_campfire|tender)$/.test(id)) category='workshops';
   else if (product?.station==='brew'||['coffee_beans','ground_coffee','roasted_coffee_beans','espresso_grounds'].includes(id)) category='coffee';
