@@ -80,7 +80,7 @@ final class RegionalCookbook {
                 if (id.equals("coffee_beans")) effect = "Grows on cherry logs and drops from decaying cherry leaves on Caladan and Kaitain.";
                 if (id.equals("coffee_brewer")) effect += " Sneak-use with leaves or furnace fuel to power it.";
                 entries.add(new Entry(id,row.get("name").getAsString(),
-                    row.get("world").getAsString(),id.equals("strawberries")?"strawberry_harvest":id.equals("kaitain_honey")?"honey_harvest":row.get("station").getAsString(),
+                    row.get("world").getAsString(),id.equals("strawberries")?"strawberry_harvest":id.equals("kaitain_honey")?"honey_harvest":id.equals("polluted_milk")?"mutated_cow_milk":id.equals("ashcap_mushroom")?"ashcap_crop":row.get("station").getAsString(),
                     Material.valueOf(row.get("material").getAsString().toUpperCase(Locale.ROOT)),
                     NamespacedKey.fromString(row.get("model").getAsString()),
                     row.get("quality").getAsString().replace('_',' ').toUpperCase(Locale.ROOT)+" · MK "+ROMAN.get(row.get("mark").getAsInt()),
@@ -182,6 +182,8 @@ final class RegionalCookbook {
             case "strawberry_harvest"->"Mature sweet berry bush";
             case "forage"->"Natural oak or birch leaf decay";
             case "milk"->"Milk an adult mooshroom";
+            case "mutated_cow_milk"->"Milk an adult mutated cow";
+            case "ashcap_crop"->"Plant spores on mycelium or coarse dirt";
             case "harvest"->"Harvest in its native region";
             default->throw new IllegalArgumentException("Unknown station "+station);
         };
