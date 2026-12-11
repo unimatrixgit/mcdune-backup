@@ -13,7 +13,7 @@ test('salt is mined on both coastal worlds and hazelnut pods explain native plan
 
 test('all regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
  const recipes=recipeCatalogue(),regional=recipes.filter(r=>r.collection==='Cooking & Baking Beta');
- assert.equal(regional.length,data.items.length+54);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ assert.equal(regional.length,data.items.length+57);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
  assert.ok(data.items.every(row=>row.lore.every(line=>line.trim())));
  for(const spec of data.items){const r=regional.find(r=>r.id===spec.id);assert.ok(r);assert.equal(r.world,spec.world);assert.equal(r.output.equipmentMark,spec.mark);assert.equal(r.output.quality,spec.quality);assert.deepEqual(r.output.lore,spec.lore);assert.equal(r.output.icon,'/recipe-icons/'+spec.icon);
   assert.equal(r.inputs.length,spec.inputs.reduce((n,i)=>n+i.amount,0));
@@ -128,6 +128,15 @@ test('Macerator and Extractor expose native output and keep the two Tar routes d
  assert.equal(lapis.station,'Macerator');
  assert.equal(lapis.output.name,'Plain water bottle');
  assert.equal(lapis.amount,2);
+ for(const metal of ['copper','iron','gold']){
+  const raw=get('macerator_crush_raw_'+metal+'_dust');
+  const ore=get('macerator_crush_'+metal+'_dust');
+  assert.equal(raw.station,'Macerator');
+  assert.deepEqual(raw.inputs.map(input=>input.id),['raw_'+metal]);
+  assert.equal(raw.output.id,ore.output.id);
+  assert.equal(raw.amount,2);
+  assert.deepEqual(raw.productionWorlds,ore.productionWorlds);
+ }
  const rubber=get('macerator_extract_resin');
  assert.equal(rubber.station,'Extractor');
  assert.deepEqual(rubber.inputs.map(i=>i.id),['resin_clump']);
