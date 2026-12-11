@@ -103,18 +103,23 @@ test('coffee brewing keeps one base bottle before one ingredient',()=>{
  assert.throws(()=>regionalCookbook(recipeCatalogue().filter(row=>!row.collection),invalid),/Invalid native coffee brew brewed_coffee/);
 });
 
-test('BatBox shows the exact shaped workshop recipe and touching power rule',()=>{
- const box=recipeCatalogue().find(row=>row.id==='batbox');
- assert.equal(box.collection,'Workshops & Tools');
- assert.equal(box.shaped,true);
- assert.deepEqual(box.grid.map(item=>item.id),[
+test('Generator, Reactor Core, and Machine Connector reflect the game recipes',()=>{
+ const rows=recipeCatalogue(), get=id=>rows.find(row=>row.id===id);
+ const generator=get('batbox'), reactor=get('reactor_core'), connector=get('machine_connector');
+ assert.equal(generator.collection,'Workshops & Tools');
+ assert.equal(generator.shaped,true);
+ assert.deepEqual(generator.grid.map(item=>item.id),[
   'copper_ingot','redstone','copper_ingot',
   'redstone','furnace','redstone',
   'copper_ingot','redstone','copper_ingot'
  ]);
- assert.equal(box.output.icon,'/recipe-icons/batbox.png');
- assert.match(box.notes,/Alchemical Coal/);
- assert.match(box.notes,/share one block face/);
+ assert.equal(generator.output.name,'Generator');
+ assert.equal(generator.output.icon,'/recipe-icons/generator.png');
+ assert.match(generator.notes,/Alchemical Coal/);
+ assert.match(connector.notes,/Green means power is available/);
+ assert.match(reactor.notes,/1,000,000 power per tick/);
+ assert.deepEqual(get('heavy_water_power_cell').inputs.map(item=>item.id),['water_bucket','sea_salt','iron_ingot']);
+ assert.equal(get('power_transformer'),undefined);
 });
 
 test('Macerator and Extractor expose native output and keep the two Tar routes distinct', () => {
