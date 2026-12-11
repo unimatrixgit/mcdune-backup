@@ -21,6 +21,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
+import org.bukkit.event.inventory.FurnaceSmeltEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.FurnaceInventory;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -246,6 +247,8 @@ final class BatBox implements Listener {
         furnace.update(false, false);
     }
 
+    static int boostedDuration(int ticks) { return Math.max(1, (ticks + 1) / 2); }
+
     static void pulse(Furnace furnace, ItemStack result, int cookTicks) {
         var output = furnace.getInventory().getResult();
         if (output != null && !output.isEmpty()
@@ -318,6 +321,7 @@ final class BatBox implements Listener {
             if (kind && recipe.getInputChoice().test(input)) {
                 int duration = furnace.getType() == Material.FURNACE && electric(furnace)
                     ? ELECTRIC_FURNACE_TICKS : recipe.getCookingTime();
+                if (electric(furnace)) duration = boostedDuration(duration);
                 pulse(furnace, recipe.getResult(), duration);
                 return;
             }
@@ -329,9 +333,34 @@ final class BatBox implements Listener {
         if (input == null || input.isEmpty()) return;
         for (var recipe : blasting)
             if (recipe instanceof BlastingRecipe && recipe.getInputChoice().test(input)) {
-                pulse(furnace, recipe.getResult(), recipe.getCookingTime());
+                var result = recipe.getResult();
+                int duration = recipe.getCookingTime();
+                if (electric(furnace)) {
+                    result = blastYield(result);
+                    if (result == null) return;
+                    duration = boostedDuration(duration);
+                }
+                pulse(furnace, result, duration);
                 return;
             }
+    }
+
+    private static ItemStack blastYield(ItemStack result) {
+        int amount = result.getAmount() * 4;
+        return amount <= result.getMaxStackSize() ? result.asQuantity(amount) : null;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void electricBlastOutput(FurnaceSmeltEvent event) {
+        if (!(event.getBlock().getState(false) instanceof BlastFurnace furnace) || !electric(furnace)) return;
+        var result = blastYield(event.getResult());
+        var output = furnace.getInventory().getResult();
+        if (result == null || (output != null && !output.isEmpty()
+            && (!output.isSimilar(result) || output.getAmount() + result.getAmount() > output.getMaxStackSize()))) {
+            event.setCancelled(true);
+            return;
+        }
+        event.setResult(result);
     }
 
     static boolean externalMachine(Furnace furnace) {

@@ -89,7 +89,7 @@ final class WaterMachines implements Listener {
         }
         Bukkit.getPluginManager().registerEvents(devices, plugin);
         for (var world : Bukkit.getWorlds()) for (var chunk : world.getLoadedChunks()) devices.load(chunk);
-        Bukkit.getScheduler().runTaskTimer(plugin, devices::tick, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(plugin, devices::tick, 20L, 10L);
         return devices;
     }
 

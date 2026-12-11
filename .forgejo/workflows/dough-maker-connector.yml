@@ -28,11 +28,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for plugin in JarvisConnector DuneRealmsGUI; do
+          for plugin in JarvisConnector DuneRealmsGUI DuneChest; do
             gradle --no-daemon -p "$plugin" test jar
           done
           mkdir stage
-          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar stage/
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar DuneChest/build/libs/DuneTekkit.jar stage/
           printf '%s\n' "$GITHUB_SHA" > stage/SOURCE_COMMIT
           (cd stage && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3

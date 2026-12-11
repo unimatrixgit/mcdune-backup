@@ -302,7 +302,7 @@ final class FoodWorkshops implements Listener {
         var data = furnace.getPersistentDataContainer();
         int ticks = row.key().getKey().equals(data.get(MILL_RECIPE,PersistentDataType.STRING))
             ? data.getOrDefault(MILL_PROGRESS,PersistentDataType.INTEGER,0) : 0;
-        return new ManualProgress(ticks, row.cookTicks());
+        return new ManualProgress(ticks, BatBox.boostedDuration(row.cookTicks()));
     }
 
     void power(Furnace furnace) {
@@ -316,7 +316,7 @@ final class FoodWorkshops implements Listener {
         } else if (directMaceration(row.key())) {
             macerate(furnace,row);
         } else {
-            BatBox.pulse(furnace,row.result(),row.cookTicks());
+            BatBox.pulse(furnace,row.result(),BatBox.boostedDuration(row.cookTicks()));
         }
     }
 
@@ -335,7 +335,7 @@ final class FoodWorkshops implements Listener {
         int next = progress + BatBox.POWER_INTERVAL;
         furnace.setCookTime((short)0);
         furnace.setBurnTime((short)(BatBox.POWER_INTERVAL + 1));
-        if (next < row.cookTicks()) {
+        if (next < BatBox.boostedDuration(row.cookTicks())) {
             data.set(MILL_RECIPE,PersistentDataType.STRING,id);
             data.set(MILL_PROGRESS,PersistentDataType.INTEGER,next);
             return;

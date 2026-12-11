@@ -65,7 +65,7 @@ final class Quarry implements Listener {
         var quarry = new Quarry();
         Bukkit.getPluginManager().registerEvents(quarry, plugin);
         for (var world : Bukkit.getWorlds()) for (var chunk : world.getLoadedChunks()) quarry.track(chunk);
-        Bukkit.getScheduler().runTaskTimer(plugin, quarry::tick, 20, 10);
+        Bukkit.getScheduler().runTaskTimer(plugin, quarry::tick, 20, 5);
         return quarry;
     }
 

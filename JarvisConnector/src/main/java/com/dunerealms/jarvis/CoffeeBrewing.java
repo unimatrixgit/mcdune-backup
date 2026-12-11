@@ -24,6 +24,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.BrewEvent;
+import org.bukkit.event.block.BrewingStartEvent;
 import org.bukkit.event.inventory.BrewingStandFuelEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
@@ -209,6 +210,13 @@ final class CoffeeBrewing implements Listener {
             if (BatBox.draw(stand.getBlock(), BatBox.TICKS_PER_CRAFT)) stand.setFuelLevel(1);
             return;
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void speedUp(BrewingStartEvent event) {
+        if (event.getBlock().getState(false) instanceof BrewingStand stand
+            && marked(stand) && allowed(stand.getWorld()))
+            event.setTotalBrewTime(BatBox.boostedDuration(event.getTotalBrewTime()));
     }
 
     static boolean authorized(BrewEvent event) {
