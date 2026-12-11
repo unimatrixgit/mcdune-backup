@@ -208,11 +208,14 @@ final class BatBox implements Listener {
     static boolean available(Block machine, int ticks) { return MachineGrid.availableAt(machine) >= ticks; }
     static boolean draw(Block machine, int ticks) { return MachineGrid.drawAt(machine, ticks); }
     static boolean drawAttached(Block connector, int ticks) {
-        var dock = RenewablePower.connectorTarget(connector);
-        return dock != null && PowerGrid.now().loaded(dock)
-            && dock.getState(false) instanceof org.bukkit.block.Barrel barrel
-            && barrel.getPersistentDataContainer().has(new NamespacedKey("dunerealms", "ixian_farm_owner"))
-            && MachineGrid.draw(connector, ticks);
+        if (!MachineGrid.isConnector(connector)) return false;
+        for (var side : MachineGrid.SIDES) {
+            var dock = connector.getRelative(side);
+            if (PowerGrid.now().loaded(dock) && dock.getState(false) instanceof org.bukkit.block.Barrel barrel
+                && barrel.getPersistentDataContainer().has(new NamespacedKey("dunerealms", "ixian_farm_owner")))
+                return MachineGrid.draw(connector, ticks);
+        }
+        return false;
     }
     static boolean lit(Block machine) { return available(machine, 1); }
 
@@ -275,21 +278,25 @@ final class BatBox implements Listener {
         renewablePower.burnIncinerators(sources);
         var processed = new java.util.HashSet<Block>();
         for (var connector : renewablePower.connectors()) {
-            var machine = RenewablePower.connectorTarget(connector);
-            if (machine == null || !grid.loaded(machine) || !processed.add(machine)) continue;
-            var furnace = cooker(machine);
-            if (furnace == null || furnace.getInventory().getSmelting() == null
-                || furnace.getInventory().getSmelting().isEmpty() || FoodWorkshops.doughMaker(furnace)) continue;
-            int demand = workshops.poweredWorkshop(furnace) && !FoodWorkshops.heavyPower(furnace)
-                ? ((furnace.getWorld().getFullTime() / POWER_INTERVAL & 1) == 0 ? 2 : 3)
-                : POWER_INTERVAL;
-            if (MachineGrid.available(connector) < demand) continue;
-            if (workshops.poweredWorkshop(furnace)) workshops.power(furnace);
-            else if (furnace instanceof BlastFurnace blast) powerBlast(blast);
-            else powerCooker(furnace);
-            var fuel = furnace.getInventory().getFuel();
-            if (furnace.getBurnTime() > 0 && (fuel == null || fuel.isEmpty()) && MachineGrid.draw(connector, demand))
-                poweredDisplays.add(machine);
+            for (var side : MachineGrid.SIDES) {
+                var machine = connector.getRelative(side);
+                if (!grid.loaded(machine) || processed.contains(machine)) continue;
+                var furnace = cooker(machine);
+                if (furnace == null || furnace.getInventory().getSmelting() == null
+                    || furnace.getInventory().getSmelting().isEmpty() || FoodWorkshops.doughMaker(furnace)) continue;
+                int demand = workshops.poweredWorkshop(furnace) && !FoodWorkshops.heavyPower(furnace)
+                    ? ((furnace.getWorld().getFullTime() / POWER_INTERVAL & 1) == 0 ? 2 : 3)
+                    : POWER_INTERVAL;
+                if (MachineGrid.available(connector) < demand) continue;
+                if (workshops.poweredWorkshop(furnace)) workshops.power(furnace);
+                else if (furnace instanceof BlastFurnace blast) powerBlast(blast);
+                else powerCooker(furnace);
+                var fuel = furnace.getInventory().getFuel();
+                if (furnace.getBurnTime() > 0 && (fuel == null || fuel.isEmpty()) && MachineGrid.draw(connector, demand)) {
+                    poweredDisplays.add(machine);
+                    processed.add(machine);
+                }
+            }
         }
         MachineGrid.chargeBatteries(sources);
         renewablePower.updateConnectors();

@@ -151,7 +151,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         item.editMeta(meta -> {
             meta.displayName(net.kyori.adventure.text.Component.text("Ixian Farm Harvester Dock"));
             meta.setItemModel(DOCK_FACES);
-            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Powered by a Machine Connector directly behind the dock.")));
+            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Powered by a Machine Connector against any open side.")));
             meta.getPersistentDataContainer().set(DOCK, PersistentDataType.BYTE, (byte)1);
         });
         return item;
@@ -236,7 +236,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 binding.getPersistentDataContainer().set(CHEST_LINK,PersistentDataType.STRING,link);
                 binding.update(false,false);
             }
-            player.sendMessage("Linked output left, seeds right. Place a Machine Connector directly behind the dock.");
+            player.sendMessage("Linked output left, seeds right. Place a powered Machine Connector against any open side of the dock.");
         } catch (ReflectiveOperationException unavailable) {
             output.setType(Material.AIR,false);
             player.sendMessage("Linked storage could not be reached.");
@@ -589,13 +589,12 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             .findFirst().orElse(null);
         int facing = tags.getOrDefault(FACING,PersistentDataType.INTEGER,0);
         Block front = dock.getBlock();
-        Block rear = front.getRelative(FACINGS[facing].getOppositeFace());
         Block left = front.getRelative(RIGHT[facing].getOppositeFace());
         Block input = front.getRelative(RIGHT[facing]);
         if (!MachineProtection.loaded(input) || input.getType() != Material.TRAPPED_CHEST
             || !(input.getState(false) instanceof Chest seeds) || seeds.getInventory().getSize() != 27 || !linkedChest(dock,seeds)
             || !protection.allowed(player,input,MachineProtection.Edit.BREAK)) return;
-        var contents = harvestOutput(dock, player, left, rear);
+        var contents = harvestOutput(dock, player, left);
         if (contents == null) return;
         var stock=seeds.getInventory();
         int slot=0;
@@ -709,7 +708,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             && half.getHalf() == org.bukkit.block.data.Bisected.Half.TOP;
     }
 
-    private record HarvestOutput(Inventory inventory, Container first, Block battery) {}
+    private record HarvestOutput(Inventory inventory, Container first) {}
 
     static boolean matchingStorageLink(String dock, String chest) {
         return dock != null && !dock.isBlank() && dock.equals(chest);
@@ -720,23 +719,23 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             chest.getPersistentDataContainer().get(CHEST_LINK,PersistentDataType.STRING));
     }
 
-    private HarvestOutput harvestOutput(Barrel dock, Player owner, Block left, Block rear) {
-        if (!MachineProtection.loaded(left) || !MachineProtection.loaded(rear)
+    private HarvestOutput harvestOutput(Barrel dock, Player owner, Block left) {
+        if (!MachineProtection.loaded(left)
             || !(left.getState(false) instanceof Barrel output)
             || !output.getPersistentDataContainer().has(LINKED_OUTPUT,PersistentDataType.BYTE)
             || !linkedChest(dock,output) || !protection.allowed(owner,left,MachineProtection.Edit.PLACE)) return null;
-        return new HarvestOutput(output.getInventory(),output,rear);
+        return new HarvestOutput(output.getInventory(),output);
     }
 
     private static Inventory ownInventory(Container container) {
         return container instanceof Chest chest ? chest.getBlockInventory() : container.getInventory();
     }
 
-    private static boolean useBattery(Block at) throws ReflectiveOperationException {
+    private static boolean drawDockPower(Block at) throws ReflectiveOperationException {
         var translator = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
         if (translator == null || !translator.isEnabled()) return false;
         try {
-            return Boolean.TRUE.equals(translator.getClass().getMethod("drawTekkitBatteryAt",Block.class,int.class)
+            return Boolean.TRUE.equals(translator.getClass().getMethod("drawTekkitPower",Block.class,int.class)
                 .invoke(translator,at,6));
         } catch (NoSuchMethodException absent) { return false; }
     }
@@ -825,7 +824,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         try {
             seedInventory.setStorageContents(afterSeeds);
             output.setStorageContents(afterOutput);
-            committed=replant.getAsBoolean() && useBattery(station.battery());
+            committed=replant.getAsBoolean() && drawDockPower(dock.getBlock());
         } finally {
             if (!committed) {
                 beforeCrop.update(true,false);

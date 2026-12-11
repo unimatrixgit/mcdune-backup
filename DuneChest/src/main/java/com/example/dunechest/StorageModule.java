@@ -35,6 +35,8 @@ import org.joml.Vector3f;
  * behave normally; only blocks placed from the custom items are tracked.
  */
 public final class StorageModule implements Listener, CommandExecutor {
+    private static final NamespacedKey IXIAN_LINK = new NamespacedKey("dunerealms", "ixian_farm_chest_link");
+    private static final NamespacedKey IXIAN_OWNER = new NamespacedKey("dunerealms", "ixian_farm_owner");
     private static final NamespacedKey VOID_CHEST = new NamespacedKey("dunetekkit", "voidring_ender_chest");
     private static final NamespacedKey VOID_CHEST_MODEL = new NamespacedKey("dunerealms", "tekkit/voidring_ender_chest");
     private static final int[] VOID_COLORS = { DyeColor.BLACK.ordinal(), DyeColor.PURPLE.ordinal(), DyeColor.LIGHT_BLUE.ordinal() };
@@ -266,16 +268,45 @@ public final class StorageModule implements Listener, CommandExecutor {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void breakBlock(BlockBreakEvent e) {
         var p = data.at(e.getBlock()); if (p == null) return;
         if (p.voidRingChest && !canUse(e.getPlayer(), p)) { e.setCancelled(true); return; }
-        if (p.harvesterOutput) {
+        if (p.harvesterOutput && (!Objects.equals(p.owner, e.getPlayer().getUniqueId())
+            || hasLinkedDockOrUnloadedNeighbor(e.getBlock()))) {
             e.setCancelled(true);
             say(e.getPlayer(), "Dismantle the Ixian dock to remove its linked output.");
             return;
+        }
+        if (p.harvesterOutput && e.getBlock().getState(false) instanceof Container chest && e.isDropItems()) {
+            var inventory = chest.getInventory();
+            for (var viewer : List.copyOf(inventory.getViewers())) viewer.closeInventory();
+            for (var stack : inventory.getContents()) {
+                if (stack != null && !stack.isEmpty())
+                    e.getBlock().getWorld().dropItemNaturally(e.getBlock().getLocation().add(.5, .5, .5), stack);
+            }
+            inventory.clear();
         }
         boolean drops = e.isDropItems();
         e.setDropItems(false); String key = StorageData.key(e.getBlock());
         if (drops && e.getPlayer().getGameMode() != GameMode.CREATIVE) e.getBlock().getWorld().dropItemNaturally(e.getBlock().getLocation().add(0.5, 0.5, 0.5), p.voidRingChest ? voidChestItem() : items.fromPlaced(p));
         remove(key);
     }
+    private static boolean hasLinkedDockOrUnloadedNeighbor(Block output) {
+        if (!(output.getState(false) instanceof TileState state)) return true;
+        var link = state.getPersistentDataContainer().get(IXIAN_LINK, org.bukkit.persistence.PersistentDataType.STRING);
+        if (link == null || link.isBlank()) return true;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                var neighbor = output.getRelative(dx, 0, dz);
+                if (!output.getWorld().isChunkLoaded(neighbor.getX() >> 4, neighbor.getZ() >> 4)) return true;
+                if (neighbor.getType() == Material.BARREL && neighbor.getState(false) instanceof TileState dock) {
+                    var tags = dock.getPersistentDataContainer();
+                    if (tags.has(IXIAN_OWNER) && link.equals(tags.get(IXIAN_LINK, org.bukkit.persistence.PersistentDataType.STRING)))
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private void remove(String key) {
         data.blocks.remove(key); data.dirty = true; signatures.remove(key);
         var l = displays.remove(key); if (l != null) l.forEach(this::kill);

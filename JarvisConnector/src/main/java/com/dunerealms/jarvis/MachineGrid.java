@@ -11,7 +11,7 @@ import org.bukkit.block.BlockFace;
 
 /** Shares a source's five-tick generation budget across connectors and battery charging. */
 final class MachineGrid {
-    private static final BlockFace[] SIDES = {
+    static final BlockFace[] SIDES = {
         BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.UP, BlockFace.DOWN
     };
     private static final Map<Block, Integer> sourceLimits = new HashMap<>();
@@ -49,7 +49,7 @@ final class MachineGrid {
         int supply = 0;
         for (var side : SIDES) {
             var connector = machine.getRelative(side);
-            if (machine.equals(RenewablePower.connectorTarget(connector)))
+            if (isConnector(connector))
                 supply = Math.max(supply, available(connector));
         }
         return supply;
@@ -58,9 +58,14 @@ final class MachineGrid {
     static boolean drawAt(Block machine, int requested) {
         for (var side : SIDES) {
             var connector = machine.getRelative(side);
-            if (machine.equals(RenewablePower.connectorTarget(connector)) && draw(connector, requested)) return true;
+            if (isConnector(connector) && draw(connector, requested)) return true;
         }
         return false;
+    }
+
+    static boolean isConnector(Block at) {
+        var grid = PowerGrid.now();
+        return grid.loaded(at) && grid.role(at) == PowerGrid.Role.CONNECTOR;
     }
 
     static int available(Block connector) {
@@ -74,8 +79,7 @@ final class MachineGrid {
     }
 
     static boolean isOn(Block connector) {
-        var target = RenewablePower.connectorTarget(connector);
-        return target != null && PowerGrid.now().loaded(target) && !target.getType().isAir()
+        return isConnector(connector)
             && (Bukkit.getCurrentTick() - lastServed.getOrDefault(connector, -100) <= BatBox.POWER_INTERVAL
                 || available(connector) >= BatBox.POWER_INTERVAL);
     }
