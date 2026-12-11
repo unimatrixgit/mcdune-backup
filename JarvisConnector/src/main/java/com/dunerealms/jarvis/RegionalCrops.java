@@ -499,7 +499,8 @@ final class RegionalCrops implements Listener {
         Block at = event.getBlock();
         Block base = root(at);
         String id = recorded(base);
-        if (id == null || !farmableSoil(id, base.getRelative(BlockFace.DOWN))) return;
+        Material soil = base.getRelative(BlockFace.DOWN).getType();
+        if (id == null || (soil != Material.FARMLAND && !("ashcap_mushroom".equals(id) && ashcapSoil(soil)))) return;
         switch (base.getType()) {
             case MANGROVE_PROPAGULE, ACACIA_SAPLING, SWEET_BERRY_BUSH, TRIPWIRE -> event.setCancelled(true);
             default -> { }

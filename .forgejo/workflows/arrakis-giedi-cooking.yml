@@ -15,7 +15,7 @@ jobs:
         run: |
           set -euo pipefail
           git init .
-          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 "https://www.dunerealms.com/git/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=4 "https://www.dunerealms.com/git/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-java@v4
@@ -37,10 +37,11 @@ jobs:
           set -euo pipefail
           mkdir stage
           cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar DuneTerrain/build/libs/DuneRealms-Terrain.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar stage/
-          git archive --format=zip -o stage/pack-source.zip HEAD network/resource-pack/regional-crop-blocks/overlay network/resource-pack/coffee/overlay
+          curl --retry 3 --fail --silent --show-error https://www.dunerealms.com/downloads/DuneRealms-Network-3f8b6f4d491569c82abe73762f2725f4b759dd9d.zip -o baseline-java.zip
+          python3 tools/build_dunetekkit_java.py --base baseline-java.zip --base-sha256 18773b7ac654bb647077c9056bba73750d4f7aa09c1f48bcd1952998150786a0 --base-source 3f8b6f4d491569c82abe73762f2725f4b759dd9d --source "$GITHUB_SHA" --output "stage/DuneRealms-Network-$GITHUB_SHA.zip"
           git archive --format=zip -o stage/giedi-datapack.zip HEAD:DuneTerrain/planet-datapacks/giedi_prime
           printf '%s\n' "$GITHUB_SHA" > stage/SOURCE_COMMIT
-          (cd stage && sha256sum -- *.jar *.zip SOURCE_COMMIT > SHA256SUMS)
+          (cd stage && sha256sum -- *.jar *.zip *.proof.json SOURCE_COMMIT > SHA256SUMS)
       - uses: actions/upload-artifact@v3
         with:
           name: Arrakis-Giedi-Cooking
