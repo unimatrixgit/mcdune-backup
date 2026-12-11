@@ -20498,7 +20498,7 @@
       "amount": 6,
       "cookTicks": 200,
       "machine": "dough_maker",
-      "notes": "Place a water-filled cauldron to the left when facing the Dough Maker. It supplies water without draining. Power the machine with a touching BatBox. A hopper directly above feeds flour sacks, and a hopper directly below collects dough."
+      "notes": "Place a water-filled cauldron to the left when facing the Dough Maker. It supplies water without draining. Power the machine with a touching Machine Connector. A hopper directly above feeds flour sacks, and a hopper directly below collects dough."
     },
     {
       "id": "giedi_coffee_brewer",
@@ -20766,6 +20766,30 @@
       "notes": "Runs in the Macerator on BatBox power."
     },
     {
+      "id": "macerator_crush_raw_copper_dust",
+      "name": "Macerate raw copper",
+      "output": "copper_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:raw_copper",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 400,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator with a powered Machine Connector."
+    },
+    {
       "id": "macerator_crush_deepslate_copper_dust",
       "name": "Macerate deepslate copper ore",
       "output": "copper_dust",
@@ -20858,6 +20882,30 @@
       "notes": "Runs in the Macerator on BatBox power."
     },
     {
+      "id": "macerator_crush_raw_iron_dust",
+      "name": "Macerate raw iron",
+      "output": "iron_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:raw_iron",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 400,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator with a powered Machine Connector."
+    },
+    {
       "id": "macerator_crush_deepslate_iron_dust",
       "name": "Macerate deepslate iron ore",
       "output": "iron_dust",
@@ -20948,6 +20996,30 @@
       "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_raw_gold_dust",
+      "name": "Macerate raw gold",
+      "output": "gold_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:raw_gold",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 400,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator with a powered Machine Connector."
     },
     {
       "id": "macerator_crush_deepslate_gold_dust",

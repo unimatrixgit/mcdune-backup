@@ -283,7 +283,7 @@ final class BatBox implements Listener {
                 if (!grid.loaded(machine) || processed.contains(machine)) continue;
                 var furnace = cooker(machine);
                 if (furnace == null || furnace.getInventory().getSmelting() == null
-                    || furnace.getInventory().getSmelting().isEmpty() || FoodWorkshops.doughMaker(furnace)) continue;
+                    || furnace.getInventory().getSmelting().isEmpty()) continue;
                 int demand = workshops.poweredWorkshop(furnace) && !FoodWorkshops.heavyPower(furnace)
                     ? ((furnace.getWorld().getFullTime() / POWER_INTERVAL & 1) == 0 ? 2 : 3)
                     : POWER_INTERVAL;
