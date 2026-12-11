@@ -22097,7 +22097,7 @@
         "minecraft:redstone",
         "minecraft:iron_ingot"
       ],
-      "notes": "Uses blasting recipes and Machine Connector power. Standard ores take 5 seconds at normal server speed.",
+      "notes": "Uses blasting recipes and Machine Connector power. Standard ores take 2.5 seconds at normal server speed and produce four times the normal output.",
       "icon": "electric_blast_furnace.png",
       "model": "dunerealms:tekkit/electric_blast_furnace"
     },
