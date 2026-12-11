@@ -1,9 +1,8 @@
 package com.dunerealms.jarvis;
 
 import java.util.ArrayDeque;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -13,8 +12,6 @@ import java.util.Set;
  * through {@link Layout}, so the rules can be tested without a server.
  */
 final class PowerRouting {
-    static final int SEGMENT_LIMIT = 20;
-
     enum Dir {
         NORTH, EAST, SOUTH, WEST, UP, DOWN;
 
@@ -32,7 +29,7 @@ final class PowerRouting {
 
     enum Kind {
         NONE,
-        CABLE,      // conducts both ways, 20 per segment
+        CABLE,      // conducts both ways, no distance limit
         SOURCE,     // generator: gives out on every side
         BUFFER,     // BatBox or power storage: takes in on every side but the front, gives out at the front
         RELAY,      // a storage device that also starts a new cable segment
@@ -60,61 +57,52 @@ final class PowerRouting {
         return front == null || front == entered;
     }
 
-    private record Step<T>(T node, int bars, boolean relay) {}
+    private record Step<T>(T node, boolean relay) {}
 
     private PowerRouting() {}
 
     /** Every machine, store or relay that the power leaving {@code origin} can reach. */
     static <T> Set<T> downstream(Layout<T> layout, T origin) {
         var reached = new LinkedHashSet<T>();
-        var best = new HashMap<T, Integer>();
+        var visited = new HashSet<T>();
+        visited.add(origin);
         var queue = new ArrayDeque<Step<T>>();
         switch (layout.kind(origin)) {
             case SOURCE -> {
-                for (var dir : Dir.values()) enterDown(layout, origin, dir, 0, reached, best, queue);
+                for (var dir : Dir.values()) enterDown(layout, origin, dir, reached, visited, queue);
             }
             case BUFFER, RELAY -> {
                 var front = layout.front(origin);
-                if (front != null) enterDown(layout, origin, front, 0, reached, best, queue);
-                else for (var dir : Dir.values()) enterDown(layout, origin, dir, 0, reached, best, queue);
+                if (front != null) enterDown(layout, origin, front, reached, visited, queue);
+                else for (var dir : Dir.values()) enterDown(layout, origin, dir, reached, visited, queue);
             }
             default -> { }
         }
         while (!queue.isEmpty()) {
             var step = queue.removeFirst();
-            if (best.getOrDefault(step.node(), Integer.MAX_VALUE) < step.bars()) continue;
             if (step.relay() && layout.front(step.node()) != null) {
-                enterDown(layout, step.node(), layout.front(step.node()), 0, reached, best, queue);
-            } else if (step.relay()) {
-                for (var dir : Dir.values()) enterDown(layout, step.node(), dir, 0, reached, best, queue);
+                enterDown(layout, step.node(), layout.front(step.node()), reached, visited, queue);
             } else {
-                for (var dir : Dir.values()) enterDown(layout, step.node(), dir, step.bars(), reached, best, queue);
+                for (var dir : Dir.values()) enterDown(layout, step.node(), dir, reached, visited, queue);
             }
         }
         reached.remove(origin);
         return reached;
     }
 
-    private static <T> void enterDown(Layout<T> layout, T from, Dir dir, int bars, Set<T> reached,
-                                      Map<T, Integer> best, ArrayDeque<Step<T>> queue) {
+    private static <T> void enterDown(Layout<T> layout, T from, Dir dir, Set<T> reached,
+                                      Set<T> visited, ArrayDeque<Step<T>> queue) {
         var next = layout.step(from, dir);
         if (next == null || !layout.loaded(next)) return;
         var entered = dir.opposite();
         switch (layout.kind(next)) {
             case CABLE -> {
-                int length = bars + 1;
-                if (length <= SEGMENT_LIMIT && length < best.getOrDefault(next, Integer.MAX_VALUE)) {
-                    best.put(next, length);
-                    queue.addLast(new Step<>(next, length, false));
-                }
+                if (visited.add(next)) queue.addLast(new Step<>(next, false));
             }
             case RELAY -> {
                 if (!takesIn(layout, next, entered)) return; // that side is its output
                 reached.add(next);
-                if (0 < best.getOrDefault(next, Integer.MAX_VALUE)) {
-                    best.put(next, 0);
-                    queue.addLast(new Step<>(next, 0, true));
-                }
+                if (visited.add(next)) queue.addLast(new Step<>(next, true));
             }
             case BUFFER -> {
                 if (takesIn(layout, next, entered)) reached.add(next);
@@ -127,7 +115,8 @@ final class PowerRouting {
     /** Every generator, store or relay whose output reaches {@code origin} through its input sides. */
     static <T> Set<T> upstream(Layout<T> layout, T origin) {
         var reached = new LinkedHashSet<T>();
-        var best = new HashMap<T, Integer>();
+        var visited = new HashSet<T>();
+        visited.add(origin);
         var queue = new ArrayDeque<Step<T>>();
         var kind = layout.kind(origin);
         boolean buffered = kind == Kind.BUFFER || kind == Kind.RELAY;
@@ -135,42 +124,34 @@ final class PowerRouting {
         if (buffered || kind == Kind.CONSUMER || kind == Kind.NONE) {
             for (var dir : Dir.values()) {
                 if (buffered && dir == layout.front(origin)) continue;
-                enterUp(layout, origin, dir, 0, reached, best, queue);
+                enterUp(layout, origin, dir, reached, visited, queue);
             }
         }
         while (!queue.isEmpty()) {
             var step = queue.removeFirst();
-            if (best.getOrDefault(step.node(), Integer.MAX_VALUE) < step.bars()) continue;
             for (var dir : Dir.values()) {
                 if (step.relay() && dir == layout.front(step.node())) continue; // walk back through its input sides
-                enterUp(layout, step.node(), dir, step.bars(), reached, best, queue);
+                enterUp(layout, step.node(), dir, reached, visited, queue);
             }
         }
         reached.remove(origin);
         return reached;
     }
 
-    private static <T> void enterUp(Layout<T> layout, T from, Dir dir, int bars, Set<T> reached,
-                                    Map<T, Integer> best, ArrayDeque<Step<T>> queue) {
+    private static <T> void enterUp(Layout<T> layout, T from, Dir dir, Set<T> reached,
+                                    Set<T> visited, ArrayDeque<Step<T>> queue) {
         var next = layout.step(from, dir);
         if (next == null || !layout.loaded(next)) return;
         var entered = dir.opposite();
         switch (layout.kind(next)) {
             case CABLE -> {
-                int length = bars + 1;
-                if (length <= SEGMENT_LIMIT && length < best.getOrDefault(next, Integer.MAX_VALUE)) {
-                    best.put(next, length);
-                    queue.addLast(new Step<>(next, length, false));
-                }
+                if (visited.add(next)) queue.addLast(new Step<>(next, false));
             }
             case SOURCE -> reached.add(next);
             case RELAY -> {
                 if (!givesOut(layout, next, entered)) return; // only its output side feeds us
                 reached.add(next);
-                if (0 < best.getOrDefault(next, Integer.MAX_VALUE)) {
-                    best.put(next, 0);
-                    queue.addLast(new Step<>(next, 0, true));
-                }
+                if (visited.add(next)) queue.addLast(new Step<>(next, true));
             }
             case BUFFER -> {
                 if (givesOut(layout, next, entered)) reached.add(next);

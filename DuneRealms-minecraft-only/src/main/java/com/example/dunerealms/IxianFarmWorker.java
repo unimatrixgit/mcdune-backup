@@ -151,7 +151,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         item.editMeta(meta -> {
             meta.displayName(net.kyori.adventure.text.Component.text("Ixian Farm Harvester Dock"));
             meta.setItemModel(DOCK_FACES);
-            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Powered by a BatBox directly behind the dock.")));
+            meta.lore(java.util.List.of(net.kyori.adventure.text.Component.text("Powered by a Machine Connector directly behind the dock.")));
             meta.getPersistentDataContainer().set(DOCK, PersistentDataType.BYTE, (byte)1);
         });
         return item;
@@ -236,7 +236,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 binding.getPersistentDataContainer().set(CHEST_LINK,PersistentDataType.STRING,link);
                 binding.update(false,false);
             }
-            player.sendMessage("Linked output left, seeds right. Place a BatBox directly behind the dock.");
+            player.sendMessage("Linked output left, seeds right. Place a Machine Connector directly behind the dock.");
         } catch (ReflectiveOperationException unavailable) {
             output.setType(Material.AIR,false);
             player.sendMessage("Linked storage could not be reached.");

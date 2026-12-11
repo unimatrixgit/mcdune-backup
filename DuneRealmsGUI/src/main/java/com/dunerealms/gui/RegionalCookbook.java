@@ -59,7 +59,7 @@ final class RegionalCookbook {
                 if(worlds.size()>1)effect=(effect.isBlank()?"":effect+" · ")+"Available on "+worlds.stream().map(REGIONS::get).collect(Collectors.joining(", "))+".";
                 if(row.get("amount").getAsInt()>1)effect=(effect.isBlank()?"":effect+" · ")+"Yield: "+row.get("amount").getAsInt()+".";
                 if (id.equals("sea_salt")) effect = "Mine a coastal salt deposit on Caladan or Kaitain: 9 salt.";
-                if(id.equals("flour_mill"))effect+=" Uses adjacent BatBox power. Hay milling is Caladan-only.";
+                if(id.equals("flour_mill"))effect+=" Uses a Machine Connector. Hay milling is Caladan-only.";
                 if(id.equals("fermenter"))effect+=" Uses native furnace fuels.";
                 if(id.equals("white_grapes")||id.equals("red_grapes"))
                     effect+=" Plant on hydrated farmland. Pick ripe grapes by hand and leave the vine to regrow.";

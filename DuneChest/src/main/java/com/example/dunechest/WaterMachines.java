@@ -72,6 +72,7 @@ final class WaterMachines implements Listener {
         }
     }
 
+    private final TekkitPower power = new TekkitPower();
     private final MachineFaces faces = new MachineFaces();
     private final LinkedHashMap<Block,Integer> scanCursors = new LinkedHashMap<>();
 
@@ -179,7 +180,7 @@ final class WaterMachines implements Listener {
         }
     }
 
-    private static void freeze(Barrel barrel) {
+    private void freeze(Barrel barrel) {
         var inv = barrel.getInventory();
         for (int slot = 0; slot < inv.getSize(); slot++) {
             var input = inv.getItem(slot);
@@ -190,12 +191,13 @@ final class WaterMachines implements Listener {
                 .map(stack -> stack == null ? null : stack.clone()).toArray(ItemStack[]::new));
             mirror.setItem(slot, input.getAmount() == 1 ? null : input.asQuantity(input.getAmount() - 1));
             if (!mirror.addItem(new ItemStack(Material.ICE), new ItemStack(Material.GLASS_BOTTLE)).isEmpty()) return;
+            if (!power.draw(barrel.getBlock(), 20)) return;
             inv.setContents(mirror.getContents());
             return;
         }
     }
 
-    private static int collectSnow(Barrel barrel, int cursor) {
+    private int collectSnow(Barrel barrel, int cursor) {
         var inv = barrel.getInventory();
         int output = inv.firstEmpty();
         String ownerId = barrel.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING);
@@ -215,6 +217,7 @@ final class WaterMachines implements Listener {
             var snow = world.getBlockAt(wx, y, wz);
             if (snow.getType() != Material.SNOW && y < world.getMaxHeight() - 1) snow = snow.getRelative(0, 1, 0);
             if (snow.getType() != Material.SNOW || !canCollect(player, snow)) continue;
+            if (!power.draw(barrel.getBlock(), 20)) return cursor;
             snow.setType(Material.AIR, false);
             var water = new ItemStack(Material.POTION);
             water.editMeta(PotionMeta.class, meta -> meta.setBasePotionType(PotionType.WATER));

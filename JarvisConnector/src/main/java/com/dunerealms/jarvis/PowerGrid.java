@@ -11,12 +11,12 @@ import org.bukkit.block.BlockFace;
 
 /**
  * One server tick's view of the power network. Cable routes, block roles and storage levels are worked out once and
- * reused by every generator, BatBox and machine in that tick, so a power update no longer walks the cables and reads
+ * reused by every generator, battery and machine in that tick, so a power update no longer walks the cables and reads
  * the storage blocks again for each of them. Anything that changes the network (placing or breaking a power part)
  * drops the view; it also expires with the tick.
  */
 final class PowerGrid implements PowerRouting.Layout<Block> {
-    enum Role { NONE, CABLE, SOURCE, TRANSFORMER, STORAGE, BATBOX, CONSUMER }
+    enum Role { NONE, CABLE, SOURCE, CONNECTOR, STORAGE, CONSUMER }
 
     private static PowerGrid current;
     private static int currentTick = -1;
@@ -48,7 +48,7 @@ final class PowerGrid implements PowerRouting.Layout<Block> {
     private static Role classify(Block block) {
         Material type = block.getType();
         if (type.name().endsWith("COPPER_BARS")) return Role.CABLE;
-        if (type == Material.FURNACE && BatBox.isBatBox(block)) return Role.BATBOX;
+        if (type == Material.FURNACE && BatBox.isBatBox(block)) return Role.SOURCE;
         if ((type == Material.FURNACE || type == Material.BLAST_FURNACE || type == Material.SMOKER)) {
             return BatBox.isCooker(block) ? Role.CONSUMER : Role.NONE;
         }
@@ -60,13 +60,13 @@ final class PowerGrid implements PowerRouting.Layout<Block> {
         return switch (role(block)) {
             case CABLE -> PowerRouting.Kind.CABLE;
             case SOURCE -> PowerRouting.Kind.SOURCE;
-            case TRANSFORMER, STORAGE, BATBOX -> PowerRouting.Kind.RELAY;
-            case CONSUMER -> PowerRouting.Kind.CONSUMER;
+            case STORAGE -> PowerRouting.Kind.RELAY;
+            case CONNECTOR, CONSUMER -> PowerRouting.Kind.CONSUMER;
             case NONE -> PowerRouting.Kind.NONE;
         };
     }
 
-    /** Every side of a BatBox, storage box or transformer takes in and gives out, so there is no marked front. */
+    /** Cables and batteries pass power in every direction. */
     @Override public PowerRouting.Dir front(Block block) { return null; }
 
     @Override public Block step(Block block, PowerRouting.Dir dir) {
@@ -99,8 +99,7 @@ final class PowerGrid implements PowerRouting.Layout<Block> {
         return found;
     }
 
-    /** Storage blocks (power storage boxes and transformers) that feed this block. */
-    Set<Block> storagesFeeding(Block origin) { return feeders(origin, Role.STORAGE, Role.TRANSFORMER); }
+    Set<Block> storagesFeeding(Block origin) { return feeders(origin, Role.STORAGE); }
 
     private int[] level(Block storage) {
         return levels.computeIfAbsent(storage, at -> {

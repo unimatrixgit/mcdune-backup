@@ -149,22 +149,18 @@ class PowerRoutingTest {
     }
 
     @Test
-    void aSegmentOfCableIsLimitedToTwentyAndUnloadedChunksAreSkipped() {
+    void longCableLoopsConductBothWaysAndUnloadedChunksBreakTheRoute() {
         var world = new World();
         var generator = world.put(0, 0, 0, Kind.SOURCE);
-        for (int x = 1; x <= 20; x++) world.put(x, 0, 0, Kind.CABLE);
-        var machine = world.put(21, 0, 0, Kind.CONSUMER);
-        assertEquals(Set.of(machine), PowerRouting.downstream(world, generator));
-        world.put(21, 0, 0, Kind.CABLE);
-        world.put(22, 0, 0, Kind.CONSUMER);
-        assertTrue(PowerRouting.downstream(world, generator).isEmpty());
+        for (int x = 1; x <= 512; x++) world.put(x, 0, 0, Kind.CABLE);
+        for (int x = 2; x <= 510; x++) world.put(x, 0, 1, Kind.CABLE);
+        var connector = world.put(513, 0, 0, Kind.CONSUMER);
+        assertEquals(Set.of(connector), PowerRouting.downstream(world, generator));
+        assertEquals(Set.of(generator), PowerRouting.upstream(world, connector));
 
-        var gap = new World();
-        var start = gap.put(0, 0, 0, Kind.SOURCE);
-        var cable = gap.put(1, 0, 0, Kind.CABLE);
-        gap.put(2, 0, 0, Kind.CONSUMER);
-        gap.unloaded.add(cable);
-        assertTrue(PowerRouting.downstream(gap, start).isEmpty());
+        world.unloaded.add(new Pos(511, 0, 0));
+        assertTrue(PowerRouting.downstream(world, generator).isEmpty());
+        assertTrue(PowerRouting.upstream(world, connector).isEmpty());
     }
 
     @Test

@@ -33,12 +33,12 @@ final class RenewablePower implements Listener {
     private enum Device {
         WINDTRAP("windtrap", "Windtrap", Material.DAYLIGHT_DETECTOR),
         SOLAR("solar_panel", "Solar Panel", Material.DAYLIGHT_DETECTOR),
-        TRANSFORMER("power_transformer", "Transformer", Material.BARREL),
+        CONNECTOR("machine_connector", "Machine Connector", Material.BARREL),
         INSULATED("insulated_cable", "Insulated Copper Cable", Material.BARREL),
         FUSION("fusion_reactor", "Fusion Reactor", Material.BARREL),
         COLD_FUSION("cold_fusion_reactor", "Cold Fusion Reactor", Material.BARREL),
         REACTOR("reactor_core", "Reactor Core", Material.BARREL),
-        STORAGE("battery_box", "Power Storage Box", Material.BARREL),
+        STORAGE("battery_box", "Lithium Battery", Material.BARREL),
         INCINERATOR("industrial_incinerator", "Industrial Incinerator", Material.BARREL);
 
         final String id, label;
@@ -60,7 +60,6 @@ final class RenewablePower implements Listener {
         int storageCapacity() {
             return switch (this) {
                 case STORAGE -> PowerStorage.CAPACITY;
-                case TRANSFORMER -> PowerStorage.TRANSFORMER_CAPACITY;
                 default -> 0;
             };
         }
@@ -69,7 +68,8 @@ final class RenewablePower implements Listener {
             var stack = new ItemStack(material);
             stack.editMeta(meta -> {
                 meta.displayName(Component.text(reactor() ? REACTOR.label : label));
-                meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + (this == REACTOR ? FUSION.id : id)));
+                meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + (reactor() ? REACTOR.id : this == STORAGE ? "lithium_battery" : id)));
+                if (this == CONNECTOR) meta.lore(java.util.List.of(Component.text("Place against the machine it powers.")));
                 if (reactor()) meta.lore(java.util.List.of(Component.text(
                     "Up to " + FusionFuel.POWER_PER_TICK + " power per tick. Fuel depends on the world.")));
                 var data = meta.getPersistentDataContainer();
@@ -94,7 +94,7 @@ final class RenewablePower implements Listener {
             return switch (this) {
                 case WINDTRAP -> world.getName().equals("arrakis");
                 case SOLAR -> SOLAR_WORLDS.contains(world.getName());
-                case TRANSFORMER, INSULATED, STORAGE, INCINERATOR -> FoodWorkshops.WORLDS.contains(world.getName());
+                case CONNECTOR, INSULATED, STORAGE, INCINERATOR -> FoodWorkshops.WORLDS.contains(world.getName());
                 case FUSION, COLD_FUSION, REACTOR -> FusionFuel.forWorld(world) != null;
             };
         }
@@ -106,7 +106,7 @@ final class RenewablePower implements Listener {
             'A', Material.DIAMOND, 'R', Material.REDSTONE_BLOCK);
         Material copperBars = Material.getMaterial("COPPER_BARS");
         if (copperBars != null) {
-            var transformer = new ShapedRecipe(new NamespacedKey("dunerealms", Device.TRANSFORMER.id), Device.TRANSFORMER.item());
+            var transformer = new ShapedRecipe(new NamespacedKey("dunerealms", Device.CONNECTOR.id), Device.CONNECTOR.item());
             transformer.shape(" C ", "RBR", " C ");
             transformer.setIngredient('C', copperBars);
             transformer.setIngredient('R', Material.REDSTONE);
@@ -188,13 +188,12 @@ final class RenewablePower implements Listener {
         if (device == null) return PowerGrid.Role.NONE;
         return switch (device) {
             case INSULATED -> PowerGrid.Role.CABLE;
-            case TRANSFORMER -> PowerGrid.Role.TRANSFORMER;
+            case CONNECTOR -> PowerGrid.Role.CONNECTOR;
             case STORAGE -> PowerGrid.Role.STORAGE;
             case WINDTRAP, SOLAR, FUSION, COLD_FUSION, REACTOR, INCINERATOR -> PowerGrid.Role.SOURCE;
         };
     }
 
-    static boolean transformer(Block block) { return device(block) == Device.TRANSFORMER; }
     static boolean insulated(Block block) { return device(block) == Device.INSULATED; }
 
     static boolean source(Block block) {
@@ -218,7 +217,7 @@ final class RenewablePower implements Listener {
             return fuel == null ? 0 : FusionFuel.generate(barrel, fuel, ticks, capacity);
         }
         if (device == Device.INCINERATOR && source.getState(false) instanceof org.bukkit.block.Barrel barrel)
-            return incinerate(barrel,ticks,capacity);
+            return takeIncinerator(barrel,Math.min(ticks, capacity));
         if (device == Device.WINDTRAP) return ticks * WIND_POWER_PER_TICK / COAL_POWER_PER_TICK;
         var world = source.getWorld();
         long time = world.getTime();
@@ -233,31 +232,77 @@ final class RenewablePower implements Listener {
     private static final NamespacedKey INCINERATOR_BUFFER = new NamespacedKey("dunerealms", "incinerator_burn_remaining");
 
 
-    private static int incinerate(org.bukkit.block.Barrel barrel, int ticks, int capacity) {
-        var data = barrel.getPersistentDataContainer();
-        var inventory = barrel.getInventory();
-        int remaining = data.getOrDefault(INCINERATOR_BUFFER, PersistentDataType.INTEGER, 0);
-        int slot = -1;
-        ItemStack fuel = null;
-        if (remaining < COAL_POWER_PER_TICK) {
-            for (int candidate = 0; candidate < inventory.getSize(); candidate++) {
-                var item = inventory.getItem(candidate);
+    private static final int INCINERATOR_CAPACITY = 1_000_000;
+
+    static int sourceLimit(Block source, int ticks) {
+        var device = device(source);
+        if (device == null || !device.allowed(source.getWorld())) return 0;
+        if (device.reactor() && source.getState(false) instanceof org.bukkit.block.Barrel barrel) {
+            var fuel = FusionFuel.forWorld(source.getWorld());
+            return fuel == null ? 0 : FusionFuel.available(barrel, fuel, ticks * fuel.chargePerTick());
+        }
+        if (device == Device.INCINERATOR && source.getState(false) instanceof org.bukkit.block.Barrel barrel) {
+            int reserve = barrel.getPersistentDataContainer().getOrDefault(INCINERATOR_BUFFER, PersistentDataType.INTEGER, 0);
+            return Math.min(ticks, reserve / COAL_POWER_PER_TICK);
+        }
+        return generatedCharge(source, ticks, Integer.MAX_VALUE);
+    }
+
+    void burnIncinerators(java.util.Set<Block> sources) {
+        for (var block : sources) {
+            if (device(block) != Device.INCINERATOR || !(block.getState(false) instanceof org.bukkit.block.Barrel barrel)) continue;
+            var inv = barrel.getInventory();
+            for (int slot = 0; slot < inv.getSize(); slot++) {
+                var item = inv.getItem(slot);
                 if (item == null || item.isEmpty()) continue;
-                slot = candidate;
-                fuel = item.clone();
-                remaining += IncineratorEmc.value(item);
+                var data = barrel.getPersistentDataContainer();
+                int prior = data.getOrDefault(INCINERATOR_BUFFER, PersistentDataType.INTEGER, 0);
+                int stored = (int) Math.clamp((long) prior + IncineratorEmc.value(item), 0, INCINERATOR_CAPACITY);
+                data.set(INCINERATOR_BUFFER, PersistentDataType.INTEGER, stored);
+                inv.setItem(slot, item.getAmount() == 1 ? null : item.asQuantity(item.getAmount() - 1));
+                if (!barrel.update(false, false)) inv.setItem(slot, item);
                 break;
             }
         }
-        int generated = Math.min(remaining / COAL_POWER_PER_TICK,Math.min(ticks,capacity));
-        if (generated <= 0 && fuel == null) return 0;
-        int previous = data.getOrDefault(INCINERATOR_BUFFER, PersistentDataType.INTEGER, 0);
-        data.set(INCINERATOR_BUFFER, PersistentDataType.INTEGER,remaining-generated * COAL_POWER_PER_TICK);
-        if (fuel != null) inventory.setItem(slot,fuel.getAmount()==1 ? null : fuel.asQuantity(fuel.getAmount()-1));
-        if (barrel.update(false,false)) return generated;
-        data.set(INCINERATOR_BUFFER,PersistentDataType.INTEGER,previous);
-        if (fuel != null) inventory.setItem(slot,fuel);
-        return 0;
+    }
+
+    private static int takeIncinerator(org.bukkit.block.Barrel barrel, int limit) {
+        var data = barrel.getPersistentDataContainer();
+        int remaining = data.getOrDefault(INCINERATOR_BUFFER, PersistentDataType.INTEGER, 0);
+        int drawn = Math.min(limit, remaining / COAL_POWER_PER_TICK);
+        if (drawn <= 0) return 0;
+        data.set(INCINERATOR_BUFFER, PersistentDataType.INTEGER, remaining - drawn * COAL_POWER_PER_TICK);
+        return barrel.update(false, false) ? drawn : 0;
+    }
+
+    java.util.List<Block> connectors() {
+        return faces.keySet().stream().filter(at -> device(at) == Device.CONNECTOR).toList();
+    }
+
+    static Block connectorTarget(Block at) {
+        if (!PowerGrid.now().loaded(at) || device(at) != Device.CONNECTOR) return null;
+        var state = (TileState) at.getState(false);
+        var facing = org.bukkit.block.BlockFace.valueOf(state.getPersistentDataContainer()
+            .getOrDefault(FRONT, PersistentDataType.STRING, "NORTH"));
+        return at.getRelative(facing);
+    }
+
+    private static String connectorStatus(Block at) {
+        int available = MachineGrid.available(at);
+        return "Machine Connector: " + (MachineGrid.isOn(at) ? "ON" : "OFF")
+            + " | available: " + (long) available * COAL_POWER_PER_TICK + " power";
+    }
+
+    void updateConnectors() {
+        for (var at : connectors()) {
+            var display = faces.get(at);
+            boolean powered = MachineGrid.isOn(at);
+            var expected = new NamespacedKey("dunerealms", powered ? "tekkit/machine_connector_on" : "tekkit/machine_connector");
+            var item = display.getItemStack();
+            if (item.getItemMeta() != null && expected.equals(item.getItemMeta().getItemModel())) continue;
+            item.editMeta(meta -> meta.setItemModel(expected));
+            display.setItemStack(item);
+        }
     }
 
     private static Device held(BlockPlaceEvent event) {
@@ -280,7 +325,9 @@ final class RenewablePower implements Listener {
         if (device == null || !device.allowed(event.getBlock().getWorld())
             || !(event.getBlock().getState(false) instanceof TileState state)) return;
         state.getPersistentDataContainer().set(DEVICE, PersistentDataType.STRING, device.id);
-        var facing = event.getPlayer().getFacing().getOppositeFace();
+        var facing = device == Device.CONNECTOR
+            ? event.getBlock().getFace(event.getBlockAgainst()) : event.getPlayer().getFacing().getOppositeFace();
+        if (facing == null) return;
         state.getPersistentDataContainer().set(FRONT, PersistentDataType.STRING, facing.name());
         if (state.getBlockData() instanceof org.bukkit.block.data.Directional directional) {
             directional.setFacing(facing);
@@ -292,7 +339,10 @@ final class RenewablePower implements Listener {
                 .getOrDefault(BATTERY_CHARGE,PersistentDataType.INTEGER,0);
             state.getPersistentDataContainer().set(BATTERY_CHARGE,PersistentDataType.INTEGER,Math.clamp(charge,0,capacity));
         }
-        if (state.update(false, false)) show(state.getBlock(),device,facing);
+        if (state.update(false, false)) {
+            PowerGrid.invalidate();
+            show(state.getBlock(),device,facing);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -329,6 +379,11 @@ final class RenewablePower implements Listener {
             if (fuel != null) event.getPlayer().sendActionBar(Component.text("Reactor Core fuel: " + fuel.label));
             return;
         }
+        if (device == Device.CONNECTOR) {
+            event.setCancelled(true);
+            event.getPlayer().sendActionBar(Component.text(connectorStatus(block)));
+            return;
+        }
         if (!PowerStorage.isStorage(block)) return;
         event.setCancelled(true);
         event.getPlayer().sendActionBar(chargeText(PowerStorage.available(block), PowerStorage.capacity(block)));
@@ -337,7 +392,7 @@ final class RenewablePower implements Listener {
     static final Component SIDES = Component.text("Power in and out: every side.");
 
     private static Component chargeText(int charge, int capacity) {
-        return Component.text("Stored power: " + charge * COAL_POWER_PER_TICK + " / " + capacity * COAL_POWER_PER_TICK);
+        return Component.text("Lithium Battery: " + charge * COAL_POWER_PER_TICK + " / " + capacity * COAL_POWER_PER_TICK + " power");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

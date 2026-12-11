@@ -18653,13 +18653,25 @@
       "id": "electric_furnace",
       "name": "Electric Furnace",
       "material": "furnace",
-      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
-      "grid": [
-        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot",
-        "minecraft:copper_ingot", "minecraft:furnace", "minecraft:copper_ingot",
-        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv"
       ],
-      "notes": "Uses standard furnace recipes and BatBox power. Each operation takes 6.5 seconds at normal server speed.",
+      "grid": [
+        "minecraft:iron_ingot",
+        "minecraft:redstone",
+        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
+        "minecraft:furnace",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot",
+        "minecraft:redstone",
+        "minecraft:iron_ingot"
+      ],
+      "notes": "Uses standard furnace recipes and Machine Connector power. Each operation takes 6.5 seconds at normal server speed.",
       "icon": "electric_furnace.png",
       "model": "dunerealms:tekkit/electric_furnace"
     },
@@ -18667,13 +18679,25 @@
       "id": "electric_blast_furnace",
       "name": "Electric Blast Furnace",
       "material": "blast_furnace",
-      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
-      "grid": [
-        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot",
-        "minecraft:copper_ingot", "minecraft:blast_furnace", "minecraft:copper_ingot",
-        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv"
       ],
-      "notes": "Uses blasting recipes and BatBox power. Standard ores take 5 seconds at normal server speed.",
+      "grid": [
+        "minecraft:iron_ingot",
+        "minecraft:redstone",
+        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
+        "minecraft:blast_furnace",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot",
+        "minecraft:redstone",
+        "minecraft:iron_ingot"
+      ],
+      "notes": "Uses blasting recipes and Machine Connector power. Standard ores take 5 seconds at normal server speed.",
       "icon": "electric_blast_furnace.png",
       "model": "dunerealms:tekkit/electric_blast_furnace"
     },
@@ -18681,13 +18705,25 @@
       "id": "electric_smoker",
       "name": "Electric Smoker",
       "material": "smoker",
-      "worlds": ["arrakis", "caladan", "giedi_prime", "kaitain", "sigma_draconis_iv"],
-      "grid": [
-        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot",
-        "minecraft:copper_ingot", "minecraft:smoker", "minecraft:copper_ingot",
-        "minecraft:iron_ingot", "minecraft:redstone", "minecraft:iron_ingot"
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv"
       ],
-      "notes": "Uses smoking recipes and BatBox power. Standard foods take 5 seconds at normal server speed.",
+      "grid": [
+        "minecraft:iron_ingot",
+        "minecraft:redstone",
+        "minecraft:iron_ingot",
+        "minecraft:copper_ingot",
+        "minecraft:smoker",
+        "minecraft:copper_ingot",
+        "minecraft:iron_ingot",
+        "minecraft:redstone",
+        "minecraft:iron_ingot"
+      ],
+      "notes": "Uses smoking recipes and Machine Connector power. Standard foods take 5 seconds at normal server speed.",
       "icon": "electric_smoker.png",
       "model": "dunerealms:tekkit/electric_smoker"
     },
@@ -18740,7 +18776,7 @@
         "minecraft:comparator",
         "minecraft:copper_ingot"
       ],
-      "notes": "The linked Ender Chest is on the left and the trapped seed chest is on the right. Place a BatBox directly behind the dock. Use planting stock to select a crop.",
+      "notes": "The linked Ender Chest is on the left and the trapped seed chest is on the right. Place a Machine Connector directly behind the dock. Use planting stock to select a crop.",
       "model": "dunerealms:ixian_farm_dock_faces",
       "icon": "ixian_farm_dock.png"
     },
@@ -18792,7 +18828,7 @@
       ],
       "notes": "Crafts two Landmark Torches. Place them at opposite corners of the work area."
     },
-  {
+    {
     "id": "harvester_fremen",
     "name": "Fremen Harvester",
     "material": "minecart",
@@ -18816,7 +18852,7 @@
       "model": "dunerealms:spice_harvester",
       "icon": "spice_harvester.png"
   },
-  {
+    {
     "id": "harvester_house",
     "name": "House Harvester",
     "material": "minecart",
@@ -18840,7 +18876,7 @@
       "model": "dunerealms:spice_harvester",
       "icon": "spice_harvester.png"
   },
-  {
+    {
     "id": "refinery_fremen",
     "name": "Fremen Refinery",
     "material": "blast_furnace",
@@ -18862,7 +18898,7 @@
     ],
     "notes": "Place in a clear 15 × 30 yard."
   },
-  {
+    {
     "id": "refinery_house",
     "name": "House Refinery",
     "material": "blast_furnace",
@@ -18884,7 +18920,7 @@
     ],
     "notes": "Place in a clear 15 × 30 yard."
   },
-  {
+    {
     "id": "harvester_wand",
     "name": "Harvester Wand",
     "material": "blaze_rod",
@@ -18906,7 +18942,7 @@
     ],
     "notes": "Mark a mining area and a home for a harvester."
   },
-  {
+    {
     "id": "dunechest_ender_chest",
     "model": "dunerealms:ender_chest",
     "name": "Ender Chest",
@@ -18934,7 +18970,7 @@
     "inGameOnly": true,
     "shapeless": false
   },
-  {
+    {
     "id": "dunechest_speed_hopper_1",
     "model": "dunerealms:speed_hopper_1",
     "name": "Ixian sorting devices MK 1",
@@ -18962,7 +18998,7 @@
     "inGameOnly": true,
     "shapeless": false
   },
-  {
+    {
     "id": "dunechest_speed_hopper_2",
     "model": "dunerealms:speed_hopper_2",
     "name": "Ixian sorting devices MK 2",
@@ -18990,7 +19026,7 @@
     "inGameOnly": true,
     "shapeless": false
   },
-  {
+    {
     "id": "dunechest_speed_hopper_3",
     "model": "dunerealms:speed_hopper_3",
     "name": "Ixian sorting devices MK 3",
@@ -19018,7 +19054,7 @@
     "inGameOnly": true,
     "shapeless": false
   },
-  {
+    {
     "id": "dunechest_auto_crafter",
     "name": "Ixian Replicator MK XIV",
     "material": "crafting_table",
@@ -19045,7 +19081,7 @@
     "inGameOnly": true,
     "shapeless": false
   },
-  {
+    {
     "id": "dunechest_wrench",
     "model": "dunerealms:wrench",
     "name": "Wrench",
@@ -19073,7 +19109,7 @@
     "inGameOnly": true,
     "shapeless": false
   },
-  {
+    {
     "id": "dunechest_dune_beacon",
     "model": "dunerealms:dune_beacon",
     "name": "Ixian Powercore MK XIV",
@@ -19126,7 +19162,7 @@
         "minecraft:copper_ingot"
       ],
       "icon": "chopblock.png",
-      "notes": "Place a 3×3 planting pad in front. Use a sapling to select the species, and sneak-use jungle or spruce to select giant 2×2 trees. It follows newly grown trunks and roots up to 12 blocks sideways, 40 up, and 4 down. Right-click with cocoa beans, a hazelnut, or coffee beans to select orchard mode. Orchard mode harvests ripe pods 18 blocks ahead and 9 wide, leaves the logs standing, and lets the pods regrow."
+      "notes": "Place a 3×3 planting pad in front. Use a sapling to select the species, and sneak-use jungle or spruce to select giant 2×2 trees. It follows newly grown trunks and roots up to 12 blocks sideways, 40 up, and 4 down. Right-click with cocoa beans, a hazelnut, or coffee beans to select orchard mode. Orchard mode harvests ripe pods 18 blocks ahead and 9 wide, leaves the logs standing, and lets the pods regrow. Requires a Machine Connector."
     },
     {
       "id": "windtrap",
@@ -19175,9 +19211,9 @@
       "icon": "solar_panel.png"
     },
     {
-      "id": "power_transformer",
-      "name": "Transformer",
-      "model": "dunerealms:tekkit/power_transformer",
+      "id": "machine_connector",
+      "name": "Machine Connector",
+      "model": "dunerealms:tekkit/machine_connector",
       "material": "barrel",
       "worlds": [
         "arrakis",
@@ -19198,8 +19234,8 @@
         "minecraft:copper_bars",
         null
       ],
-      "notes": "Starts a fresh cable segment after up to 20 copper bars or insulated blocks and stores up to 5,000 power.",
-      "icon": "power_transformer.png"
+      "notes": "Place against the machine it powers. Green means power is available; red means it cannot run. Cable runs have no fixed length limit.",
+      "icon": "machine_connector.png"
     },
     {
       "id": "insulated_cable",
@@ -19248,7 +19284,7 @@
         "minecraft:glass",
         "minecraft:copper_ingot"
       ],
-      "notes": "Collects surface snow layers within a 50-block radius and converts them into water bottles.",
+      "notes": "Collects surface snow layers within a 50-block radius and converts them into water bottles. Requires a Machine Connector.",
       "icon": "dehumidifier.png"
     },
     {
@@ -19272,7 +19308,7 @@
         "minecraft:glass",
         "minecraft:copper_ingot"
       ],
-      "notes": "Converts plain bottled water into ice and returns the glass bottle.",
+      "notes": "Converts plain bottled water into ice and returns the glass bottle. Requires a Machine Connector.",
       "icon": "ice_maker.png"
     },
     {
@@ -19298,16 +19334,21 @@
         "minecraft:copper_block",
         "minecraft:iron_block"
       ],
-      "notes": "Place at a chunk edge, facing into the target chunk. Uses BatBox power to mine downward. Lava sources yield Obsidian. Use a Fluid Pump to collect water.",
+      "notes": "Place at a chunk edge, facing into the target chunk. Uses Machine Connector power to mine downward. Lava sources yield Obsidian. Use a Fluid Pump to collect water.",
       "model": "dunerealms:tekkit/quarry",
       "icon": "quarry.png"
     },
     {
-      "id": "fusion_reactor",
-      "name": "Fusion Reactor",
+      "id": "reactor_core",
+      "name": "Reactor Core",
       "material": "barrel",
       "worlds": [
-        "giedi_prime"
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
       ],
       "grid": [
         "minecraft:copper_block",
@@ -19320,31 +19361,9 @@
         "minecraft:redstone_block",
         "minecraft:copper_block"
       ],
-      "notes": "Uses Uranium Rods to generate up to 4,000 power per tick. Stops consuming fuel when connected BatBoxes are full.",
-      "model": "dunerealms:tekkit/fusion_reactor",
-      "icon": "fusion_reactor.png"
-    },
-    {
-      "id": "cold_fusion_reactor",
-      "name": "Cold Fusion Reactor",
-      "material": "barrel",
-      "worlds": [
-        "sigma_draconis_iv"
-      ],
-      "grid": [
-        "minecraft:copper_block",
-        "minecraft:redstone_block",
-        "minecraft:copper_block",
-        "minecraft:packed_ice",
-        "minecraft:barrel",
-        "minecraft:packed_ice",
-        "minecraft:copper_block",
-        "minecraft:redstone_block",
-        "minecraft:copper_block"
-      ],
-      "notes": "Uses Fusion Rods to generate up to 3,000 power per tick. Stops consuming fuel when connected BatBoxes are full.",
-      "model": "dunerealms:tekkit/cold_fusion_reactor",
-      "icon": "cold_fusion_reactor.png"
+      "notes": "Supplies up to 1,000,000 power per tick. Uses Melange on Arrakis, Light Spice on Salusa Secundus, Uranium Rods on Giedi Prime, Cold Fusion Rods on Ordos, and Heavy Water Power Cells on Caladan and Kaitain.",
+      "model": "dunerealms:tekkit/reactor_core",
+      "icon": "reactor_core.png"
     },
     {
       "id": "uranium_rod",
@@ -19365,13 +19384,13 @@
         null
       ],
       "shapeless": true,
-      "notes": "Fuel for the Giedi Prime Fusion Reactor. One rod yields up to five minutes at full output.",
+      "notes": "Reactor Core fuel on Giedi Prime.",
       "model": "dunerealms:tekkit/uranium_rod",
       "icon": "uranium_rod.png"
     },
     {
       "id": "fusion_rod",
-      "name": "Fusion Rod",
+      "name": "Cold Fusion Rod",
       "material": "echo_shard",
       "worlds": [
         "sigma_draconis_iv"
@@ -19388,7 +19407,7 @@
         null
       ],
       "shapeless": true,
-      "notes": "Fuel for the Ordos Cold Fusion Reactor. One rod yields up to five minutes at full output.",
+      "notes": "Reactor Core fuel on Ordos.",
       "model": "dunerealms:tekkit/fusion_rod",
       "icon": "fusion_rod.png"
     },
@@ -19415,13 +19434,13 @@
         "minecraft:redstone",
         "minecraft:copper_ingot"
       ],
-      "notes": "Collects water sources and replicates the buckets. Uses 25% more BatBox power per block than the Quarry.",
+      "notes": "Collects water sources and replicates the buckets. Uses 25% more Machine Connector power per block than the Quarry.",
       "model": "dunerealms:tekkit/fluid_pump",
       "icon": "fluid_pump.png"
     },
     {
       "id": "battery_box",
-      "name": "Power Storage Box",
+      "name": "Lithium Battery",
       "material": "barrel",
       "worlds": [
         "arrakis",
@@ -19442,9 +19461,9 @@
         "minecraft:redstone_block",
         "minecraft:copper_ingot"
       ],
-      "notes": "Holds up to 10,000 power. Remove with a copper Machine Wrench to keep the energy in the item.",
-      "model": "dunerealms:tekkit/battery_box",
-      "icon": "battery_box.png"
+      "notes": "Stores up to 1,000,000 power, passes power through on every side, and supplies connectors on demand.",
+      "model": "dunerealms:tekkit/lithium_battery",
+      "icon": "lithium_battery.png"
     },
     {
       "id": "voidring_ender_chest",
@@ -19536,7 +19555,7 @@
         "minecraft:bricks",
         "minecraft:iron_ingot"
       ],
-      "notes": "Turns any item, including Stone, into power. Stone yields 1 power. Genuine Melange yields 32,768 and Salusa Light Spice yields 8,192. Power from low-value items accumulates before export."
+      "notes": "Keeps destroying items even without an active load. Stores up to 1,000,000 power and gives it out as needed. Excess energy is discarded when full."
     },
     {
       "id": "lava_harvester",
@@ -19964,6 +19983,57 @@
       ],
       "notes": "Built-in Elytra flight. Counts toward the Godworm Emperor full set bonus.",
       "shapeless": true
+    },
+    {
+      "id": "batbox",
+      "name": "Generator",
+      "material": "furnace",
+      "icon": "generator.png",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:furnace",
+        "minecraft:redstone",
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Burns Alchemical Coal, keeps its stored power, and supplies cables and Machine Connectors on demand.",
+      "model": "dunerealms:tekkit/generator"
+    },
+    {
+      "id": "heavy_water_power_cell",
+      "name": "Heavy Water Power Cell",
+      "material": "prismarine_crystals",
+      "model": "dunerealms:tekkit/heavy_water_power_cell",
+      "icon": "heavy_water_power_cell.png",
+      "worlds": [
+        "caladan",
+        "kaitain"
+      ],
+      "grid": [
+        "minecraft:water_bucket",
+        "sea_salt",
+        "minecraft:iron_ingot",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "shapeless": true,
+      "notes": "Reactor Core fuel on Caladan and Kaitain."
     }
-]
+  ]
 }

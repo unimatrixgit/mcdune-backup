@@ -8,8 +8,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 /** Persistent buffer for the separate Power Storage Box. A unit is 500 power. */
 final class PowerStorage {
-    static final int CAPACITY = 20;
-    static final int TRANSFORMER_CAPACITY = CAPACITY / 2;
+    static final int CAPACITY = 1_000_000 / RenewablePower.COAL_POWER_PER_TICK;
 
     private static final NamespacedKey DEVICE = new NamespacedKey("dunerealms", "power_device");
     private static final NamespacedKey CHARGE = new NamespacedKey("dunerealms", "battery_box_charge");
@@ -26,7 +25,6 @@ final class PowerStorage {
     private static int capacity(Barrel storage) {
         return switch (storage.getPersistentDataContainer().getOrDefault(DEVICE, PersistentDataType.STRING, "")) {
             case "battery_box" -> CAPACITY;
-            case "power_transformer" -> TRANSFORMER_CAPACITY;
             default -> 0;
         };
     }

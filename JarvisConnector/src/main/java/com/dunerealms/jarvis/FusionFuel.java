@@ -62,7 +62,7 @@ final class FusionFuel implements Listener {
             stack.editMeta(meta -> {
                 meta.displayName(Component.text(label));
                 meta.lore(List.of(Component.text("Generates up to " + POWER_PER_TICK + " power per tick for 5 minutes.")));
-                if (this != WATER) meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + id));
+                meta.setItemModel(new NamespacedKey("dunerealms", "tekkit/" + id));
                 meta.getPersistentDataContainer().set(ID, PersistentDataType.STRING, id);
             });
             ItemOrigin.created(stack, world);
@@ -132,6 +132,15 @@ final class FusionFuel implements Listener {
         if (stack == null || stack.isEmpty() || stack.getType() != kind.material || !stack.hasItemMeta()) return false;
         var data = stack.getItemMeta().getPersistentDataContainer();
         return !data.has(PREVIEW) && kind.id.equals(data.get(ID, PersistentDataType.STRING));
+    }
+
+    static int available(Barrel reactor, Kind kind, int limit) {
+        var data = reactor.getPersistentDataContainer();
+        int remaining = data.getOrDefault(kind.remaining, PersistentDataType.INTEGER, 0);
+        if (remaining > 0) return Math.min(remaining, limit);
+        for (var item : reactor.getInventory().getStorageContents())
+            if (genuine(kind, item)) return Math.min(limit, TICKS_PER_ROD * kind.chargePerTick());
+        return 0;
     }
 
     /** Take one shared source budget, in BatBox charge units. Idle or full networks burn no fuel. */
