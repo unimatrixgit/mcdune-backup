@@ -211,6 +211,7 @@ final class Quarry implements Listener {
         } else {
             drops = List.copyOf(target.getDrops(PICK, owner));
         }
+        for (var drop : drops) if (!MachineOutput.mark(drop, target.getWorld())) return false;
         if (!trial.addItem(drops.toArray(ItemStack[]::new)).isEmpty()) return false;
         var permit = new BlockBreakEvent(target, owner);
         permit.setDropItems(false);

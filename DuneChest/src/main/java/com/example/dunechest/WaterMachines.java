@@ -190,7 +190,10 @@ final class WaterMachines implements Listener {
             mirror.setContents(java.util.Arrays.stream(inv.getContents())
                 .map(stack -> stack == null ? null : stack.clone()).toArray(ItemStack[]::new));
             mirror.setItem(slot, input.getAmount() == 1 ? null : input.asQuantity(input.getAmount() - 1));
-            if (!mirror.addItem(new ItemStack(Material.ICE), new ItemStack(Material.GLASS_BOTTLE)).isEmpty()) return;
+            var ice = new ItemStack(Material.ICE);
+            var bottle = new ItemStack(Material.GLASS_BOTTLE);
+            if (!MachineOutput.mark(ice, barrel.getWorld()) || !MachineOutput.mark(bottle, barrel.getWorld())) return;
+            if (!mirror.addItem(ice, bottle).isEmpty()) return;
             if (!power.draw(barrel.getBlock(), 20)) return;
             inv.setContents(mirror.getContents());
             return;
@@ -217,10 +220,11 @@ final class WaterMachines implements Listener {
             var snow = world.getBlockAt(wx, y, wz);
             if (snow.getType() != Material.SNOW && y < world.getMaxHeight() - 1) snow = snow.getRelative(0, 1, 0);
             if (snow.getType() != Material.SNOW || !canCollect(player, snow)) continue;
-            if (!power.draw(barrel.getBlock(), 20)) return cursor;
-            snow.setType(Material.AIR, false);
             var water = new ItemStack(Material.POTION);
             water.editMeta(PotionMeta.class, meta -> meta.setBasePotionType(PotionType.WATER));
+            if (!MachineOutput.mark(water, barrel.getWorld())) return cursor;
+            if (!power.draw(barrel.getBlock(), 20)) return cursor;
+            snow.setType(Material.AIR, false);
             inv.setItem(output, water);
             return cursor;
         }

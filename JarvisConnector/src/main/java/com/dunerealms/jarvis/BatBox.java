@@ -35,7 +35,7 @@ import org.bukkit.plugin.Plugin;
 final class BatBox implements Listener {
     static final int TICKS_PER_CRAFT = 200;
     private static final NamespacedKey BOX = new NamespacedKey("dunerealms", "batbox");
-    private static final int ELECTRIC_FURNACE_TICKS = 130;
+
     private static final NamespacedKey CHARGE = new NamespacedKey("dunerealms", "batbox_charge");
     private static final NamespacedKey MODEL = new NamespacedKey("dunerealms", "tekkit/generator");
     private static final NamespacedKey CONVERTED = new NamespacedKey("dunerealms", "batbox_power_only");
@@ -247,7 +247,7 @@ final class BatBox implements Listener {
         furnace.update(false, false);
     }
 
-    static int boostedDuration(int ticks) { return Math.max(1, (ticks + 1) / 2); }
+    static int boostedDuration(int ticks) { return Math.max(1, (ticks + 3) / 4); }
 
     static void pulse(Furnace furnace, ItemStack result, int cookTicks) {
         var output = furnace.getInventory().getResult();
@@ -320,8 +320,7 @@ final class BatBox implements Listener {
             boolean kind = furnace instanceof org.bukkit.block.Smoker ? recipe instanceof org.bukkit.inventory.SmokingRecipe
                 : recipe instanceof org.bukkit.inventory.FurnaceRecipe;
             if (kind && recipe.getInputChoice().test(input)) {
-                int duration = furnace.getType() == Material.FURNACE && electric(furnace)
-                    ? ELECTRIC_FURNACE_TICKS : recipe.getCookingTime();
+                int duration = recipe.getCookingTime();
                 if (electric(furnace)) duration = boostedDuration(duration);
                 pulse(furnace, recipe.getResult(), duration);
                 return;

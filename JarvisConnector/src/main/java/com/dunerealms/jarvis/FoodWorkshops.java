@@ -323,7 +323,8 @@ final class FoodWorkshops implements Listener {
     private void macerate(Furnace furnace, RegionalFoodStations.Production row) {
         var inventory = furnace.getInventory();
         var output = inventory.getResult();
-        var result = row.result();
+        var result = row.result().clone();
+        ((JarvisTranslator) plugin).markCreatedItem(result, furnace.getWorld());
         if (output != null && !output.isEmpty()
             && (!output.isSimilar(result) || output.getAmount() + result.getAmount() > output.getMaxStackSize())) return;
         if (!BatBox.lit(furnace.getBlock())) return;
@@ -355,7 +356,7 @@ final class FoodWorkshops implements Listener {
         data.remove(MILL_RECIPE);
     }
 
-    private static boolean issueByproduct(Furnace furnace) {
+    private boolean issueByproduct(Furnace furnace) {
         var data = furnace.getPersistentDataContainer();
         var pendingTar = data.get(PENDING_TAR, PersistentDataType.BYTE_ARRAY);
         boolean pendingDirt = data.has(PENDING_DIRT, PersistentDataType.BYTE);
@@ -364,10 +365,14 @@ final class FoodWorkshops implements Listener {
         var output = inventory.getResult();
         if (output == null || output.isEmpty()) {
             if (pendingTar != null) {
-                inventory.setResult(ItemStack.deserializeBytes(pendingTar));
+                var tar = ItemStack.deserializeBytes(pendingTar);
+                ((JarvisTranslator) plugin).markCreatedItem(tar, furnace.getWorld());
+                inventory.setResult(tar);
                 data.remove(PENDING_TAR);
             } else {
-                inventory.setResult(new ItemStack(Material.DIRT));
+                var dirt = new ItemStack(Material.DIRT);
+                ((JarvisTranslator) plugin).markCreatedItem(dirt, furnace.getWorld());
+                inventory.setResult(dirt);
                 data.remove(PENDING_DIRT);
             }
         }

@@ -334,6 +334,7 @@ final class Chopblock implements Listener {
             if (block.getBlockData().getAsString().equals(log.blockData())) {
                 var inv = dock.getInventory();
                 var result = new ItemStack(block.getType());
+                if (!MachineOutput.mark(result, block.getWorld())) return;
                 int output = room(inv, result);
                 if (output < 0) return;
                 var permission = new BlockBreakEvent(block, owner);
