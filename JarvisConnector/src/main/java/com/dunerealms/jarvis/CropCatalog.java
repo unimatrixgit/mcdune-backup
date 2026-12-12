@@ -42,6 +42,13 @@ final class CropCatalog {
 
     static String plantingStock(String id) { return "truffle".equals(id) ? id : id + "_seeds"; }
 
+    // A partial identity can veto wheat placement, but never authorizes a custom planting.
+    static boolean regionalSeedMarker(String marker) {
+        if (marker == null || !marker.endsWith("_seeds")) return false;
+        String id = marker.substring(0, marker.length() - 6);
+        return known(id) && plantingStock(id).equals(marker);
+    }
+
     static boolean dropsSeeds(String id) { return !"truffle".equals(id) && !"strawberries".equals(id); }
 
     /** Growth stages shown for a crop: the five original compact crops keep five, all others four. */

@@ -21,6 +21,30 @@ import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
 
 class CropCatalogTest {
+    @Test void regionalSeedMarkerDoesNotClaimVanillaSeeds() {
+        assertTrue(CropCatalog.regionalSeedMarker("lettuce_seeds"));
+        assertTrue(CropCatalog.regionalSeedMarker("ashcap_mushroom_seeds"));
+        assertTrue(CropCatalog.regionalSeedMarker("tomato_seeds"));
+        assertFalse(CropCatalog.regionalSeedMarker("wheat_seeds"));
+        assertFalse(CropCatalog.regionalSeedMarker("truffle_seeds"));
+        assertFalse(CropCatalog.regionalSeedMarker("lettuce"));
+        assertFalse(CropCatalog.regionalSeedMarker(null));
+    }
+
+    @Test void neighbourChangesCanAliasEveryCropStage() {
+        int ripe = CropCatalog.code("witloof", 3);
+        assertEquals(CropCatalog.code("red_grapes", 3), ripe ^ 4);
+        for (int code = 1; code <= CropCatalog.LAST_CODE; code++) {
+            String id = CropCatalog.idOf(code);
+            boolean aliases = false;
+            for (int bit = 1; bit <= 8; bit <<= 1) {
+                String shown = CropCatalog.idOf(code ^ bit);
+                if (shown != null && !shown.equals(id)) aliases = true;
+            }
+            assertTrue(aliases, id);
+        }
+    }
+
     private static Path packRoot() {
         for (Path dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
             Path found = dir.resolve("network/resource-pack/regional-crop-blocks");

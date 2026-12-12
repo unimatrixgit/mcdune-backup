@@ -375,6 +375,15 @@ final class RegionalCrops implements Listener {
         if (!item.hasItemMeta()) return;
         var tags = item.getItemMeta().getPersistentDataContainer();
         String id = tags.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
+        if (item.getType() == Material.WHEAT_SEEDS && event.getBlockPlaced().getType() == Material.WHEAT) {
+            var model = item.getItemMeta().getItemModel();
+            if (CropCatalog.regionalSeedMarker(id)
+                || CropCatalog.regionalSeedMarker(tags.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))
+                || (model != null && model.getNamespace().equals("dunerealms") && model.getKey().startsWith("cooking/")
+                    && CropCatalog.regionalSeedMarker(model.getKey().substring("cooking/".length()))))
+                event.setCancelled(true);
+            return;
+        }
         if (id == null || item.getType() != CARRIERS.get(id)) return;
         // The planting event has already recorded the tripwire crop, never a vanilla mushroom.
         if ("truffle".equals(id) && event.getBlockPlaced().getType() == Material.TRIPWIRE
@@ -447,6 +456,7 @@ final class RegionalCrops implements Listener {
             }
         }
         tracked.add(at);
+        queueRefresh(at);
         player.swingHand(event.getHand());
         at.getWorld().playSound(at.getLocation(), "item.crop.plant", SoundCategory.BLOCKS, 1, 1);
     }
@@ -457,6 +467,53 @@ final class RegionalCrops implements Listener {
         if (event.getBlockPlaced().getType() != Material.TRIPWIRE || recorded(event.getBlockPlaced()) != null) return;
         event.setCancelled(true);
         event.getPlayer().sendActionBar(net.kyori.adventure.text.Component.text("Tripwires are disabled on this server."));
+    }
+
+    // Client-side wire connections can change even when Paper preserves the server block.
+    // Send the authoritative age after the placement/break packet, including for mature crops.
+    private final Set<Block> pendingRefresh = new HashSet<>();
+    private static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST);
+
+    private void queueRefresh(Block base) {
+        if (!pendingRefresh.add(base) || pendingRefresh.size() != 1) return;
+        Bukkit.getScheduler().runTask(plugin, this::flushRefresh);
+    }
+
+    private void refreshAround(Block changed) {
+        if (tracked.isEmpty()) return;
+        for (var side : SIDES) {
+            Block near = changed.getRelative(side);
+            if (tracked.contains(near)) queueRefresh(near);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void neighbourPlaced(BlockPlaceEvent event) {
+        refreshAround(event.getBlockPlaced());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void neighbourBroken(BlockBreakEvent event) {
+        refreshAround(event.getBlock());
+    }
+
+    private void flushRefresh() {
+        var batch = List.copyOf(pendingRefresh);
+        pendingRefresh.clear();
+        for (Block base : batch) {
+            if (!tracked.contains(base) || !loaded(base) || base.getType() != Material.TRIPWIRE) continue;
+            String id = recorded(base);
+            if (id == null) continue;
+            Integer saved = base.getChunk().getPersistentDataContainer().get(ageKey(base), PersistentDataType.INTEGER);
+            if (saved == null) continue; // Leave unmigrated crops to settle().
+            var expected = wire(id, saved);
+            if (!expected.equals(base.getBlockData())) base.setBlockData(expected, false);
+            var position = base.getLocation();
+            for (var viewer : base.getWorld().getPlayers()) {
+                if (viewer.getLocation().distanceSquared(position) <= 64 * 64)
+                    viewer.sendBlockChange(position, expected);
+            }
+        }
     }
 
     // ---- growth ----

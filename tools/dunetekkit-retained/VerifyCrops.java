@@ -48,7 +48,7 @@ final class VerifyCrops {
                 "repairCompactCropAfterPhysics","boneMealCompactCrop","preventCompactCropTrigger","fertilizeStem",
                 "maintainFarmlandSupport","fruit","notATree","thorns","extendGrowingWhiteVine","extendFertilizedWhiteVine",
                 "suppressBerryPicking","retainDryCropFarmland","noLooseTripwire","keepTrampledSoil","keepCropsDry",
-                "pistonsLeaveCrops","soilBroken","populatedCrops");
+                "pistonsLeaveCrops","soilBroken","populatedCrops","neighbourPlaced","neighbourBroken");
             var newEvents=events(crop,approvedEventChanges); var oldEvents=events(live,approvedEventChanges);
             if(!newEvents.equals(oldEvents)) throw new IllegalStateException("Unexpected listener ABI change: removed "+delta(oldEvents,newEvents)+" added "+delta(newEvents,oldEvents));
             for(var m:live.methods) if((m.access&Opcodes.ACC_PRIVATE)==0 && !approvedEventChanges.contains(m.name))
