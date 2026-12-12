@@ -1,0 +1,136 @@
+{
+  "comment": "Reserved tripwire states of the regional crops. Order and stage counts must match CropCatalog; code 1+n is the n-th model: faces north,east,south,west = bits 0-3, powered = 16, disarmed = 32, attached stays false.",
+  "crops": [
+    {
+      "id": "tomato",
+      "models": [
+        "dunerealms:block/crops/tomato_compact_0",
+        "dunerealms:block/crops/tomato_compact_1",
+        "dunerealms:block/crops/tomato_compact_2",
+        "dunerealms:block/crops/tomato_compact_3",
+        "dunerealms:block/crops/tomato_compact_4"
+      ]
+    },
+    {
+      "id": "brussels_sprouts",
+      "models": [
+        "dunerealms:block/crops/brussels_sprouts_compact_0",
+        "dunerealms:block/crops/brussels_sprouts_compact_1",
+        "dunerealms:block/crops/brussels_sprouts_compact_2",
+        "dunerealms:block/crops/brussels_sprouts_compact_3",
+        "dunerealms:block/crops/brussels_sprouts_compact_4"
+      ]
+    },
+    {
+      "id": "sootroot",
+      "models": [
+        "dunerealms:block/crops/sootroot_0",
+        "dunerealms:block/crops/sootroot_1",
+        "dunerealms:block/crops/sootroot_2",
+        "dunerealms:block/crops/sootroot_3",
+        "dunerealms:block/crops/sootroot_4"
+      ]
+    },
+    {
+      "id": "slag_pepper",
+      "models": [
+        "dunerealms:block/crops/slag_pepper_0",
+        "dunerealms:block/crops/slag_pepper_1",
+        "dunerealms:block/crops/slag_pepper_2",
+        "dunerealms:block/crops/slag_pepper_3",
+        "dunerealms:block/crops/slag_pepper_4"
+      ]
+    },
+    {
+      "id": "ashcap_mushroom",
+      "models": [
+        "dunerealms:block/crops/ashcap_mushroom_0",
+        "dunerealms:block/crops/ashcap_mushroom_1",
+        "dunerealms:block/crops/ashcap_mushroom_2",
+        "dunerealms:block/crops/ashcap_mushroom_3",
+        "dunerealms:block/crops/ashcap_mushroom_4"
+      ]
+    },
+    {
+      "id": "lettuce",
+      "models": [
+        "dunerealms:block/crops/lettuce_0",
+        "dunerealms:block/crops/lettuce_1",
+        "dunerealms:block/crops/lettuce_2",
+        "dunerealms:block/crops/lettuce_3"
+      ]
+    },
+    {
+      "id": "cabbage",
+      "models": [
+        "dunerealms:block/crops/cabbage_0",
+        "dunerealms:block/crops/cabbage_1",
+        "dunerealms:block/crops/cabbage_2",
+        "dunerealms:block/crops/cabbage_3"
+      ]
+    },
+    {
+      "id": "white_grapes",
+      "models": [
+        "dunerealms:block/crops/white_grapes_0",
+        "dunerealms:block/crops/white_grapes_1",
+        "dunerealms:block/crops/white_grapes_empty",
+        "dunerealms:block/crops/white_grapes_top"
+      ]
+    },
+    {
+      "id": "red_grapes",
+      "models": [
+        "dunerealms:block/crops/red_grapes_0",
+        "dunerealms:block/crops/red_grapes_1",
+        "dunerealms:block/crops/red_grapes_empty",
+        "dunerealms:block/crops/red_grapes_top"
+      ]
+    },
+    {
+      "id": "witloof",
+      "models": [
+        "dunerealms:block/crops/witloof_0",
+        "dunerealms:block/crops/witloof_1",
+        "dunerealms:block/crops/witloof_2",
+        "dunerealms:block/crops/witloof_3"
+      ]
+    },
+    {
+      "id": "corrupted_wheat",
+      "models": [
+        "minecraft:block/wheat_stage0",
+        "minecraft:block/wheat_stage2",
+        "minecraft:block/wheat_stage4",
+        "minecraft:block/wheat_stage7"
+      ]
+    },
+    {
+      "id": "scottish_turnip",
+      "models": [
+        "minecraft:block/beetroots_stage0",
+        "minecraft:block/beetroots_stage1",
+        "minecraft:block/beetroots_stage2",
+        "minecraft:block/beetroots_stage3"
+      ]
+    },
+    {
+      "id": "strawberries",
+      "models": [
+        "minecraft:block/sweet_berry_bush_stage0",
+        "minecraft:block/sweet_berry_bush_stage1",
+        "minecraft:block/sweet_berry_bush_stage2",
+        "minecraft:block/sweet_berry_bush_stage3"
+      ]
+    },
+    {
+      "id": "truffle",
+      "models": [
+        "minecraft:block/dead_bush",
+        "minecraft:block/dead_bush",
+        "minecraft:block/dead_bush",
+        "minecraft:block/dead_bush"
+      ]
+    }
+  ]
+}

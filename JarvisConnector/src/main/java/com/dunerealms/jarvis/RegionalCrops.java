@@ -11,7 +11,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -33,34 +32,34 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
-import org.bukkit.event.block.BlockFertilizeEvent;
 import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.event.block.BlockFadeEvent;
+import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.block.BlockPhysicsEvent;
-import org.bukkit.event.entity.EntityDamageByBlockEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkPopulateEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.event.world.LootGenerateEvent;
-import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Regional crops as real plant blocks. Each crop is planted as its own vanilla plant (see CropCatalog.carrier) that the
- * resource pack can re-skin. Corrupted wheat uses the native wheat appearance and growth on Giedi Prime.
- * Which regional crop stands at a position is a record in the chunk's persistent data (the block alone cannot say).
- * Players harvest regional crops by breaking the plant.
+ * Regional crops as real plant blocks. Each crop is one reserved tripwire state (see CropCatalog) that the resource pack
+ * re-skins with the crop's growth model, so no vanilla plant is re-skinned and the stems, saplings, propagules and
+ * berry bushes of the game stay vanilla. Which regional crop stands at a position, and its age, are records in the
+ * chunk's persistent data; the block only shows them. Players harvest regional crops by breaking the plant.
  */
 final class RegionalCrops implements Listener {
     private static final String PREFIX = "custom_crop_";
-    private static final String AGE_PREFIX = "compact_crop_age_";
-    private static final BlockFace[] COMPACT_BITS = {BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST};
+    private static final String AGE_PREFIX = "crop_age_";
+    private static final String OLD_AGE_PREFIX = "compact_crop_age_";
     private static RegionalCrops active;
     private static final NamespacedKey PREVIEW = new NamespacedKey("dunerealms", "preview_only");
     private static final Map<String, Set<String>> WORLDS = Map.ofEntries(
@@ -91,8 +90,7 @@ final class RegionalCrops implements Listener {
 
     private final Plugin plugin;
     private final RegionalCooking cooking;
-    private final Set<Block> compactCrops = new HashSet<>();
-    private final Set<Block> compactRepairs = new HashSet<>();
+    private final Set<Block> tracked = new HashSet<>();
     private RaidWorldGuard guards;
 
     static void start(Plugin plugin, RegionalCooking cooking) {
@@ -104,13 +102,32 @@ final class RegionalCrops implements Listener {
         this.plugin = plugin;
         this.cooking = cooking;
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        checkTripwireSetting(plugin);
         Bukkit.getScheduler().runTask(plugin, () -> {
             for (World world : Bukkit.getWorlds()) {
                 if (!world(world)) continue;
                 for (var chunk : world.getLoadedChunks()) refreshCrops(chunk);
             }
         });
-        Bukkit.getScheduler().runTaskTimer(plugin, this::growCompactCrops, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::growCrops, 20L, 20L);
+    }
+
+    /** Crops are shown through reserved tripwire states, which vanilla rewrites on every neighbour update unless Paper is told not to. */
+    static boolean disablesTripwireUpdates(java.io.Reader paperGlobal) {
+        return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(paperGlobal)
+            .getBoolean("block-updates.disable-tripwire-updates", false);
+    }
+
+    private static void checkTripwireSetting(Plugin plugin) {
+        var file = new java.io.File(Bukkit.getWorldContainer(), "config/paper-global.yml");
+        boolean disabled = false;
+        try (var reader = java.nio.file.Files.newBufferedReader(file.toPath())) {
+            disabled = disablesTripwireUpdates(reader);
+        } catch (java.io.IOException unreadable) {
+            // Reported below like a missing setting.
+        }
+        if (!disabled) plugin.getLogger().warning("Regional crops need block-updates.disable-tripwire-updates: true in "
+            + "config/paper-global.yml; without it crops flicker back to a plain tripwire for up to a second after a neighbouring change.");
     }
 
     /** Harvest for the Ixian farm harvester. {@code target} is the block the crop stands in (above its farmland). */
@@ -118,20 +135,23 @@ final class RegionalCrops implements Listener {
         var module = active;
         if (module == null || module.plugin != caller || !Bukkit.isPrimaryThread() || !loaded(target)) return null;
         String id = module.recorded(target);
-        if (id == null || !module.ripe(target)) return null;
+        if (id == null || !module.settle(root(target), id) || !module.ripe(target)) return null;
         if (seed == null || !seed.hasItemMeta() || !CropCatalog.plantingStock(id).equals(seed.getItemMeta()
             .getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))) return null;
         if (!id.equals(crop(seed, target.getWorld())) || !farmableSoil(id, target.getRelative(BlockFace.DOWN))) return null;
         var result = module.drops(id, target);
         // Reserve one of the three harvested truffles for the in-place replant, including during preview.
         if ("truffle".equals(id)) result.getFirst().setAmount(2);
-        if (CropCatalog.managedAge(id)) module.repairCompactCrop(root(target));
-        if (replant) {
-            var base = root(target);
-            clearPitcherUpper(base);
-            module.age(base, 0);
-        }
+        if (replant) module.setAge(root(target), id, 0);
         return result;
+    }
+
+    /** What a regional crop shows right after an Ixian replant (age 0), or null when none stands at the block. */
+    static BlockData replantState(Block target) {
+        var module = active;
+        if (module == null || !Bukkit.isPrimaryThread() || !loaded(target)) return null;
+        String id = module.recorded(target);
+        return id == null ? null : wire(id, 0);
     }
 
     private static boolean world(World world) {
@@ -166,31 +186,26 @@ final class RegionalCrops implements Listener {
             && ("corrupted_wheat".equals(crop) || CropCatalog.giediCrop(crop) || farmland.getMoisture() > 0);
     }
 
+    /** Whether a standing crop may keep its place: any soil it can be planted on or grow on. */
+    private static boolean rooted(String crop, Block soil) {
+        return plantableSoil(crop, soil.getType()) || farmableSoil(crop, soil) || "truffle".equals(crop) && soil.getType() == Material.FARMLAND;
+    }
+
     private static boolean ashcapSoil(Material soil) {
         return soil == Material.MYCELIUM || soil == Material.COARSE_DIRT;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void retainDryCropFarmland(BlockFadeEvent event) {
-        Block soil = event.getBlock();
-        if (soil.getType() != Material.FARMLAND || event.getNewState().getType() != Material.DIRT) return;
-        String id = recorded(soil.getRelative(BlockFace.UP));
-        if ("sootroot".equals(id) || "slag_pepper".equals(id) || "truffle".equals(id) || "strawberries".equals(id)) event.setCancelled(true);
-    }
+    // ---- which crop stands where, and how old it is ----
 
-    private static NamespacedKey key(Block at) {
-        return cropKey(at, PREFIX);
-    }
+    private static NamespacedKey key(Block at) { return cropKey(at, PREFIX); }
 
-    private static NamespacedKey compactAgeKey(Block at) { return cropKey(at, AGE_PREFIX); }
+    private static NamespacedKey ageKey(Block at) { return cropKey(at, AGE_PREFIX); }
 
     private static NamespacedKey cropKey(Block at, String prefix) {
         return new NamespacedKey("dunerealms", prefix + (at.getX() & 15) + "_" + at.getY() + "_" + (at.getZ() & 15));
     }
 
-    // ---- which crop stands where ----
-
-    /** The lower block of a crop: the upper half of a tall crop points at the block below it. */
+    /** The lower block of a crop: only a legacy red-grape vine has an upper half pointing at the block below it. */
     private static Block root(Block at) {
         return at.getType() == Material.PITCHER_CROP && at.getBlockData() instanceof Bisected half
             && half.getHalf() == Bisected.Half.TOP ? at.getRelative(BlockFace.DOWN) : at;
@@ -209,55 +224,94 @@ final class RegionalCrops implements Listener {
         if (!loaded(at)) return null;
         var base = root(at);
         String value = base.getChunk().getPersistentDataContainer().get(key(base), PersistentDataType.STRING);
-        if (value == null || value.indexOf('|') >= 0 || !CropCatalog.known(value)) return null;
-        boolean currentCarrier = CropCatalog.carrier(value) == base.getType();
-        if (currentCarrier && CropCatalog.compact(value)) {
-            var wire = (Tripwire) base.getBlockData();
-            currentCarrier = wire.isDisarmed() || base.getChunk().getPersistentDataContainer().has(compactAgeKey(base), PersistentDataType.INTEGER);
+        if (value == null || !CropCatalog.known(value)) return null;
+        return base.getType() == Material.TRIPWIRE || CropCatalog.legacyCarrier(value, base.getType()) ? value : null;
+    }
+
+    private static BlockData wire(String id, int age) {
+        int code = CropCatalog.code(id, age);
+        var wire = (Tripwire) Material.TRIPWIRE.createBlockData();
+        wire.setAttached(false);
+        wire.setFace(BlockFace.NORTH, CropCatalog.north(code));
+        wire.setFace(BlockFace.EAST, CropCatalog.east(code));
+        wire.setFace(BlockFace.SOUTH, CropCatalog.south(code));
+        wire.setFace(BlockFace.WEST, CropCatalog.west(code));
+        wire.setPowered(CropCatalog.powered(code));
+        wire.setDisarmed(CropCatalog.disarmed(code));
+        return wire;
+    }
+
+    /** The crop code a tripwire shows, or 0 for anything that is not an unattached wire. */
+    private static int shownCode(BlockData data) {
+        if (!(data instanceof Tripwire wire) || wire.isAttached()) return 0;
+        return CropCatalog.code(wire.hasFace(BlockFace.NORTH), wire.hasFace(BlockFace.EAST), wire.hasFace(BlockFace.SOUTH),
+            wire.hasFace(BlockFace.WEST), wire.isPowered(), wire.isDisarmed());
+    }
+
+    /** The age recorded for a crop; crops without a record are read from what they show (or from an older carrier). */
+    private int age(Block base, String id) {
+        var tags = base.getChunk().getPersistentDataContainer();
+        Integer stored = tags.get(ageKey(base), PersistentDataType.INTEGER);
+        if (stored != null) return CropCatalog.clamp(id, stored);
+        Integer old = tags.get(cropKey(base, OLD_AGE_PREFIX), PersistentDataType.INTEGER);
+        if (old != null) return CropCatalog.scaleAge(id, old, 4);
+        var data = base.getBlockData();
+        int code = shownCode(data);
+        if (id.equals(CropCatalog.idOf(code))) return CropCatalog.ageOf(code);
+        if (data instanceof Tripwire wire) { // an older reserved state: north, east and south bits count the stage
+            int bits = (wire.hasFace(BlockFace.NORTH) ? 1 : 0) | (wire.hasFace(BlockFace.EAST) ? 2 : 0)
+                | (wire.hasFace(BlockFace.SOUTH) ? 4 : 0);
+            return CropCatalog.scaleAge(id, Math.min(bits, 4), 4);
         }
-        boolean previousWhiteVine = "white_grapes".equals(value) && base.getType() == Material.SWEET_BERRY_BUSH;
-        boolean previousCompact = CropCatalog.compact(value)
-            && (base.getType() == CropCatalog.legacyStem(value) || base.getType() == CropCatalog.legacyAttachedStem(value));
-        return currentCarrier || previousWhiteVine || previousCompact ? value : null;
-    }
-
-    /** Growth value of a plant block: its age, or the stage of a sapling. */
-    private static int growth(BlockData data) {
-        return data instanceof Ageable crop ? crop.getAge() : data instanceof Sapling sapling ? sapling.getStage() : 0;
-    }
-
-    private static void grow(BlockData data, int value) {
-        int clamped = Math.max(0, Math.min(CropCatalog.ripeAge(data.getMaterial()), value));
-        if (data instanceof Ageable crop) crop.setAge(clamped);
-        else if (data instanceof Sapling sapling) sapling.setStage(clamped);
+        Material type = base.getType();
+        if (!CropCatalog.legacyCarrier(id, type) || type == Material.DEAD_BUSH) return CropCatalog.ripe(id);
+        int ripe = CropCatalog.legacyRipe(type);
+        if (data instanceof Ageable crop) return CropCatalog.scaleAge(id, crop.getAge(), ripe);
+        if (data instanceof Sapling sapling) return CropCatalog.scaleAge(id, sapling.getStage(), ripe);
+        return CropCatalog.ripe(id);
     }
 
     private boolean ripe(Block at) {
         var base = root(at);
-        var data = base.getBlockData();
-        if (CropCatalog.managedAge(recorded(base))) return compactAge(base) >= CropCatalog.COMPACT_RIPE;
-        return growth(data) >= CropCatalog.ripeAge(data.getMaterial());
-    }
-
-    private BlockData age(Block at, int age) {
-        var base = root(at);
         String id = recorded(base);
-        if (CropCatalog.managedAge(id)) return setCompactAge(base, id, age);
-        var data = base.getBlockData();
-        grow(data, age);
-        base.setBlockData(data, false);
-        return data;
+        return id != null && age(base, id) >= CropCatalog.ripe(id);
     }
 
-    private void forget(Block at, boolean clear) {
+    /** Record an age and show it. Nothing is written when the crop already shows it. */
+    private void setAge(Block base, String id, int age) {
+        int clamped = CropCatalog.clamp(id, age);
+        var tags = base.getChunk().getPersistentDataContainer();
+        Integer stored = tags.get(ageKey(base), PersistentDataType.INTEGER);
+        if (stored == null || stored != clamped) tags.set(ageKey(base), PersistentDataType.INTEGER, clamped);
+        tags.remove(cropKey(base, OLD_AGE_PREFIX));
+        var shown = wire(id, clamped);
+        if (!base.getBlockData().equals(shown)) base.setBlockData(shown, false);
+        tracked.add(base);
+    }
+
+    /**
+     * Bring one recorded crop to its reserved tripwire state, replacing a plant an earlier version used as the carrier.
+     * Returns false (and drops the stale record) when nothing of the crop is left standing.
+     */
+    private boolean settle(Block base, String id) {
+        Material type = base.getType();
+        if (type != Material.TRIPWIRE && !CropCatalog.legacyCarrier(id, type)) {
+            forget(base);
+            return false;
+        }
+        int age = age(base, id);
+        if (type != Material.TRIPWIRE) clearPitcherUpper(base);
+        setAge(base, id, age);
+        return true;
+    }
+
+    private void forget(Block at) {
         var base = root(at);
         var tags = base.getChunk().getPersistentDataContainer();
         tags.remove(key(base));
-        tags.remove(compactAgeKey(base));
-        compactCrops.remove(base);
-        if (!clear) return;
-        clearPitcherUpper(base);
-        base.setType(Material.AIR, false);
+        tags.remove(ageKey(base));
+        tags.remove(cropKey(base, OLD_AGE_PREFIX));
+        tracked.remove(base);
     }
 
     private ArrayList<ItemStack> drops(String id, Block base) {
@@ -280,7 +334,6 @@ final class RegionalCrops implements Listener {
         return allowed(id,world) && (seed?Material.WHEAT_SEEDS:CARRIERS.get(id))==item.getType()
             && WORLDS.get(id).contains(origin==null?"":origin)?id:null;
     }
-
 
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
     public void loot(LootGenerateEvent event) {
@@ -323,8 +376,8 @@ final class RegionalCrops implements Listener {
         var tags = item.getItemMeta().getPersistentDataContainer();
         String id = tags.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
         if (id == null || item.getType() != CARRIERS.get(id)) return;
-        // The native truffle planting event has already recorded the dead bush, never a vanilla mushroom.
-        if ("truffle".equals(id) && event.getBlockPlaced().getType() == Material.DEAD_BUSH
+        // The planting event has already recorded the tripwire crop, never a vanilla mushroom.
+        if ("truffle".equals(id) && event.getBlockPlaced().getType() == Material.TRIPWIRE
             && id.equals(recorded(event.getBlockPlaced()))) return;
         String regional = tags.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING);
         if (regional == null || regional.equals(id)) event.setCancelled(true);
@@ -357,25 +410,23 @@ final class RegionalCrops implements Listener {
         var soil = event.getClickedBlock();
         var seed = event.getItem();
         String id = seedIdentity(seed);
-        if (soil == null || id == null || !(plantableSoil(id, soil.getType()) || soil.getType() == Material.FARMLAND || ashcapSoil(soil.getType())) || event.getBlockFace() != BlockFace.UP
+        if (soil == null || id == null || !plantableSoil(id, soil.getType()) || event.getBlockFace() != BlockFace.UP
             || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) return;
         event.setUseItemInHand(Event.Result.DENY);
         var player = event.getPlayer();
         if (!validSeed(seed, id, soil.getWorld())
-            || !plantableSoil(id, soil.getType()) ||
-            player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.CREATIVE) return;
+            || player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.CREATIVE) return;
         var at = soil.getRelative(BlockFace.UP);
-        if (!at.getType().isAir()) return;
+        if (!at.getType().isAir() && !(at.isReplaceable() && !at.isLiquid())) return;
 
         var before = at.getState();
-        var data = plantData(id);
+        var data = wire(id, 0);
         var tags = at.getChunk().getPersistentDataContainer();
-        var key = key(at);
-        String previous = tags.get(key, PersistentDataType.STRING);
-        Integer previousAge = tags.get(compactAgeKey(at), PersistentDataType.INTEGER);
+        String previous = tags.get(key(at), PersistentDataType.STRING);
+        Integer previousAge = tags.get(ageKey(at), PersistentDataType.INTEGER);
         at.setBlockData(data, false);
-        tags.set(key, PersistentDataType.STRING, id);
-        if (CropCatalog.managedAge(id)) tags.set(compactAgeKey(at), PersistentDataType.INTEGER, 0);
+        tags.set(key(at), PersistentDataType.STRING, id);
+        tags.set(ageKey(at), PersistentDataType.INTEGER, 0);
         var place = new BlockPlaceEvent(at, before, soil, seed.clone(), player, true, event.getHand());
         boolean planted = false;
         try {
@@ -389,104 +440,70 @@ final class RegionalCrops implements Listener {
         } finally {
             if (!planted) {
                 if (at.getBlockData().equals(data)) before.update(true, false);
-                if (previous == null) tags.remove(key);
-                else tags.set(key, PersistentDataType.STRING, previous);
-                if (previousAge == null) tags.remove(compactAgeKey(at));
-                else tags.set(compactAgeKey(at), PersistentDataType.INTEGER, previousAge);
+                if (previous == null) tags.remove(key(at));
+                else tags.set(key(at), PersistentDataType.STRING, previous);
+                if (previousAge == null) tags.remove(ageKey(at));
+                else tags.set(ageKey(at), PersistentDataType.INTEGER, previousAge);
             }
         }
-        if (CropCatalog.managedAge(id)) compactCrops.add(at);
+        tracked.add(at);
         player.swingHand(event.getHand());
         at.getWorld().playSound(at.getLocation(), "item.crop.plant", SoundCategory.BLOCKS, 1, 1);
     }
 
-    private static BlockData plantData(String id) {
-        if (CropCatalog.compact(id)) return compactData(id, 0);
-        BlockData data = CropCatalog.carrier(id).createBlockData();
-        if (data instanceof org.bukkit.block.data.type.MangrovePropagule propagule) {
-            propagule.setHanging(true);
-            propagule.setStage("white_grapes".equals(id) ? 1 : 0);
-        }
-        return data;
+    /** A real tripwire cannot stand beside a crop state, so string never places one; the crops own those states. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void noLooseTripwire(BlockPlaceEvent event) {
+        if (event.getBlockPlaced().getType() != Material.TRIPWIRE || recorded(event.getBlockPlaced()) != null) return;
+        event.setCancelled(true);
+        event.getPlayer().sendActionBar(net.kyori.adventure.text.Component.text("Tripwires are disabled on this server."));
     }
 
-    private static BlockData compactData(String id, int age) {
-        if ("truffle".equals(id)) return Material.DEAD_BUSH.createBlockData();
-        // Disarmed string is a transient native shears-breaking state, not a placed tripwire.
-        var wire = (Tripwire) Material.TRIPWIRE.createBlockData();
-        wire.setDisarmed(true);
-        wire.setAttached(CropCatalog.giediCrop(id));
-        int code = CropCatalog.compactCode(id, age);
-        for (int bit = 0; bit < COMPACT_BITS.length; bit++) wire.setFace(COMPACT_BITS[bit], (code & 1 << bit) != 0);
-        return wire;
-    }
+    // ---- growth ----
 
-    private static int compactAge(Block base) {
-        var data = base.getBlockData();
-        if (data instanceof Ageable legacy) return CropCatalog.compactMigrationAge(legacy.getAge());
-        var stored = base.getChunk().getPersistentDataContainer().get(compactAgeKey(base), PersistentDataType.INTEGER);
-        if (stored != null) return Math.max(0, Math.min(stored, CropCatalog.COMPACT_RIPE));
-        if (!(data instanceof Tripwire wire)) return CropCatalog.COMPACT_RIPE; // Wild truffle or legacy attached stem
-        int age = 0;
-        for (int bit = 0; bit < COMPACT_BITS.length - 1; bit++) if (wire.hasFace(COMPACT_BITS[bit])) age |= 1 << bit;
-        return Math.min(age, CropCatalog.COMPACT_RIPE);
-    }
-
-    private static BlockData setCompactAge(Block base, String id, int age) {
-        var data = compactData(id, age);
-        if (!"truffle".equals(id)) base.setBlockData(data, false);
-        base.getChunk().getPersistentDataContainer().set(compactAgeKey(base), PersistentDataType.INTEGER, age);
-        return data;
-    }
-
-    private void growCompactCrops() {
+    private void growCrops() {
         var random = ThreadLocalRandom.current();
-        for (var base : List.copyOf(compactCrops)) {
-            String id = repairCompactCrop(base);
-            if (id == null || random.nextInt(12) != 0) continue;
+        for (var base : List.copyOf(tracked)) {
+            if (!loaded(base)) {
+                tracked.remove(base);
+                continue;
+            }
+            String id = recorded(base);
+            if (id == null) {
+                tracked.remove(base);
+                continue;
+            }
+            if (!rooted(id, base.getRelative(BlockFace.DOWN))) {
+                uproot(base, id);
+                continue;
+            }
+            if (!settle(base, id) || random.nextInt(12) != 0) continue;
             boolean rightLight = "ashcap_mushroom".equals(id) ? base.getLightLevel() < 9 : base.getLightLevel() >= 9;
-            if ("truffle".equals(id) || rightLight) advanceCompactCrop(base, id, 1);
+            if ("truffle".equals(id) || rightLight) advance(base, id, 1);
         }
     }
 
-    private String repairCompactCrop(Block base) {
-        String id = recorded(base);
-        if (!CropCatalog.managedAge(id)) {
-            compactCrops.remove(base);
-            return null;
-        }
-        int age = compactAge(base);
-        if (!base.getBlockData().equals(compactData(id, age))) setCompactAge(base, id, age);
-        return id;
+    /** The ground under a crop is gone: it falls apart and drops what it holds, like any other plant. */
+    private void uproot(Block base, String id) {
+        var items = drops(id, base);
+        forget(base);
+        base.setType(Material.AIR, false);
+        for (var item : items) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
     }
 
-    private void queueCompactRepair(Block base) {
-        if (!compactCrops.contains(base) || !compactRepairs.add(base)) return;
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            compactRepairs.remove(base);
-            if (compactCrops.contains(base)) repairCompactCrop(base);
-        });
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void repairCompactCropAfterPhysics(BlockPhysicsEvent event) {
-        queueCompactRepair(event.getBlock());
-        queueCompactRepair(event.getSourceBlock());
-    }
-
-    private boolean advanceCompactCrop(Block base, String id, int steps) {
-        int age = compactAge(base);
-        if (age >= CropCatalog.COMPACT_RIPE || !farmableSoil(id, base.getRelative(BlockFace.DOWN))) return false;
-        int next = Math.min(CropCatalog.COMPACT_RIPE, age + steps);
+    private boolean advance(Block base, String id, int steps) {
+        int age = age(base, id);
+        if (age >= CropCatalog.ripe(id) || !farmableSoil(id, base.getRelative(BlockFace.DOWN))) return false;
+        int next = Math.min(CropCatalog.ripe(id), age + steps);
         var old = base.getBlockData();
         var proposal = base.getState();
-        var requested = compactData(id, next);
+        var requested = wire(id, next);
         proposal.setBlockData(requested);
         var event = new BlockGrowEvent(base, proposal);
         Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled() || !proposal.getBlockData().equals(requested) || !base.getBlockData().equals(old)
             || !id.equals(recorded(base))) return false;
-        setCompactAge(base, id, next);
+        setAge(base, id, next);
         return true;
     }
 
@@ -497,41 +514,71 @@ final class RegionalCrops implements Listener {
         if (base == null || meal == null || meal.getType() != Material.BONE_MEAL || event.getHand() == null
             || event.getAction() != Action.RIGHT_CLICK_BLOCK || event.useItemInHand() == Event.Result.DENY) return;
         String id = recorded(base);
-        if (!CropCatalog.managedAge(id)) return;
+        if (id == null) return;
         event.setUseItemInHand(Event.Result.DENY);
         var player = event.getPlayer();
         if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.CREATIVE) return;
-        if (!mayBreakBase(player, base) || !advanceCompactCrop(base, id, ThreadLocalRandom.current().nextInt(1, 4))) return;
+        if (!mayBreakBase(player, base) || !settle(base, id) || !advance(base, id, ThreadLocalRandom.current().nextInt(1, 4))) return;
         var held = player.getInventory().getItem(event.getHand());
         if (player.getGameMode() == GameMode.SURVIVAL && held.getType() == Material.BONE_MEAL)
             player.getInventory().setItem(event.getHand(), held.subtract(1));
         player.swingHand(event.getHand());
     }
 
+    // ---- nothing but the player harvests a crop: walking, water, pistons and drying leave it standing ----
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void preventCompactCropTrigger(EntityInteractEvent event) {
-        if (event.getBlock().getType() == Material.TRIPWIRE && CropCatalog.compact(recorded(event.getBlock())))
-            event.setCancelled(true);
+        if (event.getBlock().getType() == Material.TRIPWIRE && recorded(event.getBlock()) != null) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void preventCompactCropTrigger(PlayerInteractEvent event) {
         var block = event.getClickedBlock();
-        if (event.getAction() == Action.PHYSICAL && block != null && block.getType() == Material.TRIPWIRE
-            && CropCatalog.compact(recorded(block))) event.setCancelled(true);
+        if (event.getAction() != Action.PHYSICAL || block == null) return;
+        if (block.getType() == Material.TRIPWIRE && recorded(block) != null) event.setCancelled(true);
+        else if (block.getType() == Material.FARMLAND && recorded(block.getRelative(BlockFace.UP)) != null) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void maintainFarmlandSupport(BlockPhysicsEvent event) {
-        Block at = event.getBlock();
-        Block base = root(at);
-        String id = recorded(base);
-        Material soil = base.getRelative(BlockFace.DOWN).getType();
-        if (id == null || (soil != Material.FARMLAND && !("ashcap_mushroom".equals(id) && ashcapSoil(soil)))) return;
-        switch (base.getType()) {
-            case MANGROVE_PROPAGULE, ACACIA_SAPLING, SWEET_BERRY_BUSH, DEAD_BUSH, TRIPWIRE -> event.setCancelled(true);
-            default -> { }
-        }
+    public void keepTrampledSoil(EntityChangeBlockEvent event) {
+        if (event.getBlock().getType() == Material.FARMLAND && event.getTo() == Material.DIRT
+            && recorded(event.getBlock().getRelative(BlockFace.UP)) != null) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void retainDryCropFarmland(BlockFadeEvent event) {
+        Block soil = event.getBlock();
+        if (soil.getType() == Material.FARMLAND && event.getNewState().getType() == Material.DIRT
+            && recorded(soil.getRelative(BlockFace.UP)) != null) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void keepCropsDry(BlockFromToEvent event) {
+        if (recorded(event.getToBlock()) != null) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void pistonsLeaveCrops(BlockPistonExtendEvent event) {
+        var direction = event.getDirection();
+        Block next = event.getBlocks().isEmpty() ? event.getBlock().getRelative(direction)
+            : event.getBlocks().getLast().getRelative(direction);
+        if (recorded(next) != null || event.getBlocks().stream().anyMatch(block -> recorded(block) != null)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void pistonsLeaveCrops(BlockPistonRetractEvent event) {
+        if (event.getBlocks().stream().anyMatch(block -> recorded(block) != null)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void soilBroken(BlockBreakEvent event) {
+        var crop = event.getBlock().getRelative(BlockFace.UP);
+        if (recorded(crop) == null) return;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            String id = loaded(crop) ? recorded(crop) : null;
+            if (id != null && !rooted(id, crop.getRelative(BlockFace.DOWN))) uproot(crop, id);
+        });
     }
 
     // ---- breaking: the recorded crop drops its own seeds or produce, never the vanilla carrier's items ----
@@ -549,7 +596,7 @@ final class RegionalCrops implements Listener {
         boolean survival = event.getPlayer().getGameMode() == GameMode.SURVIVAL;
         var items = drops(id, base);
         clearOtherHalf(event.getBlock(), base);
-        forget(base, false);
+        forget(base);
         if (survival) for (var item : items) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
     }
 
@@ -561,7 +608,7 @@ final class RegionalCrops implements Listener {
         event.setWillDrop(false);
         var items = drops(id, base);
         clearOtherHalf(event.getBlock(), base);
-        forget(base, false);
+        forget(base);
         for (var item : items) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
     }
 
@@ -570,55 +617,6 @@ final class RegionalCrops implements Listener {
 
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void blast(BlockExplodeEvent event) { event.blockList().removeIf(block -> recorded(block) != null); }
-
-    // ---- only native stems can reach the age at which Minecraft makes fruit ----
-
-    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
-    public void fruit(BlockGrowEvent event) {
-        var state = event.getNewState();
-        if (state.getType() == Material.TORCHFLOWER && recorded(event.getBlock()) != null) {
-            event.setCancelled(true); // a grown torchflower crop would turn into the flower
-            return;
-        }
-        Material carrier = state.getType();
-        if ((carrier == Material.PUMPKIN_STEM || carrier == Material.MELON_STEM)
-            && recorded(event.getBlock()) != null && state.getBlockData() instanceof Ageable stem
-            && stem.getAge() > CropCatalog.ripeAge(carrier)) {
-            grow(stem, stem.getAge());
-            state.setBlockData(stem);
-        }
-    }
-
-    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
-    public void fertilizeStem(BlockFertilizeEvent event) {
-        Block source = event.getBlock();
-        if (!loaded(source)) return;
-        String id = source.getChunk().getPersistentDataContainer().get(key(source), PersistentDataType.STRING);
-        Material carrier = CropCatalog.legacyStem(id);
-        if (carrier != Material.PUMPKIN_STEM && carrier != Material.MELON_STEM) return;
-        Material attached = carrier == Material.PUMPKIN_STEM ? Material.ATTACHED_PUMPKIN_STEM : Material.ATTACHED_MELON_STEM;
-        if (source.getType() != carrier && source.getType() != attached) return;
-        Material fruit = carrier == Material.PUMPKIN_STEM ? Material.PUMPKIN : Material.MELON;
-        event.getBlocks().removeIf(state -> state.getType() == fruit);
-        for (var state : event.getBlocks()) {
-            if (!state.getBlock().equals(source)) continue;
-            var stem = (Ageable) carrier.createBlockData();
-            grow(stem, state.getBlockData() instanceof Ageable grown ? grown.getAge() : CropCatalog.ripeAge(carrier));
-            state.setBlockData(stem);
-        }
-    }
-
-    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
-    public void notATree(StructureGrowEvent event) {
-        if (recorded(event.getLocation().getBlock()) != null) event.setCancelled(true); // saplings and propagules must not become trees
-    }
-
-    @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
-    public void thorns(EntityDamageByBlockEvent event) {
-        var source = event.getDamager();
-        if (event.getCause() == EntityDamageEvent.DamageCause.CONTACT && source != null && recorded(source) != null)
-            event.setCancelled(true);
-    }
 
     private boolean mayBreakBase(org.bukkit.entity.Player player, Block base) {
         if (guards == null) {
@@ -643,33 +641,18 @@ final class RegionalCrops implements Listener {
         else clearPitcherUpper(base);
     }
 
-    private void extendWhiteVine(Block base) {
-        if (!"white_grapes".equals(recorded(base)) || base.getType() != Material.MANGROVE_PROPAGULE
-            || growth(base.getBlockData()) < 2) return;
-        var top = base.getRelative(BlockFace.UP);
-        if (!top.getType().isAir()) return;
-        var data = Material.PITCHER_CROP.createBlockData();
-        ((Bisected) data).setHalf(Bisected.Half.TOP);
-        ((Ageable) data).setAge(CropCatalog.maxAge(Material.PITCHER_CROP));
-        // The pack already renders pitcher uppers as empty. This upper gives the visible vine a block to target.
-        top.setBlockData(data, false);
-    }
+    // ---- loading: show every recorded crop, and carry over crops an earlier version planted as other plants ----
 
     private void refreshCrops(org.bukkit.Chunk chunk) {
         var tags = chunk.getPersistentDataContainer();
         for (NamespacedKey key : tags.getKeys()) {
             if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)) continue;
             String id = tags.get(key, PersistentDataType.STRING);
-            if (!"white_grapes".equals(id) && !CropCatalog.managedAge(id)) continue;
+            if (!CropCatalog.known(id)) continue;
             String[] position = key.getKey().substring(PREFIX.length()).split("_");
             if (position.length != 3) continue;
             try {
-                var block = chunk.getBlock(Integer.parseInt(position[0]), Integer.parseInt(position[1]), Integer.parseInt(position[2]));
-                if ("white_grapes".equals(id)) extendWhiteVine(block);
-                else if (id.equals(recorded(block))) {
-                    setCompactAge(block, id, compactAge(block));
-                    compactCrops.add(block);
-                }
+                settle(chunk.getBlock(Integer.parseInt(position[0]), Integer.parseInt(position[1]), Integer.parseInt(position[2])), id);
             } catch (IllegalArgumentException ignored) {
                 // Older or malformed records have no position in this chunk.
             }
@@ -678,8 +661,17 @@ final class RegionalCrops implements Listener {
 
     @EventHandler
     public void loadCrops(ChunkLoadEvent event) {
-        if (!world(event.getWorld())) return;
-        var chunk = event.getChunk();
+        refreshLater(event.getChunk());
+    }
+
+    /** Wild truffles are written by terrain generation after the chunk loaded. */
+    @EventHandler
+    public void populatedCrops(ChunkPopulateEvent event) {
+        refreshLater(event.getChunk());
+    }
+
+    private void refreshLater(org.bukkit.Chunk chunk) {
+        if (!world(chunk.getWorld())) return;
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (chunk.isLoaded()) refreshCrops(chunk);
         });
@@ -688,36 +680,7 @@ final class RegionalCrops implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void unloadCompactCrops(ChunkUnloadEvent event) {
         var chunk = event.getChunk();
-        compactCrops.removeIf(base -> base.getWorld().equals(event.getWorld())
+        tracked.removeIf(base -> base.getWorld().equals(event.getWorld())
             && base.getX() >> 4 == chunk.getX() && base.getZ() >> 4 == chunk.getZ());
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void extendGrowingWhiteVine(BlockGrowEvent event) {
-        refreshGrowingVine(event.getBlock());
-        Material result = event.getNewState().getType();
-        if (result == Material.PUMPKIN || result == Material.MELON)
-            for (var face : COMPACT_BITS) queueCompactRepair(event.getBlock().getRelative(face));
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void extendFertilizedWhiteVine(BlockFertilizeEvent event) {
-        refreshGrowingVine(event.getBlock());
-    }
-
-    private void refreshGrowingVine(Block base) {
-        if (base.getType() != Material.MANGROVE_PROPAGULE || !"white_grapes".equals(recorded(base))) return;
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (loaded(base)) extendWhiteVine(base);
-        });
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void suppressBerryPicking(PlayerInteractEvent event) {
-        var bush = event.getClickedBlock();
-        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && bush != null
-            && bush.getType() == Material.SWEET_BERRY_BUSH && "white_grapes".equals(recorded(bush))
-            && (event.getItem() == null || event.getItem().getType() != Material.BONE_MEAL))
-            event.setUseInteractedBlock(Event.Result.DENY);
     }
 }
