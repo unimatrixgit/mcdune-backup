@@ -49,7 +49,7 @@ final class TntTiers implements Listener {
             recipe = key(id);
             model = new NamespacedKey("dunerealms", "tekkit/" + id);
             this.label = label;
-            this.strength = strength;
+            this.strength = strength * 10f; // Scale custom TNT only. Terrain resistance determines the actual crater.
             this.upgrade = upgrade;
         }
 

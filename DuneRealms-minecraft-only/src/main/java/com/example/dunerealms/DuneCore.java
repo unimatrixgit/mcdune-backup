@@ -150,6 +150,7 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
             }, this); return;}
         }
         if (sharedDatabase != null) {
+            ExchangeSaleNotices.start(this, sharedDatabase);
             long interval = Math.max(10, getConfig().getLong("database.autosave-seconds", 60)) * 20L;
             Bukkit.getScheduler().runTaskTimer(this, this::savePlayers, interval, interval);
         }
