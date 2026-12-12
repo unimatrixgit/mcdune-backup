@@ -1,0 +1,4 @@
+name: DuneItemCleanup
+version: 1.0.0
+main: com.example.dunecleanup.DuneItemCleanup
+api-version: '1.21.8'
