@@ -181,6 +181,20 @@ try {
       : selected.station === 'Brewing stand' ? 'Add the vial or potion below, place the spice above, and fuel the stand with blaze powder.'
       : 'Place the ingredient in the input slot and supply fuel.';
     get('recipe-directions').textContent = [directions, selected.notes].filter(Boolean).join(' ');
+    const machineUses = ['workshops', 'spice'].includes(selected.category)
+      || recipes.some(entry => entry.machineIds?.includes(selected.output.id));
+    const uses = machineUses ? recipes.filter(entry => entry.id !== selected.id
+      && (entry.machineIds?.includes(selected.output.id) || entry.inputs.some(input => input.id === selected.output.id))
+      && (!worldFilter.value || !entry.productionWorlds?.length || entry.productionWorlds.includes(worldFilter.value))) : [];
+    get('recipe-machine-uses').hidden = !uses.length;
+    get('recipe-machine-list').replaceChildren(...uses.map(entry => {
+      const row = node('li');
+      const inputs = new Map();
+      for (const input of entry.inputs) inputs.set(input.name, (inputs.get(input.name) ?? 0) + 1);
+      const ingredients = [...inputs].map(([name, count]) => count > 1 ? count + ' × ' + name : name);
+      row.append(link(entry, entry.output.name + ' · ' + ingredients.join(' + ')));
+      return row;
+    }));
     get('recipe-variants').replaceChildren(...recipes.filter(entry => entry.output.id === selected.output.id && entry.id !== selected.id && (!worldFilter.value || entry.productionWorlds?.includes(worldFilter.value))).map(variant => {
       const row = node('li', '');
       row.append(link(variant, variant.station + ' · ' + variant.inputs.map(item => item.name).join(', ')));

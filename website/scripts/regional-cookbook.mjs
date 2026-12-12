@@ -35,6 +35,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
  }
  const workshopOutputs=new Set((data.additionalRecipes??[]).map(row=>row.output));
  const productionRows=data.items.filter(row=>!workshopOutputs.has(row.id)||!['ager','ferment'].includes(row.station));
+ const machineForStation={brew:['coffee_brewer'],furnace:['electric_furnace'],blast:['electric_blast_furnace'],smoker:['electric_smoker']};
  const primary=productionRows.map(row=>{
   const presentationRole=row.kind==='resource'&&!['coffee_brewer','flour_mill','fermenter','cheese_ager','wine_aging_barrel','champenoise_barrel'].includes(row.id)?'ingredient':'product';
   const inputs=row.inputs.flatMap(ing=>{
@@ -57,7 +58,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    venison_cuts:'Hunt the reindeer herds of the Ordos tundra on Sigmadraken IV.',
   };
   const notes=[cropNotes[row.id]??acquisition,productionWorlds.includes('kaitain')&&row.inputs.some(i=>i.id==='minecraft:sugar')?'On Kaitain, a bottle of Kaitain Honey may replace one sugar.':'','Production: '+worldName+(row.id==='hoglin_cuts'?' Nether.':' overworld only.'),'Products can be carried, consumed and traded on every server.',inputs.some(i=>i.id==='potion')?'Use plain water; other potions are not accepted.':'',row.station==='brew'?'Add the second ingredient to the bottle in the Coffee Brewer. Sneak-use leaves or furnace fuel to power it.':'',(['rock_lobster','coastal_shrimp','reef_oysters'].includes(row.id))?'Caladan catches are Rare MK VI and restore 4 saturation when eaten.':'',row.alcohol?'Each successful serving has a '+Math.round(row.alcohol.chance*100)+'% chance of temporary drunkenness for '+row.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
-  return {id:row.id,presentationRole,station:stations[row.station],inputs,output:item(row.id),amount:row.amount,shaped:false,world:row.world,productionWorlds,productionWorldLabels:Object.fromEntries(productionWorlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:Boolean(acquisition),notes:notes+(row.id==='flour_mill'?' The Macerator uses BatBox power. Hay milling is only available on Caladan.':row.id==='fermenter'?' The Extractor uses BatBox power. Cheese production keeps its regional rules.':'')};
+  return {id:row.id,presentationRole,machineIds:machineForStation[row.station]??[],station:stations[row.station],inputs,output:item(row.id),amount:row.amount,shaped:false,world:row.world,productionWorlds,productionWorldLabels:Object.fromEntries(productionWorlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:Boolean(acquisition),notes:notes+(row.id==='flour_mill'?' The Macerator uses BatBox power. Hay milling is only available on Caladan.':row.id==='fermenter'?' The Extractor uses BatBox power. Cheese production keeps its regional rules.':'')};
  });
  const extraIds=new Set(primary.map(row=>row.id));
  const extra=(data.additionalRecipes??[]).map(row=>{
@@ -72,7 +73,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
    row.machine?(row.notes??('Place the ingredient in the '+stations[row.station]+'. Fuel: native furnace fuels.'))+' '+row.cookTicks/20+' seconds of active cooking.':row.id==='unpack_flour_sack'?'One sack returns six flour without loss.':'',
    row.id==='fermenter_cheese'?'Collect the empty milk bucket from the input slot.':'',
    product.alcohol?'Each successful serving has a '+Math.round(product.alcohol.chance*100)+'% chance of temporary drunkenness for '+product.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
-  return {id:primaryRoute?row.output:row.id,station:stations[row.station],inputs,output:item(row.output),amount:row.amount,shaped:false,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels:Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:false,notes};
+  return {id:primaryRoute?row.output:row.id,machineIds:row.machine?[row.machine]:(machineForStation[row.station]??[]),station:stations[row.station],inputs,output:item(row.output),amount:row.amount,shaped:false,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels:Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:false,notes};
  });
  const machines=(data.machineRecipes??[]).filter(row=>!row.inGameOnly).map(row=>{
   if(!Array.isArray(row.grid)||row.grid.length!==9||!row.worlds.length||row.worlds.some(world=>!cookingWorlds[world]))throw Error('Invalid machine grid '+row.id);
