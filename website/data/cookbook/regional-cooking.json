@@ -20825,6 +20825,414 @@
       "notes": "Runs in the Macerator on BatBox power."
     },
     {
+      "id": "macerator_crush_glass",
+      "name": "Cut Glass Panes",
+      "output": "minecraft:glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_white_stained_glass",
+      "name": "Cut White Stained Glass Panes",
+      "output": "minecraft:white_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:white_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_orange_stained_glass",
+      "name": "Cut Orange Stained Glass Panes",
+      "output": "minecraft:orange_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:orange_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_magenta_stained_glass",
+      "name": "Cut Magenta Stained Glass Panes",
+      "output": "minecraft:magenta_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:magenta_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_light_blue_stained_glass",
+      "name": "Cut Light Blue Stained Glass Panes",
+      "output": "minecraft:light_blue_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:light_blue_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_yellow_stained_glass",
+      "name": "Cut Yellow Stained Glass Panes",
+      "output": "minecraft:yellow_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:yellow_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_lime_stained_glass",
+      "name": "Cut Lime Stained Glass Panes",
+      "output": "minecraft:lime_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:lime_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_pink_stained_glass",
+      "name": "Cut Pink Stained Glass Panes",
+      "output": "minecraft:pink_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:pink_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_gray_stained_glass",
+      "name": "Cut Gray Stained Glass Panes",
+      "output": "minecraft:gray_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:gray_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_light_gray_stained_glass",
+      "name": "Cut Light Gray Stained Glass Panes",
+      "output": "minecraft:light_gray_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:light_gray_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_cyan_stained_glass",
+      "name": "Cut Cyan Stained Glass Panes",
+      "output": "minecraft:cyan_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:cyan_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_purple_stained_glass",
+      "name": "Cut Purple Stained Glass Panes",
+      "output": "minecraft:purple_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:purple_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_blue_stained_glass",
+      "name": "Cut Blue Stained Glass Panes",
+      "output": "minecraft:blue_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:blue_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_brown_stained_glass",
+      "name": "Cut Brown Stained Glass Panes",
+      "output": "minecraft:brown_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:brown_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_green_stained_glass",
+      "name": "Cut Green Stained Glass Panes",
+      "output": "minecraft:green_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:green_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_red_stained_glass",
+      "name": "Cut Red Stained Glass Panes",
+      "output": "minecraft:red_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:red_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
+      "id": "macerator_crush_black_stained_glass",
+      "name": "Cut Black Stained Glass Panes",
+      "output": "minecraft:black_stained_glass_pane",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:black_stained_glass",
+          "amount": 1
+        }
+      ],
+      "amount": 4,
+      "cookTicks": 200,
+      "machine": "flour_mill",
+      "notes": "Cut one glass block into four matching panes in a powered Macerator."
+    },
+    {
       "id": "macerator_crush_cobblestone_sand",
       "name": "Macerate Cobblestone",
       "output": "minecraft:sand",

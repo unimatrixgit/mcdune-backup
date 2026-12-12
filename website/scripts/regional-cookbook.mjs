@@ -70,7 +70,7 @@ export function regionalCookbook(legacy, data=JSON.parse(readFileSync(catalogueU
   const product=byId.get(row.output)??{};
   const primaryRoute=['ager','ferment'].includes(product.station);
   const notes=['Production: '+worldName+' overworld only.','Products can be carried, consumed and traded on every server.',row.worlds.includes('kaitain')&&row.inputs.some(i=>i.id==='minecraft:sugar')?'On Kaitain, a bottle of Kaitain Honey may replace one sugar.':'',
-   row.machine?(row.notes??('Place the ingredient in the '+stations[row.station]+'. Fuel: native furnace fuels.'))+' '+Math.ceil(row.cookTicks/2)/20+' seconds of active cooking.':row.id==='unpack_flour_sack'?'One sack returns six flour without loss.':'',
+   row.machine?(row.notes?.replace('on BatBox power','with a powered Machine Connector')??('Place the ingredient in the '+stations[row.station]+'. Requires a powered Machine Connector.'))+' '+Math.ceil(row.cookTicks/4)/20+' seconds of active cooking.':row.id==='unpack_flour_sack'?'One sack returns six flour without loss.':'',
    row.id==='fermenter_cheese'?'Collect the empty milk bucket from the input slot.':'',
    product.alcohol?'Each successful serving has a '+Math.round(product.alcohol.chance*100)+'% chance of temporary drunkenness for '+product.alcohol.nauseaSeconds+' seconds.':''].filter(Boolean).join(' ');
   return {id:primaryRoute?row.output:row.id,machineIds:row.machine?[row.machine]:(machineForStation[row.station]??[]),station:stations[row.station],inputs,output:item(row.output),amount:row.amount,shaped:false,world:row.worlds[0],productionWorlds:row.worlds,productionWorldLabels:Object.fromEntries(row.worlds.map(key=>[key,cookingWorlds[key]])),worldName,collection:'Cooking & Baking Beta',acquisition:false,notes};

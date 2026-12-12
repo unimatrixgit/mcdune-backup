@@ -13,7 +13,7 @@ test('salt is mined on both coastal worlds and hazelnut pods explain native plan
 
 test('all regional products retain exact recipes, ingredient counts, origin, icons and authored metadata',()=>{
  const recipes=recipeCatalogue(),regional=recipes.filter(r=>r.collection==='Cooking & Baking Beta');
- assert.equal(regional.length,data.items.length+57);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
+ assert.equal(regional.length,data.items.length+74);assert.equal(new Set(recipes.map(r=>r.id)).size,recipes.length);
  assert.ok(data.items.every(row=>row.lore.every(line=>line.trim())));
  for(const spec of data.items){const r=regional.find(r=>r.id===spec.id);assert.ok(r);assert.equal(r.world,spec.world);assert.equal(r.output.equipmentMark,spec.mark);assert.equal(r.output.quality,spec.quality);assert.deepEqual(r.output.lore,spec.lore);assert.equal(r.output.icon,'/recipe-icons/'+spec.icon);
   assert.equal(r.inputs.length,spec.inputs.reduce((n,i)=>n+i.amount,0));
@@ -46,7 +46,7 @@ test('dairy and powered workshops show exact recipes, regional operation and con
  assert.equal(byId('unpack_flour_sack').amount,6);assert.equal(byId('unpack_flour_sack').output.id,'flour');
  assert.deepEqual(byId('mill_flour_sack').productionWorlds,['caladan']);
  assert.deepEqual(byId('mill_flour_sack').inputs.map(i=>i.id),['hay_block']);
- assert.match(byId('mill_flour_sack').notes,/native furnace fuels/);
+ assert.match(byId('mill_flour_sack').notes,/powered Machine Connector/);
  assert.match(byId('fermenter_cheese').notes,/empty milk bucket from the input slot/);
  assert.deepEqual(byId('fermenter_cheese').productionWorlds,['caladan','kaitain']);
  assert.equal(byId('fermenter_cheese').inputs[0].id,'milk_bucket');
@@ -58,8 +58,8 @@ test('sparkling wines use their native barrel and age without duplicate listings
  for(const id of ['caladan_champagne','corrino_cava','ordos_cremant_d_alsace']){
   const aged=get(id+'_reserve');
   assert.equal(aged.station,'Champenoise Barrel');
-  assert.match(aged.notes,/native furnace fuels/);
-  assert.match(aged.notes,/900 seconds/);
+  assert.match(aged.notes,/powered Machine Connector/);
+  assert.match(aged.notes,/450 seconds/);
   assert.equal(aged.inputs[0].id,id+'_cellared');
   assert.equal(aged.output.icon,get(id).output.icon);
   assert.equal(rows.filter(row=>row.id===id).length,1);
@@ -160,5 +160,16 @@ test('strawberry bushes are distinct and ten native truffle dishes belong to Gie
   for(const input of dish.inputs.filter(i=>i.custom)){
    assert.ok(byId(input.id).productionWorlds.includes('giedi_prime'),input.id);
   }
+ }
+});
+
+test('Macerator cuts matching clear and colored panes',()=>{
+ const cuts=recipeCatalogue().filter(row=>row.id.startsWith('macerator_crush_')&&row.id.endsWith('glass'));
+ assert.equal(cuts.length,17);
+ for(const row of cuts){
+  assert.equal(row.station,'Macerator');
+  assert.equal(row.output.id,row.inputs[0].id+'_pane');
+  assert.equal(row.amount,4);
+  assert.match(row.notes,/2[.]5 seconds/);
  }
 });
