@@ -177,9 +177,9 @@ try {
     const directions = crafting
       ? selected.shaped ? 'Arrange the ingredients exactly as shown.' : 'Place one ingredient in each occupied slot. The arrangement can vary.'
       : selected.acquisition ? 'Gather this ingredient from its authentic regional source.'
-      : selected.station === 'Coffee Brewer' ? 'Place the base bottle below and the next ingredient above. Sneak-use leaves or furnace fuel on the Coffee Brewer to power it.'
+      : selected.station === 'Coffee Brewer' ? 'Place the base bottle below and the next ingredient above. Use blaze powder or an adjacent powered Machine Connector.'
       : selected.station === 'Brewing stand' ? 'Add the vial or potion below, place the spice above, and fuel the stand with blaze powder.'
-      : 'Place the ingredient in the input slot and supply fuel.';
+      : 'Place the ingredient in the input slot and follow the station’s power requirements.';
     get('recipe-directions').textContent = [directions, selected.notes].filter(Boolean).join(' ');
     const machineUses = ['workshops', 'spice'].includes(selected.category)
       || recipes.some(entry => entry.machineIds?.includes(selected.output.id));

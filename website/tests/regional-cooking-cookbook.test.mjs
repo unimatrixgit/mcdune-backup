@@ -59,7 +59,7 @@ test('sparkling wines use their native barrel and age without duplicate listings
   const aged=get(id+'_reserve');
   assert.equal(aged.station,'Champenoise Barrel');
   assert.match(aged.notes,/native furnace fuels/);
-  assert.match(aged.notes,/1800 seconds/);
+  assert.match(aged.notes,/900 seconds/);
   assert.equal(aged.inputs[0].id,id+'_cellared');
   assert.equal(aged.output.icon,get(id).output.icon);
   assert.equal(rows.filter(row=>row.id===id).length,1);
@@ -143,4 +143,22 @@ test('Macerator and Extractor expose native output and keep the two Tar routes d
  assert.equal(rubber.output.id,'rubber');
  assert.match(rubber.notes,/one Tar/);
  assert.equal(get('macerator_refine_tar').output.id,'fuel_rod');
+});
+test('strawberry bushes are distinct and ten native truffle dishes belong to Giedi Prime',()=>{
+ const rows=recipeCatalogue(), byId=id=>rows.find(r=>r.id===id);
+ const bush=byId('strawberries'), seeds=byId('strawberries_seeds');
+ assert.deepEqual(seeds.inputs.map(i=>i.id),['sweet_berries','sweet_berries']);
+ assert.equal(bush.productionWorlds.length,6);
+ assert.deepEqual(seeds.productionWorlds,bush.productionWorlds);
+ assert.match(bush.notes,/strawberry bush/i);
+ assert.doesNotMatch(bush.notes,/50%/);
+ assert.match(byId('truffle').notes,/Plant a truffle directly on farmland/);
+ const dishes=rows.filter(r=>r.inputs.some(i=>i.id==='truffle'));
+ assert.equal(dishes.length,10);
+ for(const dish of dishes){
+  assert.deepEqual(dish.productionWorlds,['giedi_prime']);
+  for(const input of dish.inputs.filter(i=>i.custom)){
+   assert.ok(byId(input.id).productionWorlds.includes('giedi_prime'),input.id);
+  }
+ }
 });

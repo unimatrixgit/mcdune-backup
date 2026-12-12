@@ -175,7 +175,11 @@ export function recipeCatalogue() {
       if (ingredient.custom && existsSync(new URL(ingredient.id + '.png', ecologyIcons))) ingredient.icon = '/recipe-icons/' + ingredient.id + '.png';
     }
   }
-  return [...recipes.map(recipe=>cookbookCategory(recipe)),...regionalCookbook(recipes)];
+  const alternatePoweredStations = { Furnace: ['electric_furnace'], Smoker: ['electric_smoker'] };
+  return [...recipes.map(recipe => ({
+    ...cookbookCategory(recipe),
+    machineIds: alternatePoweredStations[recipe.station] ?? [],
+  })), ...regionalCookbook(recipes)];
 }
 
 export function recipeIcons(recipes) {

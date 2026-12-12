@@ -31,7 +31,8 @@ test('website-only inputs preserve all 32 published recipes and icons apart from
  const addedIcons=new Set(['spice','smuggled_spice','polluted_refined_smuggled_spice',
   'jerboa_raw_meat','jerboa_cooked_meat','jerboa_hide','jerboa_water_vial','jerboa_stew'].map(id=>'/recipe-icons/'+id+'.png'));
  const previous=original.map(recipe=>{
-  const {category,categoryLabel,...originalRecipe}=recipe;
+  const {category,categoryLabel,machineIds,...originalRecipe}=recipe;
+  assert.deepEqual(machineIds,({Furnace:['electric_furnace'],Smoker:['electric_smoker']})[recipe.station]??[]);
   // Remove the approved new artwork links before comparing recipe data.
   const beforeNewArt=item=>{
    if(!addedIcons.has(item?.icon))return item;

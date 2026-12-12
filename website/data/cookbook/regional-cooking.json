@@ -11637,7 +11637,7 @@
       "id": "strawberries",
       "name": "Strawberries",
       "world": "caladan",
-      "station": "forage",
+      "station": "crop",
       "inputs": [],
       "amount": 1,
       "material": "sweet_berries",
@@ -11650,15 +11650,17 @@
       "model": "dunerealms:cooking/strawberries",
       "icon": "strawberries.png",
       "lore": [
-        "Ripe, sweet berries gathered from mature sweet berry bushes."
+        "Picked from a ripe strawberry bush."
       ],
       "productionWorlds": [
         "caladan",
         "kaitain",
         "arrakis",
         "giedi_prime",
-        "sigma_draconis_iv"
-      ]
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "notes": "Plant Strawberry Seeds to grow a strawberry bush. Its ripe berries are always strawberries. Ordinary sweet berry bushes yield sweet berries."
     },
     {
       "id": "honey_peperkoek_mix",
@@ -18847,6 +18849,490 @@
       ],
       "nativePrototype": true,
       "localIngredients": true
+    },
+    {
+      "id": "strawberries_seeds",
+      "name": "Strawberry Seeds",
+      "world": "caladan",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:sweet_berries",
+          "amount": 2
+        }
+      ],
+      "amount": 1,
+      "material": "wheat_seeds",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/tomato_seeds",
+      "icon": "tomato_seeds.png",
+      "lore": [
+        "Plant to grow a strawberry bush."
+      ],
+      "productionWorlds": [
+        "caladan",
+        "kaitain",
+        "arrakis",
+        "giedi_prime",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true
+    },
+    {
+      "id": "truffle",
+      "name": "Truffle",
+      "world": "giedi_prime",
+      "station": "crop",
+      "inputs": [],
+      "amount": 1,
+      "material": "brown_mushroom",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/ashcap_mushroom",
+      "icon": "ashcap_mushroom.png",
+      "lore": [
+        "An earthy fungus beneath the dry scrub of Giedi Prime.",
+        "Plant directly on farmland."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "notes": "Look for wild truffles under dry bushes on Giedi Prime. Plant a truffle directly on farmland to grow another crop."
+    },
+    {
+      "id": "truffle_beef_pie",
+      "name": "Truffle Beef Pie",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "smoked_beef_mince",
+          "amount": 1
+        },
+        {
+          "id": "rendered_hoglin_fat",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "baking"
+    },
+    {
+      "id": "truffle_flatbread",
+      "name": "Truffle Flatbread",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_dough",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "baking"
+    },
+    {
+      "id": "truffle_cream_cheese",
+      "name": "Truffle Cream Cheese",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        },
+        {
+          "id": "fermented_whey",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "honeycomb",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "food",
+      "nutrition": 10,
+      "saturation": 12,
+      "hydration": 0,
+      "model": "dunerealms:cooking/cream_cheese",
+      "icon": "cream_cheese.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "cheese"
+    },
+    {
+      "id": "truffle_roast_beef",
+      "name": "Truffle Roast Beef",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "mutated_beef",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_chicken",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/spice_roasted_chukka",
+      "icon": "spice_roasted_chukka.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meat"
+    },
+    {
+      "id": "truffle_stuffed_hoglin",
+      "name": "Truffle Stuffed Hoglin",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "cooked_porkchop",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 8,
+      "hydration": 0,
+      "model": "dunerealms:cooking/furnace_roasted_hoglin",
+      "icon": "furnace_roasted_hoglin.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meat"
+    },
+    {
+      "id": "truffle_sootroot_patties",
+      "name": "Truffle and Sootroot Patties",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "sootroot_mash",
+          "amount": 1
+        },
+        {
+          "id": "smoked_curd_cheese",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashland_potato_hash",
+      "icon": "giedi_ashland_potato_hash.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meals"
+    },
+    {
+      "id": "truffle_hoglin_hash",
+      "name": "Truffle Hoglin Hash",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "hoglin_cuts",
+          "amount": 1
+        },
+        {
+          "id": "sootroot",
+          "amount": 1
+        },
+        {
+          "id": "slag_pepper_paste",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashland_potato_hash",
+      "icon": "giedi_ashland_potato_hash.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "meals"
+    },
+    {
+      "id": "truffle_black_noodles",
+      "name": "Truffle Black Noodles",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_flour",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_gravy",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "bread",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 7,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/corrupted_wheat_bread",
+      "icon": "corrupted_wheat_bread.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "pasta"
+    },
+    {
+      "id": "truffle_ravioli",
+      "name": "Truffle Ravioli",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "corrupted_dough",
+          "amount": 1
+        },
+        {
+          "id": "ash_rind_cheese",
+          "amount": 1
+        },
+        {
+          "id": "smoked_beef_mince",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "baked_potato",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "meal",
+      "nutrition": 8,
+      "saturation": 7,
+      "hydration": 0,
+      "model": "dunerealms:cooking/giedi_ashland_potato_hash",
+      "icon": "giedi_ashland_potato_hash.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "pasta"
+    },
+    {
+      "id": "cream_of_truffle_soup",
+      "name": "Cream of Truffle Soup",
+      "world": "giedi_prime",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "truffle",
+          "amount": 1
+        },
+        {
+          "id": "cultured_cream",
+          "amount": 1
+        },
+        {
+          "id": "ashcap_mushroom",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:bowl",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "material": "mushroom_stew",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "soup",
+      "nutrition": 12,
+      "saturation": 14,
+      "hydration": 27,
+      "model": "dunerealms:cooking/giedi_hoglin_broth",
+      "icon": "giedi_hoglin_broth.png",
+      "lore": [
+        "Made with ingredients gathered or prepared on Giedi Prime."
+      ],
+      "productionWorlds": [
+        "giedi_prime"
+      ],
+      "nativePrototype": true,
+      "localIngredients": true,
+      "category": "soups"
     }
   ],
   "additionalRecipes": [
