@@ -46,6 +46,29 @@ final class ChopblockGrowth {
         return material != null && SPECIES.containsKey(material);
     }
 
+    static boolean vacant(Material seed, Material type) {
+        return type == Material.AIR || type == Material.CAVE_AIR || type == Material.VOID_AIR
+            || seed == Material.MANGROVE_PROPAGULE && type == Material.WATER;
+    }
+
+    static boolean soil(Material seed, Material soil) {
+        if (seed == Material.CRIMSON_FUNGUS) return soil == Material.CRIMSON_NYLIUM;
+        if (seed == Material.WARPED_FUNGUS) return soil == Material.WARPED_NYLIUM;
+        return switch (soil) {
+            case GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, ROOTED_DIRT, MYCELIUM,
+                MOSS_BLOCK, PALE_MOSS_BLOCK, MUD, MUDDY_MANGROVE_ROOTS -> true;
+            case CLAY -> seed == Material.MANGROVE_PROPAGULE;
+            default -> false;
+        };
+    }
+
+    static boolean foliage(Material seed, Material type) {
+        if (!planting(seed) || !type.name().endsWith("_LEAVES")) return false;
+        if (seed == Material.AZALEA || seed == Material.FLOWERING_AZALEA)
+            return type == Material.AZALEA_LEAVES || type == Material.FLOWERING_AZALEA_LEAVES;
+        return type.name().equals(seed.name().replace("_SAPLING", "").replace("_PROPAGULE", "") + "_LEAVES");
+    }
+
     static boolean twoByTwo(Material material) {
         return material == Material.DARK_OAK_SAPLING || material == Material.PALE_OAK_SAPLING;
     }
@@ -66,7 +89,11 @@ final class ChopblockGrowth {
         var origin = event.getLocation();
         var selected = new ArrayList<BlockState>();
         for (var state : event.getBlocks()) {
-            if (!species.wood().contains(state.getType())) continue;
+            boolean leaf = foliage(sapling, state.getType());
+            if (leaf) {
+                if (!(state.getBlockData() instanceof org.bukkit.block.data.type.Leaves leaves)
+                    || leaves.isPersistent() || state.getBlock().getType().name().endsWith("_LEAVES")) continue;
+            } else if (!species.wood().contains(state.getType())) continue;
             long dx = (long) state.getX() - origin.getBlockX();
             long dy = (long) state.getY() - origin.getBlockY();
             long dz = (long) state.getZ() - origin.getBlockZ();

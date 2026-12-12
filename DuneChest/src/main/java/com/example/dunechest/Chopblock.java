@@ -9,7 +9,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Tag;
+import org.bukkit.block.data.type.Leaves;
 import org.bukkit.block.Barrel;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -43,12 +43,15 @@ final class Chopblock implements Listener {
     private static final NamespacedKey GIANT = key("chopblock_giant");
     private static final NamespacedKey WOOD = key("chopblock_wood");
     private static final NamespacedKey MODEL = new NamespacedKey("dunerealms", "tekkit/chopblock");
+    private static final NamespacedKey ROLL = key("chopblock_roll");
+    private static final NamespacedKey ROLL_AT = key("chopblock_roll_at");
     private static final int TIME_PER_LOG = 20;
     private static final int MAX_DOCKS_PER_PULSE = 12;
     private static final int MAX_TRACKED_WOOD = 512;
 
     private record Timber(int x, int y, int z, String blockData) {
         Timber(Block block, String data) { this(block.getX(), block.getY(), block.getZ(), data); }
+        boolean leaf() { return blockData.contains("_leaves["); }
         String encode() { return x + "," + y + "," + z + "," + blockData; }
         static Timber decode(String value) {
             var fields = value.split(",", 4);
@@ -206,9 +209,11 @@ final class Chopblock implements Listener {
             var dock = dock(entry.getKey());
             if (dock == null || !onPad(dock, origin) || seed(dock) == null) continue;
             var produced = ChopblockGrowth.wood(event, seed(dock));
-            if (produced.isEmpty() || produced.size() > MAX_TRACKED_WOOD) continue;
+            if (produced.isEmpty() || produced.size() > MAX_TRACKED_WOOD + 2048) continue;
+            long logs = produced.stream().filter(b -> !(b.getBlockData() instanceof Leaves)).count();
+            if (logs == 0 || logs > MAX_TRACKED_WOOD) continue;
             var timber = produced.stream().map(state -> new Timber(state.getBlock(), state.getBlockData().getAsString()))
-                .sorted(java.util.Comparator.comparingInt(Timber::y).reversed()).toList();
+                .sorted(java.util.Comparator.comparing(Timber::leaf).thenComparingInt(Timber::y).reversed()).toList();
             var anchor = entry.getKey();
             Bukkit.getScheduler().runTask(plugin, () -> {
                 var current = dock(anchor);
@@ -256,6 +261,10 @@ final class Chopblock implements Listener {
 
     private void save(Barrel dock, List<Timber> wood) {
         var data = dock.getPersistentDataContainer();
+        if (wood.isEmpty() || !wood.getFirst().encode().equals(data.get(ROLL_AT, PersistentDataType.STRING))) {
+            data.remove(ROLL);
+            data.remove(ROLL_AT);
+        }
         if (wood.isEmpty()) data.remove(WOOD);
         else data.set(WOOD, PersistentDataType.LIST.strings(), wood.stream().map(Timber::encode).toList());
         if (dock.update(false, false)) docks.put(dock.getBlock(), wood);
@@ -331,8 +340,90 @@ final class Chopblock implements Listener {
         }
     }
 
+    // Reserve slots across the entire loot roll before clearing a leaf.
+    static final class Slots {
+        final Inventory inventory;
+        final java.util.Map<Integer,ItemStack> changes = new LinkedHashMap<>();
+        Slots(Inventory inventory) { this.inventory = inventory; }
+
+        int offer(ItemStack item, int left) {
+            for (int pass = 0; pass < 2 && left > 0; pass++) {
+                for (int i = 0; i < inventory.getSize() && left > 0; i++) {
+                    var current = changes.getOrDefault(i, inventory.getItem(i));
+                    boolean empty = current == null || current.isEmpty();
+                    if (empty != (pass == 1) || !empty && !current.isSimilar(item)) continue;
+                    int count = empty ? 0 : current.getAmount();
+                    int add = Math.min(left, Math.min(item.getMaxStackSize(), inventory.getMaxStackSize()) - count);
+                    if (add <= 0) continue;
+                    changes.put(i, item.asQuantity(count + add));
+                    left -= add;
+                }
+            }
+            return left;
+        }
+        void commit() { changes.forEach(inventory::setItem); }
+    }
+
+    private void stripLeaves(Barrel dock, Player owner, List<Timber> queue) {
+        var world = dock.getWorld();
+        var input = MachineDock.inventory(dock, true);
+        var output = MachineDock.inventory(dock, false);
+        if (input == null || output == null) return;
+        var data = dock.getPersistentDataContainer();
+        boolean rolled = false;
+        int done = 0;
+        var hoe = new ItemStack(Material.DIAMOND_HOE);
+        for (; done < Math.min(8, queue.size()); done++) {
+            var next = queue.get(done);
+            if (!next.leaf() || !world.isChunkLoaded(next.x() >> 4, next.z() >> 4)) break;
+            var block = world.getBlockAt(next.x(), next.y(), next.z());
+            if (!(block.getBlockData() instanceof Leaves leaves) || leaves.isPersistent()
+                || !next.blockData().startsWith(block.getType().getKey().toString() + "[")) continue;
+            var permission = new BlockBreakEvent(block, owner);
+            permission.setDropItems(false);
+            permission.setExpToDrop(0);
+            Bukkit.getPluginManager().callEvent(permission);
+            if (permission.isCancelled() || !leaves.equals(block.getBlockData())) break;
+
+            // Keep the same random drops while waiting on power, output space or a reload.
+            ItemStack[] loot;
+            if (next.encode().equals(data.get(ROLL_AT, PersistentDataType.STRING)) && data.has(ROLL, PersistentDataType.BYTE_ARRAY)) {
+                loot = ItemStack.deserializeItemsFromBytes(data.get(ROLL, PersistentDataType.BYTE_ARRAY));
+            } else {
+                loot = block.getDrops(hoe, owner).toArray(ItemStack[]::new);
+                for (var item : loot) if (!MachineOutput.mark(item, world)) {
+                    if (done > 0) save(dock, queue.subList(done, queue.size()));
+                    return;
+                }
+                rolled = true;
+                data.set(ROLL_AT, PersistentDataType.STRING, next.encode());
+                data.set(ROLL, PersistentDataType.BYTE_ARRAY, ItemStack.serializeItemsAsBytes(loot));
+            }
+            var stock = new Slots(input);
+            var cargo = input.equals(output) || input.getLocation() != null && input.getLocation().equals(output.getLocation())
+                ? stock : new Slots(output);
+            boolean fits = true;
+            for (var item : loot) {
+                int left = item.getAmount();
+                if (ChopblockGrowth.planting(item.getType())) left = stock.offer(item, left);
+                if (left > 0 && cargo.offer(item, left) > 0) { fits = false; break; }
+            }
+            if (!fits || !power.draw(dock.getBlock(), 1)) break;
+            block.setType(leaves.isWaterlogged() ? Material.WATER : Material.AIR, true);
+            stock.commit();
+            if (cargo != stock) cargo.commit();
+            data.remove(ROLL);
+            data.remove(ROLL_AT);
+        }
+        if (done > 0 || rolled) save(dock, List.copyOf(queue.subList(done, queue.size())));
+    }
+
     private void harvest(Barrel dock, Player owner, List<Timber> wood) {
         var world = dock.getWorld();
+        if (wood.getFirst().leaf()) {
+            stripLeaves(dock, owner, wood);
+            return;
+        }
         for (int i = 0; i < wood.size(); ++i) {
             var log = wood.get(i);
             if (!world.isChunkLoaded(log.x() >> 4, log.z() >> 4)) continue;
@@ -394,8 +485,16 @@ final class Chopblock implements Listener {
         var ahead = front(dock);
         var right = right(ahead);
         boolean giant = dock.getPersistentDataContainer().getOrDefault(GIANT, PersistentDataType.BYTE, (byte) 0) != 0;
-        var positions = giant ? List.of(center, center.getRelative(ahead), center.getRelative(right),
+        var footprint = giant ? List.of(center, center.getRelative(ahead), center.getRelative(right),
             center.getRelative(ahead).getRelative(right)) : List.of(center);
+        var positions = new ArrayList<Block>();
+        for (var target : footprint) {
+            if (!target.getWorld().isChunkLoaded(target.getX() >> 4, target.getZ() >> 4)) return;
+            if (target.getType() == seed) continue;
+            if (!ChopblockGrowth.vacant(seed, target.getType())) return;
+            positions.add(target);
+        }
+        if (positions.isEmpty()) return;
         var inventory = MachineDock.inventory(dock,true);
         if (inventory == null) return;
         int needed = positions.size();
@@ -415,11 +514,9 @@ final class Chopblock implements Listener {
         var before = new ArrayList<org.bukkit.block.BlockState>();
         for (var target : positions) {
             if (!target.getWorld().isChunkLoaded(target.getX() >> 4, target.getZ() >> 4)) return;
-            var type = target.getType();
-            if (!type.isAir() && (seed != Material.MANGROVE_PROPAGULE || type != Material.WATER)) return;
+            if (!ChopblockGrowth.vacant(seed, target.getType())) return;
             var soil = target.getRelative(BlockFace.DOWN).getType();
-            if (!Tag.DIRT.isTagged(soil) && soil != Material.MOSS_BLOCK
-                && !(seed == Material.MANGROVE_PROPAGULE && (soil == Material.MUD || soil == Material.CLAY))) return;
+            if (!ChopblockGrowth.soil(seed, soil)) return;
             before.add(target.getState());
         }
         for (int i = 0; i < positions.size(); i++) {
@@ -430,7 +527,7 @@ final class Chopblock implements Listener {
             var place = new BlockPlaceEvent(target, before.get(i), target.getRelative(BlockFace.DOWN),
                 new ItemStack(seed), owner, true, EquipmentSlot.HAND);
             Bukkit.getPluginManager().callEvent(place);
-            if (place.isCancelled() || !place.canBuild()) {
+            if (place.isCancelled() || !place.canBuild() || target.getType() != seed) {
                 for (int done = i; done >= 0; done--) before.get(done).update(true, false);
                 return;
             }

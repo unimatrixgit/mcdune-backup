@@ -2,7 +2,7 @@ name: Machine dock controls
 on:
   workflow_dispatch:
   push:
-    branches: ['feat/machine-docks-1212']
+    branches: ['feat/machine-docks-1212', 'feat/chopblock-leaves-1212']
 jobs:
   connectors:
     runs-on: dune-ci-yousmp
