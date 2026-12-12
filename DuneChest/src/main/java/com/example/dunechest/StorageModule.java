@@ -156,16 +156,62 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     private static boolean reserved(int[] colors) { return Arrays.equals(colors, VOID_COLORS); }
 
+    private boolean canTune(Player player, String key, StorageData.Placed placed) {
+        if (data.blocks.get(key) != placed || placed.kind != StorageData.Kind.ENDER_CHEST
+                || placed.voidRingChest || !canUse(player, placed) || !canManage(player, placed)) return false;
+        Location at = locate(key, placed);
+        return at != null && player.getWorld().equals(at.getWorld()) && at.isChunkLoaded()
+            && player.getLocation().distanceSquared(at) <= 64 && (at.getBlock().getType() == Material.BARREL
+                || at.getBlock().getType() == Material.ENDER_CHEST);
+    }
+
     private boolean changeColor(Player player, String key, StorageData.Placed placed, int pad, int color) {
         var next = placed.colors.clone();
         next[pad] = color;
+        return saveFrequency(player, key, placed, next, placed.priv);
+    }
+
+    private boolean saveFrequency(Player player, String key, StorageData.Placed placed, int[] next, boolean privateMode) {
+        if (!canTune(player, key, placed)) return false;
         if (reserved(next)) {
             say(player, "Black / Purple / Light Blue is reserved for the Voidring.");
             return false;
         }
-        placed.colors = next;
+        if (placed.harvesterOutput) {
+            if (!privateMode || placed.owner == null) return false;
+            // Each dock writes directly to its physical barrel. Never shadow another dock or stored items.
+            String target = StorageData.scoped(StorageData.worldOf(key), StorageRules.frequency(next, placed.owner));
+            if (data.blocks.entrySet().stream().anyMatch(entry -> entry.getValue() != placed
+                    && entry.getValue().harvesterOutput && target.equals(freq(StorageData.worldOf(entry.getKey()), entry.getValue())))) {
+                say(player, "Another Ixian dock uses these colours. Choose a different frequency.");
+                return false;
+            }
+            var holder = data.inventories.get(target);
+            if (holder != null && holder.inventory != null && (!holder.inventory.isEmpty() || !holder.inventory.getViewers().isEmpty())) {
+                say(player, "Empty and close the destination chest before linking this dock.");
+                return false;
+            }
+        }
+        int[] previous = placed.colors;
+        boolean wasPrivate = placed.priv;
+        UUID owner = placed.owner;
+        var guests = new HashSet<>(placed.guests);
+        placed.colors = next.clone();
+        if (wasPrivate != privateMode) {
+            placed.priv = privateMode;
+            placed.owner = privateMode ? player.getUniqueId() : null;
+            placed.guests.clear();
+        }
         changed(key, placed);
-        return true;
+        data.save();
+        if (!data.dirty) return true;
+        placed.colors = previous;
+        placed.priv = wasPrivate;
+        placed.owner = owner;
+        placed.guests.addAll(guests);
+        data.save();
+        say(player, "Could not save your chest frequency.");
+        return false;
     }
 
     public Inventory voidRingInventory(Player player) {
@@ -375,7 +421,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                     say(pl, "Voidring frequency is fixed and private.");
                     return;
                 }
-                if (p.harvesterOutput && (isDye(hand.getType()) || hand.getType() == Material.DIAMOND)) {
+                if (p.harvesterOutput && hand.getType() == Material.DIAMOND) {
                     say(pl, "Ixian output frequency: " + describe(p.colors) + " (private).");
                     return;
                 }
@@ -385,7 +431,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                     return;
                 }
                 if (hand.getType() == Material.DIAMOND) {
-                    p.priv = !p.priv; p.owner = p.priv ? pl.getUniqueId() : null; p.guests.clear(); changed(key, p);
+                    if (!saveFrequency(pl, key, p, p.colors, !p.priv)) return;
                     say(pl, p.priv ? "Ender Chest is now private to you." : "Ender Chest is now shared."); return;
                 }
                 if (sneak) { tuneMenu(pl, key); return; }
@@ -430,36 +476,47 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
         if (!canManage(pl, p)) { openLinkedInventory(pl, p); return; }
         if (p.voidRingChest) { say(pl, "Voidring frequency is fixed and private."); return; }
-        if (p.harvesterOutput) { say(pl, "Ixian output frequency: " + describe(p.colors) + " (private)."); return; }
-        Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
-        // Info line first, then the three pads, then the actions: the renderer lays tiles out in slot order.
-        model.setItem(4, legacyIcon(Material.ENDER_EYE, ChatColor.LIGHT_PURPLE + "Frequency", coloured(p.colors),
-                p.priv ? ChatColor.YELLOW + "Private" + ChatColor.GRAY + " \u00b7 you and invited players can open it" : ChatColor.GREEN + "Shared" + ChatColor.GRAY + " \u00b7 every chest with these colours links"));
-        int[] slots = {10, 11, 12};
-        for (int i = 0; i < 3; i++) { final int pad = i;
-            model.setItem(slots[i], legacyIcon(wool(p.colors[i]), ChatColor.GOLD + "Pad " + (i + 1), chat(p.colors[i]) + colourName(p.colors[i]), "Click to change"));
-            actions.put(slots[i], () -> pickerMenu(pl, key, pad)); }
-        model.setItem(14, legacyIcon(Material.DIAMOND, p.priv ? ChatColor.YELLOW + "Private" : ChatColor.GREEN + "Shared", p.priv ? "Click to share it" : "Click to make it private"));
-        actions.put(14, () -> { var q = data.blocks.get(key); if (q == null || !canUse(pl, q) || !canManage(pl, q)) return; q.priv = !q.priv; q.owner = q.priv ? pl.getUniqueId() : null; q.guests.clear(); changed(key, q); tuneMenu(pl, key); });
-        model.setItem(15, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "27 slots shared by this frequency"));
-        actions.put(15, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl, q)) openLinkedInventory(pl, q); });
-        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest", model, actions);
+        pickerMenu(pl, key, p, 0, p.colors.clone(), p.priv);
     }
 
-    private void pickerMenu(Player pl, String key, int pad) {
-        var p = data.blocks.get(key); if (p == null || !canUse(pl, p) || !canManage(pl, p)) return;
-        Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
-        model.setItem(4, legacyIcon(Material.ENDER_EYE, ChatColor.LIGHT_PURPLE + "Pad " + (pad + 1), "Now " + chat(p.colors[pad]) + colourName(p.colors[pad]), "Pick a colour below"));
-        for (int c = 0; c < 16; c++) { final int colour = c; int slot = 9 + c;
-            boolean cur = p.colors[pad] == c;
-            ItemStack icon = legacyIcon(dye(c), chat(c) + colourName(c) + (cur ? ChatColor.GREEN + " (current)" : ""), cur ? "Already set" : "Set pad " + (pad + 1) + " to this colour");
-            if (cur) { ItemMeta m = icon.getItemMeta(); m.setEnchantmentGlintOverride(true); icon.setItemMeta(m); }
-            model.setItem(slot, icon);
-            actions.put(slot, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl,q) && canManage(pl,q) && changeColor(pl,key,q,pad,colour)) tuneMenu(pl, key); });
+    private void pickerMenu(Player pl, String key, StorageData.Placed p, int active, int[] draft, boolean privateMode) {
+        if (!canTune(pl, key, p)) return;
+        Inventory model = Bukkit.createInventory(null, 27);
+        Map<Integer, Runnable> actions = new HashMap<>();
+        for (int i = 0; i < 3; i++) {
+            final int pad = i;
+            ItemStack swatch = legacyIcon(wool(draft[i]), ChatColor.GOLD + (i == active ? "> " : "") + "Pad " + (i + 1),
+                chat(draft[i]) + colourName(draft[i]), i == active ? "Choose a dye below" : "Select this pad");
+            if (i == active) swatch.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+            model.setItem(i, swatch);
+            actions.put(i, () -> pickerMenu(pl, key, p, pad, draft, privateMode));
         }
-        model.setItem(26, legacyIcon(Material.ARROW, ChatColor.GRAY + "Back"));
-        actions.put(26, () -> tuneMenu(pl, key));
-        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest \u00b7 Pad " + (pad + 1), model, actions);
+        model.setItem(4, legacyIcon(Material.DIAMOND, privateMode ? ChatColor.YELLOW + "Private" : ChatColor.GREEN + "Shared",
+            p.harvesterOutput ? "Ixian output stays private" : "Toggle access. Applying a change clears guests."));
+        if (!p.harvesterOutput) actions.put(4, () -> pickerMenu(pl, key, p, active, draft, !privateMode));
+        model.setItem(6, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "Saved colours: " + coloured(p.colors), "Discards pending changes"));
+        actions.put(6, () -> { if (canTune(pl, key, p)) openLinkedInventory(pl, p); });
+        model.setItem(8, legacyIcon(Material.LIME_CONCRETE, ChatColor.GREEN + "Apply", coloured(draft),
+            p.harvesterOutput ? "Links the dock to this frequency" : "Items stay on their original frequency"));
+        actions.put(8, () -> {
+            if (saveFrequency(pl, key, p, draft, privateMode)) {
+                say(pl, "Frequency: " + describe(p.colors) + (p.priv ? " (private)" : " (shared)"));
+                openLinkedInventory(pl, p);
+            } else pickerMenu(pl, key, p, active, draft, privateMode);
+        });
+        for (int c = 0; c < 16; c++) {
+            final int colour = c;
+            int slot = 9 + c + c / 8;
+            ItemStack icon = legacyIcon(dye(c), chat(c) + colourName(c), "Set pad " + (active + 1));
+            if (draft[active] == c) icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+            model.setItem(slot, icon);
+            actions.put(slot, () -> {
+                int[] next = draft.clone();
+                next[active] = colour;
+                pickerMenu(pl, key, p, (active + 1) % 3, next, privateMode);
+            });
+        }
+        com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest - Pad " + (active + 1), model, actions);
     }
 
     private void openFilter(Player pl, String key, StorageData.Placed p) {

@@ -5,6 +5,8 @@ import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -96,6 +98,28 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private final Map<Location,Integer> cursors = new HashMap<>();
     private final ArrayDeque<Location> queue = new ArrayDeque<>();
     private final Map<UUID,Landmarks> landmarks = new HashMap<>();
+    private final Map<UUID,DockStatus> statusViews = new HashMap<>();
+
+    private static final class DockStatus implements org.bukkit.inventory.InventoryHolder {
+        private final Location dock;
+        private final Inventory inventory;
+
+        DockStatus(Location dock) {
+            this.dock = dock;
+            inventory = Bukkit.createInventory(this, 9, Component.text("Ixian Farm Dock"));
+        }
+
+        @Override public Inventory getInventory() { return inventory; }
+
+        void icon(int slot, Material material, String title, NamedTextColor color, String... hints) {
+            ItemStack item = new ItemStack(material);
+            item.editMeta(meta -> {
+                meta.displayName(Component.text(title, color));
+                meta.lore(java.util.Arrays.stream(hints).map(text -> Component.text(text, NamedTextColor.GRAY)).toList());
+            });
+            inventory.setItem(slot, item);
+        }
+    }
 
     private record Landmarks(Location dock,Location first,Location second,boolean previewed) {}
 
@@ -140,6 +164,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         for (World world : Bukkit.getWorlds()) if (fieldWorld(world))
             for (var chunk : world.getLoadedChunks()) restore(chunk);
         ticker = Bukkit.getScheduler().runTaskTimer(core, () -> {
+            if (!statusViews.isEmpty() && Bukkit.getCurrentTick() % 20 == 0) refreshStatus();
             scanCredit += WORK_PER_TICK;
             if (scanCredit < WORK_PER_SCAN) return;
             scanCredit -= WORK_PER_SCAN;
@@ -480,6 +505,14 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             }
             return;
         }
+        if (event.getItem()==null || event.getItem().isEmpty()) {
+            DockStatus view = new DockStatus(dock.getLocation());
+            if (!renderStatus(player, view)) return;
+            player.openInventory(view.inventory);
+            if (player.getOpenInventory().getTopInventory().getHolder() == view)
+                statusViews.put(player.getUniqueId(), view);
+            return;
+        }
         if (!tags.has(CHEST_LINK,PersistentDataType.STRING)) {
             player.sendMessage("This dock is retired. Place a new Ixian dock to harvest.");
             return;
@@ -499,6 +532,86 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         if (selection != null) loadHeldSeeds(player, dock, stack);
         enqueue(dock.getLocation());
         player.sendMessage("Ixian dock active. Its front faces the field.");
+    }
+
+    @EventHandler public void closeStatus(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        if (event.getInventory().getHolder() instanceof DockStatus view)
+            statusViews.remove(event.getPlayer().getUniqueId(), view);
+    }
+
+    private void refreshStatus() {
+        for (var entry : Map.copyOf(statusViews).entrySet()) {
+            var player = Bukkit.getPlayer(entry.getKey());
+            DockStatus view = entry.getValue();
+            if (player == null || player.getOpenInventory().getTopInventory().getHolder() != view) {
+                statusViews.remove(entry.getKey(), view);
+            } else if (!renderStatus(player, view)) player.closeInventory();
+        }
+    }
+
+    // Read the same supply as drawTekkitPower, without drawing power just to open the view.
+    private static int dockSupply(Block dock) {
+        var translator = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if (translator == null || !translator.isEnabled()) return -1;
+        try {
+            var grid = translator.getClass().getClassLoader().loadClass("com.dunerealms.jarvis.MachineGrid");
+            var available = grid.getDeclaredMethod("availableAt", Block.class);
+            if (available.trySetAccessible()) return (int) available.invoke(null, dock);
+        } catch (ReflectiveOperationException | SecurityException unavailable) {
+            // Older versions have no read-only probe.
+        }
+        return -1;
+    }
+
+    private boolean renderStatus(Player player, DockStatus view) {
+        Location at = view.dock;
+        if (player.getWorld()!=at.getWorld() || player.getLocation().distanceSquared(at)>64
+            || !at.isChunkLoaded() || journal.protects(at)
+            || !(at.getBlock().getState(false) instanceof Barrel dock)
+            || !protection.allowed(player, dock.getBlock(), MachineProtection.Edit.PLACE)) return false;
+        var tags = dock.getPersistentDataContainer();
+        if (!player.getUniqueId().toString().equals(tags.get(OWNER, PersistentDataType.STRING))) return false;
+        int facing = tags.getOrDefault(FACING, PersistentDataType.INTEGER, 0);
+        if (facing < 0 || facing >= FACINGS.length) return false;
+        String crop = tags.get(CROP, PersistentDataType.STRING);
+        Block input = dock.getBlock().getRelative(RIGHT[facing]);
+        Block left = dock.getBlock().getRelative(RIGHT[facing].getOppositeFace());
+        int count = -1;
+        if (!journal.protects(input.getLocation()) && MachineProtection.loaded(input)
+            && input.getType()==Material.TRAPPED_CHEST && input.getState(false) instanceof Chest chest
+            && linkedChest(dock, chest) && protection.allowed(player, input, MachineProtection.Edit.BREAK)
+            && chest.getInventory().getSize()==27) {
+            count = 0;
+            if (crop!=null) for (ItemStack stack : chest.getBlockInventory().getStorageContents())
+                if (crop.equals(selection(stack))) count += stack.getAmount();
+        }
+        var output = journal.protects(left.getLocation()) ? null : harvestOutput(dock, player, left);
+        int empty = output==null ? -1 : (int)java.util.Arrays.stream(output.inventory().getStorageContents())
+            .filter(stack -> stack==null || stack.isEmpty()).count();
+        int power = dockSupply(dock.getBlock());
+        boolean running = tags.has(RUNNING,PersistentDataType.BYTE);
+        String state = !tags.has(CHEST_LINK,PersistentDataType.STRING) ? "Retired" : crop==null ? "Select crop"
+            : !running ? "Paused" : count<0 || empty<0 ? "Check chests" : count==0 ? "Needs stock"
+            : power<0 ? "Power unknown" : power<6 ? "Needs power" : "Scanning";
+        view.icon(0, Material.BARREL, state, "Scanning".equals(state) ? NamedTextColor.GREEN : NamedTextColor.GOLD,
+            "Field faces " + FACINGS[facing].name().toLowerCase(java.util.Locale.ROOT),
+            tags.has(BOUNDS) ? "Landmark field" : "Default field 32 × 10");
+        view.icon(2, Material.WHEAT_SEEDS, crop==null ? "No crop" : crop.toLowerCase(java.util.Locale.ROOT).replace('_',' '),
+            NamedTextColor.YELLOW, "Right-click the dock with planting", "stock to select a crop and start.");
+        view.icon(3, Material.TRAPPED_CHEST, count<0 ? "Seed chest unavailable" : "Seed chest linked",
+            count>0 ? NamedTextColor.GREEN : NamedTextColor.GOLD,
+            count<0 ? "Check the right side." : "Matching stock: " + count);
+        view.icon(4, Material.ENDER_CHEST, empty<0 ? "Output unavailable" : "Output linked",
+            empty>0 ? NamedTextColor.GREEN : NamedTextColor.GOLD,
+            empty<0 ? "Check the left side." : "Empty slots: " + empty);
+        view.icon(5, power>=6 ? Material.REDSTONE_TORCH : Material.REDSTONE,
+            power<0 ? "Power unknown" : "Power available: " + power,
+            power>=6 ? NamedTextColor.GREEN : NamedTextColor.GOLD,
+            "6 power per harvest", "Attach a powered Machine Connector", "to any free side of the dock.");
+        view.icon(8, Material.BOOK, "Controls", NamedTextColor.AQUA,
+            "Sneak + empty right-click to pause.", "Right-click with planting stock to resume.",
+            "Sneak + left-click with a wrench", "to dismantle the dock.");
+        return true;
     }
 
     private void loadHeldSeeds(Player player, Barrel dock, ItemStack stack) {
@@ -925,9 +1038,15 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     @EventHandler(priority=EventPriority.LOWEST)
     public void protectedOpen(InventoryOpenEvent event){if(protectedInventory(event.getInventory()))event.setCancelled(true);}
     @EventHandler(priority=EventPriority.LOWEST)
-    public void protectedClick(InventoryClickEvent event){if(protectedInventory(event.getView().getTopInventory()))event.setCancelled(true);}
+    public void protectedClick(InventoryClickEvent event){
+        var top = event.getView().getTopInventory();
+        if (top.getHolder() instanceof DockStatus || protectedInventory(top)) event.setCancelled(true);
+    }
     @EventHandler(priority=EventPriority.LOWEST)
-    public void protectedDrag(InventoryDragEvent event){if(protectedInventory(event.getView().getTopInventory()))event.setCancelled(true);}
+    public void protectedDrag(InventoryDragEvent event){
+        var top = event.getView().getTopInventory();
+        if (top.getHolder() instanceof DockStatus || protectedInventory(top)) event.setCancelled(true);
+    }
     @EventHandler(priority=EventPriority.LOWEST)
     public void protectedHopper(InventoryMoveItemEvent event){
         if(protectedInventory(event.getSource())||protectedInventory(event.getDestination()))event.setCancelled(true);
@@ -940,6 +1059,9 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
 
     @Override public void close() {
         ticker.cancel();
+        for (DockStatus view : java.util.List.copyOf(statusViews.values()))
+            for (var viewer : java.util.List.copyOf(view.inventory.getViewers())) viewer.closeInventory();
+        statusViews.clear();
         HandlerList.unregisterAll(this);
         if(enabled) Bukkit.removeRecipe(DOCK);
         landmarkTools.close();
