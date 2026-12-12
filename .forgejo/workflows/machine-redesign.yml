@@ -1,7 +1,7 @@
 name: DuneTekkit machine textures
 on:
   push:
-    branches: ['fix/electric-container-flame']
+    branches: ['main', 'fix/machine-textures-main']
     paths:
       - 'network/resource-pack/machine-redesign/**'
       - 'tools/build_machine_redesign_pack.py'
