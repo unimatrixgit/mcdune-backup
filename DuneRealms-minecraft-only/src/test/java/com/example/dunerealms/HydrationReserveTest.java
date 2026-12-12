@@ -51,7 +51,7 @@ class HydrationReserveTest {
   HydrationProfiles.load(player,row);
   var q=mock(PreparedStatement.class);var connection=mock(Connection.class);var metadata=mock(DatabaseMetaData.class);
   when(q.getConnection()).thenReturn(connection);when(connection.getMetaData()).thenReturn(metadata);when(metadata.getDatabaseProductName()).thenReturn("MySQL");
-  HydrationProfiles.bind(q,player);verify(q).setDouble(9,100);verify(q).setDouble(10,35);verify(q).setString(11,id.toString());
+  HydrationProfiles.bind(q,player);verify(q).setDouble(9,100);verify(q).setDouble(10,35);verify(q).setString(12,id.toString());
   HydrationProfiles.forget(player);assertThrows(SQLException.class,()->HydrationProfiles.bind(q,player));
  }
 }

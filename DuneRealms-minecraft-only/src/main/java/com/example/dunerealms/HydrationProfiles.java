@@ -32,15 +32,21 @@ public final class HydrationProfiles implements Listener {
    try(PreparedStatement p=c.prepareStatement("SELECT * FROM dune_players WHERE 1=0");ResultSet r=p.executeQuery()){
     ResultSetMetaData m=r.getMetaData();for(int i=1;i<=m.getColumnCount();i++)columns.add(m.getColumnName(i).toLowerCase(Locale.ROOT));
    }
+   if(!columns.contains("rest_ticks"))
+    try(Statement s=c.createStatement()){s.executeUpdate("ALTER TABLE dune_players ADD COLUMN rest_ticks INTEGER NULL");}
+    catch(SQLException e){if(!"42S21".equals(e.getSQLState())&&!"42701".equals(e.getSQLState()))throw e;}
    for(var field:Map.of("hydration",100,"hydration_reserve",0).entrySet())if(!columns.contains(field.getKey()))
     try(Statement s=c.createStatement()){s.executeUpdate("ALTER TABLE dune_players ADD COLUMN "+field.getKey()+" DOUBLE PRECISION NOT NULL DEFAULT "+field.getValue());}
     catch(SQLException e){if(!"42S21".equals(e.getSQLState())&&!"42701".equals(e.getSQLState()))throw e;}
-   try(Statement s=c.createStatement();ResultSet r=s.executeQuery("SELECT hydration,hydration_reserve FROM dune_players WHERE 1=0")){r.getMetaData();}
+   try(Statement s=c.createStatement();ResultSet r=s.executeQuery("SELECT hydration,hydration_reserve,rest_ticks FROM dune_players WHERE 1=0")){r.getMetaData();}
   }
  }
  public static void load(Player player,ResultSet row)throws SQLException{
   double amount=row.getDouble("hydration");boolean missing=row.wasNull();double reserve=row.getDouble("hydration_reserve");
   if(missing||row.wasNull()||!valid(amount)||!valid(reserve))throw new SQLException("Invalid shared hydration profile");
+  // A new profile inherits the first backend's vanilla clock. Zero is a real reset.
+  Integer ticks=row.getObject("rest_ticks",Integer.class);
+  if(ticks!=null && ticks>=0)player.setStatistic(Statistic.TIME_SINCE_REST,ticks);
   values.put(player.getUniqueId(),amount);reserves.put(player.getUniqueId(),reserve);
  }
  /** Called within the original single atomic profile UPDATE on its owning connection. */
@@ -49,8 +55,9 @@ public final class HydrationProfiles implements Listener {
   if(value==null||reserve==null||!valid(value)||!valid(reserve))throw new SQLException("Hydration profile was not loaded");
   query.setDouble(9,value);
   query.setDouble(10,reserve);
-  if(query.getConnection().getMetaData().getDatabaseProductName().equalsIgnoreCase("PostgreSQL"))query.setObject(11,player.getUniqueId());
-  else query.setString(11,player.getUniqueId().toString());
+  query.setInt(11,Math.max(0,player.getStatistic(Statistic.TIME_SINCE_REST)));
+  if(query.getConnection().getMetaData().getDatabaseProductName().equalsIgnoreCase("PostgreSQL"))query.setObject(12,player.getUniqueId());
+  else query.setString(12,player.getUniqueId().toString());
  }
  public static void forget(Player player){values.remove(player.getUniqueId());reserves.remove(player.getUniqueId());if(active!=null){active.hud.forget(player);active.hide(player.getUniqueId());}}
  public static void start(JavaPlugin plugin){

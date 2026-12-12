@@ -142,7 +142,11 @@ final class RegionalCrops implements Listener {
         var result = module.drops(id, target);
         // Reserve one of the three harvested truffles for the in-place replant, including during preview.
         if ("truffle".equals(id)) result.getFirst().setAmount(2);
-        if (replant) module.setAge(root(target), id, 0);
+        if (replant) {
+            Block base = root(target);
+            module.setAge(base, id, 0);
+            base.getChunk().getPersistentDataContainer().remove(cropKey(base, "wheat_step_"));
+        }
         return result;
     }
 
@@ -310,6 +314,7 @@ final class RegionalCrops implements Listener {
         var tags = base.getChunk().getPersistentDataContainer();
         tags.remove(key(base));
         tags.remove(ageKey(base));
+        tags.remove(cropKey(base, "wheat_step_"));
         tags.remove(cropKey(base, OLD_AGE_PREFIX));
         tracked.remove(base);
     }
@@ -455,6 +460,7 @@ final class RegionalCrops implements Listener {
                 else tags.set(ageKey(at), PersistentDataType.INTEGER, previousAge);
             }
         }
+        tags.remove(cropKey(at, "wheat_step_"));
         tracked.add(at);
         queueRefresh(at);
         player.swingHand(event.getHand());
@@ -519,6 +525,7 @@ final class RegionalCrops implements Listener {
     // ---- growth ----
 
     private void growCrops() {
+        var speeds = new java.util.IdentityHashMap<World,Integer>();
         var random = ThreadLocalRandom.current();
         for (var base : List.copyOf(tracked)) {
             if (!loaded(base)) {
@@ -534,9 +541,19 @@ final class RegionalCrops implements Listener {
                 uproot(base, id);
                 continue;
             }
-            if (!settle(base, id) || random.nextInt(12) != 0) continue;
+            if (!settle(base, id) || age(base,id) >= CropCatalog.ripe(id)) continue;
+            Integer speed = speeds.computeIfAbsent(base.getWorld(), w -> w.getGameRuleValue(org.bukkit.GameRule.RANDOM_TICK_SPEED));
+            if (speed == null || speed <= 0) continue;
+            long attempts = 20L * speed;
+            long selected = WheatGrowth.skip(random.nextDouble());
+            if (selected >= attempts) continue;
             boolean rightLight = "ashcap_mushroom".equals(id) ? base.getLightLevel() < 9 : base.getLightLevel() >= 9;
-            if ("truffle".equals(id) || rightLight) advance(base, id, 1);
+            if (!"truffle".equals(id) && !rightLight) continue;
+            if (!farmableSoil(id, base.getRelative(BlockFace.DOWN))) continue;
+            int divisor = wheatDivisor(base,id);
+            for (; selected < attempts; selected += 1 + WheatGrowth.skip(random.nextDouble())) {
+                if (random.nextInt(divisor) == 0 && !wheatStep(base,id)) break;
+            }
         }
     }
 
@@ -546,6 +563,42 @@ final class RegionalCrops implements Listener {
         forget(base);
         base.setType(Material.AIR, false);
         for (var item : items) base.getWorld().dropItemNaturally(base.getLocation().add(.5, .3, .5), item);
+    }
+
+    private int wheatDivisor(Block base, String id) {
+        int points = 4;
+        boolean xRow = false, zRow = false, diagonal = false;
+        for (int x=-1; x<=1; x++) for (int z=-1; z<=1; z++) {
+            Block near = base.getRelative(x,0,z);
+            if (!loaded(near)) continue;
+            boolean center = x == 0 && z == 0;
+            Block soil = near.getRelative(BlockFace.DOWN);
+            if (soil.getBlockData() instanceof Farmland farmland) {
+                points += (farmland.getMoisture()>0 ? 3 : 1) * (center ? 4 : 1);
+            } else if (plantableSoil(id,soil.getType())) {
+                // Native non-farmland substrates stand in for hydrated soil.
+                points += center ? 12 : 3;
+            }
+            if (!center && tracked.contains(near) && id.equals(recorded(near))) {
+                if (x==0) zRow=true;
+                else if (z==0) xRow=true;
+                else diagonal=true;
+            }
+        }
+        return WheatGrowth.divisor(points, diagonal || (xRow && zRow));
+    }
+
+    private boolean wheatStep(Block base, String id) {
+        int age = age(base,id), ripe = CropCatalog.ripe(id);
+        if (age >= ripe) return false;
+        var tags = base.getChunk().getPersistentDataContainer();
+        var key = cropKey(base, "wheat_step_");
+        int first = WheatGrowth.firstStep(age,ripe);
+        int step = tags.getOrDefault(key,PersistentDataType.INTEGER,first);
+        if (step < first || step > 6 || WheatGrowth.stage(step,ripe) != age) step = first;
+        if (WheatGrowth.stage(step+1,ripe) > age) return advance(base,id,1) && age+1 < ripe;
+        tags.set(key,PersistentDataType.INTEGER,step+1);
+        return true;
     }
 
     private boolean advance(Block base, String id, int steps) {
@@ -561,6 +614,7 @@ final class RegionalCrops implements Listener {
         if (event.isCancelled() || !proposal.getBlockData().equals(requested) || !base.getBlockData().equals(old)
             || !id.equals(recorded(base))) return false;
         setAge(base, id, next);
+        base.getChunk().getPersistentDataContainer().remove(cropKey(base, "wheat_step_"));
         return true;
     }
 

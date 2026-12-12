@@ -94,6 +94,29 @@ class SharedDatabaseTest {
         DriverManager.deregisterDriver(driver);
     }
 
+    @Test void crossingServersPreservesInsomniaAndSavesVanillaSleepReset() throws Exception {
+        when(profile.getObject("rest_ticks",Integer.class)).thenReturn(163289);
+        db.loadPlayer(player,factions);
+        verify(player).setStatistic(org.bukkit.Statistic.TIME_SINCE_REST,163289);
+        when(player.getStatistic(org.bukkit.Statistic.TIME_SINCE_REST)).thenReturn(0);
+        db.savePlayer(player,factions);
+        verify(update).setInt(11,0);
+    }
+
+    @Test void freshSleepOverridesStaleLocalClock() throws Exception {
+        when(profile.getObject("rest_ticks",Integer.class)).thenReturn(0);
+        db.loadPlayer(player,factions);
+        verify(player).setStatistic(org.bukkit.Statistic.TIME_SINCE_REST,0);
+    }
+
+    @Test void firstJoinRetainsLocalClock() throws Exception {
+        db.loadPlayer(player,factions);
+        verify(player,never()).setStatistic(eq(org.bukkit.Statistic.TIME_SINCE_REST),anyInt());
+        when(player.getStatistic(org.bukkit.Statistic.TIME_SINCE_REST)).thenReturn(35571);
+        db.savePlayer(player,factions);
+        verify(update).setInt(11,35571);
+    }
+
     @Test void hydrationIsLoadedAndSavedInsideTheOriginalOwnedAtomicCheckpoint() throws Exception {
         when(profile.getDouble("hydration")).thenReturn(37.25);
         when(profile.getDouble("hydration_reserve")).thenReturn(12.5);
@@ -101,8 +124,8 @@ class SharedDatabaseTest {
         db.savePlayer(player,factions);
         verify(update).setDouble(9,37.25);
         verify(update).setDouble(10,12.5);
-        verify(update).setObject(11,id);
-        verify(owner).prepareStatement(contains("hydration=?,hydration_reserve=? WHERE uuid=?"));
+        verify(update).setObject(12,id);
+        verify(owner).prepareStatement(contains("hydration=?,hydration_reserve=?,rest_ticks=? WHERE uuid=?"));
         verify(driver,times(3)).connect(eq("jdbc:dune-test:profiles"),any());
     }
 
