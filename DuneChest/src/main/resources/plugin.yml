@@ -11,3 +11,11 @@ commands:
     description: DuneTekkit storage panel and admin give
     aliases: [dunetekkit]
     usage: /dunechest panel | /dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon> [amount]
+
+permissions:
+  dunetekkit.chest.use:
+    description: Open and use Tekkit Ender Chests you can access
+    default: true
+  dunetekkit.chest.share:
+    description: Invite players to private Tekkit Ender Chests you own
+    default: true

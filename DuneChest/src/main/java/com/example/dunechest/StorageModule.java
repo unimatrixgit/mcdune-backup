@@ -36,6 +36,7 @@ import org.joml.Vector3f;
  */
 public final class StorageModule implements Listener, CommandExecutor {
     private static final NamespacedKey IXIAN_LINK = new NamespacedKey("dunerealms", "ixian_farm_chest_link");
+    private static final NamespacedKey IXIAN_DETACHED = new NamespacedKey("dunerealms", "ixian_detached_output");
     private static final NamespacedKey IXIAN_OWNER = new NamespacedKey("dunerealms", "ixian_farm_owner");
     private static final NamespacedKey VOID_CHEST = new NamespacedKey("dunetekkit", "voidring_ender_chest");
     private static final NamespacedKey VOID_CHEST_MODEL = new NamespacedKey("dunerealms", "tekkit/voidring_ender_chest");
@@ -194,7 +195,15 @@ public final class StorageModule implements Listener, CommandExecutor {
         else player.openInventory(inventory);
     }
 
-    private boolean canUse(Player pl, StorageData.Placed p) { return !p.priv || p.owner == null || p.owner.equals(pl.getUniqueId()) || pl.hasPermission("dune.admin"); }
+    private boolean canManage(Player player, StorageData.Placed placed) {
+        return !placed.priv || placed.owner == null || placed.owner.equals(player.getUniqueId())
+            || player.hasPermission("dune.admin");
+    }
+
+    private boolean canUse(Player player, StorageData.Placed placed) {
+        return player.hasPermission("dunetekkit.chest.use") && (canManage(player, placed)
+            || !placed.voidRingChest && placed.guests.contains(player.getUniqueId()));
+    }
 
     public boolean bindHarvesterOutput(Block at, Player owner) {
         if (!Bukkit.isPrimaryThread() || at.getType() != Material.BARREL || data.at(at) != null) return false;
@@ -267,7 +276,9 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void breakBlock(BlockBreakEvent e) {
         var p = data.at(e.getBlock()); if (p == null) return;
-        if (p.voidRingChest && !canUse(e.getPlayer(), p)) { e.setCancelled(true); return; }
+        if (p.kind == StorageData.Kind.ENDER_CHEST && (!canUse(e.getPlayer(), p) || !canManage(e.getPlayer(), p))) {
+            e.setCancelled(true); return;
+        }
         if (p.harvesterOutput && (!Objects.equals(p.owner, e.getPlayer().getUniqueId())
             || hasLinkedDockOrUnloadedNeighbor(e.getBlock()))) {
             e.setCancelled(true);
@@ -290,6 +301,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
     private static boolean hasLinkedDockOrUnloadedNeighbor(Block output) {
         if (!(output.getState(false) instanceof TileState state)) return true;
+        if (state.getPersistentDataContainer().has(IXIAN_DETACHED, org.bukkit.persistence.PersistentDataType.BYTE)) return false;
         var link = state.getPersistentDataContainer().get(IXIAN_LINK, org.bukkit.persistence.PersistentDataType.STRING);
         if (link == null || link.isBlank()) return true;
         for (int dx = -1; dx <= 1; dx++) {
@@ -358,6 +370,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                 }
                 e.setCancelled(true);
                 if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
+                if (!canManage(pl, p)) { openLinkedInventory(pl, p); return; }
                 if (p.voidRingChest && (isDye(hand.getType()) || hand.getType() == Material.DIAMOND || sneak)) {
                     say(pl, "Voidring frequency is fixed and private.");
                     return;
@@ -372,7 +385,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                     return;
                 }
                 if (hand.getType() == Material.DIAMOND) {
-                    p.priv = !p.priv; p.owner = p.priv ? pl.getUniqueId() : null; changed(key, p);
+                    p.priv = !p.priv; p.owner = p.priv ? pl.getUniqueId() : null; p.guests.clear(); changed(key, p);
                     say(pl, p.priv ? "Ender Chest is now private to you." : "Ender Chest is now shared."); return;
                 }
                 if (sneak) { tuneMenu(pl, key); return; }
@@ -415,25 +428,26 @@ public final class StorageModule implements Listener, CommandExecutor {
     private void tuneMenu(Player pl, String key) {
         var p = data.blocks.get(key); if (p == null || p.kind != StorageData.Kind.ENDER_CHEST) return;
         if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
+        if (!canManage(pl, p)) { openLinkedInventory(pl, p); return; }
         if (p.voidRingChest) { say(pl, "Voidring frequency is fixed and private."); return; }
         if (p.harvesterOutput) { say(pl, "Ixian output frequency: " + describe(p.colors) + " (private)."); return; }
         Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
         // Info line first, then the three pads, then the actions: the renderer lays tiles out in slot order.
         model.setItem(4, legacyIcon(Material.ENDER_EYE, ChatColor.LIGHT_PURPLE + "Frequency", coloured(p.colors),
-                p.priv ? ChatColor.YELLOW + "Private" + ChatColor.GRAY + " \u00b7 only you can open it" : ChatColor.GREEN + "Shared" + ChatColor.GRAY + " \u00b7 every chest with these colours links"));
+                p.priv ? ChatColor.YELLOW + "Private" + ChatColor.GRAY + " \u00b7 you and invited players can open it" : ChatColor.GREEN + "Shared" + ChatColor.GRAY + " \u00b7 every chest with these colours links"));
         int[] slots = {10, 11, 12};
         for (int i = 0; i < 3; i++) { final int pad = i;
             model.setItem(slots[i], legacyIcon(wool(p.colors[i]), ChatColor.GOLD + "Pad " + (i + 1), chat(p.colors[i]) + colourName(p.colors[i]), "Click to change"));
             actions.put(slots[i], () -> pickerMenu(pl, key, pad)); }
         model.setItem(14, legacyIcon(Material.DIAMOND, p.priv ? ChatColor.YELLOW + "Private" : ChatColor.GREEN + "Shared", p.priv ? "Click to share it" : "Click to make it private"));
-        actions.put(14, () -> { var q = data.blocks.get(key); if (q == null) return; q.priv = !q.priv; q.owner = q.priv ? pl.getUniqueId() : null; changed(key, q); tuneMenu(pl, key); });
+        actions.put(14, () -> { var q = data.blocks.get(key); if (q == null || !canUse(pl, q) || !canManage(pl, q)) return; q.priv = !q.priv; q.owner = q.priv ? pl.getUniqueId() : null; q.guests.clear(); changed(key, q); tuneMenu(pl, key); });
         model.setItem(15, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "27 slots shared by this frequency"));
         actions.put(15, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl, q)) openLinkedInventory(pl, q); });
         com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest", model, actions);
     }
 
     private void pickerMenu(Player pl, String key, int pad) {
-        var p = data.blocks.get(key); if (p == null || !canUse(pl, p)) return;
+        var p = data.blocks.get(key); if (p == null || !canUse(pl, p) || !canManage(pl, p)) return;
         Inventory model = Bukkit.createInventory(null, 27); Map<Integer, Runnable> actions = new HashMap<>();
         model.setItem(4, legacyIcon(Material.ENDER_EYE, ChatColor.LIGHT_PURPLE + "Pad " + (pad + 1), "Now " + chat(p.colors[pad]) + colourName(p.colors[pad]), "Pick a colour below"));
         for (int c = 0; c < 16; c++) { final int colour = c; int slot = 9 + c;
@@ -441,7 +455,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             ItemStack icon = legacyIcon(dye(c), chat(c) + colourName(c) + (cur ? ChatColor.GREEN + " (current)" : ""), cur ? "Already set" : "Set pad " + (pad + 1) + " to this colour");
             if (cur) { ItemMeta m = icon.getItemMeta(); m.setEnchantmentGlintOverride(true); icon.setItemMeta(m); }
             model.setItem(slot, icon);
-            actions.put(slot, () -> { var q = data.blocks.get(key); if (q != null && changeColor(pl,key,q,pad,colour)) tuneMenu(pl, key); });
+            actions.put(slot, () -> { var q = data.blocks.get(key); if (q != null && canUse(pl,q) && canManage(pl,q) && changeColor(pl,key,q,pad,colour)) tuneMenu(pl, key); });
         }
         model.setItem(26, legacyIcon(Material.ARROW, ChatColor.GRAY + "Back"));
         actions.put(26, () -> tuneMenu(pl, key));
@@ -866,8 +880,45 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (p == null) { say(pl, "Look at a DuneChest device within 5 blocks, or left-click it with a Wrench."); return; }
         panel(pl, b, p);
     }
+    private void shareChest(Player owner, String[] args) {
+        if (!owner.hasPermission("dunetekkit.chest.use") || !owner.hasPermission("dunetekkit.chest.share")) {
+            say(owner, "You do not have permission to share Tekkit chests.");
+            return;
+        }
+        Block block = owner.getTargetBlockExact(5);
+        var placed = block == null ? null : data.at(block);
+        if (placed == null || placed.kind != StorageData.Kind.ENDER_CHEST || !placed.priv
+            || placed.voidRingChest || !Objects.equals(placed.owner, owner.getUniqueId())) {
+            say(owner, "Look at a private Tekkit Ender Chest you own.");
+            return;
+        }
+        if (args.length != 3 || !(args[1].equalsIgnoreCase("add") || args[1].equalsIgnoreCase("remove"))) {
+            say(owner, "Use /dunetekkit chest add <username> or /dunetekkit chest remove <username>.");
+            return;
+        }
+        var guest = Bukkit.getOfflinePlayerIfCached(args[2]);
+        if (guest == null || guest.getUniqueId().equals(owner.getUniqueId())) {
+            say(owner, "Choose another player who has joined before.");
+            return;
+        }
+        UUID id = guest.getUniqueId();
+        boolean add = args[1].equalsIgnoreCase("add");
+        boolean updated = add ? placed.guests.add(id) : placed.guests.remove(id);
+        if (!updated) {
+            say(owner, add ? "That player already has access." : "That player has no access to this chest.");
+            return;
+        }
+        data.dirty = true;
+        data.save();
+        var online = guest.getPlayer();
+        if (!add && online != null && online.getOpenInventory().getTopInventory().equals(
+            data.inventory(freq(block.getWorld().getName(), placed)))) online.closeInventory();
+        say(owner, (add ? "Chest access granted to " : "Chest access removed for ") + args[2] + ".");
+    }
+
     // ---------- /dunechest give ----------
     @Override public boolean onCommand(CommandSender s, Command c, String l, String[] a) {
+        if (a.length >= 1 && a[0].equalsIgnoreCase("chest") && s instanceof Player owner) { shareChest(owner, a); return true; }
         if (a.length >= 1 && a[0].equalsIgnoreCase("panel") && s instanceof Player pl) { settingsAtCrosshair(pl); return true; }
         if (!s.hasPermission("dune.admin")) { s.sendMessage("Look at a DuneChest device and use a Wrench or /dunechest panel."); return true; }
         if (a.length < 2 || !a[0].equalsIgnoreCase("give")) { s.sendMessage("/dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon> [amount]"); return true; }

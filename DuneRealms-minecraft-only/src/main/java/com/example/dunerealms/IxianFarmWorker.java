@@ -54,6 +54,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private static final NamespacedKey DOCK_FACES = new NamespacedKey("dunerealms", "ixian_farm_dock_faces");
     private final Map<Location, ItemDisplay> dockFaces = new HashMap<>();
     private static final NamespacedKey OWNER = new NamespacedKey("dunerealms", "ixian_farm_owner");
+    private static final NamespacedKey DETACHED_OUTPUT = new NamespacedKey("dunerealms", "ixian_detached_output");
     private static final NamespacedKey LINKED_OUTPUT = new NamespacedKey("dunerealms", "ixian_linked_output");
     private static final NamespacedKey CHEST_LINK = new NamespacedKey("dunerealms", "ixian_farm_chest_link");
     private static final NamespacedKey FACING = new NamespacedKey("dunerealms", "ixian_farm_facing");
@@ -344,7 +345,31 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDockBreak(BlockBreakEvent event) {
-        removeDockFaces(event.getBlock().getLocation());
+        var block = event.getBlock();
+        removeDockFaces(block.getLocation());
+        if (!(block.getState(false) instanceof Barrel dock)) return;
+        var tags = dock.getPersistentDataContainer();
+        if (!tags.has(OWNER, PersistentDataType.STRING)) return;
+        String link = tags.get(CHEST_LINK, PersistentDataType.STRING);
+        int facing = tags.getOrDefault(FACING, PersistentDataType.INTEGER, -1);
+        if (link == null || facing < 0 || facing >= RIGHT.length) return;
+        var stock = block.getRelative(RIGHT[facing]);
+        var output = block.getRelative(RIGHT[facing].getOppositeFace());
+        Bukkit.getScheduler().runTask(core, () -> {
+            if (!MachineProtection.loaded(block)) return;
+            if (block.getState(false) instanceof Barrel remaining
+                && link.equals(remaining.getPersistentDataContainer().get(CHEST_LINK, PersistentDataType.STRING))) return;
+            if (MachineProtection.loaded(output) && output.getState() instanceof Barrel chest && linkedChest(dock, chest)
+                && chest.getPersistentDataContainer().has(LINKED_OUTPUT, PersistentDataType.BYTE)) {
+                chest.getPersistentDataContainer().set(DETACHED_OUTPUT, PersistentDataType.BYTE, (byte) 1);
+                chest.update(false, false);
+            }
+            if (MachineProtection.loaded(stock) && stock.getType() == Material.TRAPPED_CHEST && stock.getState() instanceof Chest chest
+                && link.equals(chest.getPersistentDataContainer().get(CHEST_LINK, PersistentDataType.STRING))) {
+                chest.getPersistentDataContainer().remove(CHEST_LINK);
+                chest.update(false, false);
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

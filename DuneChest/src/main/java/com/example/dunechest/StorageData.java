@@ -17,6 +17,7 @@ final class StorageData {
 
     static final class Placed {
         Kind kind; boolean harvesterOutput, voidRingChest; int[] colors = new int[3]; UUID owner; boolean priv; int tier = 1; boolean whitelist = false;
+        Set<UUID> guests = new HashSet<>();
         List<Material> filter = new ArrayList<>(); ItemStack[] recipe = new ItemStack[9]; int cooldown; Location loc; String primary, secondary;
     }
 
@@ -106,6 +107,10 @@ final class StorageData {
                     Placed p = new Placed(); p.kind = Kind.valueOf(s.getString("kind", "ENDER_CHEST"));
                     p.colors = StorageRules.parseColors(s.getString("colors")); String o = s.getString("owner"); p.owner = o == null ? null : UUID.fromString(o);
                     p.harvesterOutput = s.getBoolean("harvesterOutput");
+                    for (String guest : s.getStringList("guests")) {
+                        try { p.guests.add(UUID.fromString(guest)); }
+                        catch (IllegalArgumentException ignored) { /* Stale entry does not invalidate the chest. */ }
+                    }
                     p.voidRingChest = s.getBoolean("voidRingChest");
                     p.primary = s.getString("primary"); p.secondary = s.getString("secondary"); p.priv = s.getBoolean("private"); p.tier = s.getInt("tier", 1); p.whitelist = s.getBoolean("whitelist");
                     for (String m : s.getStringList("filter")) { Material mat = Material.matchMaterial(m); if (mat != null) p.filter.add(mat); }
@@ -133,6 +138,7 @@ final class StorageData {
             String b = "blocks." + e.getKey().replace('.', '_'); Placed p = e.getValue();
             yb.set(b + ".kind", p.kind.name()); yb.set(b + ".colors", StorageRules.colorsToString(p.colors)); yb.set(b + ".owner", p.owner == null ? null : p.owner.toString());
             if (p.harvesterOutput) yb.set(b + ".harvesterOutput", true);
+            if (!p.guests.isEmpty()) yb.set(b + ".guests", p.guests.stream().map(UUID::toString).sorted().toList());
             if (p.voidRingChest) yb.set(b + ".voidRingChest", true);
             yb.set(b + ".primary", p.primary); yb.set(b + ".secondary", p.secondary); yb.set(b + ".private", p.priv); yb.set(b + ".tier", p.tier); yb.set(b + ".whitelist", p.whitelist);
             yb.set(b + ".filter", p.filter.stream().map(Enum::name).toList()); yb.set(b + ".recipe", Arrays.asList(p.recipe));
