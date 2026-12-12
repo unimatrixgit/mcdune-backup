@@ -1,7 +1,8 @@
 """Build the Java overlay for regional crops: crop models, textures and item definitions.
 
-Regional crops are real blocks (plugin: RegionalCrops/CropCatalog.carrier). Tomatoes and Brussels sprouts use
-reserved, disarmed tripwire states so unmodified field crops and genuine tripwire keep their own models."""
+Regional crops are real blocks (plugin: RegionalCrops/CropCatalog). Every crop is one reserved, unattached tripwire
+state listed in regional-crop-blocks/crop-states.json, so no vanilla plant (stems, saplings, propagules, wheat, berry
+bushes) is re-skinned and genuine tripwire keeps its own models."""
 
 import argparse
 import json
@@ -15,13 +16,7 @@ SIDES = ("north", "east", "south", "west")
 BLOCK_ATLAS = "assets/minecraft/atlases/blocks.json"
 MODEL_ROOT = "assets/dunerealms/models/block/crops"
 STATE_ROOT = "assets/minecraft/blockstates"
-# crop -> (plant block, growth property, highest value); must match CropCatalog.carrier/maxAge/migratedAge.
-# No common field crop is used, so vanilla wheat, carrots, potatoes and beetroots are never re-skinned.
-CARRIERS = {
-    "red_grapes": ("pitcher_crop", "age", 4),
-    "witloof": ("mangrove_propagule", "age", 4), "lettuce": ("torchflower_crop", "age", 1),
-    "cabbage": ("acacia_sapling", "stage", 1),
-}
+SEED_CROPS = ("red_grapes", "witloof", "lettuce", "cabbage")
 GRAPES = ("white_grapes", "red_grapes")
 COMPACT = {"brussels_sprouts": 0, "tomato": 8}
 COMPACT_LEVELS = 5
@@ -61,94 +56,48 @@ def vineyard(crop, upper, fruit=True):
     return {"ambientocclusion": False, "textures": textures, "elements": elements}
 
 
-def shift(elements, up=16):
-    moved = []
-    for element in elements:
-        item = json.loads(json.dumps(element))
-        item["from"][1] += up
-        item["to"][1] += up
-        if "rotation" in item:
-            item["rotation"]["origin"][1] += up
-        moved.append(item)
-    return moved
+SPEC = Path(__file__).resolve().parents[1] / "network/resource-pack/regional-crop-blocks/crop-states.json"
+# Native tripwire model and rotation for each north/east/south/west connection mask.
+NATIVE_SHAPES = (("ns", 0), ("n", 0), ("n", 90), ("ne", 0), ("n", 180), ("ns", 0), ("ne", 90), ("nse", 0),
+                 ("n", 270), ("ne", 270), ("ns", 90), ("nse", 270), ("ne", 180), ("nse", 180), ("nse", 90), ("nsew", 0))
 
 
-def tall_models():
-    """One-block models whose plant reaches into the block above (models may span -16..32)."""
-    out = {}
-    for crop in GRAPES:
-        low = vineyard(crop, False)
-        for name, top in (("tall_2", vineyard(crop, True, False)), ("tall_3", vineyard(crop, True))):
-            out[f"{MODEL_ROOT}/{crop}_{name}.json"] = {
-                "ambientocclusion": False, "textures": low["textures"],
-                "elements": low["elements"] + shift(top["elements"])}
-    out[f"{MODEL_ROOT}/empty.json"] = {
-        "textures": {"particle": "dunerealms:block/crops/lettuce_3"}, "elements": []}
-    return out
+def crop_codes(spec=None):
+    """Model of every reserved state code 1.., in table order."""
+    spec = json.loads(SPEC.read_text(encoding="utf-8")) if spec is None else spec
+    codes = {}
+    for entry in spec["crops"]:
+        for model in entry["models"]:
+            codes[len(codes) + 1] = (entry["id"], model)
+    if len(codes) > 63:
+        raise ValueError("Too many reserved crop states")
+    return codes
 
 
-def model_for(crop, age, maximum, upper=False):
-    """Model shown for a crop block at an age; mirrors CropCatalog.migratedAge."""
-    if upper:
-        return "empty"
-    if maximum == 1:  # two-state plants: seedling and ripe
-        return f"{crop}_3" if age == maximum else f"{crop}_0"
-    if crop in GRAPES:
-        if age <= 1:
-            return f"{crop}_{age}"
-        return f"{crop}_tall_3" if age == maximum else f"{crop}_tall_2"
-    stage = 3 if age >= maximum else (age * 3) // maximum
-    return f"{crop}_{stage}"
-
-
-def block_states():
-    states = {}
-    for crop, (block, prop, maximum) in CARRIERS.items():
-        variants = {}
-        for value in range(maximum + 1):
-            def model(upper=False, value=value, crop=crop, maximum=maximum):
-                return {"model": "dunerealms:block/crops/" + model_for(crop, value, maximum, upper)}
-            if block == "pitcher_crop":
-                for half in ("lower", "upper"):
-                    variants[f"age={value},half={half}"] = model(half == "upper")
-            elif block == "mangrove_propagule":
-                for hanging in ("false", "true"):
-                    for stage in (0, 1):
-                        for wet in ("false", "true"):
-                            key = f"age={value},hanging={hanging},stage={stage},waterlogged={wet}"
-                            if hanging == "true" and stage == 1 and wet == "false":
-                                vine = model_for("white_grapes", value, maximum)
-                                variants[key] = {"model": "dunerealms:block/crops/" + vine}
-                            else:
-                                variants[key] = model()
-            else:
-                variants[f"{prop}={value}"] = model()
-        states[f"{STATE_ROOT}/{block}.json"] = {"variants": variants}
-    states[f"{STATE_ROOT}/tripwire.json"] = compact_states()
-    return states
-
-
-def compact_states():
-    # Native tripwire model and rotation for the N/E/S/W connection mask in RegionalCrops.
-    native_shapes = (("ns", 0), ("n", 0), ("n", 90), ("ne", 0), ("n", 180), ("ns", 0), ("ne", 90), ("nse", 0),
-                     ("n", 270), ("ne", 270), ("ns", 90), ("nse", 270), ("ne", 180), ("nse", 180), ("nse", 90), ("nsew", 0))
-    reserved = {base + age: (crop, age) for crop, base in COMPACT.items() for age in range(COMPACT_LEVELS)}
+def tripwire_states(spec=None):
+    """All 128 tripwire states with explicit keys. Crops take code = mask | powered << 4 | disarmed << 5."""
+    codes = crop_codes(spec)
     variants = {}
     for attached in (False, True):
         for disarmed in (False, True):
-            for mask, (shape, rotation) in enumerate(native_shapes):
-                sides = {side: bool(mask & (1 << bit)) for bit, side in enumerate(SIDES)}
-                properties = dict(attached=attached, disarmed=disarmed, **sides)
-                key = ",".join(f"{prop}={str(value).lower()}" for prop, value in sorted(properties.items()))
-                if disarmed and not attached and mask in reserved:
-                    crop, age = reserved[mask]
-                    variants[key] = {"model": f"dunerealms:block/crops/{crop}_compact_{age}"}
-                else:
-                    prefix = "tripwire_attached_" if attached else "tripwire_"
-                    variants[key] = {"model": f"minecraft:block/{prefix}{shape}"}
-                    if rotation:
-                        variants[key]["y"] = rotation
+            for powered in (False, True):
+                for mask, (shape, rotation) in enumerate(NATIVE_SHAPES):
+                    sides = {side: bool(mask & (1 << bit)) for bit, side in enumerate(SIDES)}
+                    properties = dict(attached=attached, disarmed=disarmed, powered=powered, **sides)
+                    key = ",".join(f"{prop}={str(value).lower()}" for prop, value in sorted(properties.items()))
+                    code = mask | (16 if powered else 0) | (32 if disarmed else 0)
+                    if not attached and code in codes:
+                        variants[key] = {"model": codes[code][1]}
+                    else:
+                        prefix = "tripwire_attached_" if attached else "tripwire_"
+                        variants[key] = {"model": f"minecraft:block/{prefix}{shape}"}
+                        if rotation:
+                            variants[key]["y"] = rotation
     return {"variants": variants}
+
+
+def block_states():
+    return {f"{STATE_ROOT}/tripwire.json": tripwire_states()}
 
 
 def models():
@@ -199,7 +148,6 @@ def models():
                 "textures": {"plant": texture, "particle": texture},
                 "elements": cross("#plant", 0, height, inset),
             }
-    overlay.update(tall_models())
     overlay.update(block_states())
     return stages + grown + bare + witloof, overlay
 
@@ -226,7 +174,7 @@ def build(client=None, output=None, asset_roots=None):
         pngs[target] = found[0]
     pngs.update(crop_growth_art.growth_pngs())
     seed_art = repo / "network/resource-pack/regional-crop-blocks/overlay"
-    for crop in (*CARRIERS, *COMPACT, "white_grapes"):
+    for crop in (*SEED_CROPS, *COMPACT, "white_grapes"):
         texture = f"assets/dunerealms/textures/item/cooking/{crop}_seeds.png"
         pngs[texture] = (seed_art / texture).read_bytes()
     # Cuboid item models use the block atlas so the vine fruit, wood and leaves share one atlas.
@@ -252,6 +200,15 @@ def build(client=None, output=None, asset_roots=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--states-only", action="store_true",
+                        help="write only the reserved tripwire blockstate, leaving every other overlay file alone")
     args = parser.parse_args()
+    if args.states_only:
+        for name, content in block_states().items():
+            target = args.output / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8", newline="\n")
+            print(name)
+        raise SystemExit(0)
     for path in sorted(build(output=args.output)):
         print(path)

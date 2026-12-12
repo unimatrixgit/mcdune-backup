@@ -389,6 +389,73 @@ final class RenewablePower implements Listener {
         event.getPlayer().sendActionBar(chargeText(PowerStorage.available(block), PowerStorage.capacity(block)));
     }
 
+    // ---- carrier hardening: barrels and daylight detectors are only the body of a machine ----
+
+    /** Devices that never use their barrel's slots: cables, connectors and storage boxes keep power in the block's data. */
+    private static boolean inertBarrel(Block block) {
+        var device = device(block);
+        return device == Device.INSULATED || device == Device.CONNECTOR || device == Device.STORAGE;
+    }
+
+    private static boolean inertHolder(org.bukkit.inventory.Inventory inventory) {
+        return inventory.getHolder(false) instanceof org.bukkit.block.Barrel barrel && inertBarrel(barrel.getBlock());
+    }
+
+    /** Nobody opens, fills or empties a cable or battery as if it were a barrel. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void noInertBarrelGui(org.bukkit.event.inventory.InventoryOpenEvent event) {
+        if (inertHolder(event.getInventory())) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void noInertBarrelHoppers(org.bukkit.event.inventory.InventoryMoveItemEvent event) {
+        if (inertHolder(event.getSource()) || inertHolder(event.getDestination())) event.setCancelled(true);
+    }
+
+    /** A moved barrel would keep its power data but leave its machine face behind; machines stay where they were placed. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void pistonsLeaveDevices(org.bukkit.event.block.BlockPistonExtendEvent event) {
+        if (event.getBlocks().stream().anyMatch(block -> device(block) != null)) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void pistonsLeaveDevices(org.bukkit.event.block.BlockPistonRetractEvent event) {
+        if (event.getBlocks().stream().anyMatch(block -> device(block) != null)) event.setCancelled(true);
+    }
+
+    /** Right-clicking a windtrap or solar panel would flip the detector's redstone mode, which the machine does not use. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void noDetectorToggle(org.bukkit.event.player.PlayerInteractEvent event) {
+        var block = event.getClickedBlock();
+        if (event.getAction() == org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK && block != null
+            && block.getType() == Material.DAYLIGHT_DETECTOR && device(block) != null)
+            event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+    }
+
+    /**
+     * Keep every machine face in step with its block: a face whose device was blown up, burnt or replaced is removed,
+     * and one that was killed or lost is put back.
+     */
+    void tendFaces() {
+        var grid = PowerGrid.now();
+        for (var entry : java.util.List.copyOf(faces.entrySet())) {
+            var at = entry.getKey();
+            if (!grid.loaded(at)) {
+                removeFace(at);
+                continue;
+            }
+            var device = device(at);
+            if (device == null) {
+                removeFace(at);
+                continue;
+            }
+            if (entry.getValue().isValid() || !(at.getState(false) instanceof TileState tile)) continue;
+            faces.remove(at);
+            show(at, device, org.bukkit.block.BlockFace.valueOf(tile.getPersistentDataContainer()
+                .getOrDefault(FRONT, PersistentDataType.STRING, "NORTH")));
+        }
+    }
+
     static final Component SIDES = Component.text("Power in and out: every side.");
 
     private static Component chargeText(int charge, int capacity) {

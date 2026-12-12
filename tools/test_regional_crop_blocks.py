@@ -48,72 +48,57 @@ class CropBlockAtlasTests(unittest.TestCase):
         block_textures = [p for p in files if "/textures/block/" in p and p.endswith(".png")]
         seed_textures = {Path(p).stem for p in files if "/textures/item/cooking/" in p and p.endswith(".png")}
         self.assertEqual(len(block_textures), 32)
-        self.assertEqual(seed_textures, {f"{name}_seeds" for name in (*crop.CARRIERS, *crop.COMPACT, "white_grapes")})
+        self.assertEqual(seed_textures, {f"{name}_seeds" for name in (*crop.SEED_CROPS, *crop.COMPACT, "white_grapes")})
         self.assertFalse(any("/models/item/" in p for p in files))
         self.assertEqual({p for p in files if "/textures/item/" in p},
                          {f"assets/dunerealms/textures/item/cooking/{name}.png" for name in seed_textures})
 
-    def test_common_crops_and_berry_bushes_stay_vanilla(self):
+    def test_common_crops_stems_and_berry_bushes_stay_vanilla(self):
         files = self.build()
         states = {Path(p).stem for p in files if "/blockstates/" in p}
-        self.assertEqual(states, {"pitcher_crop", "tripwire",
-                                  "mangrove_propagule", "torchflower_crop", "acacia_sapling"})
-        for common in ("wheat", "carrots", "potatoes", "beetroots", "sweet_berry_bush", "pumpkin_stem", "melon_stem", "attached_pumpkin_stem", "attached_melon_stem"):
-            self.assertNotIn(common, states)
+        self.assertEqual(states, {"tripwire"})
         self.assertFalse(any("/items/" in p for p in files))
 
-    def test_only_reserved_tripwire_states_show_the_five_compact_crop_phases(self):
-        files = self.build()
-        variants = json.loads((self.output / crop.STATE_ROOT / "tripwire.json").read_text())["variants"]
-        self.assertEqual(len(variants), 64)
-        custom = set()
-        for key, variant in variants.items():
-            name = variant["model"]
-            if name.startswith("minecraft:block/tripwire_"):
-                continue
-            self.assertIn("attached=false", key)
-            self.assertIn("disarmed=true", key)
-            self.assertIn(f"{crop.MODEL_ROOT}/{name.split('/')[-1]}.json", files)
-            custom.add(name)
-        self.assertEqual(custom, {f"dunerealms:block/crops/{species}_compact_{age}"
-                                  for species in crop.COMPACT for age in range(crop.COMPACT_LEVELS)})
-
-    def test_every_block_state_covers_every_growth_value_and_points_at_a_real_model(self):
-        files = self.build()
-        for crop_id, (block, prop, maximum) in crop.CARRIERS.items():
-            variants = json.loads((self.output / crop.STATE_ROOT / (block + ".json")).read_text())["variants"]
-            if block == "pitcher_crop":
-                expected = {f"age={a},half={h}" for a in range(maximum + 1) for h in ("lower", "upper")}
-            elif block == "mangrove_propagule":
-                expected = {f"age={a},hanging={h},stage={s},waterlogged={w}" for a in range(maximum + 1)
-                            for h in ("false", "true") for s in (0, 1) for w in ("false", "true")}
-            else:
-                expected = {f"{prop}={a}" for a in range(maximum + 1)}
-            self.assertEqual(set(variants), expected, block)
-            if block == "mangrove_propagule":
-                for age in range(maximum + 1):
-                    prefix = f"age={age},hanging=true,stage="
-                    self.assertIn("/white_grapes_", variants[prefix + "1,waterlogged=false"]["model"])
-                    self.assertIn("/witloof_", variants[prefix + "0,waterlogged=false"]["model"])
-            for variant in variants.values():
-                name = variant["model"].split("/")[-1]
-                self.assertIn(f"{crop.MODEL_ROOT}/{name}.json", files, (block, name))
-
-    def test_tall_models_stay_inside_the_model_limits_and_ripe_is_the_last_value(self):
+    def test_every_crop_owns_unattached_tripwire_states_and_real_tripwire_keeps_vanilla_models(self):
         self.build()
-        for path in (self.output / crop.MODEL_ROOT).glob("*_tall_*.json"):
-            for element in json.loads(path.read_text())["elements"]:
-                self.assertTrue(all(-16 <= v <= 32 for v in element["from"] + element["to"]), path)
-        self.assertEqual(crop.model_for("witloof", 4, 4), "witloof_3")
-        self.assertEqual(crop.model_for("witloof", 3, 4), "witloof_2")
-        self.assertEqual(crop.model_for("lettuce", 0, 1), "lettuce_0")
-        self.assertEqual(crop.model_for("lettuce", 1, 1), "lettuce_3")
-        self.assertEqual(crop.model_for("cabbage", 1, 1), "cabbage_3")
-        self.assertEqual(crop.model_for("white_grapes", 3, 3), "white_grapes_tall_3")
-        self.assertEqual(crop.model_for("white_grapes", 2, 3), "white_grapes_tall_2")
-        self.assertEqual(crop.model_for("red_grapes", 3, 4), "red_grapes_tall_2")
-        self.assertEqual(crop.model_for("red_grapes", 4, 4), "red_grapes_tall_3")
-        self.assertEqual(crop.model_for("red_grapes", 4, 4, upper=True), "empty")
+        variants = json.loads((self.output / crop.STATE_ROOT / "tripwire.json").read_text())["variants"]
+        self.assertEqual(len(variants), 128)
+        spec = json.loads(crop.SPEC.read_text())
+        models = [m for entry in spec["crops"] for m in entry["models"]]
+        self.assertEqual(len(models), 61)
+        custom = {key: v["model"] for key, v in variants.items() if not v["model"].startswith("minecraft:block/tripwire")}
+        self.assertEqual(len(custom), 61)
+        for key in custom:
+            self.assertIn("attached=false", key)
+        # State code 0 is the plain tripwire: no faces, not powered, not disarmed.
+        plain = "attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false"
+        self.assertTrue(variants[plain]["model"].startswith("minecraft:block/tripwire_"))
+        self.assertEqual([custom[key] for key in sorted(custom, key=self.code)], models)
+        for key, variant in variants.items():
+            if "attached=true" in key:
+                self.assertTrue(variant["model"].startswith("minecraft:block/tripwire_attached_"), key)
+
+    @staticmethod
+    def code(key):
+        props = dict(part.split("=") for part in key.split(","))
+        return (int(props["north"] == "true") | 2 * (props["east"] == "true") | 4 * (props["south"] == "true")
+                | 8 * (props["west"] == "true") | 16 * (props["powered"] == "true") | 32 * (props["disarmed"] == "true"))
+
+    def test_every_crop_model_exists_in_the_pack_or_the_game(self):
+        files = self.build()
+        repo = Path(__file__).resolve().parents[1] / "network/resource-pack/regional-crop-blocks/overlay"
+        for entry in json.loads(crop.SPEC.read_text())["crops"]:
+            for model in entry["models"]:
+                namespace, name = model.split(":")
+                if namespace == "minecraft":
+                    continue
+                path = f"assets/dunerealms/models/{name}.json"
+                self.assertTrue(path in files or (repo / path).is_file(), model)
+
+    def test_too_many_crop_states_fail_closed(self):
+        spec = {"crops": [{"id": "x", "models": ["minecraft:block/dead_bush"] * 64}]}
+        with self.assertRaisesRegex(ValueError, "Too many"):
+            crop.tripwire_states(spec)
 
     def test_missing_or_conflicting_reviewed_pixels_fail_closed(self):
         path=self.assets/"assets/dunerealms/textures/item/crops/tomato_0.png"

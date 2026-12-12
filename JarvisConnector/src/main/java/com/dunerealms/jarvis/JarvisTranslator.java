@@ -41,6 +41,10 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
             org.bukkit.inventory.ItemStack seed, boolean replant) {
         return RegionalCrops.ixianHarvest(this, target, seed, replant);
     }
+    /** State of a regional crop right after an Ixian in-place replant, or null if no regional crop stands there. */
+    public org.bukkit.block.data.BlockData ixianCropReplantState(org.bukkit.block.Block target) {
+        return RegionalCrops.replantState(target);
+    }
     private SharedGameApi api;
     private NativeActions actions;
     private NativeKeys nativeKeys;

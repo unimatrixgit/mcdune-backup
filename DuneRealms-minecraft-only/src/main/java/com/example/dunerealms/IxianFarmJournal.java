@@ -88,9 +88,10 @@ final class IxianFarmJournal {
         var data=crop.getBlockData();
         boolean vertical=replant && (data instanceof Bisected || crop.getType()==Material.SUGAR_CANE
             || whiteVineUpper(crop));
-        var young=data.clone();
-        if(young instanceof Ageable age) age.setAge(0);
-        if (young instanceof Tripwire wire && wire.isDisarmed()) {
+        var regional=regionalReplantState(crop);
+        var young=regional!=null ? regional : data.clone();
+        if(regional==null && young instanceof Ageable age) age.setAge(0);
+        if (regional==null && young instanceof Tripwire wire && wire.isDisarmed()) {
             // Compact field crops encode growth in N/E/S. The west bit is the species, not part of growth.
             wire.setFace(BlockFace.NORTH, false);
             wire.setFace(BlockFace.EAST, false);
@@ -109,6 +110,18 @@ final class IxianFarmJournal {
         pending=receipt;
         for(var chunk:chunks(receipt,crop.getWorld()))
             chunk.getPersistentDataContainer().set(MARKER,PersistentDataType.STRING,receipt.id().toString());
+    }
+
+    /** The state a regional crop shows right after its in-place replant; Jarvis owns how crops are shown. */
+    private static org.bukkit.block.data.BlockData regionalReplantState(Block crop) {
+        var jarvis=Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if(jarvis==null || !jarvis.isEnabled()) return null;
+        try {
+            return jarvis.getClass().getMethod("ixianCropReplantState",Block.class).invoke(jarvis,crop)
+                instanceof org.bukkit.block.data.BlockData state ? state : null;
+        } catch (ReflectiveOperationException olderJarvis) {
+            return null;
+        }
     }
 
     private static boolean whiteVineUpper(Block crop) {
@@ -180,20 +193,16 @@ final class IxianFarmJournal {
         pending=null;
     }
 
+    /**
+     * A restored crop block shows its own age. Jarvis keeps the age of each regional crop in the chunk, so the record
+     * written by a harvest that was rolled back is dropped and read again from the restored block.
+     */
     static void restoreCompactAge(Block at) {
-
         String position = (at.getX() & 15) + "_" + at.getY() + "_" + (at.getZ() & 15);
         var tags = at.getChunk().getPersistentDataContainer();
-        String id = tags.get(new NamespacedKey("dunerealms", "custom_crop_" + position), PersistentDataType.STRING);
-        if ("truffle".equals(id) && at.getType()==Material.DEAD_BUSH) {
-            tags.set(new NamespacedKey("dunerealms","compact_crop_age_"+position),PersistentDataType.INTEGER,4);
-            return;
-        }
-        if (!(at.getBlockData() instanceof Tripwire wire) || !wire.isDisarmed()) return;
-        if (!"tomato".equals(id) && !"brussels_sprouts".equals(id)) return;
-        int age = (wire.hasFace(BlockFace.NORTH) ? 1 : 0) | (wire.hasFace(BlockFace.EAST) ? 2 : 0)
-            | (wire.hasFace(BlockFace.SOUTH) ? 4 : 0);
-        tags.set(new NamespacedKey("dunerealms", "compact_crop_age_" + position), PersistentDataType.INTEGER, age);
+        if (!tags.has(new NamespacedKey("dunerealms", "custom_crop_" + position), PersistentDataType.STRING)) return;
+        tags.remove(new NamespacedKey("dunerealms", "crop_age_" + position));
+        tags.remove(new NamespacedKey("dunerealms", "compact_crop_age_" + position));
     }
 
     private static org.bukkit.inventory.Inventory inventory(Container container) {

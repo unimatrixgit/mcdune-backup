@@ -1,218 +1,428 @@
 {
   "variants": {
-    "attached=false,disarmed=false,east=false,north=false,south=false,west=false": {
+    "attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false": {
       "model": "minecraft:block/tripwire_ns"
     },
-    "attached=false,disarmed=false,east=false,north=true,south=false,west=false": {
-      "model": "minecraft:block/tripwire_n"
-    },
-    "attached=false,disarmed=false,east=true,north=false,south=false,west=false": {
-      "model": "minecraft:block/tripwire_n",
-      "y": 90
-    },
-    "attached=false,disarmed=false,east=true,north=true,south=false,west=false": {
-      "model": "minecraft:block/tripwire_ne"
-    },
-    "attached=false,disarmed=false,east=false,north=false,south=true,west=false": {
-      "model": "minecraft:block/tripwire_n",
-      "y": 180
-    },
-    "attached=false,disarmed=false,east=false,north=true,south=true,west=false": {
-      "model": "minecraft:block/tripwire_ns"
-    },
-    "attached=false,disarmed=false,east=true,north=false,south=true,west=false": {
-      "model": "minecraft:block/tripwire_ne",
-      "y": 90
-    },
-    "attached=false,disarmed=false,east=true,north=true,south=true,west=false": {
-      "model": "minecraft:block/tripwire_nse"
-    },
-    "attached=false,disarmed=false,east=false,north=false,south=false,west=true": {
-      "model": "minecraft:block/tripwire_n",
-      "y": 270
-    },
-    "attached=false,disarmed=false,east=false,north=true,south=false,west=true": {
-      "model": "minecraft:block/tripwire_ne",
-      "y": 270
-    },
-    "attached=false,disarmed=false,east=true,north=false,south=false,west=true": {
-      "model": "minecraft:block/tripwire_ns",
-      "y": 90
-    },
-    "attached=false,disarmed=false,east=true,north=true,south=false,west=true": {
-      "model": "minecraft:block/tripwire_nse",
-      "y": 270
-    },
-    "attached=false,disarmed=false,east=false,north=false,south=true,west=true": {
-      "model": "minecraft:block/tripwire_ne",
-      "y": 180
-    },
-    "attached=false,disarmed=false,east=false,north=true,south=true,west=true": {
-      "model": "minecraft:block/tripwire_nse",
-      "y": 180
-    },
-    "attached=false,disarmed=false,east=true,north=false,south=true,west=true": {
-      "model": "minecraft:block/tripwire_nse",
-      "y": 90
-    },
-    "attached=false,disarmed=false,east=true,north=true,south=true,west=true": {
-      "model": "minecraft:block/tripwire_nsew"
-    },
-    "attached=false,disarmed=true,east=false,north=false,south=false,west=false": {
-      "model": "dunerealms:block/crops/brussels_sprouts_compact_0"
-    },
-    "attached=false,disarmed=true,east=false,north=true,south=false,west=false": {
-      "model": "dunerealms:block/crops/brussels_sprouts_compact_1"
-    },
-    "attached=false,disarmed=true,east=true,north=false,south=false,west=false": {
-      "model": "dunerealms:block/crops/brussels_sprouts_compact_2"
-    },
-    "attached=false,disarmed=true,east=true,north=true,south=false,west=false": {
-      "model": "dunerealms:block/crops/brussels_sprouts_compact_3"
-    },
-    "attached=false,disarmed=true,east=false,north=false,south=true,west=false": {
-      "model": "dunerealms:block/crops/brussels_sprouts_compact_4"
-    },
-    "attached=false,disarmed=true,east=false,north=true,south=true,west=false": {
-      "model": "minecraft:block/tripwire_ns"
-    },
-    "attached=false,disarmed=true,east=true,north=false,south=true,west=false": {
-      "model": "minecraft:block/tripwire_ne",
-      "y": 90
-    },
-    "attached=false,disarmed=true,east=true,north=true,south=true,west=false": {
-      "model": "minecraft:block/tripwire_nse"
-    },
-    "attached=false,disarmed=true,east=false,north=false,south=false,west=true": {
+    "attached=false,disarmed=false,east=false,north=true,powered=false,south=false,west=false": {
       "model": "dunerealms:block/crops/tomato_compact_0"
     },
-    "attached=false,disarmed=true,east=false,north=true,south=false,west=true": {
+    "attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=false": {
       "model": "dunerealms:block/crops/tomato_compact_1"
     },
-    "attached=false,disarmed=true,east=true,north=false,south=false,west=true": {
+    "attached=false,disarmed=false,east=true,north=true,powered=false,south=false,west=false": {
       "model": "dunerealms:block/crops/tomato_compact_2"
     },
-    "attached=false,disarmed=true,east=true,north=true,south=false,west=true": {
+    "attached=false,disarmed=false,east=false,north=false,powered=false,south=true,west=false": {
       "model": "dunerealms:block/crops/tomato_compact_3"
     },
-    "attached=false,disarmed=true,east=false,north=false,south=true,west=true": {
+    "attached=false,disarmed=false,east=false,north=true,powered=false,south=true,west=false": {
       "model": "dunerealms:block/crops/tomato_compact_4"
     },
-    "attached=false,disarmed=true,east=false,north=true,south=true,west=true": {
-      "model": "minecraft:block/tripwire_nse",
-      "y": 180
+    "attached=false,disarmed=false,east=true,north=false,powered=false,south=true,west=false": {
+      "model": "dunerealms:block/crops/brussels_sprouts_compact_0"
     },
-    "attached=false,disarmed=true,east=true,north=false,south=true,west=true": {
+    "attached=false,disarmed=false,east=true,north=true,powered=false,south=true,west=false": {
+      "model": "dunerealms:block/crops/brussels_sprouts_compact_1"
+    },
+    "attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=true": {
+      "model": "dunerealms:block/crops/brussels_sprouts_compact_2"
+    },
+    "attached=false,disarmed=false,east=false,north=true,powered=false,south=false,west=true": {
+      "model": "dunerealms:block/crops/brussels_sprouts_compact_3"
+    },
+    "attached=false,disarmed=false,east=true,north=false,powered=false,south=false,west=true": {
+      "model": "dunerealms:block/crops/brussels_sprouts_compact_4"
+    },
+    "attached=false,disarmed=false,east=true,north=true,powered=false,south=false,west=true": {
+      "model": "dunerealms:block/crops/sootroot_0"
+    },
+    "attached=false,disarmed=false,east=false,north=false,powered=false,south=true,west=true": {
+      "model": "dunerealms:block/crops/sootroot_1"
+    },
+    "attached=false,disarmed=false,east=false,north=true,powered=false,south=true,west=true": {
+      "model": "dunerealms:block/crops/sootroot_2"
+    },
+    "attached=false,disarmed=false,east=true,north=false,powered=false,south=true,west=true": {
+      "model": "dunerealms:block/crops/sootroot_3"
+    },
+    "attached=false,disarmed=false,east=true,north=true,powered=false,south=true,west=true": {
+      "model": "dunerealms:block/crops/sootroot_4"
+    },
+    "attached=false,disarmed=false,east=false,north=false,powered=true,south=false,west=false": {
+      "model": "dunerealms:block/crops/slag_pepper_0"
+    },
+    "attached=false,disarmed=false,east=false,north=true,powered=true,south=false,west=false": {
+      "model": "dunerealms:block/crops/slag_pepper_1"
+    },
+    "attached=false,disarmed=false,east=true,north=false,powered=true,south=false,west=false": {
+      "model": "dunerealms:block/crops/slag_pepper_2"
+    },
+    "attached=false,disarmed=false,east=true,north=true,powered=true,south=false,west=false": {
+      "model": "dunerealms:block/crops/slag_pepper_3"
+    },
+    "attached=false,disarmed=false,east=false,north=false,powered=true,south=true,west=false": {
+      "model": "dunerealms:block/crops/slag_pepper_4"
+    },
+    "attached=false,disarmed=false,east=false,north=true,powered=true,south=true,west=false": {
+      "model": "dunerealms:block/crops/ashcap_mushroom_0"
+    },
+    "attached=false,disarmed=false,east=true,north=false,powered=true,south=true,west=false": {
+      "model": "dunerealms:block/crops/ashcap_mushroom_1"
+    },
+    "attached=false,disarmed=false,east=true,north=true,powered=true,south=true,west=false": {
+      "model": "dunerealms:block/crops/ashcap_mushroom_2"
+    },
+    "attached=false,disarmed=false,east=false,north=false,powered=true,south=false,west=true": {
+      "model": "dunerealms:block/crops/ashcap_mushroom_3"
+    },
+    "attached=false,disarmed=false,east=false,north=true,powered=true,south=false,west=true": {
+      "model": "dunerealms:block/crops/ashcap_mushroom_4"
+    },
+    "attached=false,disarmed=false,east=true,north=false,powered=true,south=false,west=true": {
+      "model": "dunerealms:block/crops/lettuce_0"
+    },
+    "attached=false,disarmed=false,east=true,north=true,powered=true,south=false,west=true": {
+      "model": "dunerealms:block/crops/lettuce_1"
+    },
+    "attached=false,disarmed=false,east=false,north=false,powered=true,south=true,west=true": {
+      "model": "dunerealms:block/crops/lettuce_2"
+    },
+    "attached=false,disarmed=false,east=false,north=true,powered=true,south=true,west=true": {
+      "model": "dunerealms:block/crops/lettuce_3"
+    },
+    "attached=false,disarmed=false,east=true,north=false,powered=true,south=true,west=true": {
+      "model": "dunerealms:block/crops/cabbage_0"
+    },
+    "attached=false,disarmed=false,east=true,north=true,powered=true,south=true,west=true": {
+      "model": "dunerealms:block/crops/cabbage_1"
+    },
+    "attached=false,disarmed=true,east=false,north=false,powered=false,south=false,west=false": {
+      "model": "dunerealms:block/crops/cabbage_2"
+    },
+    "attached=false,disarmed=true,east=false,north=true,powered=false,south=false,west=false": {
+      "model": "dunerealms:block/crops/cabbage_3"
+    },
+    "attached=false,disarmed=true,east=true,north=false,powered=false,south=false,west=false": {
+      "model": "dunerealms:block/crops/white_grapes_0"
+    },
+    "attached=false,disarmed=true,east=true,north=true,powered=false,south=false,west=false": {
+      "model": "dunerealms:block/crops/white_grapes_1"
+    },
+    "attached=false,disarmed=true,east=false,north=false,powered=false,south=true,west=false": {
+      "model": "dunerealms:block/crops/white_grapes_empty"
+    },
+    "attached=false,disarmed=true,east=false,north=true,powered=false,south=true,west=false": {
+      "model": "dunerealms:block/crops/white_grapes_top"
+    },
+    "attached=false,disarmed=true,east=true,north=false,powered=false,south=true,west=false": {
+      "model": "dunerealms:block/crops/red_grapes_0"
+    },
+    "attached=false,disarmed=true,east=true,north=true,powered=false,south=true,west=false": {
+      "model": "dunerealms:block/crops/red_grapes_1"
+    },
+    "attached=false,disarmed=true,east=false,north=false,powered=false,south=false,west=true": {
+      "model": "dunerealms:block/crops/red_grapes_empty"
+    },
+    "attached=false,disarmed=true,east=false,north=true,powered=false,south=false,west=true": {
+      "model": "dunerealms:block/crops/red_grapes_top"
+    },
+    "attached=false,disarmed=true,east=true,north=false,powered=false,south=false,west=true": {
+      "model": "dunerealms:block/crops/witloof_0"
+    },
+    "attached=false,disarmed=true,east=true,north=true,powered=false,south=false,west=true": {
+      "model": "dunerealms:block/crops/witloof_1"
+    },
+    "attached=false,disarmed=true,east=false,north=false,powered=false,south=true,west=true": {
+      "model": "dunerealms:block/crops/witloof_2"
+    },
+    "attached=false,disarmed=true,east=false,north=true,powered=false,south=true,west=true": {
+      "model": "dunerealms:block/crops/witloof_3"
+    },
+    "attached=false,disarmed=true,east=true,north=false,powered=false,south=true,west=true": {
+      "model": "minecraft:block/wheat_stage0"
+    },
+    "attached=false,disarmed=true,east=true,north=true,powered=false,south=true,west=true": {
+      "model": "minecraft:block/wheat_stage2"
+    },
+    "attached=false,disarmed=true,east=false,north=false,powered=true,south=false,west=false": {
+      "model": "minecraft:block/wheat_stage4"
+    },
+    "attached=false,disarmed=true,east=false,north=true,powered=true,south=false,west=false": {
+      "model": "minecraft:block/wheat_stage7"
+    },
+    "attached=false,disarmed=true,east=true,north=false,powered=true,south=false,west=false": {
+      "model": "minecraft:block/beetroots_stage0"
+    },
+    "attached=false,disarmed=true,east=true,north=true,powered=true,south=false,west=false": {
+      "model": "minecraft:block/beetroots_stage1"
+    },
+    "attached=false,disarmed=true,east=false,north=false,powered=true,south=true,west=false": {
+      "model": "minecraft:block/beetroots_stage2"
+    },
+    "attached=false,disarmed=true,east=false,north=true,powered=true,south=true,west=false": {
+      "model": "minecraft:block/beetroots_stage3"
+    },
+    "attached=false,disarmed=true,east=true,north=false,powered=true,south=true,west=false": {
+      "model": "minecraft:block/sweet_berry_bush_stage0"
+    },
+    "attached=false,disarmed=true,east=true,north=true,powered=true,south=true,west=false": {
+      "model": "minecraft:block/sweet_berry_bush_stage1"
+    },
+    "attached=false,disarmed=true,east=false,north=false,powered=true,south=false,west=true": {
+      "model": "minecraft:block/sweet_berry_bush_stage2"
+    },
+    "attached=false,disarmed=true,east=false,north=true,powered=true,south=false,west=true": {
+      "model": "minecraft:block/sweet_berry_bush_stage3"
+    },
+    "attached=false,disarmed=true,east=true,north=false,powered=true,south=false,west=true": {
+      "model": "minecraft:block/dead_bush"
+    },
+    "attached=false,disarmed=true,east=true,north=true,powered=true,south=false,west=true": {
+      "model": "minecraft:block/dead_bush"
+    },
+    "attached=false,disarmed=true,east=false,north=false,powered=true,south=true,west=true": {
+      "model": "minecraft:block/dead_bush"
+    },
+    "attached=false,disarmed=true,east=false,north=true,powered=true,south=true,west=true": {
+      "model": "minecraft:block/dead_bush"
+    },
+    "attached=false,disarmed=true,east=true,north=false,powered=true,south=true,west=true": {
       "model": "minecraft:block/tripwire_nse",
       "y": 90
     },
-    "attached=false,disarmed=true,east=true,north=true,south=true,west=true": {
+    "attached=false,disarmed=true,east=true,north=true,powered=true,south=true,west=true": {
       "model": "minecraft:block/tripwire_nsew"
     },
-    "attached=true,disarmed=false,east=false,north=false,south=false,west=false": {
+    "attached=true,disarmed=false,east=false,north=false,powered=false,south=false,west=false": {
       "model": "minecraft:block/tripwire_attached_ns"
     },
-    "attached=true,disarmed=false,east=false,north=true,south=false,west=false": {
+    "attached=true,disarmed=false,east=false,north=true,powered=false,south=false,west=false": {
       "model": "minecraft:block/tripwire_attached_n"
     },
-    "attached=true,disarmed=false,east=true,north=false,south=false,west=false": {
+    "attached=true,disarmed=false,east=true,north=false,powered=false,south=false,west=false": {
       "model": "minecraft:block/tripwire_attached_n",
       "y": 90
     },
-    "attached=true,disarmed=false,east=true,north=true,south=false,west=false": {
+    "attached=true,disarmed=false,east=true,north=true,powered=false,south=false,west=false": {
       "model": "minecraft:block/tripwire_attached_ne"
     },
-    "attached=true,disarmed=false,east=false,north=false,south=true,west=false": {
+    "attached=true,disarmed=false,east=false,north=false,powered=false,south=true,west=false": {
       "model": "minecraft:block/tripwire_attached_n",
       "y": 180
     },
-    "attached=true,disarmed=false,east=false,north=true,south=true,west=false": {
+    "attached=true,disarmed=false,east=false,north=true,powered=false,south=true,west=false": {
       "model": "minecraft:block/tripwire_attached_ns"
     },
-    "attached=true,disarmed=false,east=true,north=false,south=true,west=false": {
+    "attached=true,disarmed=false,east=true,north=false,powered=false,south=true,west=false": {
       "model": "minecraft:block/tripwire_attached_ne",
       "y": 90
     },
-    "attached=true,disarmed=false,east=true,north=true,south=true,west=false": {
+    "attached=true,disarmed=false,east=true,north=true,powered=false,south=true,west=false": {
       "model": "minecraft:block/tripwire_attached_nse"
     },
-    "attached=true,disarmed=false,east=false,north=false,south=false,west=true": {
+    "attached=true,disarmed=false,east=false,north=false,powered=false,south=false,west=true": {
       "model": "minecraft:block/tripwire_attached_n",
       "y": 270
     },
-    "attached=true,disarmed=false,east=false,north=true,south=false,west=true": {
+    "attached=true,disarmed=false,east=false,north=true,powered=false,south=false,west=true": {
       "model": "minecraft:block/tripwire_attached_ne",
       "y": 270
     },
-    "attached=true,disarmed=false,east=true,north=false,south=false,west=true": {
+    "attached=true,disarmed=false,east=true,north=false,powered=false,south=false,west=true": {
       "model": "minecraft:block/tripwire_attached_ns",
       "y": 90
     },
-    "attached=true,disarmed=false,east=true,north=true,south=false,west=true": {
+    "attached=true,disarmed=false,east=true,north=true,powered=false,south=false,west=true": {
       "model": "minecraft:block/tripwire_attached_nse",
       "y": 270
     },
-    "attached=true,disarmed=false,east=false,north=false,south=true,west=true": {
+    "attached=true,disarmed=false,east=false,north=false,powered=false,south=true,west=true": {
       "model": "minecraft:block/tripwire_attached_ne",
       "y": 180
     },
-    "attached=true,disarmed=false,east=false,north=true,south=true,west=true": {
+    "attached=true,disarmed=false,east=false,north=true,powered=false,south=true,west=true": {
       "model": "minecraft:block/tripwire_attached_nse",
       "y": 180
     },
-    "attached=true,disarmed=false,east=true,north=false,south=true,west=true": {
+    "attached=true,disarmed=false,east=true,north=false,powered=false,south=true,west=true": {
       "model": "minecraft:block/tripwire_attached_nse",
       "y": 90
     },
-    "attached=true,disarmed=false,east=true,north=true,south=true,west=true": {
+    "attached=true,disarmed=false,east=true,north=true,powered=false,south=true,west=true": {
       "model": "minecraft:block/tripwire_attached_nsew"
     },
-    "attached=true,disarmed=true,east=false,north=false,south=false,west=false": {
-      "model": "dunerealms:block/crops/sootroot_0"
+    "attached=true,disarmed=false,east=false,north=false,powered=true,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_ns"
     },
-    "attached=true,disarmed=true,east=false,north=true,south=false,west=false": {
-      "model": "dunerealms:block/crops/sootroot_1"
+    "attached=true,disarmed=false,east=false,north=true,powered=true,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_n"
     },
-    "attached=true,disarmed=true,east=true,north=false,south=false,west=false": {
-      "model": "dunerealms:block/crops/sootroot_2"
+    "attached=true,disarmed=false,east=true,north=false,powered=true,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 90
     },
-    "attached=true,disarmed=true,east=true,north=true,south=false,west=false": {
-      "model": "dunerealms:block/crops/sootroot_3"
+    "attached=true,disarmed=false,east=true,north=true,powered=true,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_ne"
     },
-    "attached=true,disarmed=true,east=false,north=false,south=true,west=false": {
-      "model": "dunerealms:block/crops/sootroot_4"
+    "attached=true,disarmed=false,east=false,north=false,powered=true,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 180
     },
-    "attached=true,disarmed=true,east=false,north=true,south=true,west=false": {
-      "model": "dunerealms:block/crops/slag_pepper_0"
+    "attached=true,disarmed=false,east=false,north=true,powered=true,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_ns"
     },
-    "attached=true,disarmed=true,east=true,north=false,south=true,west=false": {
-      "model": "dunerealms:block/crops/slag_pepper_1"
+    "attached=true,disarmed=false,east=true,north=false,powered=true,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 90
     },
-    "attached=true,disarmed=true,east=true,north=true,south=true,west=false": {
-      "model": "dunerealms:block/crops/slag_pepper_2"
+    "attached=true,disarmed=false,east=true,north=true,powered=true,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_nse"
     },
-    "attached=true,disarmed=true,east=false,north=false,south=false,west=true": {
-      "model": "dunerealms:block/crops/slag_pepper_3"
+    "attached=true,disarmed=false,east=false,north=false,powered=true,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 270
     },
-    "attached=true,disarmed=true,east=false,north=true,south=false,west=true": {
-      "model": "dunerealms:block/crops/slag_pepper_4"
+    "attached=true,disarmed=false,east=false,north=true,powered=true,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 270
     },
-    "attached=true,disarmed=true,east=true,north=false,south=false,west=true": {
-      "model": "dunerealms:block/crops/ashcap_mushroom_0"
+    "attached=true,disarmed=false,east=true,north=false,powered=true,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_ns",
+      "y": 90
     },
-    "attached=true,disarmed=true,east=true,north=true,south=false,west=true": {
-      "model": "dunerealms:block/crops/ashcap_mushroom_1"
+    "attached=true,disarmed=false,east=true,north=true,powered=true,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 270
     },
-    "attached=true,disarmed=true,east=false,north=false,south=true,west=true": {
-      "model": "dunerealms:block/crops/ashcap_mushroom_2"
+    "attached=true,disarmed=false,east=false,north=false,powered=true,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 180
     },
-    "attached=true,disarmed=true,east=false,north=true,south=true,west=true": {
-      "model": "dunerealms:block/crops/ashcap_mushroom_3"
+    "attached=true,disarmed=false,east=false,north=true,powered=true,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 180
     },
-    "attached=true,disarmed=true,east=true,north=false,south=true,west=true": {
-      "model": "dunerealms:block/crops/ashcap_mushroom_4"
+    "attached=true,disarmed=false,east=true,north=false,powered=true,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 90
     },
-    "attached=true,disarmed=true,east=true,north=true,south=true,west=true": {
+    "attached=true,disarmed=false,east=true,north=true,powered=true,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_nsew"
+    },
+    "attached=true,disarmed=true,east=false,north=false,powered=false,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_ns"
+    },
+    "attached=true,disarmed=true,east=false,north=true,powered=false,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_n"
+    },
+    "attached=true,disarmed=true,east=true,north=false,powered=false,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 90
+    },
+    "attached=true,disarmed=true,east=true,north=true,powered=false,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_ne"
+    },
+    "attached=true,disarmed=true,east=false,north=false,powered=false,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 180
+    },
+    "attached=true,disarmed=true,east=false,north=true,powered=false,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_ns"
+    },
+    "attached=true,disarmed=true,east=true,north=false,powered=false,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 90
+    },
+    "attached=true,disarmed=true,east=true,north=true,powered=false,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_nse"
+    },
+    "attached=true,disarmed=true,east=false,north=false,powered=false,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 270
+    },
+    "attached=true,disarmed=true,east=false,north=true,powered=false,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 270
+    },
+    "attached=true,disarmed=true,east=true,north=false,powered=false,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_ns",
+      "y": 90
+    },
+    "attached=true,disarmed=true,east=true,north=true,powered=false,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 270
+    },
+    "attached=true,disarmed=true,east=false,north=false,powered=false,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 180
+    },
+    "attached=true,disarmed=true,east=false,north=true,powered=false,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 180
+    },
+    "attached=true,disarmed=true,east=true,north=false,powered=false,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 90
+    },
+    "attached=true,disarmed=true,east=true,north=true,powered=false,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_nsew"
+    },
+    "attached=true,disarmed=true,east=false,north=false,powered=true,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_ns"
+    },
+    "attached=true,disarmed=true,east=false,north=true,powered=true,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_n"
+    },
+    "attached=true,disarmed=true,east=true,north=false,powered=true,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 90
+    },
+    "attached=true,disarmed=true,east=true,north=true,powered=true,south=false,west=false": {
+      "model": "minecraft:block/tripwire_attached_ne"
+    },
+    "attached=true,disarmed=true,east=false,north=false,powered=true,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 180
+    },
+    "attached=true,disarmed=true,east=false,north=true,powered=true,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_ns"
+    },
+    "attached=true,disarmed=true,east=true,north=false,powered=true,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 90
+    },
+    "attached=true,disarmed=true,east=true,north=true,powered=true,south=true,west=false": {
+      "model": "minecraft:block/tripwire_attached_nse"
+    },
+    "attached=true,disarmed=true,east=false,north=false,powered=true,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_n",
+      "y": 270
+    },
+    "attached=true,disarmed=true,east=false,north=true,powered=true,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 270
+    },
+    "attached=true,disarmed=true,east=true,north=false,powered=true,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_ns",
+      "y": 90
+    },
+    "attached=true,disarmed=true,east=true,north=true,powered=true,south=false,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 270
+    },
+    "attached=true,disarmed=true,east=false,north=false,powered=true,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_ne",
+      "y": 180
+    },
+    "attached=true,disarmed=true,east=false,north=true,powered=true,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 180
+    },
+    "attached=true,disarmed=true,east=true,north=false,powered=true,south=true,west=true": {
+      "model": "minecraft:block/tripwire_attached_nse",
+      "y": 90
+    },
+    "attached=true,disarmed=true,east=true,north=true,powered=true,south=true,west=true": {
       "model": "minecraft:block/tripwire_attached_nsew"
     }
   }

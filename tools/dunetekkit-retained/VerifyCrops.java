@@ -42,13 +42,18 @@ final class VerifyCrops {
             }
             var crop=nodes.get(pkg+"RegionalCrops");
             var live=read(original,pkg+"RegionalCrops");
+            // Crops moved from eight vanilla carriers onto reserved tripwire states: the carrier-specific listeners
+            // (physics repair, stems, saplings, vines, berries, thorns) are gone and the new protections are added.
             Set<String> approvedEventChanges=Set.of("loadWhiteVines","loadCrops","unloadCompactCrops",
-                "repairCompactCropAfterPhysics","boneMealCompactCrop","preventCompactCropTrigger","fertilizeStem");
+                "repairCompactCropAfterPhysics","boneMealCompactCrop","preventCompactCropTrigger","fertilizeStem",
+                "maintainFarmlandSupport","fruit","notATree","thorns","extendGrowingWhiteVine","extendFertilizedWhiteVine",
+                "suppressBerryPicking","retainDryCropFarmland","noLooseTripwire","keepTrampledSoil","keepCropsDry",
+                "pistonsLeaveCrops","soilBroken","populatedCrops");
             var newEvents=events(crop,approvedEventChanges); var oldEvents=events(live,approvedEventChanges);
             if(!newEvents.equals(oldEvents)) throw new IllegalStateException("Unexpected listener ABI change: removed "+delta(oldEvents,newEvents)+" added "+delta(newEvents,oldEvents));
             for(var m:live.methods) if((m.access&Opcodes.ACC_PRIVATE)==0 && !approvedEventChanges.contains(m.name))
                 validateMethod(nodes,crop.name,m.name,m.desc);
-            for(String required:List.of("recorded","fertilizeStem","loadCrops","growCompactCrops","setCompactAge","farmableSoil","ixianHarvest"))
+            for(String required:List.of("recorded","loadCrops","growCrops","setAge","settle","farmableSoil","ixianHarvest","replantState"))
                 if(crop.methods.stream().noneMatch(m->m.name.equals(required))) throw new IllegalStateException("Missing "+required);
             System.out.printf("Verified crop closure, preserved entry points and listener signatures (%d class files, %d listeners)%n",nodes.size(), newEvents.size());
         }

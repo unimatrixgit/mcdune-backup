@@ -303,6 +303,7 @@ final class BatBox implements Listener {
         }
         MachineGrid.chargeBatteries(sources);
         renewablePower.updateConnectors();
+        renewablePower.tendFaces();
     }
 
     private static Furnace cooker(Block block) {
