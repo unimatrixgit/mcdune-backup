@@ -181,10 +181,15 @@ final class IxianFarmJournal {
     }
 
     static void restoreCompactAge(Block at) {
-        if (!(at.getBlockData() instanceof Tripwire wire) || !wire.isDisarmed()) return;
+
         String position = (at.getX() & 15) + "_" + at.getY() + "_" + (at.getZ() & 15);
         var tags = at.getChunk().getPersistentDataContainer();
         String id = tags.get(new NamespacedKey("dunerealms", "custom_crop_" + position), PersistentDataType.STRING);
+        if ("truffle".equals(id) && at.getType()==Material.DEAD_BUSH) {
+            tags.set(new NamespacedKey("dunerealms","compact_crop_age_"+position),PersistentDataType.INTEGER,4);
+            return;
+        }
+        if (!(at.getBlockData() instanceof Tripwire wire) || !wire.isDisarmed()) return;
         if (!"tomato".equals(id) && !"brussels_sprouts".equals(id)) return;
         int age = (wire.hasFace(BlockFace.NORTH) ? 1 : 0) | (wire.hasFace(BlockFace.EAST) ? 2 : 0)
             | (wire.hasFace(BlockFace.SOUTH) ? 4 : 0);

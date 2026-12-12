@@ -359,7 +359,8 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
             if (!MachineProtection.loaded(block)) return;
             if (block.getState(false) instanceof Barrel remaining
                 && link.equals(remaining.getPersistentDataContainer().get(CHEST_LINK, PersistentDataType.STRING))) return;
-            if (MachineProtection.loaded(output) && output.getState() instanceof Barrel chest && linkedChest(dock, chest)
+            if (MachineProtection.loaded(output) && output.getState() instanceof Barrel chest
+                && link.equals(chest.getPersistentDataContainer().get(CHEST_LINK, PersistentDataType.STRING))
                 && chest.getPersistentDataContainer().has(LINKED_OUTPUT, PersistentDataType.BYTE)) {
                 chest.getPersistentDataContainer().set(DETACHED_OUTPUT, PersistentDataType.BYTE, (byte) 1);
                 chest.update(false, false);
@@ -547,7 +548,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     }
 
     private static boolean ordinary(ItemStack stack) {
-        return (CROPS.containsKey(stack.getType()) || REGROWING.containsKey(stack.getType()))
+        return (stack.getType()==Material.SWEET_BERRIES || CROPS.containsKey(stack.getType()) || REGROWING.containsKey(stack.getType()))
             && (!stack.hasItemMeta() || stack.getItemMeta().getPersistentDataContainer().getKeys().stream()
                 .noneMatch(key -> key.getNamespace().equals("executableitems") || key.getKey().equals("regional_food")));
     }
@@ -555,13 +556,15 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
     private static String selection(ItemStack stack) {
         if (stack==null || stack.isEmpty()) return null;
         if (ordinary(stack)) return stack.getType().name();
-        if (stack.getType()!=Material.WHEAT_SEEDS || !stack.hasItemMeta()) return null;
+        if (!stack.hasItemMeta()) return null;
         var metadata=stack.getItemMeta().getPersistentDataContainer();
         String id=metadata.get(REGIONAL_FOOD,PersistentDataType.STRING);
         if (id==null || !id.equals(metadata.get(EI_ID,PersistentDataType.STRING))
             || metadata.has(new NamespacedKey("dunerealms","preview_only"))) return null;
+        if ("truffle".equals(id) && stack.getType()==Material.BROWN_MUSHROOM) return id;
+        if (stack.getType()!=Material.WHEAT_SEEDS) return null;
         return switch (id) {
-            case "lettuce_seeds", "cabbage_seeds", "tomato_seeds", "witloof_seeds", "brussels_sprouts_seeds",
+            case "strawberries_seeds", "lettuce_seeds", "cabbage_seeds", "tomato_seeds", "witloof_seeds", "brussels_sprouts_seeds",
                  "white_grapes_seeds", "red_grapes_seeds", "corrupted_wheat_seeds", "scottish_turnip_seeds",
                  "sootroot_seeds", "slag_pepper_seeds", "ashcap_mushroom_seeds" -> id;
             default -> null;
@@ -655,6 +658,20 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 ? front.getRelative(FACINGS[facing], forward).getRelative(RIGHT[facing], lateral).getRelative(0, y - front.getY(), 0)
                 : front.getWorld().getBlockAt(bounds.xAt(column), y, bounds.zAt(column));
             if (!MachineProtection.loaded(target)) continue;
+            if ("SWEET_BERRIES".equals(selection)) {
+                if (target.getType()!=Material.SWEET_BERRY_BUSH || regionalCrop(target)!=null
+                    || !(target.getBlockData() instanceof Ageable bush) || bush.getAge()!=bush.getMaximumAge()
+                    || !protection.allowed(player,target,MachineProtection.Edit.BREAK)
+                    || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
+                harvestAttempted=true;
+                var berries=markHarvestOrigin(target,java.util.List.of(new ItemStack(Material.SWEET_BERRIES, 3)));
+                storeHarvest(dock,target,berries,Material.SWEET_BERRIES,contents,seeds,seedSlot,seed,true,null,null,()->{
+                    bush.setAge(0);
+                    target.setBlockData(bush,false);
+                    return true;
+                },journal);
+                return;
+            }
             if (regrowing!=null) {
                 if (target.getType()!=regrowing.plant() || regionalCrop(target)!=null) continue;
                 Block produce = regrowingTarget(target);
@@ -672,13 +689,14 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
                 return;
             }
             Material soil = target.getRelative(BlockFace.DOWN).getType();
-            boolean supportedSoil = selection.equals("ashcap_mushroom_seeds")
+            boolean supportedSoil = selection.equals("truffle") || selection.equals("strawberries_seeds")
+                ? regionalCrop(target)!=null : selection.equals("ashcap_mushroom_seeds")
                 ? soil == Material.MYCELIUM || soil == Material.COARSE_DIRT : soil == Material.FARMLAND;
             if (!supportedSoil
                 || !protection.allowed(player,target,MachineProtection.Edit.BREAK)
                 || !protection.allowed(player,target,MachineProtection.Edit.PLACE)) continue;
             if (crop==null) {
-                if (!selection.equals(regionalCrop(target)+"_seeds")) continue;
+                if (!selection.equals(regionalCrop(target)+("truffle".equals(selection) ? "" : "_seeds"))) continue;
                 if (verticalCrop(target)
                     && !protection.allowed(player,target.getRelative(BlockFace.UP),MachineProtection.Edit.BREAK)) continue;
                 var drops=regionalHarvest(target,seed,false);
@@ -828,7 +846,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         var beforeSeeds = copyContents(seedInventory.getStorageContents());
         var seedTrial = Bukkit.createInventory(null,27);
         seedTrial.setStorageContents(copyContents(beforeSeeds));
-        if (useSeed) seedTrial.setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
+        if (useSeed && !java.util.Set.of("truffle","strawberries_seeds","SWEET_BERRIES").contains(selection(seed))) seedTrial.setItem(slot,seed.getAmount()==1?null:seed.asQuantity(seed.getAmount()-1));
         String cropSeed = selection(seed);
         for (var drop : drops) {
             if (drop.getAmount()<=0) continue;

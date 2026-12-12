@@ -73,7 +73,6 @@ final class RegionalCookbook {
                 if(id.equals("cheese_ager"))effect+=" Uses native furnace fuels.";
                 if(id.equals("wine_aging_barrel")||id.equals("champenoise_barrel"))effect+=" Uses native furnace fuels.";
                 if (id.equals("kaitain_honey")) effect = "Use an empty glass bottle on a full beehive or bee nest on Kaitain.";
-                if (id.equals("strawberries")) effect = "Harvest a mature sweet berry bush for a 50% chance of an extra strawberry.";
                 if (id.equals("hazelnuts")) effect = "Plant hazelnuts on oak logs on Caladan. Ripe pods yield 3.";
                 if (id.equals("sandtrout_meat")) effect = "Dropped by genuine sandtrout on Arrakis.";
                 if (row.get("station").getAsString().equals("fish")) effect = "An ocean fishing catch on Caladan and Kaitain.";
@@ -179,7 +178,7 @@ final class RegionalCookbook {
             case "sparkling_ager"->"Champenoise Barrel";
             case "crop"->"Plant on farmland";
             case "honey_harvest"->"Full beehive or bee nest";
-            case "strawberry_harvest"->"Mature sweet berry bush";
+            case "strawberry_harvest"->"Mature strawberry bush";
             case "forage"->"Natural oak or birch leaf decay";
             case "milk"->"Milk an adult mooshroom";
             case "mutated_cow_milk"->"Milk an adult mutated cow";

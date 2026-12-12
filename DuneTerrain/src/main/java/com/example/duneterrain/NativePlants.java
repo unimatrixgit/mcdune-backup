@@ -14,11 +14,35 @@ public final class NativePlants implements Listener {
   if(!PLANTS.containsKey(world))return true;
   if((material.equals("MELON")||material.contains("MELON_STEM"))&&!world.equals("caladan"))return false;
   if((material.equals("PUMPKIN")||material.contains("PUMPKIN_STEM"))&&!Set.of("caladan","kaitain").contains(world))return false;
-  if(world.equals("giedi_prime")&&(material.equals("POTATOES")||material.equals("SWEET_BERRY_BUSH")))return true;
+  if(material.equals("SWEET_BERRY_BUSH") || (world.equals("giedi_prime") && material.equals("POTATOES")))return true;
   if((world.equals("arrakis")||world.equals("giedi_prime"))&&CROPS.contains(material))return false;
   return !(material.endsWith("_SAPLING")||Set.of("MANGROVE_PROPAGULE","AZALEA","FLOWERING_AZALEA","BAMBOO","CRIMSON_FUNGUS","WARPED_FUNGUS").contains(material))||PLANTS.get(world).contains(material);
  }
 
+ // Populate once during native generation. Revisiting a harvested chunk must not regenerate crops.
+ @EventHandler public void wildTruffles(org.bukkit.event.world.ChunkPopulateEvent event) {
+  var world=event.getWorld();
+  if(!world.getName().equals("giedi_prime") || world.getEnvironment()!=org.bukkit.World.Environment.NORMAL)return;
+  var chunk=event.getChunk();
+  var random=new Random(world.getSeed() ^ 0x74727566666c65L ^ (chunk.getX()*341873128712L) ^ (chunk.getZ()*132897987541L));
+  if(random.nextInt(5)!=0)return;
+  for(int attempt=0;attempt<8;attempt++) {
+   int x=1+random.nextInt(14), z=1+random.nextInt(14);
+   int y=world.getHighestBlockYAt((chunk.getX()<<4)+x,(chunk.getZ()<<4)+z,org.bukkit.HeightMap.WORLD_SURFACE);
+   if(y<=world.getMinHeight() || y+1>=world.getMaxHeight())continue;
+   var soil=chunk.getBlock(x,y,z).getType();
+   if(soil!=org.bukkit.Material.COARSE_DIRT && soil!=org.bukkit.Material.DIRT)continue;
+   var bush=chunk.getBlock(x,y+1,z);
+   if(bush.getType()!=org.bukkit.Material.AIR)continue;
+   var key=new org.bukkit.NamespacedKey("dunerealms","custom_crop_"+x+"_"+(y+1)+"_"+z);
+   var tags=chunk.getPersistentDataContainer();
+   if(tags.has(key))continue;
+   bush.setType(org.bukkit.Material.DEAD_BUSH,false);
+   // No compact age tag denotes a ripe crop in Jarvis.
+   tags.set(key,org.bukkit.persistence.PersistentDataType.STRING,"truffle");
+   return;
+  }
+ }
  private static boolean allowedAt(org.bukkit.block.Block at,String material){
   var world=at.getWorld();
   if(allowed(world.getName(),material))return true;

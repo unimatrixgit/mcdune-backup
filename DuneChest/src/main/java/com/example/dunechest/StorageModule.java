@@ -896,7 +896,8 @@ public final class StorageModule implements Listener, CommandExecutor {
             say(owner, "Use /dunetekkit chest add <username> or /dunetekkit chest remove <username>.");
             return;
         }
-        var guest = Bukkit.getOfflinePlayerIfCached(args[2]);
+        OfflinePlayer guest = Bukkit.getPlayerExact(args[2]);
+        if (guest == null) guest = Bukkit.getOfflinePlayerIfCached(args[2]);
         if (guest == null || guest.getUniqueId().equals(owner.getUniqueId())) {
             say(owner, "Choose another player who has joined before.");
             return;
@@ -910,6 +911,12 @@ public final class StorageModule implements Listener, CommandExecutor {
         }
         data.dirty = true;
         data.save();
+        if (data.dirty) {
+            if (add) placed.guests.remove(id); else placed.guests.add(id);
+            data.save();
+            say(owner, "Could not save your chest access change.");
+            return;
+        }
         var online = guest.getPlayer();
         if (!add && online != null && online.getOpenInventory().getTopInventory().equals(
             data.inventory(freq(block.getWorld().getName(), placed)))) online.closeInventory();

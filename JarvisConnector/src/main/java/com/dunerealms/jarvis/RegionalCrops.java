@@ -74,6 +74,8 @@ final class RegionalCrops implements Listener {
         Map.entry("scottish_turnip", Set.of("sigma_draconis_iv")),
         Map.entry("sootroot", Set.of("giedi_prime")),
         Map.entry("slag_pepper", Set.of("giedi_prime")),
+        Map.entry("strawberries", Set.copyOf(RegionalFoodAcquisition.STRAWBERRY_WORLDS)),
+        Map.entry("truffle", Set.of("giedi_prime")),
         Map.entry("ashcap_mushroom", Set.of("giedi_prime")));
     static Set<String> origins(String id) { return WORLDS.getOrDefault(id, Set.of()); }
     private static final Map<String, Material> CARRIERS = Map.ofEntries(
@@ -83,6 +85,8 @@ final class RegionalCrops implements Listener {
         Map.entry("scottish_turnip", Material.BEETROOT),
         Map.entry("sootroot", Material.BEETROOT),
         Map.entry("slag_pepper", Material.BEETROOT),
+        Map.entry("strawberries", Material.SWEET_BERRIES),
+        Map.entry("truffle", Material.BROWN_MUSHROOM),
         Map.entry("ashcap_mushroom", Material.BROWN_MUSHROOM));
 
     private final Plugin plugin;
@@ -92,7 +96,7 @@ final class RegionalCrops implements Listener {
     private RaidWorldGuard guards;
 
     static void start(Plugin plugin, RegionalCooking cooking) {
-        if (WORLDS.keySet().stream().allMatch(id -> cooking.product(id) != null && cooking.product(id + "_seeds") != null))
+        if (WORLDS.keySet().stream().allMatch(id -> cooking.product(id) != null && cooking.product(CropCatalog.plantingStock(id)) != null))
             active = new RegionalCrops(plugin, cooking);
     }
 
@@ -115,11 +119,13 @@ final class RegionalCrops implements Listener {
         if (module == null || module.plugin != caller || !Bukkit.isPrimaryThread() || !loaded(target)) return null;
         String id = module.recorded(target);
         if (id == null || !module.ripe(target)) return null;
-        if (seed == null || !seed.hasItemMeta() || !(id + "_seeds").equals(seed.getItemMeta()
+        if (seed == null || !seed.hasItemMeta() || !CropCatalog.plantingStock(id).equals(seed.getItemMeta()
             .getPersistentDataContainer().get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))) return null;
         if (!id.equals(crop(seed, target.getWorld())) || !farmableSoil(id, target.getRelative(BlockFace.DOWN))) return null;
         var result = module.drops(id, target);
-        if (CropCatalog.compact(id)) module.repairCompactCrop(root(target));
+        // Reserve one of the three harvested truffles for the in-place replant, including during preview.
+        if ("truffle".equals(id)) result.getFirst().setAmount(2);
+        if (CropCatalog.managedAge(id)) module.repairCompactCrop(root(target));
         if (replant) {
             var base = root(target);
             clearPitcherUpper(base);
@@ -142,7 +148,19 @@ final class RegionalCrops implements Listener {
         return at.getWorld().isChunkLoaded(at.getX() >> 4, at.getZ() >> 4);
     }
 
+    private static boolean plantableSoil(String crop, Material soil) {
+        if ("ashcap_mushroom".equals(crop)) return ashcapSoil(soil);
+        if ("strawberries".equals(crop)) return switch (soil) {
+            case GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, ROOTED_DIRT, MYCELIUM, MOSS_BLOCK, FARMLAND -> true;
+            default -> false;
+        };
+        return soil == Material.FARMLAND;
+    }
+
     private static boolean farmableSoil(String crop, Block soil) {
+        if ("truffle".equals(crop)) return soil.getType() == Material.FARMLAND
+            || soil.getType() == Material.DIRT || soil.getType() == Material.COARSE_DIRT;
+        if ("strawberries".equals(crop)) return plantableSoil(crop, soil.getType());
         if ("ashcap_mushroom".equals(crop)) return ashcapSoil(soil.getType());
         return soil.getBlockData() instanceof Farmland farmland
             && ("corrupted_wheat".equals(crop) || CropCatalog.giediCrop(crop) || farmland.getMoisture() > 0);
@@ -157,7 +175,7 @@ final class RegionalCrops implements Listener {
         Block soil = event.getBlock();
         if (soil.getType() != Material.FARMLAND || event.getNewState().getType() != Material.DIRT) return;
         String id = recorded(soil.getRelative(BlockFace.UP));
-        if ("sootroot".equals(id) || "slag_pepper".equals(id)) event.setCancelled(true);
+        if ("sootroot".equals(id) || "slag_pepper".equals(id) || "truffle".equals(id) || "strawberries".equals(id)) event.setCancelled(true);
     }
 
     private static NamespacedKey key(Block at) {
@@ -176,6 +194,10 @@ final class RegionalCrops implements Listener {
     private static Block root(Block at) {
         return at.getType() == Material.PITCHER_CROP && at.getBlockData() instanceof Bisected half
             && half.getHalf() == Bisected.Half.TOP ? at.getRelative(BlockFace.DOWN) : at;
+    }
+
+    static boolean strawberryBush(Block block) {
+        return active != null && "strawberries".equals(active.recorded(block));
     }
 
     static boolean managedCrop(Block block) {
@@ -213,14 +235,14 @@ final class RegionalCrops implements Listener {
     private boolean ripe(Block at) {
         var base = root(at);
         var data = base.getBlockData();
-        if (CropCatalog.compact(recorded(base))) return compactAge(base) >= CropCatalog.COMPACT_RIPE;
+        if (CropCatalog.managedAge(recorded(base))) return compactAge(base) >= CropCatalog.COMPACT_RIPE;
         return growth(data) >= CropCatalog.ripeAge(data.getMaterial());
     }
 
     private BlockData age(Block at, int age) {
         var base = root(at);
         String id = recorded(base);
-        if (CropCatalog.compact(id)) return setCompactAge(base, id, age);
+        if (CropCatalog.managedAge(id)) return setCompactAge(base, id, age);
         var data = base.getBlockData();
         grow(data, age);
         base.setBlockData(data, false);
@@ -242,7 +264,7 @@ final class RegionalCrops implements Listener {
         var items = new ArrayList<ItemStack>();
         String world = base.getWorld().getName();
         items.add(cooking.item(id, world).asQuantity(ripe(base) ? 3 : 1));
-        items.add(cooking.item(id + "_seeds", world).asQuantity(2));
+        if (CropCatalog.dropsSeeds(id)) items.add(cooking.item(CropCatalog.plantingStock(id), world).asQuantity(2));
         return items;
     }
 
@@ -267,7 +289,7 @@ final class RegionalCrops implements Listener {
         if(!Set.of("minecraft","dunerealms").contains(key.getNamespace())||!key.getKey().startsWith("chests/")) return;
         var world=chest.getWorld();
         if(!world(world)) return;
-        var options=WORLDS.keySet().stream().filter(id->allowed(id,world)).sorted().toList();
+        var options=WORLDS.keySet().stream().filter(id->!"truffle".equals(id) && allowed(id,world)).sorted().toList();
         if(options.isEmpty()) return;
         var roll=new java.util.Random(chest.getSeed()^world.getSeed()^(31L*chest.getX()+chest.getY())*31L^chest.getZ());
         if(roll.nextInt(3)==0){
@@ -281,7 +303,7 @@ final class RegionalCrops implements Listener {
         World world=event.getBlock().getWorld();
         if (!world(world) || !Set.of(Material.SHORT_GRASS,Material.TALL_GRASS).contains(event.getBlockState().getType())
             || ThreadLocalRandom.current().nextInt(8)!=0) return;
-        var choices=WORLDS.keySet().stream().filter(id->allowed(id,world)).sorted().toList();
+        var choices=WORLDS.keySet().stream().filter(id->!"truffle".equals(id) && allowed(id,world)).sorted().toList();
         boolean ordos=world.getName().equals("sigma_draconis_iv");
         if (choices.isEmpty()) return;
         for (Item drop : event.getItems()) if (drop.getItemStack().getType()==Material.WHEAT_SEEDS) {
@@ -301,18 +323,23 @@ final class RegionalCrops implements Listener {
         var tags = item.getItemMeta().getPersistentDataContainer();
         String id = tags.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
         if (id == null || item.getType() != CARRIERS.get(id)) return;
+        // The native truffle planting event has already recorded the dead bush, never a vanilla mushroom.
+        if ("truffle".equals(id) && event.getBlockPlaced().getType() == Material.DEAD_BUSH
+            && id.equals(recorded(event.getBlockPlaced()))) return;
         String regional = tags.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING);
         if (regional == null || regional.equals(id)) event.setCancelled(true);
     }
 
     private static String seedIdentity(ItemStack item) {
-        if (item == null || item.getType() != Material.WHEAT_SEEDS || !item.hasItemMeta()) return null;
+        if (item == null || !item.hasItemMeta()) return null;
         var data = item.getItemMeta().getPersistentDataContainer();
         if (data.has(PREVIEW)) return null;
         String engine = data.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING);
-        if (engine == null || !engine.endsWith("_seeds")) return null;
+        if ("truffle".equals(engine) && item.getType() == Material.BROWN_MUSHROOM
+            && engine.equals(data.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))) return engine;
+        if (item.getType() != Material.WHEAT_SEEDS || engine == null || !engine.endsWith("_seeds")) return null;
         String id = engine.substring(0, engine.length() - 6);
-        if (!WORLDS.containsKey(id)) return null;
+        if (!WORLDS.containsKey(id) || !engine.equals(CropCatalog.plantingStock(id))) return null;
         String regional = data.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING);
         return regional == null || regional.equals(engine) ? id : null;
     }
@@ -330,12 +357,12 @@ final class RegionalCrops implements Listener {
         var soil = event.getClickedBlock();
         var seed = event.getItem();
         String id = seedIdentity(seed);
-        if (soil == null || id == null || !(soil.getType() == Material.FARMLAND || ashcapSoil(soil.getType())) || event.getBlockFace() != BlockFace.UP
+        if (soil == null || id == null || !(plantableSoil(id, soil.getType()) || soil.getType() == Material.FARMLAND || ashcapSoil(soil.getType())) || event.getBlockFace() != BlockFace.UP
             || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) return;
         event.setUseItemInHand(Event.Result.DENY);
         var player = event.getPlayer();
         if (!validSeed(seed, id, soil.getWorld())
-            || ("ashcap_mushroom".equals(id) != ashcapSoil(soil.getType())) ||
+            || !plantableSoil(id, soil.getType()) ||
             player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.CREATIVE) return;
         var at = soil.getRelative(BlockFace.UP);
         if (!at.getType().isAir()) return;
@@ -348,15 +375,14 @@ final class RegionalCrops implements Listener {
         Integer previousAge = tags.get(compactAgeKey(at), PersistentDataType.INTEGER);
         at.setBlockData(data, false);
         tags.set(key, PersistentDataType.STRING, id);
-        if (CropCatalog.compact(id)) tags.set(compactAgeKey(at), PersistentDataType.INTEGER, 0);
+        if (CropCatalog.managedAge(id)) tags.set(compactAgeKey(at), PersistentDataType.INTEGER, 0);
         var place = new BlockPlaceEvent(at, before, soil, seed.clone(), player, true, event.getHand());
         boolean planted = false;
         try {
             Bukkit.getPluginManager().callEvent(place);
             var held = player.getInventory().getItem(event.getHand());
             if (place.isCancelled() || !place.canBuild() || !validSeed(held, id, at.getWorld())
-                || !at.getBlockData().equals(data) || ("ashcap_mushroom".equals(id) ? !ashcapSoil(soil.getType())
-                    : soil.getType() != Material.FARMLAND)) return;
+                || !at.getBlockData().equals(data) || !plantableSoil(id, soil.getType())) return;
             if (player.getGameMode() == GameMode.SURVIVAL)
                 player.getInventory().setItem(event.getHand(), held.subtract(1));
             planted = true;
@@ -369,7 +395,7 @@ final class RegionalCrops implements Listener {
                 else tags.set(compactAgeKey(at), PersistentDataType.INTEGER, previousAge);
             }
         }
-        if (CropCatalog.compact(id)) compactCrops.add(at);
+        if (CropCatalog.managedAge(id)) compactCrops.add(at);
         player.swingHand(event.getHand());
         at.getWorld().playSound(at.getLocation(), "item.crop.plant", SoundCategory.BLOCKS, 1, 1);
     }
@@ -385,6 +411,7 @@ final class RegionalCrops implements Listener {
     }
 
     private static BlockData compactData(String id, int age) {
+        if ("truffle".equals(id)) return Material.DEAD_BUSH.createBlockData();
         // Disarmed string is a transient native shears-breaking state, not a placed tripwire.
         var wire = (Tripwire) Material.TRIPWIRE.createBlockData();
         wire.setDisarmed(true);
@@ -397,9 +424,9 @@ final class RegionalCrops implements Listener {
     private static int compactAge(Block base) {
         var data = base.getBlockData();
         if (data instanceof Ageable legacy) return CropCatalog.compactMigrationAge(legacy.getAge());
-        if (!(data instanceof Tripwire wire)) return CropCatalog.COMPACT_RIPE; // legacy attached stem
         var stored = base.getChunk().getPersistentDataContainer().get(compactAgeKey(base), PersistentDataType.INTEGER);
         if (stored != null) return Math.max(0, Math.min(stored, CropCatalog.COMPACT_RIPE));
+        if (!(data instanceof Tripwire wire)) return CropCatalog.COMPACT_RIPE; // Wild truffle or legacy attached stem
         int age = 0;
         for (int bit = 0; bit < COMPACT_BITS.length - 1; bit++) if (wire.hasFace(COMPACT_BITS[bit])) age |= 1 << bit;
         return Math.min(age, CropCatalog.COMPACT_RIPE);
@@ -407,7 +434,7 @@ final class RegionalCrops implements Listener {
 
     private static BlockData setCompactAge(Block base, String id, int age) {
         var data = compactData(id, age);
-        base.setBlockData(data, false);
+        if (!"truffle".equals(id)) base.setBlockData(data, false);
         base.getChunk().getPersistentDataContainer().set(compactAgeKey(base), PersistentDataType.INTEGER, age);
         return data;
     }
@@ -418,13 +445,13 @@ final class RegionalCrops implements Listener {
             String id = repairCompactCrop(base);
             if (id == null || random.nextInt(12) != 0) continue;
             boolean rightLight = "ashcap_mushroom".equals(id) ? base.getLightLevel() < 9 : base.getLightLevel() >= 9;
-            if (rightLight) advanceCompactCrop(base, id, 1);
+            if ("truffle".equals(id) || rightLight) advanceCompactCrop(base, id, 1);
         }
     }
 
     private String repairCompactCrop(Block base) {
         String id = recorded(base);
-        if (!CropCatalog.compact(id)) {
+        if (!CropCatalog.managedAge(id)) {
             compactCrops.remove(base);
             return null;
         }
@@ -470,7 +497,7 @@ final class RegionalCrops implements Listener {
         if (base == null || meal == null || meal.getType() != Material.BONE_MEAL || event.getHand() == null
             || event.getAction() != Action.RIGHT_CLICK_BLOCK || event.useItemInHand() == Event.Result.DENY) return;
         String id = recorded(base);
-        if (!CropCatalog.compact(id)) return;
+        if (!CropCatalog.managedAge(id)) return;
         event.setUseItemInHand(Event.Result.DENY);
         var player = event.getPlayer();
         if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.CREATIVE) return;
@@ -502,7 +529,7 @@ final class RegionalCrops implements Listener {
         Material soil = base.getRelative(BlockFace.DOWN).getType();
         if (id == null || (soil != Material.FARMLAND && !("ashcap_mushroom".equals(id) && ashcapSoil(soil)))) return;
         switch (base.getType()) {
-            case MANGROVE_PROPAGULE, ACACIA_SAPLING, SWEET_BERRY_BUSH, TRIPWIRE -> event.setCancelled(true);
+            case MANGROVE_PROPAGULE, ACACIA_SAPLING, SWEET_BERRY_BUSH, DEAD_BUSH, TRIPWIRE -> event.setCancelled(true);
             default -> { }
         }
     }
@@ -633,7 +660,7 @@ final class RegionalCrops implements Listener {
         for (NamespacedKey key : tags.getKeys()) {
             if (!key.getNamespace().equals("dunerealms") || !key.getKey().startsWith(PREFIX)) continue;
             String id = tags.get(key, PersistentDataType.STRING);
-            if (!"white_grapes".equals(id) && !CropCatalog.compact(id)) continue;
+            if (!"white_grapes".equals(id) && !CropCatalog.managedAge(id)) continue;
             String[] position = key.getKey().substring(PREFIX.length()).split("_");
             if (position.length != 3) continue;
             try {

@@ -10,7 +10,7 @@ import org.bukkit.Material;
 final class CropCatalog {
     static final int RIPE = 3;
     static final int COMPACT_RIPE = 4;
-    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts", "corrupted_wheat", "scottish_turnip", "sootroot", "slag_pepper", "ashcap_mushroom");
+    private static final List<String> IDS = List.of("tomato", "lettuce", "cabbage", "white_grapes", "red_grapes", "witloof", "brussels_sprouts", "corrupted_wheat", "scottish_turnip", "sootroot", "slag_pepper", "ashcap_mushroom", "strawberries", "truffle");
 
     private CropCatalog() {}
 
@@ -20,6 +20,12 @@ final class CropCatalog {
     static boolean compact(String id) {
         return "tomato".equals(id) || "brussels_sprouts".equals(id) || giediCrop(id);
     }
+
+    static boolean managedAge(String id) { return compact(id) || "truffle".equals(id); }
+
+    static String plantingStock(String id) { return "truffle".equals(id) ? id : id + "_seeds"; }
+
+    static boolean dropsSeeds(String id) { return !"truffle".equals(id) && !"strawberries".equals(id); }
 
     static boolean giediCrop(String id) {
         return "sootroot".equals(id) || "slag_pepper".equals(id) || "ashcap_mushroom".equals(id);
@@ -59,6 +65,8 @@ final class CropCatalog {
             case "tomato", "brussels_sprouts", "sootroot", "slag_pepper", "ashcap_mushroom" -> Material.TRIPWIRE;
             case "lettuce" -> Material.TORCHFLOWER_CROP;
             case "cabbage" -> Material.ACACIA_SAPLING;
+            case "truffle" -> Material.DEAD_BUSH;
+            case "strawberries" -> Material.SWEET_BERRY_BUSH;
             case "corrupted_wheat" -> Material.WHEAT;
             case "scottish_turnip" -> Material.BEETROOTS;
             default -> null;
@@ -72,7 +80,7 @@ final class CropCatalog {
             case PITCHER_CROP, MANGROVE_PROPAGULE -> 4;
             case PUMPKIN_STEM, MELON_STEM, WHEAT -> 7;
             case TORCHFLOWER_CROP, ACACIA_SAPLING -> 1;
-            case TRIPWIRE -> COMPACT_RIPE;
+            case TRIPWIRE, DEAD_BUSH -> COMPACT_RIPE;
             default -> throw new IllegalArgumentException(carrier.name());
         };
     }

@@ -24,7 +24,7 @@ class CropCatalogTest {
     }
 
     private static boolean usesVanillaAppearance(String id) {
-        return Set.of("corrupted_wheat", "scottish_turnip").contains(id);
+        return Set.of("corrupted_wheat", "scottish_turnip", "truffle", "strawberries").contains(id);
     }
 
     @Test
@@ -43,6 +43,21 @@ class CropCatalogTest {
         assertEquals(3, CropCatalog.ripeAge(Material.BEETROOTS));
         assertEquals(Set.of("sigma_draconis_iv"), RegionalCrops.origins("scottish_turnip"));
         assertNull(CropCatalog.carrier("unknown"));
+    }
+
+    @Test
+    void strawberryBushAndTruffleUseIndependentStockAndOnlyDropTheirFruit() {
+        assertEquals(Material.SWEET_BERRY_BUSH, CropCatalog.carrier("strawberries"));
+        assertEquals(Set.copyOf(RegionalFoodAcquisition.STRAWBERRY_WORLDS), RegionalCrops.origins("strawberries"));
+        assertEquals("strawberries_seeds", CropCatalog.plantingStock("strawberries"));
+        assertFalse(CropCatalog.dropsSeeds("strawberries"));
+        assertEquals(Material.DEAD_BUSH, CropCatalog.carrier("truffle"));
+        assertEquals(Set.of("giedi_prime"), RegionalCrops.origins("truffle"));
+        assertTrue(CropCatalog.managedAge("truffle"));
+        assertFalse(CropCatalog.compact("truffle"));
+        assertEquals("truffle", CropCatalog.plantingStock("truffle"));
+        assertFalse(CropCatalog.dropsSeeds("truffle"));
+        assertTrue(CropCatalog.dropsSeeds("tomato"));
     }
 
     @Test
