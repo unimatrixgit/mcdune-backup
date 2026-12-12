@@ -45,6 +45,9 @@ final class Quarry implements Listener {
     private final MachineFaces faces = new MachineFaces();
     private final TekkitPower power = new TekkitPower();
 
+    private final Plugin plugin;
+    private Quarry(Plugin plugin) { this.plugin = plugin; }
+
     static Quarry start(Plugin plugin) {
         var recipe = new ShapedRecipe(ID, item(false));
         recipe.shape("IPI", "RBR", "ICI");
@@ -62,7 +65,7 @@ final class Quarry implements Listener {
         pump.setIngredient('B', Material.BARREL);
         pump.setIngredient('R', Material.REDSTONE);
         Bukkit.addRecipe(pump);
-        var quarry = new Quarry();
+        var quarry = new Quarry(plugin);
         Bukkit.getPluginManager().registerEvents(quarry, plugin);
         for (var world : Bukkit.getWorlds()) for (var chunk : world.getLoadedChunks()) quarry.track(chunk);
         Bukkit.getScheduler().runTaskTimer(plugin, quarry::tick, 20, 5);
@@ -114,7 +117,7 @@ final class Quarry implements Listener {
         barrel.customName(Component.text(pump ? "Fluid Pump" : "Quarry"));
         if (pump) barrel.getPersistentDataContainer().set(PUMP_BODY, PersistentDataType.BYTE, (byte) 1);
         barrel.getPersistentDataContainer().set(OWNER, PersistentDataType.STRING, event.getPlayer().getUniqueId().toString());
-        if (barrel.update(false, false)) track(barrel);
+        if (barrel.update(false, false)) { track(barrel); Bukkit.getScheduler().runTask(plugin, () -> MachineDock.attach((DuneChest)plugin,event.getBlock(),event.getPlayer())); }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -160,7 +163,7 @@ final class Quarry implements Listener {
             queue.addLast(block);
             var owner = Bukkit.getPlayer(UUID.fromString(quarry.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING)));
             if (owner == null || owner.isDead() || owner.getWorld() != block.getWorld() || owner.getGameMode() != GameMode.SURVIVAL) continue;
-            excavate(quarry, owner);
+            if (!MachineDock.paused(quarry)) excavate(quarry, owner);
         }
     }
 
@@ -200,7 +203,8 @@ final class Quarry implements Listener {
         var type = target.getType();
         if (target.getState(false) instanceof TileState || type.getHardness() < 0
             || !target.getWorld().getWorldBorder().isInside(target.getLocation())) return false;
-        var storage = quarry.getInventory();
+        var storage = MachineDock.inventory(quarry,false);
+        if (storage == null) return false;
         var trial = Bukkit.createInventory(null, storage.getSize());
         trial.setContents(Arrays.stream(storage.getContents()).map(i -> i == null ? null : i.clone()).toArray(ItemStack[]::new));
         List<ItemStack> drops;

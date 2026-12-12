@@ -16,6 +16,7 @@ public final class DuneChest extends JavaPlugin {
     @Override public void onEnable() {
         storage = new StorageModule(this);
         storage.start();
+        getServer().getPluginManager().registerEvents(new MachineDock(this),this);
         VoidRing.start(this, storage);
         VoidCrystal.start(this);
         Lasgun.start(this);

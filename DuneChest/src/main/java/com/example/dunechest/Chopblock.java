@@ -136,6 +136,7 @@ final class Chopblock implements Listener {
         dock.getPersistentDataContainer().set(OWNER, PersistentDataType.STRING, event.getPlayer().getUniqueId().toString());
         if (dock.update(false, false)) {
             docks.put(event.getBlock(), List.of());
+            Bukkit.getScheduler().runTask(plugin, () -> MachineDock.attach((DuneChest)plugin,event.getBlock(),event.getPlayer()));
             faces.show(event.getBlock(), facing.getFacing(), MODEL);
         }
     }
@@ -167,6 +168,7 @@ final class Chopblock implements Listener {
         if (!docks.getOrDefault(dock.getBlock(), List.of()).isEmpty()) return;
         event.setCancelled(true);
         var data = dock.getPersistentDataContainer();
+        MachineDock.attach((DuneChest)plugin,dock.getBlock(),event.getPlayer());
         if (pods) {
             data.set(ORCHARD, PersistentDataType.BYTE, (byte) 1);
             data.remove(SEED);
@@ -269,6 +271,7 @@ final class Chopblock implements Listener {
             docks.put(block, wood);
             var owner = Bukkit.getPlayer(UUID.fromString(dock.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING)));
             if (owner == null || owner.getWorld() != block.getWorld() || owner.getGameMode() != GameMode.SURVIVAL) continue;
+            if (MachineDock.paused(dock)) continue;
             if (!wood.isEmpty()) harvest(dock, owner, wood);
             else if (dock.getPersistentDataContainer().has(ORCHARD, PersistentDataType.BYTE)) orchard(dock, owner);
             else plant(dock, owner);
@@ -297,9 +300,13 @@ final class Chopblock implements Listener {
                 || pod.getAge() != pod.getMaximumAge()) continue;
             var result = orchardYield(block);
             if (result == null) continue;
-            var inventory = dock.getInventory();
-            int output = room(inventory, result);
-            if (output < 0) { next = cell; break; }
+            var stock = MachineDock.inventory(dock,true);
+            var output = MachineDock.inventory(dock,false);
+            if (stock == null || output == null) return;
+            var deposits = new ArrayList<Runnable>();
+            int left = planDeposit(stock,result,result.getAmount(),deposits);
+            if (left > 0 && !stock.equals(output)) left = planDeposit(output,result,left,deposits);
+            if (left > 0) { next = cell; break; }
             var permission = new BlockBreakEvent(block, owner);
             permission.setDropItems(false);
             permission.setExpToDrop(0);
@@ -308,8 +315,7 @@ final class Chopblock implements Listener {
             if (!power.draw(anchor, TIME_PER_LOG)) { next = cell; break; }
             pod.setAge(0);
             block.setBlockData(pod, false);
-            var existing = inventory.getItem(output);
-            inventory.setItem(output, existing == null || existing.isEmpty() ? result : existing.asQuantity(existing.getAmount() + result.getAmount()));
+            deposits.forEach(Runnable::run);
             break;
         }
         orchardCursor.put(anchor, next);
@@ -332,7 +338,8 @@ final class Chopblock implements Listener {
             if (!world.isChunkLoaded(log.x() >> 4, log.z() >> 4)) continue;
             var block = world.getBlockAt(log.x(), log.y(), log.z());
             if (block.getBlockData().getAsString().equals(log.blockData())) {
-                var inv = dock.getInventory();
+                var inv = MachineDock.inventory(dock,false);
+                if (inv == null) return;
                 var result = new ItemStack(block.getType());
                 if (!MachineOutput.mark(result, block.getWorld())) return;
                 int output = room(inv, result);
@@ -354,6 +361,24 @@ final class Chopblock implements Listener {
         }
     }
 
+    // Reserve all output space before touching the ripe pod or drawing power.
+    private static int planDeposit(Inventory inv, ItemStack result, int left, List<Runnable> deposits) {
+        for (int pass=0; pass<2 && left>0; pass++) {
+            for (int i=0; i<inv.getSize() && left>0; i++) {
+                var old=inv.getItem(i);
+                boolean empty=old==null || old.isEmpty();
+                if (empty != (pass==1) || !empty && !old.isSimilar(result)) continue;
+                int count=empty ? 0 : old.getAmount();
+                int add=Math.min(left, Math.min(inv.getMaxStackSize(),result.getMaxStackSize())-count);
+                if (add<=0) continue;
+                int slot=i;
+                deposits.add(()->inv.setItem(slot,result.asQuantity(count+add)));
+                left-=add;
+            }
+        }
+        return left;
+    }
+
     private static int room(Inventory inventory, ItemStack result) {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             var stack = inventory.getItem(slot);
@@ -371,16 +396,22 @@ final class Chopblock implements Listener {
         boolean giant = dock.getPersistentDataContainer().getOrDefault(GIANT, PersistentDataType.BYTE, (byte) 0) != 0;
         var positions = giant ? List.of(center, center.getRelative(ahead), center.getRelative(right),
             center.getRelative(ahead).getRelative(right)) : List.of(center);
-        var inventory = dock.getInventory();
-        int slot = -1;
-        for (int i = 0; i < inventory.getSize(); i++) {
+        var inventory = MachineDock.inventory(dock,true);
+        if (inventory == null) return;
+        int needed = positions.size();
+        var reserved = new java.util.LinkedHashMap<Integer,ItemStack>();
+        for (int i = 0; i < inventory.getSize() && needed > 0; i++) {
             var stack = inventory.getItem(i);
-            if (stack != null && stack.getType() == seed && !stack.hasItemMeta() && stack.getAmount() >= positions.size()) {
-                slot = i;
-                break;
+            if (stack == null || stack.getType() != seed) continue;
+            if (stack.hasItemMeta()) {
+                var tags = stack.getItemMeta().getPersistentDataContainer();
+                if (tags.has(REGIONAL_ITEM) || tags.has(new NamespacedKey("executableitems","ei-id"))
+                    || tags.has(new NamespacedKey("dunerealms","preview_only"))) continue;
             }
+            reserved.put(i,stack.clone());
+            needed -= stack.getAmount();
         }
-        if (slot < 0) return;
+        if (needed > 0) return;
         var before = new ArrayList<org.bukkit.block.BlockState>();
         for (var target : positions) {
             if (!target.getWorld().isChunkLoaded(target.getX() >> 4, target.getZ() >> 4)) return;
@@ -404,9 +435,16 @@ final class Chopblock implements Listener {
                 return;
             }
         }
-        var stock = inventory.getItem(slot);
-        int left = stock.getAmount() - positions.size();
-        inventory.setItem(slot, left == 0 ? null : stock.asQuantity(left));
+        if (reserved.entrySet().stream().anyMatch(e -> !e.getValue().equals(inventory.getItem(e.getKey())))) {
+            for (var state : before) state.update(true,false);
+            return;
+        }
+        int remaining = positions.size();
+        for (var entry : reserved.entrySet()) {
+            var stock = entry.getValue();
+            int take = Math.min(remaining, stock.getAmount());
+            inventory.setItem(entry.getKey(),take == stock.getAmount() ? null : stock.asQuantity(stock.getAmount()-take));
+            remaining -= take;
+        }
     }
-
 }

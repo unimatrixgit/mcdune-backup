@@ -328,7 +328,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (p.harvesterOutput && (!Objects.equals(p.owner, e.getPlayer().getUniqueId())
             || hasLinkedDockOrUnloadedNeighbor(e.getBlock()))) {
             e.setCancelled(true);
-            say(e.getPlayer(), "Dismantle the Ixian dock to remove its linked output.");
+            say(e.getPlayer(), "Dismantle the machine dock to remove its linked output.");
             return;
         }
         if (p.harvesterOutput && e.getBlock().getState(false) instanceof Container chest && e.isDropItems()) {
@@ -357,7 +357,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                 if (!output.getWorld().isChunkLoaded(neighbor.getX() >> 4, neighbor.getZ() >> 4)) return true;
                 if (neighbor.getType() == Material.BARREL && neighbor.getState(false) instanceof TileState dock) {
                     var tags = dock.getPersistentDataContainer();
-                    if (tags.has(IXIAN_OWNER) && link.equals(tags.get(IXIAN_LINK, org.bukkit.persistence.PersistentDataType.STRING)))
+                    if ((tags.has(IXIAN_OWNER) || MachineDock.machine(dock)) && link.equals(tags.get(IXIAN_LINK, org.bukkit.persistence.PersistentDataType.STRING)))
                         return true;
                 }
             }
@@ -471,7 +471,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
     private String coloured(int[] c) { return chat(c[0]) + colourName(c[0]) + ChatColor.GRAY + " \u00b7 " + chat(c[1]) + colourName(c[1]) + ChatColor.GRAY + " \u00b7 " + chat(c[2]) + colourName(c[2]); }
 
-    private void tuneMenu(Player pl, String key) {
+    void tuneMenu(Player pl, String key) {
         var p = data.blocks.get(key); if (p == null || p.kind != StorageData.Kind.ENDER_CHEST) return;
         if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
         if (!canManage(pl, p)) { openLinkedInventory(pl, p); return; }
