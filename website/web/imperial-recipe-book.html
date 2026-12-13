@@ -4,13 +4,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Imperial Recipe Book · DuneRealms</title>
 <meta name="description" content="Browse DuneRealms crafting, furnace and smoker recipes in the Imperial Recipe Book.">
-<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/imperial-recipe-book.css?v=10">
-<script type="module" src="/imperial-recipe-book.js?v=12"></script>
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/imperial-recipe-book.css?v=11">
+<script type="module" src="/imperial-recipe-book.js?v=13"></script>
 <link rel="stylesheet" href="/portal-navigation.css"><script src="/portal-navigation.js" defer></script><link rel="stylesheet" data-realm-design href="/realm-design.css?v=every-page-1"><script src="/realm-design.js?v=every-page-1" defer></script>
 </head>
 <body><header class="dune-site-header"></header>
 <main id="main" class="realm-handbook">
 <p class="recipe-manual-link"><a href="/lets-play.html">Let&rsquo;s Play Manual &rarr;</a></p>
+<details class="freight" id="guild-freight">
+<summary>Guild freight <span>16 matching items per crate · All worlds</span></summary>
+<div class="freight-guide">
+  <section><h2>Pack by hand</h2><p>Hold an item and run <code>/consolidate</code>. Each crate takes 16 identical items. Different origins or grades stay separate. Water and lava containers each take 16 filled buckets.</p></section>
+  <section><h2>Automate packing</h2><p>Connect a <a href="?recipe=boxing_machine">Boxing Machine</a> to power. Sneak and right-click with an empty hand, then click a sample in your inventory to select it. The machine searches all 27 slots for 16 matches and packs one crate in 20 powered ticks. Put a hopper underneath to collect it.</p></section>
+  <section><h2>Unpack</h2><p>Hold the crate and run <code>/consolidate</code> to recover all 16 items. For items that stack to 16 or more, you can also place a single crate in a crafting grid.</p></section>
+</div>
+<div class="freight-controls">
+  <label>Find contents<input type="search" id="freight-search" placeholder="Try hazelnuts or salmon"></label>
+  <label>Packaging<select id="freight-type"><option value="">All packaging</option><option value="wood">Wooden crates</option><option value="cold">Insulated boxes</option><option value="spice">Spice</option><option value="water">Water</option><option value="lava">Lava</option></select></label>
+  <span id="freight-count" role="status"></span>
+</div>
+<ul id="freight-list"></ul>
+<button id="freight-more" type="button" hidden>Show more</button>
+</details>
 <div class="recipe-layout">
 <aside class="recipe-index" aria-label="Recipe index">
 <label for="recipe-world">Production world</label><select id="recipe-world"><option value="">All worlds</option></select>

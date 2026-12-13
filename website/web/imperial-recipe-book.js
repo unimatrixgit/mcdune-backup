@@ -1,6 +1,53 @@
 import { itemLoreCard } from './item-lore-view.mjs';
 const get = id => document.getElementById(id);
 const node = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const freight = get('guild-freight');
+freight.addEventListener('toggle', async () => {
+  if (!freight.open || freight.dataset.state) return;
+  const count = get('freight-count');
+  freight.dataset.state = 'loading';
+  count.textContent = 'Loading freight…';
+  try {
+    const response = await fetch('/recipe-icons/guild-freight.json');
+    if (!response.ok) throw Error('Freight unavailable');
+    const {entries, columns, rows, atlas} = await response.json();
+    const search = get('freight-search'), type = get('freight-type');
+    const list = get('freight-list'), more = get('freight-more');
+    const fold = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    let matches, cursor;
+    function page() {
+      for (const {name, index} of matches.slice(cursor, cursor + 24)) {
+        const card = node('li', '');
+        const image = node('span', '');
+        const x = index % columns, y = Math.floor(index / columns);
+        image.style.backgroundImage = 'url(' + atlas + ')';
+        image.style.backgroundSize = columns * 100 + '% ' + rows * 100 + '%';
+        image.style.backgroundPosition = x * 100 / (columns - 1) + '% ' + y * 100 / Math.max(1, rows - 1) + '%';
+        card.append(image, node('strong', name));
+        list.append(card);
+      }
+      cursor = list.childElementCount;
+      more.hidden = cursor >= matches.length;
+      count.textContent = cursor ? cursor + ' of ' + matches.length + ' designs' : 'No matching crates';
+    }
+    function filter() {
+      const query = fold(search.value.trim());
+      matches = entries.filter(row => (!type.value || row.style === type.value) && fold(row.name).includes(query));
+      list.replaceChildren();
+      cursor = 0;
+      page();
+    }
+    more.addEventListener('click', page);
+    search.addEventListener('input', filter);
+    type.addEventListener('change', filter);
+    filter();
+    freight.dataset.state = 'ready';
+  } catch {
+    delete freight.dataset.state;
+    count.textContent = 'Close and reopen the freight guide to retry.';
+  }
+});
+if (location.hash === '#guild-freight') freight.open = true;
 const worldFilter = get('recipe-world');
 const categoryFilter = get('recipe-category');
 const recipeUrl = (recipe, world) => {
@@ -181,6 +228,11 @@ try {
       : selected.station === 'Brewing stand' ? 'Add the vial or potion below, place the spice above, and fuel the stand with blaze powder.'
       : 'Place the ingredient in the input slot and follow the station’s power requirements.';
     get('recipe-directions').textContent = [directions, selected.notes].filter(Boolean).join(' ');
+    if (selected.id === 'boxing_machine') {
+      const guide = Object.assign(node('a', 'Browse all packing recipes'), {href: '#guild-freight'});
+      guide.addEventListener('click', () => { freight.open = true; });
+      get('recipe-directions').append(' ', guide);
+    }
     const machineUses = ['workshops', 'spice'].includes(selected.category)
       || recipes.some(entry => entry.machineIds?.includes(selected.output.id));
     const uses = machineUses ? recipes.filter(entry => entry.id !== selected.id
@@ -223,6 +275,7 @@ try {
     const anchor = event.target.closest('a[href^="?recipe="]');
     if (!anchor || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (freight.contains(anchor)) { freight.open = false; categoryFilter.value = ''; worldFilter.value = ''; search.value = ''; }
     history.pushState(null, '', anchor.href);
     restoreLocation();
     const heading = get('recipe-name');
