@@ -13,7 +13,7 @@ test('built Worker embeds complete public assets and runtime without loading the
  const entrySource=readFileSync(path,'utf8'),assetFiles=[...entrySource.matchAll(/import DATA\d+ from ["']\.\/(assets-[a-f0-9]+\.mjs)["']/g)].map(m=>fileURLToPath(new URL('../dist/server/'+m[1],import.meta.url)));async function* builtStream(){for(const file of assetFiles.length?[...assetFiles,path]:[path])yield* createReadStream(file,{highWaterMark:65536});}
  let count=0,prefix='',suffix='',carry='',hasBuildStamp=false;
  const nativeOnly=new Set(['organisation-deed-keys-v1.png','organisation-deeds-clan-tiers-v1.png','organisation-deeds-company-tiers-v1.png','organisation-deeds-protected-v1.png'].map(name=>'/assets/'+name));
- const generatedRecipes=['/recipe-catalogue.json',...recipeIcons(recipeCatalogue()).map(([url])=>url)];
+ const generatedRecipes=['/recipe-icons/guild-freight.json','/recipe-icons/guild-freight.png','/recipe-catalogue.json',...recipeIcons(recipeCatalogue()).map(([url])=>url)];
  const required=new Set([...generatedRecipes,'/lets-play.html','/imperial-recipe-book.html','/index.html','/kits.html','/manual-data.json','/assets/item-0.webp','/kits.js','/kits.css']);
  const found=new Set();
  const entry=ASSET_ENTRY;

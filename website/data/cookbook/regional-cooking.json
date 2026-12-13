@@ -22458,6 +22458,33 @@
   },
   "machineRecipes": [
     {
+      "id": "boxing_machine",
+      "name": "Boxing Machine",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "salusa_secundus",
+        "sigma_draconis_iv"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:hopper",
+        "minecraft:copper_ingot",
+        "minecraft:piston",
+        "minecraft:barrel",
+        "minecraft:piston",
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Connect a powered Machine Connector. Sneak and right-click with an empty hand, then click a sample in your inventory to select it. The sample stays in your inventory. Use the red X to clear your choice. Feed 16 identical items into the 27 storage slots. The machine packs one box in 20 powered ticks. Right-click for progress and storage. A hopper underneath collects finished boxes.",
+      "icon": "boxing-machine.png",
+      "model": "dunerealms:tekkit/boxing_machine"
+    },
+    {
       "id": "batbox",
       "name": "Generator",
       "material": "furnace",
