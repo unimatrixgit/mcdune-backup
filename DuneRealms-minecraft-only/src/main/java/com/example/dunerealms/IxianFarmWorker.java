@@ -944,6 +944,20 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         return drops;
     }
 
+    // Only operate on transaction previews. Full cargo still blocks valuable produce.
+    static boolean routeDrop(Inventory stock, Inventory cargo, ItemStack drop, String cropSeed, Material produce) {
+        var type = drop.getType();
+        if (type == Material.POISONOUS_POTATO || type == Material.STICK) return true;
+        boolean dedicated = type.name().endsWith("_SEEDS") || type.name().endsWith("_SAPLING")
+            || type == Material.MANGROVE_PROPAGULE;
+        if (cropSeed.equals(selection(drop))) {
+            var excess = stock.addItem(drop.clone()).get(0);
+            if (excess == null || dedicated || type != produce) return true;
+            return cargo.addItem(excess).isEmpty();
+        }
+        return dedicated || cargo.addItem(drop.clone()).isEmpty();
+    }
+
     private static boolean storeHarvest(Barrel dock,Block target,java.util.List<ItemStack> drops,Material produce,
         HarvestOutput station,Chest seeds,int slot,ItemStack seed,boolean useSeed,Block retainedPlant,
         Ageable afterPlant,java.util.function.BooleanSupplier replant,
@@ -963,11 +977,7 @@ final class IxianFarmWorker implements Listener, AutoCloseable {
         String cropSeed = selection(seed);
         for (var drop : drops) {
             if (drop.getAmount()<=0) continue;
-            ItemStack remainder = drop;
-            if (drop.getType()!=produce && cropSeed.equals(selection(drop))) {
-                remainder = seedTrial.addItem(drop).get(0);
-            }
-            if (remainder!=null && !trial.addItem(remainder).isEmpty()) return false;
+            if (!routeDrop(seedTrial, trial, drop, cropSeed, produce)) return false;
         }
         var beforeCrop = target.getState();
         boolean vertical=useSeed && verticalCrop(target);

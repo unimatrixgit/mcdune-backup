@@ -42,6 +42,10 @@ final class ChopblockGrowth {
         return new Species(Set.of(forms), Set.of(wood));
     }
 
+    static boolean matches(Material seed, TreeType form) {
+        return planting(seed) && SPECIES.get(seed).forms().contains(form);
+    }
+
     static boolean planting(Material material) {
         return material != null && SPECIES.containsKey(material);
     }
@@ -74,6 +78,11 @@ final class ChopblockGrowth {
     }
 
     static boolean twoByTwo(StructureGrowEvent event) {
+        if (GiantTrees.species(event.getLocation().getBlock().getType()) != null) {
+            var origin = event.getLocation().getBlock();
+            var log = GiantTrees.species(origin.getType()).log();
+            return event.getBlocks().stream().filter(b -> b.getY() == origin.getY() && b.getType() == log).count() == 4;
+        }
         return switch (event.getSpecies()) {
             case DARK_OAK, PALE_OAK, PALE_OAK_CREAKING, JUNGLE, MEGA_REDWOOD, MEGA_PINE -> true;
             default -> false;

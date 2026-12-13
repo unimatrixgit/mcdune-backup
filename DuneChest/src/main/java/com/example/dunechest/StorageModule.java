@@ -403,9 +403,23 @@ public final class StorageModule implements Listener, CommandExecutor {
             case BEACON -> beaconMenu(pl, key);
         }
     }
+    // All Ixian tiers use the vanilla hopper carrier. Let Paper handle facing, protection and cost.
+    static boolean placeHopper(PlayerInteractEvent event) {
+        var item = event.getItem();
+        boolean hopper = item != null && item.getType() == Material.HOPPER;
+        boolean offhandNext = event.getHand() == EquipmentSlot.HAND && (item == null || item.isEmpty())
+            && event.getPlayer().getInventory().getItemInOffHand().getType() == Material.HOPPER;
+        if (!hopper && !offhandNext) return false;
+        event.setUseInteractedBlock(Event.Result.DENY);
+        if (hopper && event.useItemInHand() != Event.Result.DENY) event.setUseItemInHand(Event.Result.ALLOW);
+        return true;
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void interact(PlayerInteractEvent e) {
-        if (e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || e.getClickedBlock() == null) return;
+        if (e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null) return;
         Block b = e.getClickedBlock(); var p = data.at(b); if (p == null) return;
+        if (p.kind == StorageData.Kind.ENDER_CHEST && placeHopper(e)) return;
+        if (e.getHand() != EquipmentSlot.HAND) return;
         Player pl = e.getPlayer(); ItemStack hand = pl.getInventory().getItemInMainHand(); boolean empty = hand.getType().isAir(), sneak = pl.isSneaking();
         String key = StorageData.key(b);
         switch (p.kind) {

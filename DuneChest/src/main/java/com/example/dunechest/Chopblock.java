@@ -185,7 +185,7 @@ final class Chopblock implements Listener {
         data.remove(ORCHARD);
         orchardCursor.remove(dock.getBlock());
         data.set(SEED, PersistentDataType.STRING, seed.name());
-        boolean optionalGiant = seed == Material.JUNGLE_SAPLING || seed == Material.SPRUCE_SAPLING;
+        boolean optionalGiant = GiantTrees.species(seed) != null || seed == Material.JUNGLE_SAPLING || seed == Material.SPRUCE_SAPLING;
         boolean giant = ChopblockGrowth.twoByTwo(seed) || optionalGiant && event.getPlayer().isSneaking();
         data.set(GIANT, PersistentDataType.BYTE, (byte) (giant ? 1 : 0));
         dock.update(false, false);
@@ -197,6 +197,11 @@ final class Chopblock implements Listener {
         var id = item.getItemMeta().getPersistentDataContainer().get(REGIONAL_ITEM, PersistentDataType.STRING);
         return "hazelnuts".equals(id) || "coffee_beans".equals(id)
             || item.getType() == Material.COCOA_BEANS && id == null;
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void giantGrowth(StructureGrowEvent event) {
+        GiantTrees.grow(event);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -214,11 +219,12 @@ final class Chopblock implements Listener {
             if (logs == 0 || logs > MAX_TRACKED_WOOD) continue;
             var timber = produced.stream().map(state -> new Timber(state.getBlock(), state.getBlockData().getAsString()))
                 .sorted(java.util.Comparator.comparing(Timber::leaf).thenComparingInt(Timber::y).reversed()).toList();
+            boolean giant = ChopblockGrowth.twoByTwo(event);
             var anchor = entry.getKey();
             Bukkit.getScheduler().runTask(plugin, () -> {
                 var current = dock(anchor);
                 if (current != null && docks.getOrDefault(anchor, List.of()).isEmpty()) {
-                    if (ChopblockGrowth.twoByTwo(event)) current.getPersistentDataContainer().set(GIANT, PersistentDataType.BYTE, (byte) 1);
+                    if (giant) current.getPersistentDataContainer().set(GIANT, PersistentDataType.BYTE, (byte) 1);
                     save(current, timber);
                 }
             });
@@ -364,6 +370,15 @@ final class Chopblock implements Listener {
         void commit() { changes.forEach(inventory::setItem); }
     }
 
+    static boolean routeLeafDrop(Slots stock, Slots cargo, ItemStack item) {
+        if (item.getType() == Material.STICK) return true;
+        if (ChopblockGrowth.planting(item.getType())) {
+            stock.offer(item, item.getAmount()); // discard excess planting stock only
+            return true;
+        }
+        return cargo.offer(item, item.getAmount()) == 0;
+    }
+
     private void stripLeaves(Barrel dock, Player owner, List<Timber> queue) {
         var world = dock.getWorld();
         var input = MachineDock.inventory(dock, true);
@@ -390,7 +405,13 @@ final class Chopblock implements Listener {
             if (next.encode().equals(data.get(ROLL_AT, PersistentDataType.STRING)) && data.has(ROLL, PersistentDataType.BYTE_ARRAY)) {
                 loot = ItemStack.deserializeItemsFromBytes(data.get(ROLL, PersistentDataType.BYTE_ARRAY));
             } else {
-                loot = block.getDrops(hoe, owner).toArray(ItemStack[]::new);
+                var drops = new ArrayList<>(block.getDrops(hoe, owner));
+                // Mangrove leaves normally rely on hanging propagules, absent on this spruce canopy.
+                if (block.getType() == Material.MANGROVE_LEAVES
+                    && data.getOrDefault(GIANT, PersistentDataType.BYTE, (byte) 0) != 0
+                    && java.util.concurrent.ThreadLocalRandom.current().nextInt(20) == 0)
+                    drops.add(new ItemStack(Material.MANGROVE_PROPAGULE));
+                loot = drops.toArray(ItemStack[]::new);
                 for (var item : loot) if (!MachineOutput.mark(item, world)) {
                     if (done > 0) save(dock, queue.subList(done, queue.size()));
                     return;
@@ -404,9 +425,7 @@ final class Chopblock implements Listener {
                 ? stock : new Slots(output);
             boolean fits = true;
             for (var item : loot) {
-                int left = item.getAmount();
-                if (ChopblockGrowth.planting(item.getType())) left = stock.offer(item, left);
-                if (left > 0 && cargo.offer(item, left) > 0) { fits = false; break; }
+                if (!routeLeafDrop(stock, cargo, item)) { fits = false; break; }
             }
             if (!fits || !power.draw(dock.getBlock(), 1)) break;
             block.setType(leaves.isWaterlogged() ? Material.WATER : Material.AIR, true);
