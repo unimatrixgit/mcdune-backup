@@ -8,6 +8,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class HydrationReserveTest {
+ @Test void emptyMeterDamagesOncePerTickUntilRefilled(){
+  Player player=mock(Player.class);
+  HydrationProfiles.applyThirstDamage(player,0.001,0);
+  HydrationProfiles.applyThirstDamage(player,0,1);
+  verifyNoInteractions(player);
+  var empty=HydrationProfiles.drain(0.001,0,0.01);
+  HydrationProfiles.applyThirstDamage(player,empty[0],empty[1]);
+  HydrationProfiles.applyThirstDamage(player,0,0);
+  var restored=HydrationProfiles.refill(0,0,35,false);
+  HydrationProfiles.applyThirstDamage(player,restored[0],restored[1]);
+  verify(player,times(2)).damage(1.0);
+  verifyNoMoreInteractions(player);
+ }
  @AfterEach void clear(){HydrationProfiles.close();}
  @Test void customOverflowBecomesABoundedReserveWhileWaterDoesNot(){
   assertArrayEquals(new double[]{100,30},HydrationProfiles.refill(100,0,30,true));

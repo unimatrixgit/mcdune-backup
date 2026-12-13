@@ -93,10 +93,15 @@ public final class HydrationProfiles implements Listener {
   }catch(NoSuchFieldException e){return true;}catch(ReflectiveOperationException e){return false;}
  }
  private void hide(UUID id){BossBar old=bars.remove(id);if(old!=null)old.removeAll();}
+ static void applyThirstDamage(Player player,double water,double reserve){
+  if(water==0 && reserve==0)player.damage(1.0);
+ }
  private void tick(){
   for(Player player:Bukkit.getOnlinePlayers()){
    UUID id=player.getUniqueId();if(!eligible(player)){hud.hide(player);hide(id);continue;}
    double[] balance=drain(values.get(id),reserves.get(id),decay(realm(player.getWorld().getName())));double value=balance[0];values.put(id,value);reserves.put(id,balance[1]);
+   applyThirstDamage(player,value,balance[1]);
+   if(player.isDead()||!player.isOnline()){hide(id);continue;}
    if(hud.show(player,value)){hide(id);continue;}
    BossBar bar=bars.computeIfAbsent(id,key->{BossBar b=Bukkit.createBossBar("Thirst",BarColor.BLUE,BarStyle.SEGMENTED_10);b.addPlayer(player);return b;});
    bar.setProgress(value/100);bar.setTitle("Hydration "+(int)Math.ceil(value)+" / 100");bar.setColor(value<20?BarColor.RED:BarColor.BLUE);
