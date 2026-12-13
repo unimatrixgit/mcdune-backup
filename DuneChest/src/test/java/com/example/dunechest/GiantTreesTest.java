@@ -55,14 +55,14 @@ class GiantTreesTest {
         assertNull(GiantTrees.square(grid[1][1], OAK_SAPLING));
     }
 
-    @Test void saplingsAndSticksNeverBlockOrReachCargo() {
+    @Test void saplingsApplesAndSticksNeverBlockOrReachCargo() {
         var stock = new Chopblock.Slots(mock(org.bukkit.inventory.Inventory.class));
         var cargo = new Chopblock.Slots(mock(org.bukkit.inventory.Inventory.class));
-        for (var type : List.of(STICK, SPRUCE_SAPLING, MANGROVE_PROPAGULE, APPLE)) {
+        for (var type : List.of(STICK, SPRUCE_SAPLING, MANGROVE_PROPAGULE, APPLE, OAK_LOG)) {
             var item = mock(org.bukkit.inventory.ItemStack.class);
             when(item.getType()).thenReturn(type);
             when(item.getAmount()).thenReturn(1);
-            assertEquals(type != APPLE, Chopblock.routeLeafDrop(stock, cargo, item));
+            assertEquals(type != OAK_LOG, Chopblock.routeLeafDrop(stock, cargo, item));
         }
     }
 }

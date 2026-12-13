@@ -62,24 +62,39 @@ final class GiantTrees {
         return null;
     }
 
-    static void grow(StructureGrowEvent event) {
+    // Growth can span several client chunks. Only send actual post-event state to current viewers.
+    static void refresh(List<Block> positions) {
+        var batches = new java.util.HashMap<org.bukkit.Chunk, List<BlockState>>();
+        for (var block : positions) {
+            if (!loaded(block)) continue;
+            var state = block.getBlockData();
+            if (!(state instanceof Leaves) && !block.getType().name().endsWith("_LOG")) continue;
+            batches.computeIfAbsent(block.getChunk(), ignored -> new ArrayList<>()).add(block.getState());
+        }
+        batches.forEach((chunk, states) -> {
+            for (var player : chunk.getPlayersSeeingChunk())
+                if (player.isChunkSent(chunk)) player.sendBlockChanges(states);
+        });
+    }
+
+    static boolean grow(StructureGrowEvent event) {
         var origin = event.getLocation().getBlock();
         var seed = origin.getType();
         var type = species(seed);
-        if (type == null || !ChopblockGrowth.matches(seed, event.getSpecies()) || event.getBlocks().isEmpty()) return;
+        if (type == null || !ChopblockGrowth.matches(seed, event.getSpecies()) || event.getBlocks().isEmpty()) return false;
         var base = square(origin, seed);
-        if (base == null) return;
+        if (base == null) return false;
         int height = ThreadLocalRandom.current().nextInt(type.min(), type.max() + 1);
         var proposed = new ArrayList<BlockState>();
         if (base.getY() + height >= base.getWorld().getMaxHeight()) {
             event.setCancelled(true);
-            return;
+            return false;
         }
         for (var cell : shape(height)) {
             var at = base.getRelative(cell.x(), cell.y(), cell.z());
             if (!loaded(at) || (cell.y() == 0 ? !planted(at, seed) : !at.getType().isAir())) {
                 event.setCancelled(true);
-                return;
+                return false;
             }
             var state = at.getState();
             if (cell.distance() == 0) state.setType(type.log());
@@ -93,5 +108,6 @@ final class GiantTrees {
         }
         event.getBlocks().clear();
         event.getBlocks().addAll(proposed);
+        return true;
     }
 }

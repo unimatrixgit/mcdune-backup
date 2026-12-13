@@ -201,7 +201,11 @@ final class Chopblock implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void giantGrowth(StructureGrowEvent event) {
-        GiantTrees.grow(event);
+        if (!GiantTrees.grow(event)) return;
+        var positions = event.getBlocks().stream().map(org.bukkit.block.BlockState::getBlock).toList();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!event.isCancelled()) GiantTrees.refresh(positions);
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -371,7 +375,7 @@ final class Chopblock implements Listener {
     }
 
     static boolean routeLeafDrop(Slots stock, Slots cargo, ItemStack item) {
-        if (item.getType() == Material.STICK) return true;
+        if (item.getType() == Material.STICK || item.getType() == Material.APPLE) return true;
         if (ChopblockGrowth.planting(item.getType())) {
             stock.offer(item, item.getAmount()); // discard excess planting stock only
             return true;

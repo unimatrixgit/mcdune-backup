@@ -340,6 +340,8 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (p.kind == StorageData.Kind.SPEED_HOPPER) {
             p.owner = e.getPlayer().getUniqueId();
             p.priv = true;
+            if (b.getBlockData() instanceof org.bukkit.block.data.type.Hopper h)
+                e.getPlayer().sendActionBar(Component.text("Hopper output " + outlet(h.getFacing()), NamedTextColor.GOLD));
         }
         data.blocks.put(StorageData.key(b), p); data.dirty = true;
     }
@@ -667,10 +669,25 @@ public final class StorageModule implements Listener, CommandExecutor {
             "Matches your Ender Chest mode.", "Click to switch. Only your own channels can connect.");
     }
 
+    static String outlet(BlockFace direction) {
+        return switch (direction) {
+            case NORTH -> "↑ North (-Z)";
+            case EAST -> "→ East (+X)";
+            case SOUTH -> "↓ South (+Z)";
+            case WEST -> "← West (-X)";
+            default -> "⬇ Down (-Y)";
+        };
+    }
+
     private void openFilter(Player pl, String key, StorageData.Placed p) {
         if (!canManage(pl, p)) { say(pl, "Only the owner can change this hopper."); return; }
         Inventory inv = menu("filter", key, 9, StorageItems.hopperName(p.tier));
         for (int i = 0; i < 5 && i < p.filter.size(); i++) inv.setItem(i, new ItemStack(p.filter.get(i)));
+        Location location = locate(key, p);
+        if (location != null && location.isChunkLoaded()
+                && location.getBlock().getBlockData() instanceof org.bukkit.block.data.type.Hopper h)
+            inv.setItem(7, icon(Material.ARROW, "Output " + outlet(h.getFacing()),
+                h.isEnabled() ? "Enabled" : "Locked by redstone", "Compass directions, north is up"));
         inv.setItem(5, hopperMode(p));
         ((Menu) inv.getHolder()).boundHopper = p;
         inv.setItem(6, icon(p.whitelist ? Material.LIME_DYE : Material.RED_DYE, p.whitelist ? "Whitelist" : "Blacklist", "Click to switch", "Empty filter accepts everything."));
@@ -826,7 +843,10 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (!(b.getState(false) instanceof org.bukkit.block.Hopper hs)) return;
         var tier = StorageRules.Tier.of(p.tier); Inventory own = hs.getInventory(); boolean moved = false;
         Block out = b.getRelative(hd.getFacing()); Inventory target = hopperEndpoint(out, p);
-        if (target != null && StorageRules.transferable(target.getType().name()) && move(own, target, tier.amount, s -> true, hd.getFacing() == BlockFace.DOWN, false) > 0) moved = true;
+        var receiver = data.at(out);
+        Predicate<ItemStack> accepts = s -> receiver == null || receiver.kind != StorageData.Kind.SPEED_HOPPER
+            || StorageRules.accepts(receiver.whitelist, receiver.filter, s.getType());
+        if (target != null && StorageRules.transferable(target.getType().name()) && move(own, target, tier.amount, accepts, hd.getFacing() == BlockFace.DOWN, false) > 0) moved = true;
         Block above = b.getRelative(BlockFace.UP); Inventory source = hopperEndpoint(above, p);
         Predicate<ItemStack> ok = s -> StorageRules.accepts(p.whitelist, p.filter, s.getType());
         if (source != null && StorageRules.transferable(source.getType().name())) { if (move(source, own, tier.amount, ok, true, true) > 0) moved = true; }
