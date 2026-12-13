@@ -160,7 +160,7 @@ final class GuildFreight implements Listener {
         boolean opening = isBox(held);
         ItemStack result = opening ? unpack(held) : pack(held);
         if (result == null) {
-            player.sendMessage("Hold a supported food, crop, supply or sealed freight box.");
+            player.sendMessage("Hold raw goods, spice, filled buckets or a Guild freight box.");
             return;
         }
         ItemStack[] next = plan(inv.getStorageContents(), inv.getHeldItemSlot(), opening ? 1 : CAPACITY, result);

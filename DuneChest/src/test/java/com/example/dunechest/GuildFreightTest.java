@@ -66,6 +66,17 @@ class GuildFreightTest {
         assertEquals(1,box.getAmount());
     }
 
+    @Test void rawCatalogueIncludesVinesAndEndiveButNotMeals() throws IOException {
+        try(var stream = getClass().getResourceAsStream("/guild-freight.tsv")) {
+            var entries = GuildFreight.catalog(new BufferedReader(new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)));
+            assertEquals(64, entries.size());
+            for (String id : java.util.List.of("regional:red_grapes","regional:white_grapes","regional:witloof","regional:strawberries","item:spice","item:light_spice","minecraft:water_bucket","minecraft:lava_bucket"))
+                assertTrue(entries.containsKey(id),id);
+            for (String id : java.util.List.of("regional:witloof_soup","minecraft:bread","minecraft:cooked_beef","regional:flour"))
+                assertFalse(entries.containsKey(id),id);
+        }
+    }
+
     @Test void identifiersAreNamespacedAndCannotShadowOneAnother() throws IOException {
         String row = "regional:hazelnuts\tHazelnuts\twood\n";
         var entries = GuildFreight.catalog(new BufferedReader(new StringReader(row + "item:spice\tSpice\twood\n")));

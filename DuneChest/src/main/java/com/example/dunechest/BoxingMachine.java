@@ -294,7 +294,7 @@ final class BoxingMachine implements Listener {
                 }
             }
             var recipes = java.util.List.copyOf(available);
-            if (recipes.isEmpty()) inv.setItem(22, icon(Material.PAPER, "Bring a food, crop or spice sample"));
+            if (recipes.isEmpty()) inv.setItem(22, icon(Material.PAPER, "Bring raw goods, spice or filled buckets"));
             for (int i = 0; i < 45 && page * 45 + i < recipes.size(); i++) {
                 String choice = recipes.get(page * 45 + i);
                 panel.choices.put(i, choice);

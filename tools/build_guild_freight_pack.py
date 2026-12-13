@@ -10,7 +10,7 @@ base, stage, commit = sys.argv[1:]
 assert hashlib.sha256(Path(base).read_bytes()).hexdigest() == "182176c4ba37d7f38184061a9c32e62a0658f8b638faff904125bb45034a10e0"
 catalog = Path("DuneChest/src/main/resources/guild-freight.tsv").read_text(encoding="utf8")
 keys = [line.split("\t")[0] for line in catalog.splitlines()]
-assert len(set(keys)) == len(keys) >= 632
+assert len(set(keys)) == len(keys) == 64
 target = Path(stage) / f"DuneRealms-Network-{commit}.zip"
 assets = "assets/dunerealms/"
 with zipfile.ZipFile(base) as src, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as dst:
