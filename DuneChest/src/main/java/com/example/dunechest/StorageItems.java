@@ -23,12 +23,11 @@ public final class StorageItems {
         return "Ixian sorting devices MK " + (StorageRules.Tier.of(tier).ordinal() + 1);
     }
 
-    private final Plugin plugin; final NamespacedKey type, tier, colors, owner, priv, filter, whitelist, primary, secondary;
+    private final Plugin plugin; final NamespacedKey type, tier, colors, filter, whitelist, primary, secondary;
 
     StorageItems(Plugin plugin) {
         this.plugin = plugin;
         type = new NamespacedKey("dunechest", "storage_type"); tier = new NamespacedKey("dunechest", "storage_tier"); colors = new NamespacedKey("dunechest", "storage_colors");
-        owner = new NamespacedKey("dunechest", "storage_owner"); priv = new NamespacedKey("dunechest", "storage_private");
         primary = new NamespacedKey("dunechest", "beacon_primary"); secondary = new NamespacedKey("dunechest", "beacon_secondary");
         filter = new NamespacedKey("dunechest", "storage_filter"); whitelist = new NamespacedKey("dunechest", "storage_whitelist");
     }
@@ -152,14 +151,11 @@ public final class StorageItems {
     public String typeOf(ItemStack item) { return item == null || !item.hasItemMeta() ? null : item.getItemMeta().getPersistentDataContainer().get(type, PersistentDataType.STRING); }
     int tierOf(ItemStack item) { Integer t = item.getItemMeta().getPersistentDataContainer().get(tier, PersistentDataType.INTEGER); return t == null ? 1 : t; }
 
-    /** Item for a picked-up placed block, carrying its settings. */
+    /** Keep device settings, but never export chest links on mining or wrench removal. */
     ItemStack fromPlaced(StorageData.Placed p) {
         String id = switch (p.kind) { case ENDER_CHEST -> ENDER; case SPEED_HOPPER -> HOPPER; case AUTO_CRAFTER -> CRAFTER; case BEACON -> BEACON; };
         ItemStack item = create(id, p.tier); ItemMeta m = item.getItemMeta(); var pdc = m.getPersistentDataContainer();
-        if (p.kind == StorageData.Kind.ENDER_CHEST) {
-            pdc.set(colors, PersistentDataType.STRING, StorageRules.colorsToString(p.colors));
-            if (p.owner != null) { pdc.set(priv, PersistentDataType.BYTE, (byte) (p.priv ? 1 : 0)); pdc.set(owner, PersistentDataType.STRING, p.owner.toString()); }
-        } else if (p.kind == StorageData.Kind.BEACON) {
+        if (p.kind == StorageData.Kind.BEACON) {
             if (p.primary != null) pdc.set(primary, PersistentDataType.STRING, p.primary);
             if (p.secondary != null) pdc.set(secondary, PersistentDataType.STRING, p.secondary);
         } else if (p.kind == StorageData.Kind.SPEED_HOPPER && !p.filter.isEmpty()) {
@@ -172,8 +168,13 @@ public final class StorageItems {
     StorageData.Placed toPlaced(ItemStack item, UUID placer) {
         String id = typeOf(item); var pdc = item.getItemMeta().getPersistentDataContainer(); var p = new StorageData.Placed();
         switch (id == null ? "" : id) {
-            case ENDER -> { p.kind = StorageData.Kind.ENDER_CHEST; p.colors = StorageRules.parseColors(pdc.get(colors, PersistentDataType.STRING));
-                p.priv = pdc.getOrDefault(priv, PersistentDataType.BYTE, (byte) 1) != 0; String o = pdc.get(owner, PersistentDataType.STRING); p.owner = o == null ? null : UUID.fromString(o); if (p.owner == null) p.owner = placer; }
+            case ENDER -> {
+                // Older drops also carry a frequency and owner. Treat them like a fresh chest.
+                p.kind = StorageData.Kind.ENDER_CHEST;
+                p.colors = new int[3];
+                p.priv = true;
+                p.owner = placer;
+            }
             case HOPPER -> { p.kind = StorageData.Kind.SPEED_HOPPER; p.tier = tierOf(item); String f = pdc.get(filter, PersistentDataType.STRING);
                 if (f != null && !f.isEmpty()) for (String s : f.split(",")) { Material m = Material.matchMaterial(s); if (m != null) p.filter.add(m); }
                 Byte w = pdc.get(whitelist, PersistentDataType.BYTE); p.whitelist = w != null && w == 1; }

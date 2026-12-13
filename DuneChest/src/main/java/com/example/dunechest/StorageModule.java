@@ -419,7 +419,43 @@ public final class StorageModule implements Listener, CommandExecutor {
         var p = data.at(e.getClickedBlock()); if (p == null) return;
         e.setCancelled(true); panel(e.getPlayer(), e.getClickedBlock(), p);
     }
+    // Right-click delegates to Paper so mining and wrench removal use the same protection and drop path.
+    private final Map<UUID, Block> wrenchBreak = new HashMap<>();
+
+    static boolean chestWrench(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return false;
+        String namespace, key;
+        if (item.getType() == Material.KNOWLEDGE_BOOK) {
+            namespace = "dunechest";
+            key = "storage_type";
+        } else if (item.getType() == Material.SHEARS) {
+            namespace = "dunerealms";
+            key = "machine_supply";
+        } else return false;
+        return StorageItems.WRENCH.equals(item.getItemMeta().getPersistentDataContainer().get(
+            new NamespacedKey(namespace, key), org.bukkit.persistence.PersistentDataType.STRING));
+    }
+
+    private void dismantleChest(Player player, Block block, StorageData.Placed chest) {
+        if (!canUse(player, chest) || !canManage(player, chest)) {
+            say(player, "This Ender Chest is private.");
+            return;
+        }
+        if (chest.harvesterOutput) {
+            say(player, "Dismantle the machine dock to remove its linked output.");
+            return;
+        }
+        var id = player.getUniqueId();
+        if (wrenchBreak.putIfAbsent(id, block) != null) return;
+        try {
+            player.breakBlock(block);
+        } finally {
+            wrenchBreak.remove(id);
+        }
+    }
+
     @EventHandler(priority = EventPriority.LOWEST) public void wrenchNoBreak(BlockBreakEvent e) {
+        if (e.getBlock().equals(wrenchBreak.get(e.getPlayer().getUniqueId()))) return;
         if (StorageItems.WRENCH.equals(items.typeOf(e.getPlayer().getInventory().getItemInMainHand())) && data.at(e.getBlock()) != null) e.setCancelled(true);
     }
     private void panel(Player pl, Block b, StorageData.Placed p) {
@@ -487,6 +523,12 @@ public final class StorageModule implements Listener, CommandExecutor {
         Block b = e.getClickedBlock(); var p = data.at(b); if (p == null) return;
         if (p.kind == StorageData.Kind.SPEED_HOPPER && !canManage(e.getPlayer(), p)) {
             e.setCancelled(true);
+            return;
+        }
+        if (p.kind == StorageData.Kind.ENDER_CHEST && !p.voidRingChest && e.getHand() == EquipmentSlot.HAND
+                && !e.getPlayer().isSneaking() && chestWrench(e.getItem())) {
+            e.setCancelled(true);
+            dismantleChest(e.getPlayer(), b, p);
             return;
         }
         if (p.kind == StorageData.Kind.ENDER_CHEST && placeHopper(e)) return;
