@@ -16,8 +16,9 @@ assets = "assets/dunerealms/"
 with zipfile.ZipFile(base) as src, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as dst:
     for name in src.namelist():
         dst.writestr(name, src.read(name))
-    for key in keys + ["boxing_machine"]:
-        model = "tekkit/boxing_machine" if key == "boxing_machine" else "freight/" + key.replace(":", "/")
+    machines = ["boxing_machine", "transmutator"]
+    for key in keys + machines:
+        model = "tekkit/" + key if key in machines else "freight/" + key.replace(":", "/")
         raw = Path("network/resource-pack/guild-freight", key.replace(":", "_") + ".png").read_bytes()
         assert raw[:4] == b"\x89PNG" and struct.unpack(">II", raw[16:24]) == (64, 32)
         texture = "dunerealms:block/" + model

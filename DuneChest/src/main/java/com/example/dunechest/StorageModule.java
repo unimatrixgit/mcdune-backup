@@ -46,6 +46,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     private final Map<String, List<UUID>> displays = new HashMap<>(); private final Map<String, String> signatures = new HashMap<>();
     private int counter;
     private InventoryMoveItemEvent checkedTransfer;
+    boolean isCheckedTransfer(InventoryMoveItemEvent event) { return checkedTransfer == event; }
     private Plugin itemGrader;
     private Method markCreatedItem;
     private final Map<UUID, RecipeSession> recipeSessions = new HashMap<>();
@@ -880,9 +881,10 @@ public final class StorageModule implements Listener, CommandExecutor {
         for (int i = 0; i < src.getSize() && moved < max; i++) {
             ItemStack s = src.getItem(i); if (s == null || s.getType().isAir() || !ok.test(s)) continue;
             if (src instanceof FurnaceInventory && i != 2) continue;
+            if (i < Transmutator.OUTPUT && Transmutator.isMachine(src)) continue;
             if (!BoxingMachine.canPull(src, s) || !BoxingMachine.canPush(dst, s)) continue;
             int take = Math.min(max - moved, s.getAmount()); ItemStack part = s.clone(); part.setAmount(take);
-            if (harvesterInventory(src) || harvesterInventory(dst)) {
+            if (harvesterInventory(src) || harvesterInventory(dst) || Transmutator.isMachine(dst) || Transmutator.isMachine(src)) {
                 var permission = new InventoryMoveItemEvent(src, part.clone(), dst, !pulling);
                 var prior = checkedTransfer;
                 checkedTransfer = permission;
@@ -903,6 +905,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
 
     private int insert(Inventory dst, ItemStack part, boolean down) {
+        if (Transmutator.isMachine(dst)) return Transmutator.insert(dst, part);
         if (dst instanceof FurnaceInventory f) {
             int slot = down ? 0 : 1; ItemStack cur = f.getItem(slot);
             if (cur == null || cur.getType().isAir()) { f.setItem(slot, part); return 0; }
@@ -921,6 +924,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         }
         Inventory src = containerAt(b.getRelative(BlockFace.UP)), dst = containerAt(b.getRelative(BlockFace.DOWN));
         if (src == null || dst == null || !StorageRules.transferable(src.getType().name()) || !StorageRules.transferable(dst.getType().name())) return;
+        if (Transmutator.isMachine(src) || Transmutator.isMachine(dst)) return;
         if (BoxingMachine.isMachine(src) || BoxingMachine.isMachine(dst)) return;
         Recipe r = Bukkit.getCraftingRecipe(p.recipe.clone(), b.getWorld()); if (r == null) return;
         ItemStack[] ingredients = src.getStorageContents();
