@@ -22,7 +22,7 @@ final class StorageAccess {
 
     static boolean connects(StorageData.Placed hopper, StorageData.Placed chest) {
         if (chest == null || chest.kind != StorageData.Kind.ENDER_CHEST) return true;
-        if (chest.voidRingChest || hopper == null || hopper.kind != StorageData.Kind.SPEED_HOPPER) return false;
+        if (chest.awaitingCode || chest.voidRingChest || hopper == null || hopper.kind != StorageData.Kind.SPEED_HOPPER) return false;
         return hopper.priv == chest.priv && chest.owner != null && chest.owner.equals(hopper.owner);
     }
 

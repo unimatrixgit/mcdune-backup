@@ -172,6 +172,7 @@ public final class StorageItems {
                 // Older drops also carry a frequency and owner. Treat them like a fresh chest.
                 p.kind = StorageData.Kind.ENDER_CHEST;
                 p.colors = new int[3];
+                p.awaitingCode = true;
                 p.priv = true;
                 p.owner = placer;
             }

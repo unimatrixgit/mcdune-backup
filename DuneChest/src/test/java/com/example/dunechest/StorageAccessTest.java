@@ -17,6 +17,18 @@ class StorageAccessTest {
         return p;
     }
 
+    @Test void pendingChestRejectsEvenItsOwnersMatchingHopper() {
+        var p = chest(owner,true);
+        var hopper = new StorageData.Placed();
+        hopper.kind = StorageData.Kind.SPEED_HOPPER;
+        hopper.owner = owner;
+        hopper.priv = true;
+        p.awaitingCode = true;
+        assertFalse(StorageAccess.connects(hopper,p));
+        p.awaitingCode = false;
+        assertTrue(StorageAccess.connects(hopper,p));
+    }
+
     @Test void matchingColoursNeverGrantAccess() {
         var shared = chest(owner,false);
         var other = chest(stranger,false);

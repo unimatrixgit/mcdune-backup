@@ -16,7 +16,7 @@ final class StorageData {
     enum Kind { ENDER_CHEST, SPEED_HOPPER, AUTO_CRAFTER, BEACON }
 
     static final class Placed {
-        Kind kind; boolean harvesterOutput, voidRingChest; int[] colors = new int[3]; UUID owner; boolean priv; int tier = 1; boolean whitelist = false;
+        Kind kind; boolean harvesterOutput, voidRingChest, awaitingCode; int[] colors = new int[3]; UUID owner; boolean priv; int tier = 1; boolean whitelist = false;
         Set<UUID> guests = new HashSet<>();
         List<Material> filter = new ArrayList<>(); ItemStack[] recipe = new ItemStack[9]; int cooldown; Location loc; String primary, secondary;
     }
@@ -66,7 +66,7 @@ final class StorageData {
     private String legacyScope(String frequency) {
         String primary = Bukkit.getWorlds().getFirst().getName();
         var worlds = blocks.entrySet().stream().filter(e -> e.getValue().kind == Kind.ENDER_CHEST
-            && channel(e.getValue()).equals(frequency)).map(e -> worldOf(e.getKey())).distinct().sorted().toList();
+            && !e.getValue().awaitingCode && channel(e.getValue()).equals(frequency)).map(e -> worldOf(e.getKey())).distinct().sorted().toList();
         if (worlds.size() > 1) plugin.getLogger().warning("Legacy DuneChest channel shared by worlds " + worlds
             + "; retaining its contents in one world.");
         return scoped(worlds.isEmpty() || worlds.contains(primary) ? primary : worlds.getFirst(), frequency);
@@ -113,6 +113,7 @@ final class StorageData {
                         try { p.guests.add(UUID.fromString(guest)); }
                         catch (IllegalArgumentException ignored) { /* Stale entry does not invalidate the chest. */ }
                     }
+                    p.awaitingCode = s.getBoolean("awaitingCode");
                     p.voidRingChest = s.getBoolean("voidRingChest");
                     p.primary = s.getString("primary"); p.secondary = s.getString("secondary"); p.priv = s.getBoolean("private"); p.tier = s.getInt("tier", 1); p.whitelist = s.getBoolean("whitelist");
                     for (String m : s.getStringList("filter")) { Material mat = Material.matchMaterial(m); if (mat != null) p.filter.add(mat); }
@@ -141,6 +142,7 @@ final class StorageData {
             yb.set(b + ".kind", p.kind.name()); yb.set(b + ".colors", StorageRules.colorsToString(p.colors)); yb.set(b + ".owner", p.owner == null ? null : p.owner.toString());
             if (p.harvesterOutput) yb.set(b + ".harvesterOutput", true);
             if (!p.guests.isEmpty()) yb.set(b + ".guests", p.guests.stream().map(UUID::toString).sorted().toList());
+            if (p.awaitingCode) yb.set(b + ".awaitingCode", true);
             if (p.voidRingChest) yb.set(b + ".voidRingChest", true);
             yb.set(b + ".primary", p.primary); yb.set(b + ".secondary", p.secondary); yb.set(b + ".private", p.priv); yb.set(b + ".tier", p.tier); yb.set(b + ".whitelist", p.whitelist);
             yb.set(b + ".filter", p.filter.stream().map(Enum::name).toList()); yb.set(b + ".recipe", Arrays.asList(p.recipe));

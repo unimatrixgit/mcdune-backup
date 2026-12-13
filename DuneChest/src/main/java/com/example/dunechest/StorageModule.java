@@ -198,17 +198,19 @@ public final class StorageModule implements Listener, CommandExecutor {
                 return false;
             }
         }
+        boolean pending = placed.awaitingCode;
         int[] previous = placed.colors;
         boolean wasPrivate = placed.priv;
         UUID owner = placed.owner;
         var guests = new HashSet<>(placed.guests);
-        if (!Arrays.equals(previous, next) || wasPrivate != privateMode) {
+        if (!pending && (!Arrays.equals(previous, next) || wasPrivate != privateMode)) {
             var oldInventory = data.inventory(freq(StorageData.worldOf(key), placed));
             if (oldInventory != null) {
                 for (var viewer : List.copyOf(oldInventory.getViewers()))
                     if (guests.contains(viewer.getUniqueId())) viewer.closeInventory();
             }
         }
+        placed.awaitingCode = false;
         placed.colors = next.clone();
         placed.priv = privateMode;
         if (wasPrivate != privateMode || !Arrays.equals(previous, next)) placed.guests.clear();
@@ -219,6 +221,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                 say(player, placed.priv ? "Harvester linked." : "Shared storage is separate. Switch to Private to link your harvester.");
             return true;
         }
+        placed.awaitingCode = pending;
         placed.colors = previous;
         placed.priv = wasPrivate;
         placed.owner = owner;
@@ -250,6 +253,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             && stack.getItemMeta().getPersistentDataContainer().has(VOID_CHEST, org.bukkit.persistence.PersistentDataType.BYTE);
     }
     private void openLinkedInventory(Player player, StorageData.Placed placed) {
+        if (placed.awaitingCode) { say(player, "Set a colour code first."); return; }
         Inventory inventory = data.inventory(freq(player.getWorld().getName(), placed));
         if (inventory == null) say(player, "The linked dock is unavailable. Load its chunk to access this inventory.");
         else player.openInventory(inventory);
@@ -331,11 +335,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             chest.setFacing(e.getPlayer().getFacing().getOppositeFace());
             b.setBlockData(chest);
         }
-        if (matchesDock(e.getPlayer(), StorageData.key(b), p, p.colors)) {
-            p.priv = true;
-            p.owner = e.getPlayer().getUniqueId();
-            say(e.getPlayer(), "Harvester linked. Private selected. Use the diamond for shared storage.");
-        }
+        if (p.awaitingCode) say(e.getPlayer(), "Inactive. Right-click to apply colours or paste a charged brush code.");
         if (p.kind == StorageData.Kind.AUTO_CRAFTER) p.owner = e.getPlayer().getUniqueId();
         if (p.kind == StorageData.Kind.SPEED_HOPPER) {
             p.owner = e.getPlayer().getUniqueId();
@@ -494,6 +494,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             return;
         }
         if (player.isSneaking()) {
+            if (chest.awaitingCode) { say(player, "No saved code to copy."); return; }
             items.setBrush(brush, chest.colors, describe(chest.colors));
             player.getInventory().setItemInMainHand(brush);
             say(player, "Copied " + describe(chest.colors));
@@ -559,6 +560,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                     if (changeColor(pl,key,p,pad,dyeIndex(hand.getType()))) say(pl, "Frequency: " + describe(p.colors));
                     return;
                 }
+                if (p.awaitingCode) { tuneMenu(pl, key); return; }
                 if (hand.getType() == Material.DIAMOND) {
                     if (!saveFrequency(pl, key, p, p.colors, !p.priv)) return;
                     say(pl, p.priv ? "Ender Chest is now private to you." : "Ender Chest is now invite-only. Use /dunetekkit chest add <player>."); return;
@@ -623,7 +625,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             actions.put(i, () -> pickerMenu(pl, key, p, pad, draft, override));
         }
         if (match) {
-            boolean linked = p.priv && Arrays.equals(p.colors, draft);
+            boolean linked = !p.awaitingCode && p.priv && Arrays.equals(p.colors, draft);
             if (!privateMode) model.setItem(5, legacyIcon(Material.ORANGE_CONCRETE, ChatColor.GOLD + "Shared storage only",
                 "Switch to Private to link your harvester."));
             else if (linked) model.setItem(5, legacyIcon(Material.LIME_CONCRETE, ChatColor.GREEN + "Harvester linked",
@@ -634,8 +636,9 @@ public final class StorageModule implements Listener, CommandExecutor {
         model.setItem(4, legacyIcon(Material.DIAMOND, privateMode ? ChatColor.YELLOW + "Private" : ChatColor.GREEN + "Shared",
             p.harvesterOutput ? "Ixian output stays private" : "Invite-only. Changing colours or mode clears guests."));
         if (!p.harvesterOutput) actions.put(4, () -> pickerMenu(pl, key, p, active, draft, !privateMode));
-        model.setItem(6, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "Saved colours: " + coloured(p.colors), "Discards pending changes"));
-        actions.put(6, () -> { if (canTune(pl, key, p)) openLinkedInventory(pl, p); });
+        if (p.awaitingCode) model.setItem(6, legacyIcon(Material.GRAY_DYE, "Inactive", "Apply colours to activate storage."));
+        else model.setItem(6, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "Saved colours: " + coloured(p.colors), "Discards pending changes"));
+        if (!p.awaitingCode) actions.put(6, () -> { if (canTune(pl, key, p)) openLinkedInventory(pl, p); });
         model.setItem(8, legacyIcon(Material.LIME_CONCRETE, ChatColor.GREEN + "Apply", coloured(draft),
             p.harvesterOutput ? "Links the dock to this frequency" : "Items stay on their original frequency"));
         actions.put(8, () -> {
@@ -824,7 +827,7 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     private Inventory containerAt(Block b) {
         var p = data.at(b);
-        if (p != null && p.kind == StorageData.Kind.ENDER_CHEST) return p.voidRingChest ? null : data.inventory(freq(b.getWorld().getName(), p));
+        if (p != null && p.kind == StorageData.Kind.ENDER_CHEST) return p.awaitingCode || p.voidRingChest ? null : data.inventory(freq(b.getWorld().getName(), p));
         if (p != null && p.kind == StorageData.Kind.AUTO_CRAFTER) return null;
         return b.getState(false) instanceof Container c ? c.getInventory() : null;
     }
@@ -1082,9 +1085,9 @@ public final class StorageModule implements Listener, CommandExecutor {
     private void displays(String key, Block b, StorageData.Placed p) {
         boolean barrel = b.getType() == Material.BARREL;
         BlockFace f = front(b);
-        Inventory linked = data.inventory(freq(b.getWorld().getName(), p));
+        Inventory linked = p.awaitingCode ? null : data.inventory(freq(b.getWorld().getName(), p));
         Material common = linked == null ? null : StorageRules.mostCommon(Arrays.asList(linked.getContents()));
-        String sig = f + "|" + StorageRules.colorsToString(p.colors) + "|" + common;
+        String sig = f + "|" + p.awaitingCode + "|" + StorageRules.colorsToString(p.colors) + "|" + common;
         var ids = displays.get(key);
         if (sig.equals(signatures.get(key)) && ids != null && ids.stream().allMatch(id -> { Entity en = Bukkit.getEntity(id); return en != null && en.isValid(); })) return;
         if (ids != null) ids.forEach(this::kill);
@@ -1102,7 +1105,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             id.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.01f, 1.01f, 1.01f), new AxisAngle4f()));
         });
         made.add(body.getUniqueId());
-        for (int i = 0; i < (p.voidRingChest ? 0 : 3); i++) {
+        for (int i = 0; i < (p.voidRingChest || p.awaitingCode ? 0 : 3); i++) {
             double[] c = StorageRules.padCentre(f, i); final int idx = i;
             float width = barrel ? 0.27f : 0.20f;
             float padY = barrel ? 1.012f : 0.879f;
@@ -1144,6 +1147,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             say(owner, "Look at a Tekkit Ender Chest you own.");
             return;
         }
+        if (placed.awaitingCode) { say(owner, "Set a colour code before sharing."); return; }
         if (args.length != 3 || !(args[1].equalsIgnoreCase("add") || args[1].equalsIgnoreCase("remove"))) {
             say(owner, "Use /dunetekkit chest add <username> or /dunetekkit chest remove <username>.");
             return;
