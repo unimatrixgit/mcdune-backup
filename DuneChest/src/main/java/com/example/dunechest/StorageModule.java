@@ -45,6 +45,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     private final List<BukkitTask> tasks = new ArrayList<>();
     private final Map<String, List<UUID>> displays = new HashMap<>(); private final Map<String, String> signatures = new HashMap<>();
     private int counter;
+    private InventoryMoveItemEvent checkedTransfer;
     private Plugin itemGrader;
     private Method markCreatedItem;
     private final Map<UUID, RecipeSession> recipeSessions = new HashMap<>();
@@ -60,6 +61,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     private static final class Menu implements InventoryHolder {
         final String kind, blockKey;
         final StorageData.Placed recipeBlock;
+        StorageData.Placed boundHopper;
         Inventory inventory;
         Menu(String kind, String blockKey) { this(kind, blockKey, null); }
         Menu(String kind, String blockKey, StorageData.Placed recipeBlock) {
@@ -165,14 +167,18 @@ public final class StorageModule implements Listener, CommandExecutor {
                 || at.getBlock().getType() == Material.ENDER_CHEST);
     }
 
+    private boolean matchesDock(Player player, String key, StorageData.Placed chest, int[] colors) {
+        return StorageAccess.ownedDock(data.blocks, key, chest, player.getUniqueId(), colors);
+    }
+
     private boolean changeColor(Player player, String key, StorageData.Placed placed, int pad, int color) {
         var next = placed.colors.clone();
         next[pad] = color;
-        return saveFrequency(player, key, placed, next, placed.priv);
+        return saveFrequency(player, key, placed, next, placed.priv || matchesDock(player, key, placed, next));
     }
 
     private boolean saveFrequency(Player player, String key, StorageData.Placed placed, int[] next, boolean privateMode) {
-        if (!canTune(player, key, placed)) return false;
+        if (!canTune(player, key, placed) || placed.owner == null) return false;
         if (reserved(next)) {
             say(player, "Black / Purple / Light Blue is reserved for the Voidring.");
             return false;
@@ -196,15 +202,23 @@ public final class StorageModule implements Listener, CommandExecutor {
         boolean wasPrivate = placed.priv;
         UUID owner = placed.owner;
         var guests = new HashSet<>(placed.guests);
-        placed.colors = next.clone();
-        if (wasPrivate != privateMode) {
-            placed.priv = privateMode;
-            placed.owner = privateMode ? player.getUniqueId() : null;
-            placed.guests.clear();
+        if (!Arrays.equals(previous, next) || wasPrivate != privateMode) {
+            var oldInventory = data.inventory(freq(StorageData.worldOf(key), placed));
+            if (oldInventory != null) {
+                for (var viewer : List.copyOf(oldInventory.getViewers()))
+                    if (guests.contains(viewer.getUniqueId())) viewer.closeInventory();
+            }
         }
+        placed.colors = next.clone();
+        placed.priv = privateMode;
+        if (wasPrivate != privateMode || !Arrays.equals(previous, next)) placed.guests.clear();
         changed(key, placed);
         data.save();
-        if (!data.dirty) return true;
+        if (!data.dirty) {
+            if (matchesDock(player, key, placed, next))
+                say(player, placed.priv ? "Harvester linked." : "Shared storage is separate. Switch to Private to link your harvester.");
+            return true;
+        }
         placed.colors = previous;
         placed.priv = wasPrivate;
         placed.owner = owner;
@@ -242,13 +256,13 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
 
     private boolean canManage(Player player, StorageData.Placed placed) {
-        return !placed.priv || placed.owner == null || placed.owner.equals(player.getUniqueId())
+        return player.getUniqueId().equals(placed.owner)
             || player.hasPermission("dune.admin");
     }
 
     private boolean canUse(Player player, StorageData.Placed placed) {
-        return player.hasPermission("dunetekkit.chest.use") && (canManage(player, placed)
-            || !placed.voidRingChest && placed.guests.contains(player.getUniqueId()));
+        return player.hasPermission("dunetekkit.chest.use")
+            && StorageAccess.mayUse(placed, player.getUniqueId(), player.hasPermission("dune.admin"));
     }
 
     public boolean bindHarvesterOutput(Block at, Player owner) {
@@ -317,11 +331,25 @@ public final class StorageModule implements Listener, CommandExecutor {
             chest.setFacing(e.getPlayer().getFacing().getOppositeFace());
             b.setBlockData(chest);
         }
+        if (matchesDock(e.getPlayer(), StorageData.key(b), p, p.colors)) {
+            p.priv = true;
+            p.owner = e.getPlayer().getUniqueId();
+            say(e.getPlayer(), "Harvester linked. Private selected. Use the diamond for shared storage.");
+        }
+        if (p.kind == StorageData.Kind.AUTO_CRAFTER) p.owner = e.getPlayer().getUniqueId();
+        if (p.kind == StorageData.Kind.SPEED_HOPPER) {
+            p.owner = e.getPlayer().getUniqueId();
+            p.priv = true;
+        }
         data.blocks.put(StorageData.key(b), p); data.dirty = true;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void breakBlock(BlockBreakEvent e) {
         var p = data.at(e.getBlock()); if (p == null) return;
+        if (p.kind == StorageData.Kind.SPEED_HOPPER && !canManage(e.getPlayer(), p)) {
+            e.setCancelled(true);
+            return;
+        }
         if (p.kind == StorageData.Kind.ENDER_CHEST && (!canUse(e.getPlayer(), p) || !canManage(e.getPlayer(), p))) {
             e.setCancelled(true); return;
         }
@@ -403,6 +431,45 @@ public final class StorageModule implements Listener, CommandExecutor {
             case BEACON -> beaconMenu(pl, key);
         }
     }
+    @EventHandler(priority = EventPriority.HIGH)
+    public void paint(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND || event.getItem() == null
+                || event.getItem().getType() != Material.BRUSH
+                || !StorageItems.PAINTBRUSH.equals(items.typeOf(event.getItem()))) return;
+        var player = event.getPlayer();
+        var brush = player.getInventory().getItemInMainHand();
+        if (event.getAction() == org.bukkit.event.block.Action.RIGHT_CLICK_AIR && player.isSneaking()) {
+            event.setCancelled(true);
+            items.setBrush(brush, null, "");
+            player.getInventory().setItemInMainHand(brush);
+            say(player, "Brush cleared.");
+            return;
+        }
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null
+                || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY) return;
+        var chest = data.at(event.getClickedBlock());
+        if (chest == null || chest.kind != StorageData.Kind.ENDER_CHEST) return;
+        event.setCancelled(true);
+        var key = StorageData.key(event.getClickedBlock());
+        if (!canTune(player, key, chest) || !player.getUniqueId().equals(chest.owner)) {
+            say(player, "Use your own adjustable Ender Chest.");
+            return;
+        }
+        if (player.isSneaking()) {
+            items.setBrush(brush, chest.colors, describe(chest.colors));
+            player.getInventory().setItemInMainHand(brush);
+            say(player, "Copied " + describe(chest.colors));
+            return;
+        }
+        var code = items.brushCode(brush);
+        if (code == null) {
+            say(player, "Sneak + right-click a chest to charge the brush.");
+            return;
+        }
+        if (saveFrequency(player, key, chest, code, chest.priv || matchesDock(player, key, chest, code)))
+            say(player, "Applied " + describe(code));
+    }
+
     // All Ixian tiers use the vanilla hopper carrier. Let Paper handle facing, protection and cost.
     static boolean placeHopper(PlayerInteractEvent event) {
         var item = event.getItem();
@@ -418,6 +485,10 @@ public final class StorageModule implements Listener, CommandExecutor {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void interact(PlayerInteractEvent e) {
         if (e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || e.getClickedBlock() == null) return;
         Block b = e.getClickedBlock(); var p = data.at(b); if (p == null) return;
+        if (p.kind == StorageData.Kind.SPEED_HOPPER && !canManage(e.getPlayer(), p)) {
+            e.setCancelled(true);
+            return;
+        }
         if (p.kind == StorageData.Kind.ENDER_CHEST && placeHopper(e)) return;
         if (e.getHand() != EquipmentSlot.HAND) return;
         Player pl = e.getPlayer(); ItemStack hand = pl.getInventory().getItemInMainHand(); boolean empty = hand.getType().isAir(), sneak = pl.isSneaking();
@@ -446,7 +517,7 @@ public final class StorageModule implements Listener, CommandExecutor {
                 }
                 if (hand.getType() == Material.DIAMOND) {
                     if (!saveFrequency(pl, key, p, p.colors, !p.priv)) return;
-                    say(pl, p.priv ? "Ender Chest is now private to you." : "Ender Chest is now shared."); return;
+                    say(pl, p.priv ? "Ender Chest is now private to you." : "Ender Chest is now invite-only. Use /dunetekkit chest add <player>."); return;
                 }
                 if (sneak) { tuneMenu(pl, key); return; }
                 openLinkedInventory(pl, p);
@@ -490,11 +561,13 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (!canUse(pl, p)) { say(pl, "This Ender Chest is private."); return; }
         if (!canManage(pl, p)) { openLinkedInventory(pl, p); return; }
         if (p.voidRingChest) { say(pl, "Voidring frequency is fixed and private."); return; }
-        pickerMenu(pl, key, p, 0, p.colors.clone(), p.priv);
+        pickerMenu(pl, key, p, 0, p.colors.clone(), null);
     }
 
-    private void pickerMenu(Player pl, String key, StorageData.Placed p, int active, int[] draft, boolean privateMode) {
+    private void pickerMenu(Player pl, String key, StorageData.Placed p, int active, int[] draft, Boolean override) {
         if (!canTune(pl, key, p)) return;
+        boolean match = matchesDock(pl, key, p, draft);
+        boolean privateMode = override != null ? override : p.priv || match;
         Inventory model = Bukkit.createInventory(null, 27);
         Map<Integer, Runnable> actions = new HashMap<>();
         for (int i = 0; i < 3; i++) {
@@ -503,20 +576,34 @@ public final class StorageModule implements Listener, CommandExecutor {
                 chat(draft[i]) + colourName(draft[i]), i == active ? "Choose a dye below" : "Select this pad");
             if (i == active) swatch.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
             model.setItem(i, swatch);
-            actions.put(i, () -> pickerMenu(pl, key, p, pad, draft, privateMode));
+            actions.put(i, () -> pickerMenu(pl, key, p, pad, draft, override));
+        }
+        if (match) {
+            boolean linked = p.priv && Arrays.equals(p.colors, draft);
+            if (!privateMode) model.setItem(5, legacyIcon(Material.ORANGE_CONCRETE, ChatColor.GOLD + "Shared storage only",
+                "Switch to Private to link your harvester."));
+            else if (linked) model.setItem(5, legacyIcon(Material.LIME_CONCRETE, ChatColor.GREEN + "Harvester linked",
+                "Using your private dock inventory."));
+            else model.setItem(5, legacyIcon(Material.YELLOW_CONCRETE, ChatColor.YELLOW + "Apply to link harvester",
+                "Private selected. Shared items stay separate."));
         }
         model.setItem(4, legacyIcon(Material.DIAMOND, privateMode ? ChatColor.YELLOW + "Private" : ChatColor.GREEN + "Shared",
-            p.harvesterOutput ? "Ixian output stays private" : "Toggle access. Applying a change clears guests."));
+            p.harvesterOutput ? "Ixian output stays private" : "Invite-only. Changing colours or mode clears guests."));
         if (!p.harvesterOutput) actions.put(4, () -> pickerMenu(pl, key, p, active, draft, !privateMode));
         model.setItem(6, legacyIcon(Material.BARREL, ChatColor.AQUA + "Open storage", "Saved colours: " + coloured(p.colors), "Discards pending changes"));
         actions.put(6, () -> { if (canTune(pl, key, p)) openLinkedInventory(pl, p); });
         model.setItem(8, legacyIcon(Material.LIME_CONCRETE, ChatColor.GREEN + "Apply", coloured(draft),
             p.harvesterOutput ? "Links the dock to this frequency" : "Items stay on their original frequency"));
         actions.put(8, () -> {
+            if (match != matchesDock(pl, key, p, draft)) {
+                say(pl, "Dock changed. Check the frequency and apply again.");
+                pickerMenu(pl, key, p, active, draft, null);
+                return;
+            }
             if (saveFrequency(pl, key, p, draft, privateMode)) {
                 say(pl, "Frequency: " + describe(p.colors) + (p.priv ? " (private)" : " (shared)"));
                 openLinkedInventory(pl, p);
-            } else pickerMenu(pl, key, p, active, draft, privateMode);
+            } else pickerMenu(pl, key, p, active, draft, override);
         });
         for (int c = 0; c < 16; c++) {
             final int colour = c;
@@ -527,15 +614,23 @@ public final class StorageModule implements Listener, CommandExecutor {
             actions.put(slot, () -> {
                 int[] next = draft.clone();
                 next[active] = colour;
-                pickerMenu(pl, key, p, (active + 1) % 3, next, privateMode);
+                pickerMenu(pl, key, p, (active + 1) % 3, next, null);
             });
         }
         com.example.dunegui.NativeMenus.inventory(plugin, pl, "Ender Chest - Pad " + (active + 1), model, actions);
     }
 
+    private ItemStack hopperMode(StorageData.Placed p) {
+        return icon(Material.DIAMOND, p.priv ? "Private" : "Shared",
+            "Matches your Ender Chest mode.", "Click to switch. Only your own channels can connect.");
+    }
+
     private void openFilter(Player pl, String key, StorageData.Placed p) {
+        if (!canManage(pl, p)) { say(pl, "Only the owner can change this hopper."); return; }
         Inventory inv = menu("filter", key, 9, StorageItems.hopperName(p.tier));
         for (int i = 0; i < 5 && i < p.filter.size(); i++) inv.setItem(i, new ItemStack(p.filter.get(i)));
+        inv.setItem(5, hopperMode(p));
+        ((Menu) inv.getHolder()).boundHopper = p;
         inv.setItem(6, icon(p.whitelist ? Material.LIME_DYE : Material.RED_DYE, p.whitelist ? "Whitelist" : "Blacklist", "Click to switch", "Empty filter accepts everything."));
         inv.setItem(8, icon(Material.PAPER, "Click a slot with an item to set it", "Click with an empty cursor to clear"));
         pl.openInventory(inv);
@@ -584,6 +679,12 @@ public final class StorageModule implements Listener, CommandExecutor {
         int slot = e.getRawSlot(); ItemStack cursor = e.getCursor();
         switch (m.kind) {
             case "filter" -> {
+                if (m.boundHopper != p || !canManage(pl, p)) return;
+                if (slot == 5) {
+                    p.priv = !p.priv;
+                    top.setItem(5, hopperMode(p));
+                    data.dirty = true;
+                }
                 if (slot >= 0 && slot < 5) { top.setItem(slot, cursor == null || cursor.getType().isAir() ? null : new ItemStack(cursor.getType())); }
                 if (slot == 6) { p.whitelist = !p.whitelist; top.setItem(6, icon(p.whitelist ? Material.LIME_DYE : Material.RED_DYE, p.whitelist ? "Whitelist" : "Blacklist", "Click to switch", "Empty filter accepts everything.")); data.dirty = true; }
             }
@@ -612,7 +713,7 @@ public final class StorageModule implements Listener, CommandExecutor {
             return;
         }
         if (p == null) return;
-        if (m.kind.equals("filter")) {
+        if (m.kind.equals("filter") && m.boundHopper == p && e.getPlayer() instanceof Player user && canManage(user, p)) {
             p.filter = new ArrayList<>(); for (int i = 0; i < 5; i++) { var s = inv.getItem(i); if (s != null && !s.getType().isAir() && !p.filter.contains(s.getType())) p.filter.add(s.getType()); }
             data.dirty = true;
         }
@@ -634,9 +735,11 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     // ---------- vanilla hopper interplay ----------
     @EventHandler(ignoreCancelled = true) public void move(InventoryMoveItemEvent e) {
+        // Only our exact permission probe may pass. Third-party listeners still receive it.
+        if (e == checkedTransfer) return;
         var init = data.at(e.getInitiator().getLocation()); if (init != null && init.kind == StorageData.Kind.SPEED_HOPPER) { e.setCancelled(true); return; }
         var src = data.at(e.getSource().getLocation()); var dst = data.at(e.getDestination().getLocation());
-        if (src != null && src.kind != StorageData.Kind.SPEED_HOPPER) e.setCancelled(true);
+        if (src != null && (src.kind != StorageData.Kind.SPEED_HOPPER || src.owner != null)) e.setCancelled(true);
         if (dst != null && (dst.kind != StorageData.Kind.SPEED_HOPPER || !StorageRules.accepts(dst.whitelist, dst.filter, e.getItem().getType()))) e.setCancelled(true);
     }
     @EventHandler(ignoreCancelled = true) public void pickup(InventoryPickupItemEvent e) {
@@ -667,14 +770,22 @@ public final class StorageModule implements Listener, CommandExecutor {
         return b.getState(false) instanceof Container c ? c.getInventory() : null;
     }
 
+    private Inventory hopperEndpoint(Block b, StorageData.Placed hopper) {
+        var target = data.at(b);
+        if (!StorageAccess.connects(hopper, target)) return null;
+        if (target != null && target.kind == StorageData.Kind.SPEED_HOPPER
+                && !Objects.equals(hopper.owner, target.owner)) return null;
+        return containerAt(b);
+    }
+
     private void hopper(Block b, StorageData.Placed p) {
         p.cooldown -= 2; if (p.cooldown > 0) return;
         if (!(b.getBlockData() instanceof org.bukkit.block.data.type.Hopper hd) || !hd.isEnabled()) return;
         if (!(b.getState(false) instanceof org.bukkit.block.Hopper hs)) return;
         var tier = StorageRules.Tier.of(p.tier); Inventory own = hs.getInventory(); boolean moved = false;
-        Block out = b.getRelative(hd.getFacing()); Inventory target = containerAt(out);
+        Block out = b.getRelative(hd.getFacing()); Inventory target = hopperEndpoint(out, p);
         if (target != null && StorageRules.transferable(target.getType().name()) && move(own, target, tier.amount, s -> true, hd.getFacing() == BlockFace.DOWN, false) > 0) moved = true;
-        Block above = b.getRelative(BlockFace.UP); Inventory source = containerAt(above);
+        Block above = b.getRelative(BlockFace.UP); Inventory source = hopperEndpoint(above, p);
         Predicate<ItemStack> ok = s -> StorageRules.accepts(p.whitelist, p.filter, s.getType());
         if (source != null && StorageRules.transferable(source.getType().name())) { if (move(source, own, tier.amount, ok, true, true) > 0) moved = true; }
         else if (source == null && suck(b, own, tier.amount, ok) > 0) moved = true;
@@ -706,7 +817,10 @@ public final class StorageModule implements Listener, CommandExecutor {
             int take = Math.min(max - moved, s.getAmount()); ItemStack part = s.clone(); part.setAmount(take);
             if (harvesterInventory(src) || harvesterInventory(dst)) {
                 var permission = new InventoryMoveItemEvent(src, part.clone(), dst, !pulling);
-                Bukkit.getPluginManager().callEvent(permission);
+                var prior = checkedTransfer;
+                checkedTransfer = permission;
+                try { Bukkit.getPluginManager().callEvent(permission); }
+                finally { checkedTransfer = prior; }
                 if (permission.isCancelled() || !part.equals(permission.getItem())) continue;
             }
             int left = insert(dst, part, down);
@@ -733,6 +847,11 @@ public final class StorageModule implements Listener, CommandExecutor {
 
     private void crafter(Block b, StorageData.Placed p) {
         boolean any = false; for (ItemStack s : p.recipe) if (s != null) { any = true; break; } if (!any) return;
+        for (var face : List.of(BlockFace.UP, BlockFace.DOWN)) {
+            var endpoint = data.at(b.getRelative(face));
+            if (endpoint != null && (endpoint.kind == StorageData.Kind.ENDER_CHEST || endpoint.kind == StorageData.Kind.SPEED_HOPPER)
+                    && (p.owner == null || !p.owner.equals(endpoint.owner))) return;
+        }
         Inventory src = containerAt(b.getRelative(BlockFace.UP)), dst = containerAt(b.getRelative(BlockFace.DOWN));
         if (src == null || dst == null || !StorageRules.transferable(src.getType().name()) || !StorageRules.transferable(dst.getType().name())) return;
         Recipe r = Bukkit.getCraftingRecipe(p.recipe.clone(), b.getWorld()); if (r == null) return;
@@ -958,9 +1077,9 @@ public final class StorageModule implements Listener, CommandExecutor {
         }
         Block block = owner.getTargetBlockExact(5);
         var placed = block == null ? null : data.at(block);
-        if (placed == null || placed.kind != StorageData.Kind.ENDER_CHEST || !placed.priv
+        if (placed == null || placed.kind != StorageData.Kind.ENDER_CHEST
             || placed.voidRingChest || !Objects.equals(placed.owner, owner.getUniqueId())) {
-            say(owner, "Look at a private Tekkit Ender Chest you own.");
+            say(owner, "Look at a Tekkit Ender Chest you own.");
             return;
         }
         if (args.length != 3 || !(args[1].equalsIgnoreCase("add") || args[1].equalsIgnoreCase("remove"))) {
@@ -999,9 +1118,9 @@ public final class StorageModule implements Listener, CommandExecutor {
         if (a.length >= 1 && a[0].equalsIgnoreCase("chest") && s instanceof Player owner) { shareChest(owner, a); return true; }
         if (a.length >= 1 && a[0].equalsIgnoreCase("panel") && s instanceof Player pl) { settingsAtCrosshair(pl); return true; }
         if (!s.hasPermission("dune.admin")) { s.sendMessage("Look at a DuneChest device and use a Wrench or /dunechest panel."); return true; }
-        if (a.length < 2 || !a[0].equalsIgnoreCase("give")) { s.sendMessage("/dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon> [amount]"); return true; }
+        if (a.length < 2 || !a[0].equalsIgnoreCase("give")) { s.sendMessage("/dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon|brush> [amount]"); return true; }
         Player t = Bukkit.getPlayerExact(a[1]); if (t == null || a.length < 3) { s.sendMessage("Player offline or missing item."); return true; }
-        ItemStack item = switch (a[2].toLowerCase(Locale.ROOT)) { case "ender" -> items.create(StorageItems.ENDER, 1); case "hopper1" -> items.create(StorageItems.HOPPER, 1);
+        ItemStack item = switch (a[2].toLowerCase(Locale.ROOT)) { case "ender" -> items.create(StorageItems.ENDER, 1); case "brush", "paintbrush" -> items.create(StorageItems.PAINTBRUSH, 1); case "hopper1" -> items.create(StorageItems.HOPPER, 1);
             case "hopper2" -> items.create(StorageItems.HOPPER, 2); case "hopper3" -> items.create(StorageItems.HOPPER, 3); case "crafter" -> items.create(StorageItems.CRAFTER, 1); case "wrench" -> items.create(StorageItems.WRENCH, 1); case "beacon" -> items.create(StorageItems.BEACON, 1); default -> null; };
         if (item == null) { s.sendMessage("Unknown item."); return true; }
         int n = 1; try { if (a.length > 3) n = Math.max(1, Math.min(64, Integer.parseInt(a[3]))); } catch (NumberFormatException ignored) { }

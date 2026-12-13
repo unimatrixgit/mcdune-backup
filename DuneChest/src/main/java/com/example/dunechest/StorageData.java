@@ -58,7 +58,9 @@ final class StorageData {
     }
 
     static String channel(Placed p) {
-        return p.voidRingChest ? "voidring:" + p.owner : StorageRules.frequency(p.colors, p.priv ? p.owner : null);
+        if (p.voidRingChest) return "voidring:" + p.owner;
+        if (p.priv || p.owner == null) return StorageRules.frequency(p.colors, p.owner);
+        return "shared:" + p.owner + ":" + StorageRules.frequency(p.colors, null);
     }
 
     private String legacyScope(String frequency) {

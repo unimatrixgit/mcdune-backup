@@ -15,6 +15,7 @@ import org.bukkit.plugin.Plugin;
 /** The three custom items, their recipes, and how to recognise them. */
 public final class StorageItems {
     public static final String ENDER = "ender_chest", HOPPER = "speed_hopper", CRAFTER = "auto_crafter", WRENCH = "wrench", BEACON = "dune_beacon";
+    static final String PAINTBRUSH = "frequency_paintbrush";
     static final String POWERCORE_NAME = "Ixian Powercore MK XIV";
     static final String REPLICATOR_NAME = "Ixian Replicator MK XIV";
 
@@ -33,24 +34,30 @@ public final class StorageItems {
     }
 
     public ItemStack create(String id, int tierNumber) {
-        Material base = switch (id) { case ENDER -> Material.ENDER_CHEST; case HOPPER -> Material.HOPPER; case WRENCH -> Material.KNOWLEDGE_BOOK; case BEACON -> Material.SEA_LANTERN; default -> Material.CRAFTING_TABLE; };
-        ItemStack item = new ItemStack(base); ItemMeta m = item.getItemMeta();
+        Material base = switch (id) { case PAINTBRUSH -> Material.BRUSH; case ENDER -> Material.ENDER_CHEST; case HOPPER -> Material.HOPPER; case WRENCH -> Material.KNOWLEDGE_BOOK; case BEACON -> Material.SEA_LANTERN; default -> Material.CRAFTING_TABLE; };
+        ItemStack item = PAINTBRUSH.equals(id) ? lightBrush(false) : new ItemStack(base);
+        ItemMeta m = item.getItemMeta();
         var pdc = m.getPersistentDataContainer(); pdc.set(type, PersistentDataType.STRING, id);
         List<Component> lore = new ArrayList<>();
         switch (id) {
             case ENDER -> { m.displayName(name("Ender Chest", NamedTextColor.LIGHT_PURPLE)); pdc.set(colors, PersistentDataType.STRING, "0,0,0");
                 lore.add(gray("Chests with the same three colours share one inventory."));
-                lore.add(gray("Right-click a dye on a pad, or use the colour menu.")); lore.add(gray("Right-click a diamond to make it private.")); lore.add(gray("Sneak + empty hand: colour menu.")); m.setItemModel(new NamespacedKey("dunerealms", "ender_chest")); }
+                lore.add(gray("Right-click a dye on a pad, or use the colour menu.")); lore.add(gray("Private by default. Use a diamond for invite-only sharing.")); lore.add(gray("Sneak + empty hand: colour menu.")); m.setItemModel(new NamespacedKey("dunerealms", "ender_chest")); }
             case HOPPER -> { int t = Math.max(1, Math.min(3, tierNumber)); var tr = StorageRules.Tier.of(t); pdc.set(tier, PersistentDataType.INTEGER, t);
                 m.displayName(name(hopperName(t), hopperColour(t)));
                 lore.add(gray(String.format(Locale.ROOT, "%.0f items/s (vanilla 2.5)", tr.itemsPerSecond()))); lore.add(gray("Sneak + empty hand: item filter.")); lore.add(gray("Or left-click with a Wrench.")); m.setItemModel(new NamespacedKey("dunerealms", "speed_hopper_" + t)); }
             case BEACON -> { m.displayName(name(POWERCORE_NAME, NamedTextColor.AQUA));
                 lore.add(gray("Works like a vanilla beacon, but with no beam")); lore.add(gray("and no need for open sky.")); lore.add(gray("Right-click to choose its effects."));
                 m.setItemModel(new NamespacedKey("dunerealms", "dune_beacon")); }
+            case PAINTBRUSH -> {
+                m.displayName(name("Clear Brush", NamedTextColor.WHITE));
+                lore.add(gray("Sneak + right-click a chest to copy its colours."));
+                lore.add(gray("Right-click to paste. Sneak + use in air to clear."));
+            }
             case WRENCH -> { m.displayName(name("Wrench", NamedTextColor.GOLD)); lore.add(gray("Left-click a DuneChest device to open its panel.")); lore.add(gray("Works on Bedrock too.")); m.setItemModel(new NamespacedKey("dunerealms", "wrench")); m.setMaxStackSize(1); }
             default -> { m.displayName(name(REPLICATOR_NAME, NamedTextColor.GREEN)); lore.add(gray("Crafts from the container above into the container below.")); lore.add(gray("Right-click to set the recipe.")); }
         }
-        m.lore(lore); m.setEnchantmentGlintOverride(true);
+        m.lore(lore); m.setEnchantmentGlintOverride(!PAINTBRUSH.equals(id));
         item.setItemMeta(m); return item;
     }
 
@@ -151,7 +158,7 @@ public final class StorageItems {
         ItemStack item = create(id, p.tier); ItemMeta m = item.getItemMeta(); var pdc = m.getPersistentDataContainer();
         if (p.kind == StorageData.Kind.ENDER_CHEST) {
             pdc.set(colors, PersistentDataType.STRING, StorageRules.colorsToString(p.colors));
-            if (p.priv && p.owner != null) { pdc.set(priv, PersistentDataType.BYTE, (byte) 1); pdc.set(owner, PersistentDataType.STRING, p.owner.toString()); }
+            if (p.owner != null) { pdc.set(priv, PersistentDataType.BYTE, (byte) (p.priv ? 1 : 0)); pdc.set(owner, PersistentDataType.STRING, p.owner.toString()); }
         } else if (p.kind == StorageData.Kind.BEACON) {
             if (p.primary != null) pdc.set(primary, PersistentDataType.STRING, p.primary);
             if (p.secondary != null) pdc.set(secondary, PersistentDataType.STRING, p.secondary);
@@ -166,7 +173,7 @@ public final class StorageItems {
         String id = typeOf(item); var pdc = item.getItemMeta().getPersistentDataContainer(); var p = new StorageData.Placed();
         switch (id == null ? "" : id) {
             case ENDER -> { p.kind = StorageData.Kind.ENDER_CHEST; p.colors = StorageRules.parseColors(pdc.get(colors, PersistentDataType.STRING));
-                p.priv = pdc.has(priv, PersistentDataType.BYTE); String o = pdc.get(owner, PersistentDataType.STRING); p.owner = o == null ? null : UUID.fromString(o); if (p.priv && p.owner == null) p.owner = placer; }
+                p.priv = pdc.getOrDefault(priv, PersistentDataType.BYTE, (byte) 1) != 0; String o = pdc.get(owner, PersistentDataType.STRING); p.owner = o == null ? null : UUID.fromString(o); if (p.owner == null) p.owner = placer; }
             case HOPPER -> { p.kind = StorageData.Kind.SPEED_HOPPER; p.tier = tierOf(item); String f = pdc.get(filter, PersistentDataType.STRING);
                 if (f != null && !f.isEmpty()) for (String s : f.split(",")) { Material m = Material.matchMaterial(s); if (m != null) p.filter.add(m); }
                 Byte w = pdc.get(whitelist, PersistentDataType.BYTE); p.whitelist = w != null && w == 1; }
@@ -176,7 +183,33 @@ public final class StorageItems {
         return p;
     }
 
+    private static ItemStack lightBrush(boolean charged) {
+        return Bukkit.getItemFactory().createItemStack("minecraft:brush[minecraft:item_model=\"minecraft:light\",minecraft:block_state={level:\"" + (charged ? 1 : 0) + "\"}]");
+    }
+
+    void setBrush(ItemStack brush, int[] code, String label) {
+        brush.copyDataFrom(lightBrush(code != null), type -> type == io.papermc.paper.datacomponent.DataComponentTypes.BLOCK_DATA);
+        brush.editMeta(meta -> {
+            boolean charged = code != null;
+            if (charged) meta.getPersistentDataContainer().set(colors, PersistentDataType.INTEGER_ARRAY, code.clone());
+            else meta.getPersistentDataContainer().remove(colors);
+            meta.displayName(name(charged ? "Charged Brush — " + label : "Clear Brush",
+                charged ? NamedTextColor.AQUA : NamedTextColor.WHITE));
+            meta.setEnchantmentGlintOverride(charged);
+        });
+    }
+
+    int[] brushCode(ItemStack brush) {
+        var code = brush.getItemMeta().getPersistentDataContainer().get(colors, PersistentDataType.INTEGER_ARRAY);
+        return code != null && code.length == 3 && Arrays.stream(code).allMatch(c -> c >= 0 && c < 16) ? code : null;
+    }
+
     void registerRecipes() {
+        var paint = new NamespacedKey("dunechest", PAINTBRUSH);
+        Bukkit.removeRecipe(paint);
+        var brush = new ShapelessRecipe(paint, create(PAINTBRUSH, 1));
+        brush.addIngredient(Material.BRUSH).addIngredient(Material.ENDER_PEARL).addIngredient(Material.REDSTONE);
+        Bukkit.addRecipe(brush);
         ItemStack ender = create(ENDER, 1), mk1 = create(HOPPER, 1), mk2 = create(HOPPER, 2), mk3 = create(HOPPER, 3), crafter = create(CRAFTER, 1);
         shaped("ender_chest", ender, new String[]{"OEO", "OBO", "OOO"}, 'O', Material.OBSIDIAN, 'E', Material.ENDER_EYE, 'B', Material.BARREL);
         shaped("speed_hopper_1", mk1, new String[]{"GRG", "RHR", "GRG"}, 'G', Material.GOLD_INGOT, 'R', Material.REDSTONE, 'H', Material.HOPPER);

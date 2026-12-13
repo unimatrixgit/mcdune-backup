@@ -10,7 +10,7 @@ commands:
   dunechest:
     description: DuneTekkit storage panel and admin give
     aliases: [dunetekkit]
-    usage: /dunechest panel | /dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon> [amount]
+    usage: /dunechest panel | /dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon|brush> [amount]
 
 permissions:
   dunetekkit.chest.use:
