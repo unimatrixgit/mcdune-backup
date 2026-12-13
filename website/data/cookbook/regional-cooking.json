@@ -22480,7 +22480,7 @@
         "minecraft:redstone",
         "minecraft:copper_ingot"
       ],
-      "notes": "Connect a powered Machine Connector. Sneak and right-click with an empty hand, then click a sample in your inventory to select it. The sample stays in your inventory. Use the red X to clear your choice. Feed 16 identical items into the 27 storage slots. The machine packs one box in 20 powered ticks. Right-click for progress and storage. A hopper underneath collects finished boxes.",
+      "notes": "Use a powered Machine Connector. Pack raw ingredients, normal or light spice, or filled water or lava buckets. Prepared foods cannot be packed. Sneak and right-click with an empty hand, then click a sample in your inventory to select it. The sample stays in your inventory. Use the red X to clear your choice. Feed 16 identical items into the 27 storage slots. The machine packs one box in 20 powered ticks. Right-click for progress and storage. A hopper underneath collects finished boxes.",
       "icon": "boxing-machine.png",
       "model": "dunerealms:tekkit/boxing_machine"
     },

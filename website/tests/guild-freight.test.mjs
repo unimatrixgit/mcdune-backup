@@ -32,6 +32,8 @@ test('each searchable freight entry keeps its original sprite index', () => {
   assert.deepEqual(new Set(data.entries.map(row => row.style)), new Set(['wood','cold','spice','lava','water']));
   for (const {key,name,style,index} of data.entries) assert.equal(rows[index],[key,name,style].join('\t'));
   const keys = new Set(data.entries.map(row => row.key));
+  assert.equal(keys.size, 64);
+  for (const key of ['regional:witloof_soup','regional:roasted_coffee_beans','item:chukka_cooked_meat','minecraft:cooked_salmon','minecraft:bread']) assert.ok(!keys.has(key), key);
   for (const key of ['regional:hazelnuts','regional:strawberries','item:light_spice','item:spice','minecraft:water_bucket','minecraft:lava_bucket','minecraft:salmon','minecraft:beef']) assert.ok(keys.has(key), key);
 });
 
