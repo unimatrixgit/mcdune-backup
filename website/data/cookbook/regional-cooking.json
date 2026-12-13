@@ -22458,6 +22458,33 @@
   },
   "machineRecipes": [
     {
+      "id": "transmutator",
+      "name": "Transmutator",
+      "material": "barrel",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "salusa_secundus",
+        "sigma_draconis_iv"
+      ],
+      "grid": [
+        "minecraft:copper_ingot",
+        "minecraft:ender_pearl",
+        "minecraft:copper_ingot",
+        "minecraft:amethyst_shard",
+        "minecraft:barrel",
+        "minecraft:amethyst_shard",
+        "minecraft:copper_ingot",
+        "minecraft:redstone",
+        "minecraft:copper_ingot"
+      ],
+      "notes": "Use a powered Machine Connector to set the world of origin on any real item to the current world. Only the outer container gets a new origin. Freight crates and chests stay sealed and the origin of each item inside stays unchanged. Preview items are excluded. Put items in the top two rows or feed them through a hopper above. Collect items from the bottom row by hand or with a hopper below. No fuel or recipe selection is needed. The machine processes up to 64 items per second at 20 power ticks per changed item. Items with a local origin pass through unchanged. The item keeps its identity, enchantments, quality and owner. Recipe requirements and world restrictions still apply to the stamped item.",
+      "icon": "transmutator.png",
+      "model": "dunerealms:tekkit/transmutator"
+    },
+    {
       "id": "boxing_machine",
       "name": "Boxing Machine",
       "material": "barrel",
