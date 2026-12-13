@@ -23,7 +23,7 @@ test('website-only inputs preserve all 32 published recipes and icons apart from
   'godworm_stillsuit','heavy_water_power_cell','ice_maker','industrial_incinerator','insulated_cable','ixian_farm_dock',
   'landmark_torch','lasgun','lava_harvester','machine_connector','machine_wrench','mining_tnt','personal_shield',
   'power_cell','quarry','quarry_tnt','reactor_core','redstone_timer','solar_panel','spice_infused_tnt',
-  'survey_tnt','universal_void_ring','uranium_rod','void_crystal','voidring','voidring_ender_chest','windtrap','worm_scute',
+  'survey_tnt','transmutator','universal_void_ring','uranium_rod','void_crystal','voidring','voidring_ender_chest','windtrap','worm_scute',
  ]);
  assert(workshops.every(recipe=>recipe.category==='workshops'));
  const original=recipes.filter(recipe=>!['Cooking & Baking Beta','Spice Machines','Workshops & Tools'].includes(recipe.collection)&&!recipe.id.startsWith('dunechest_')&&!additionalIds.includes(recipe.id));

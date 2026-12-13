@@ -173,3 +173,21 @@ test('Macerator cuts matching clear and colored panes',()=>{
   assert.match(row.notes,/2[.]5 seconds/);
  }
 });
+
+test('Transmutator is a connector-powered workshop in all six gameplay worlds',()=>{
+ const recipe=recipeCatalogue().find(r=>r.id==='transmutator');
+ assert.equal(recipe.category,'workshops');
+ assert.equal(recipe.output.material,'barrel');
+ assert.equal(recipe.output.icon,'/recipe-icons/transmutator.png');
+ assert.equal(recipe.shaped,true);
+ assert.deepEqual(recipe.productionWorlds.slice().sort(),['arrakis','caladan','giedi_prime','kaitain','salusa_secundus','sigma_draconis_iv']);
+ assert.deepEqual(recipe.grid.map(i=>i.material),[
+  'copper_ingot','ender_pearl','copper_ingot',
+  'amethyst_shard','barrel','amethyst_shard',
+  'copper_ingot','redstone','copper_ingot'
+ ]);
+ assert.match(recipe.notes,/Machine Connector/);
+ assert.match(recipe.notes,/world of origin/);
+ assert.match(recipe.notes,/20 power ticks/);
+ assert.match(recipe.notes,/world restrictions/);
+});
