@@ -826,6 +826,7 @@ public final class StorageModule implements Listener, CommandExecutor {
     }
 
     private Inventory containerAt(Block b) {
+        if (GuildCrates.isCrate(b)) return null;
         var p = data.at(b);
         if (p != null && p.kind == StorageData.Kind.ENDER_CHEST) return p.awaitingCode || p.voidRingChest ? null : data.inventory(freq(b.getWorld().getName(), p));
         if (p != null && p.kind == StorageData.Kind.AUTO_CRAFTER) return null;
@@ -879,6 +880,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         for (int i = 0; i < src.getSize() && moved < max; i++) {
             ItemStack s = src.getItem(i); if (s == null || s.getType().isAir() || !ok.test(s)) continue;
             if (src instanceof FurnaceInventory && i != 2) continue;
+            if (!BoxingMachine.canPull(src, s) || !BoxingMachine.canPush(dst, s)) continue;
             int take = Math.min(max - moved, s.getAmount()); ItemStack part = s.clone(); part.setAmount(take);
             if (harvesterInventory(src) || harvesterInventory(dst)) {
                 var permission = new InventoryMoveItemEvent(src, part.clone(), dst, !pulling);
@@ -919,6 +921,7 @@ public final class StorageModule implements Listener, CommandExecutor {
         }
         Inventory src = containerAt(b.getRelative(BlockFace.UP)), dst = containerAt(b.getRelative(BlockFace.DOWN));
         if (src == null || dst == null || !StorageRules.transferable(src.getType().name()) || !StorageRules.transferable(dst.getType().name())) return;
+        if (BoxingMachine.isMachine(src) || BoxingMachine.isMachine(dst)) return;
         Recipe r = Bukkit.getCraftingRecipe(p.recipe.clone(), b.getWorld()); if (r == null) return;
         ItemStack[] ingredients = src.getStorageContents();
         ItemStack[] actualGrid = new ItemStack[p.recipe.length];

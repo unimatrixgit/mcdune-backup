@@ -10,7 +10,10 @@ public final class DuneChest extends JavaPlugin {
     private Quarry quarry;
     private TntTiers tntTiers;
     private WaterMachines waterMachines;
+    private BoxingMachine boxingMachine;
     private final PersonalShield shield = new PersonalShield();
+    public org.bukkit.inventory.ItemStack packFreight(org.bukkit.inventory.ItemStack sample) { return GuildFreight.pack(sample); }
+    public String freightKey(org.bukkit.inventory.ItemStack sample) { return GuildFreight.freightKey(sample); }
     public StorageModule storage() { return storage; }
 
     @Override public void onEnable() {
@@ -25,8 +28,11 @@ public final class DuneChest extends JavaPlugin {
         chopblock = Chopblock.start(this);
         quarry = Quarry.start(this);
         tntTiers = TntTiers.start(this);
+        GuildFreight.start(this);
+        GuildCrates.start(this);
+        boxingMachine = BoxingMachine.start(this);
         Objects.requireNonNull(getCommand("dunechest")).setExecutor(storage);
     }
 
-    @Override public void onDisable() { if (tntTiers != null) tntTiers.stop(); if (quarry != null) quarry.stop(); if (chopblock != null) chopblock.stop(); shield.stop(); if (waterMachines != null) waterMachines.stop(); Lasgun.stop(); VoidCrystal.stop(); VoidRing.stop(); if (storage != null) storage.stop(); storage = null; }
+    @Override public void onDisable() { if (boxingMachine != null) boxingMachine.stop(); if (tntTiers != null) tntTiers.stop(); if (quarry != null) quarry.stop(); if (chopblock != null) chopblock.stop(); shield.stop(); if (waterMachines != null) waterMachines.stop(); Lasgun.stop(); VoidCrystal.stop(); VoidRing.stop(); if (storage != null) storage.stop(); storage = null; }
 }
