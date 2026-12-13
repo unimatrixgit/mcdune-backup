@@ -54,8 +54,13 @@ final class GuildFreight implements Listener {
             throw new IllegalStateException("Could not read the Guild freight catalogue", e);
         }
         Objects.requireNonNull(plugin.getCommand("consolidate")).setExecutor((sender, command, alias, args) -> {
-            if (sender instanceof Player p) convert(p);
-            else sender.sendMessage("Hold the goods or a freight box in-game.");
+            if (!(sender instanceof Player p)) { sender.sendMessage("Use this command in-game."); return true; }
+            if (!staff(p)) {
+                p.sendMessage("Staff only. Use a Boxing Machine or sneak-right-click a crafting table.");
+                return true;
+            }
+            if (args.length > 1 || (args.length == 1 && !"unpack".equalsIgnoreCase(args[0]))) return false;
+            convert(p, args.length == 1);
             return true;
         });
         Bukkit.getPluginManager().registerEvents(new GuildFreight(), plugin);
@@ -129,7 +134,7 @@ final class GuildFreight implements Listener {
             meta.displayName(Component.text(labels.get(id) + " × 16", NamedTextColor.GOLD)
                 .decoration(TextDecoration.ITALIC, false));
             meta.lore(List.of(Component.text("Spacing Guild Freight", NamedTextColor.GRAY),
-                Component.text("Hold and use /consolidate to unpack.", NamedTextColor.GRAY)));
+                Component.text("Sneak-right-click a crafting table to unpack.", NamedTextColor.GRAY)));
             meta.setItemModel(new NamespacedKey("dunerealms", "freight/" + id.replace(':', '/')));
             meta.getPersistentDataContainer().set(CONTENT, PersistentDataType.BYTE_ARRAY, bytes);
         });
@@ -153,24 +158,116 @@ final class GuildFreight implements Listener {
         }
     }
 
-    private static void convert(Player player) {
-        if (player.isDead() || !player.isOnline()) return;
+    static boolean staff(Player player) {
+        return player.hasPermission("group.dr_access_staff")
+            || player.hasPermission("group.dr_access_corestaff")
+            || player.hasPermission("group.dr_access_owners");
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void table(org.bukkit.event.player.PlayerInteractEvent event) {
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
+                || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+                || !event.getPlayer().isSneaking() || event.getClickedBlock() == null
+                || event.getClickedBlock().getType() != Material.CRAFTING_TABLE
+                || event.useInteractedBlock() == org.bukkit.event.Event.Result.DENY
+                || event.useItemInHand() == org.bukkit.event.Event.Result.DENY) return;
+        var player = event.getPlayer();
         var inv = player.getInventory();
         var held = inv.getItemInMainHand();
-        boolean opening = isBox(held);
-        ItemStack result = opening ? unpack(held) : pack(held);
-        if (result == null) {
-            player.sendMessage("Hold raw goods, spice, filled buckets or a Guild freight box.");
+        if (isBox(held)) {
+            event.setCancelled(true);
+            convert(player, true);
             return;
         }
-        ItemStack[] next = plan(inv.getStorageContents(), inv.getHeldItemSlot(), opening ? 1 : CAPACITY, result);
+        if (freightKey(held) == null) return;
+        event.setCancelled(true);
+        var box = pack(held);
+        if (box == null) return;
+        var next = plan(inv.getStorageContents(), inv.getHeldItemSlot(), CAPACITY, box);
         if (next == null) {
-            player.sendMessage(opening ? "Make room for all 16 items first."
-                : "You need 16 matching items and room for the box. Origin and quality must match.");
+            player.sendMessage("You need 16 matching items and room for the crate.");
             return;
         }
         inv.setStorageContents(next);
-        player.sendMessage(opening ? "Unpacked 16 items." : "Packed 16 items into one Guild freight box.");
+        player.sendMessage("Packed 16 matching items.");
+    }
+
+    record Packed(ItemStack[] slots, int boxes, int skipped) {}
+
+    static Packed consolidate(ItemStack[] contents, java.util.function.Function<ItemStack,ItemStack> factory) {
+        var next = contents.clone();
+        var groups = new java.util.ArrayList<java.util.List<Integer>>();
+        boolean[] seen = new boolean[contents.length];
+        for (int i = 0; i < contents.length; i++) {
+            var sample = contents[i];
+            if (seen[i] || empty(sample)) continue;
+            var group = new java.util.ArrayList<Integer>();
+            for (int j = i; j < contents.length; j++) {
+                if (!seen[j] && !empty(contents[j]) && sample.isSimilar(contents[j])) {
+                    group.add(j);
+                    seen[j] = true;
+                }
+            }
+            groups.add(group);
+        }
+        // Free slots with split stacks and exact multiples before packing partial stacks.
+        groups.sort(java.util.Comparator.comparingInt(g -> {
+            int amount = g.stream().mapToInt(i -> contents[i].getAmount()).sum();
+            return (amount % CAPACITY == 0 ? 0 : 1) - g.size();
+        }));
+        int packed = 0, skipped = 0;
+        for (var group : groups) {
+            int units = group.stream().mapToInt(i -> contents[i].getAmount()).sum();
+            if (units < CAPACITY) continue;
+            int first = group.getFirst();
+            var sample = contents[first];
+            var box = factory.apply(sample);
+            if (box == null) continue;
+            int count = units / CAPACITY;
+            var trial = next.clone();
+            int rest = units % CAPACITY;
+            for (int i : group) {
+                int keep = Math.min(rest, sample.getMaxStackSize());
+                trial[i] = keep == 0 ? null : sample.asQuantity(keep);
+                rest -= keep;
+            }
+            int left = count;
+            for (int pass = 0; pass < 2 && left > 0; pass++) {
+                for (int j = 0; j < trial.length && left > 0; j++) {
+                    int slot = (first + j) % trial.length;
+                    var stack = trial[slot];
+                    if (pass == 0 ? empty(stack) || !box.isSimilar(stack) : !empty(stack)) continue;
+                    int have = empty(stack) ? 0 : stack.getAmount();
+                    int add = Math.min(left, box.getMaxStackSize() - have);
+                    if (add <= 0) continue;
+                    trial[slot] = box.asQuantity(have + add);
+                    left -= add;
+                }
+            }
+            if (left != 0 || rest != 0) { skipped += count; continue; }
+            next = trial;
+            packed += count;
+        }
+        return new Packed(next, packed, skipped);
+    }
+
+    private static void convert(Player player, boolean opening) {
+        if (player.isDead() || !player.isOnline()) return;
+        var inv = player.getInventory();
+        if (!opening) {
+            var result = consolidate(inv.getStorageContents(), GuildFreight::pack);
+            if (result.boxes() > 0) inv.setStorageContents(result.slots());
+            player.sendMessage("Guild freight boxes packed: " + result.boxes()
+                + (result.skipped() > 0 ? ". Make room for " + result.skipped() + " more." : ""));
+            return;
+        }
+        var result = unpack(inv.getItemInMainHand());
+        if (result == null) { player.sendMessage("Hold a Guild freight box to unpack."); return; }
+        var next = plan(inv.getStorageContents(), inv.getHeldItemSlot(), 1, result);
+        if (next == null) { player.sendMessage("Make room for all 16 items first."); return; }
+        inv.setStorageContents(next);
+        player.sendMessage("Unpacked 16 items.");
     }
 
     // Only change copies. If any unit cannot fit, no player slot is changed.

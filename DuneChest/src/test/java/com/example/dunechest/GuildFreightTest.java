@@ -26,6 +26,44 @@ class GuildFreightTest {
         return item;
     }
 
+    @Test void onlyStaffRanksCanRunInventoryCommands() {
+        for (String rank : java.util.List.of("user","vip","staff","corestaff","owners")) {
+            var player = mock(org.bukkit.entity.Player.class);
+            when(player.hasPermission("group.dr_access_" + rank)).thenReturn(true);
+            assertEquals(!rank.equals("vip") && !rank.equals("user"), GuildFreight.staff(player));
+        }
+    }
+
+    @Test void bulkAcrossSlotsKeepsOriginsAndUnrelatedItemsSeparate() {
+        var fruit = stack("berry/Caladan", 30, 64);
+        var other = stack("berry/Kaitain", 14, 64);
+        var tool = stack("tool", 1, 1);
+        var slots = new ItemStack[]{fruit, other, tool, stack("berry/Caladan", 5, 64),
+            stack("apple", 64, 64), stack("box/berry/Caladan", 4, 64)};
+        var result = GuildFreight.consolidate(slots, item -> stack("box/" + signatures.get(item), 1, 64));
+        assertEquals(6, result.boxes());
+        assertEquals(3, result.slots()[0].getAmount());
+        assertSame(other, result.slots()[1]);
+        assertSame(tool, result.slots()[2]);
+        assertEquals(4, result.slots()[4].getAmount());
+        assertEquals(6, result.slots()[5].getAmount());
+        assertEquals(30, fruit.getAmount());
+    }
+
+    @Test void fullInventoryAndBuckets() {
+        var apples = stack("apple", 17, 64);
+        var blocked = GuildFreight.consolidate(new ItemStack[]{apples}, s -> stack("box",1,64));
+        assertEquals(1, blocked.skipped());
+        assertSame(apples, blocked.slots()[0]);
+        var slots = new ItemStack[18];
+        slots[0] = apples;
+        for (int i=1;i<18;i++) slots[i]=stack("water",1,1);
+        var result = GuildFreight.consolidate(slots, s -> stack("box/" + signatures.get(s),1,64));
+        assertEquals(2, result.boxes());
+        assertEquals(0, result.skipped());
+        assertEquals(4, Arrays.stream(result.slots()).filter(java.util.Objects::nonNull).count());
+    }
+
     @Test void combineOnlyExactOriginAndGradeAndDoNotChangeInput() {
         var a = stack("berry/Caladan/I", 7, 64);
         var b = stack("berry/Kaitain/I", 12, 64);

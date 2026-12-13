@@ -318,6 +318,15 @@ final class BoxingMachine implements Listener {
         if (block == null || block.getType() != Material.BARREL
                 || !(block.getState(false) instanceof Barrel barrel) || !marked(barrel)) return;
         event.setCancelled(true);
+        String code = GuildFreight.freightKey(event.getItem());
+        if (code != null) {
+            barrel.getPersistentDataContainer().set(SELECTION, PersistentDataType.STRING, code);
+            if (barrel.update(false, false)) {
+                track(barrel);
+                event.getPlayer().sendActionBar(Component.text("Boxing: " + GuildFreight.label(code) + " × 16"));
+            } else event.getPlayer().sendMessage("Could not save the boxing recipe.");
+            return;
+        }
         show(event.getPlayer(), barrel, event.getPlayer().isSneaking() ? 0 : -1);
     }
 

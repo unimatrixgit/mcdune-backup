@@ -8,8 +8,8 @@ provides: [DuneChest]
 description: DuneTekkit - machines, equipment and linked storage
 commands:
   consolidate:
-    description: Pack 16 matching goods or unpack the held Guild crate
-    usage: /consolidate
+    description: Staff only - pack all matching goods in groups of 16 or unpack a held crate
+    usage: /consolidate [unpack]
   dunechest:
     description: DuneTekkit storage panel and admin give
     aliases: [dunetekkit]
