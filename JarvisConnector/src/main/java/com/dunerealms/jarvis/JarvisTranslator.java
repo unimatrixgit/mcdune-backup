@@ -171,6 +171,7 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         new NetherAccess(this);
         new CraftedFlight(this);
         new Ornithopters(this);
+        Sandstorms.start(this);
 
         GoldenBuilding.start(this);
         CaneHarvestOrigins.start(this);

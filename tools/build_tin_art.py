@@ -37,6 +37,19 @@ def ore(src_ore, src_host, dst):
                 px[x, y] = (*ramp(min(1, l * 1.1 + 0.1)), 255)
     dst.parent.mkdir(parents=True, exist_ok=True); im.save(dst)
 
+def power_cell(dst):
+    """A salt-water cell: tin casing, copper cap and terminal, glowing blue-green electrolyte window."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); px = img.load()
+    pal = {"o": (28, 31, 38), "t": (158, 172, 184), "T": (92, 104, 118), "h": (222, 226, 222), "c": (184, 106, 62), "C": (122, 66, 40),
+           "e": (88, 224, 214), "E": (38, 142, 150), "s": (240, 234, 214)}
+    rows = ["................", "......oooo......", ".....occCCo.....", ".....occCCo.....", "....oottTTTo....", "...ootthhTTTo...",
+            "...otteeEEETo...", "...otteseEETo...", "...otteeEEETo...", "...otteeEEETo...", "...ottteEETTo...", "...ottttTTTTo...",
+            "...oTtttTTTTo...", "....oTTTTTTo....", ".....oooooo.....", "................"]
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal: px[x, y] = (*pal[ch], 255)
+    dst.parent.mkdir(parents=True, exist_ok=True); img.save(dst)
+
 if __name__ == "__main__":
     items = OUT / "dunerealms/textures/item/tin"
     recolour(ROOT / "vanilla-art/overlay/assets/minecraft/textures/item/iron_ingot.png", items / "tin_ingot.png")
@@ -44,7 +57,8 @@ if __name__ == "__main__":
     recolour(ROOT / "coffee/overlay/assets/dunerealms/textures/item/cooking/iron_dust.png", items / "tin_dust.png")
     b = ROOT / "soft-dune-vanilla/assets/minecraft/textures/block"
     ore(b / "deepslate_iron_ore.png", b / "deepslate.png", OUT / "minecraft/textures/block/gilded_blackstone.png")
-    for name in ("tin_ingot", "raw_tin", "tin_dust"):
+    power_cell(items / "power_cell.png")
+    for name in ("tin_ingot", "raw_tin", "tin_dust", "power_cell"):
         (OUT / "dunerealms/items/tin").mkdir(parents=True, exist_ok=True); (OUT / "dunerealms/models/item/tin").mkdir(parents=True, exist_ok=True)
         (OUT / f"dunerealms/items/tin/{name}.json").write_text('{"model":{"type":"minecraft:model","model":"dunerealms:item/tin/%s"}}\n' % name)
         (OUT / f"dunerealms/models/item/tin/{name}.json").write_text('{"parent":"minecraft:item/generated","textures":{"layer0":"dunerealms:item/tin/%s"}}\n' % name)

@@ -1796,6 +1796,13 @@
       "equipmentMark": 9,
       "itemClass": "flight-equipment",
       "material": "heart_of_the_sea"
+    },
+    "power_cell": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "rare",
+      "equipmentMark": 6,
+      "itemClass": "resource",
+      "material": "ominous_trial_key"
     }
   },
   "materialGrades": {

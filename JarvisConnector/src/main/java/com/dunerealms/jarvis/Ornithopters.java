@@ -231,6 +231,17 @@ final class Ornithopters implements Listener {
             player.sendActionBar(Component.text("Fuel " + percent(craft.fuel(), FUEL_CAPACITY) + "%", NamedTextColor.GOLD));
             return;
         }
+        if (PowerCells.isCell(held) && PowerCells.charge(held) > 0) {
+            int room = FUEL_CAPACITY - craft.fuel();
+            int seconds = Math.min(room, PowerCells.seconds(PowerCells.charge(held)));
+            if (seconds <= 0) { player.sendActionBar(Component.text("The tank is full.", NamedTextColor.GRAY)); return; }
+            int used = (int) Math.min(PowerCells.charge(held), (long) seconds * ExtraFuels.ALCHEMICAL_TICKS / FUEL_PER_ITEM + 1);
+            craft.fuel(craft.fuel() + seconds);
+            PowerCells.setCharge(held, PowerCells.charge(held) - used);
+            player.getInventory().setItemInMainHand(held);
+            player.sendActionBar(Component.text("Fuel " + percent(craft.fuel(), FUEL_CAPACITY) + "%  Cell " + PowerCells.percent(PowerCells.charge(held)) + "%", NamedTextColor.AQUA));
+            return;
+        }
         if (craft.stand.getPassengers().stream().filter(e -> e instanceof Player).count() >= craft.house.seats) { player.sendActionBar(Component.text("All seats are taken.", NamedTextColor.RED)); return; }
         craft.stand.addPassenger(player);
     }
@@ -377,6 +388,11 @@ final class Ornithopters implements Listener {
         for (var craft : new ArrayList<>(crafts.values())) {
             if (!craft.stand.isValid()) { crafts.remove(craft.stand.getUniqueId()); continue; }
             if (craft.gunCooldown > 0) craft.gunCooldown--; if (craft.bombCooldown > 0) craft.bombCooldown--;
+            // Storms batter aircraft that fly in the open: a little each second in gusts, more at the peak.
+            if (craft.stand.getTicksLived() % 20 == 0 && !grounded(craft)) {
+                int peril = Sandstorms.peril(craft.stand.getWorld());
+                if (peril > 0 && craft.stand.getLocation().getWorld().getHighestBlockYAt(craft.stand.getLocation(), HeightMap.MOTION_BLOCKING) <= craft.stand.getLocation().getBlockY() + 1) { hurt(craft, peril == 2 ? 4 : 1); if (!craft.stand.isValid()) continue; }
+            }
             var pilot = craft.pilot(); var input = pilot == null ? null : inputs.get(pilot.getUniqueId());
             boolean engine = pilot != null && craft.fuel() > 0;
             boolean ground = grounded(craft);

@@ -57,6 +57,7 @@ final class BatBox implements Listener {
         recipe.setIngredient('R', tin);
         recipe.setIngredient('F', Material.FURNACE);
         Bukkit.addRecipe(recipe);
+        PowerCells.registerRecipe(catalogue);
         for (var cooker : ElectricCooker.values()) cooker.registerRecipe(tin);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getPluginManager().registerEvents(new NativePowerSlots(workshops), plugin);
@@ -221,6 +222,20 @@ final class BatBox implements Listener {
     }
     static boolean lit(Block machine) { return available(machine, 1); }
 
+    /** A Power Cell in the top slot takes power from the box's store, a little on every visit. */
+    private static void chargeCell(Furnace box) {
+        var inv = box.getInventory();
+        var cell = inv.getSmelting();
+        if (!PowerCells.isCell(cell) || cell.getAmount() != 1) return;
+        int moved = PowerCells.transfer(stored(box), PowerCells.charge(cell));
+        if (moved <= 0) return;
+        var charged = cell.clone();
+        PowerCells.setCharge(charged, PowerCells.charge(cell) + moved);
+        inv.setSmelting(charged);
+        box.getPersistentDataContainer().set(CHARGE, PersistentDataType.INTEGER, stored(box) - moved);
+        if (!box.update(false, false)) inv.setSmelting(cell);
+    }
+
     /** Hoppers may only feed a BatBox alchemical coal. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void hopper(org.bukkit.event.inventory.InventoryMoveItemEvent event) {
@@ -276,6 +291,7 @@ final class BatBox implements Listener {
                 continue;
             }
             sources.add(entry.getKey());
+            chargeCell(box);
             var viewers = box.getInventory().getViewers();
             if (!viewers.isEmpty()) viewers.forEach(viewer -> viewer.sendActionBar(chargeStatus(box)));
         }
