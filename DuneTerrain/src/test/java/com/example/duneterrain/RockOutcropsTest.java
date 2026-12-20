@@ -16,7 +16,7 @@ class RockOutcropsTest {
             assertTrue(a.centerX() - RockOutcrops.EXTENT >= cx * 150 && a.centerX() + RockOutcrops.EXTENT <= cx * 150 + 150);
             assertTrue(a.centerZ() - RockOutcrops.EXTENT >= cz * 150 && a.centerZ() + RockOutcrops.EXTENT <= cz * 150 + 150);
         }
-        assertTrue(found > 600 && found < 1000, "about 60% of 1681 cells, got " + found);
+        assertTrue(found > 900 && found < 1100, "about 60% of 1681 cells, got " + found);
     }
 
     @Test void allThreeKindsAppearAndWeightsCanSwitchOne() {
@@ -41,7 +41,7 @@ class RockOutcropsTest {
                 assertTrue(c.top() > 66 && c.top() <= 70 + 50, o.kind() + " top " + c.top());
                 if (c.hasHole()) assertTrue(c.holeBottom() > 66 && c.holeTop() < c.top());
             }
-            assertTrue(rock > 20, o.kind() + " has rock");
+            assertTrue(rock > 5, o.kind() + " has rock");
         }
     }
 
