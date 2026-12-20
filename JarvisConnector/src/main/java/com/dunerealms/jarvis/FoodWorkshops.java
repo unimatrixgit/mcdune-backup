@@ -162,6 +162,7 @@ final class FoodWorkshops implements Listener {
         }
         Bukkit.getPluginManager().registerEvents(this,plugin);
         new BatBox(plugin, this, cooking);
+        new TinOre(plugin, cooking);
         // The native source mirror is changed only after every other cooking listener has accepted completion.
         Bukkit.getScheduler().runTask(plugin,()->{
             Bukkit.getPluginManager().registerEvent(BlockCookEvent.class,this,EventPriority.MONITOR,
@@ -320,8 +321,16 @@ final class FoodWorkshops implements Listener {
         }
     }
 
+    /** Direct macerations that consume more than one input per cycle. */
+    static final java.util.Map<String,Integer> MACERATE_INPUTS = java.util.Map.of("macerator_crush_tuff_obsidian", 4);
+
+    static int macerateInputs(String id) { return MACERATE_INPUTS.getOrDefault(id, 1); }
+
     private void macerate(Furnace furnace, RegionalFoodStations.Production row) {
         var inventory = furnace.getInventory();
+        int cost = macerateInputs(row.key().getKey());
+        var stack = inventory.getSmelting();
+        if (stack == null || stack.getAmount() < cost) return;
         var output = inventory.getResult();
         var result = row.result().clone();
         ((JarvisTranslator) plugin).markCreatedItem(result, furnace.getWorld());
@@ -343,7 +352,7 @@ final class FoodWorkshops implements Listener {
         }
         var input = inventory.getSmelting();
         if (!RegionalFoodStations.matches(row.ingredients(),new ItemStack[]{input})) return;
-        inventory.setSmelting(input.getAmount()==1?null:input.asQuantity(input.getAmount()-1));
+        inventory.setSmelting(input.getAmount()<=cost?null:input.asQuantity(input.getAmount()-cost));
         inventory.setResult(output == null || output.isEmpty()
             ? result.clone() : output.asQuantity(output.getAmount()+result.getAmount()));
         if (row.key().getKey().equals("macerator_crush_flint")) {

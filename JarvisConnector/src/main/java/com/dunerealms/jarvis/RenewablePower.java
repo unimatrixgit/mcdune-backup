@@ -101,15 +101,21 @@ final class RenewablePower implements Listener {
     }
 
     RenewablePower(Plugin plugin, RegionalCooking cooking) {
-        register(Device.WINDTRAP, new String[]{"ICI", "CDC", "ICI"}, 'I', Material.IRON_INGOT);
-        register(Device.SOLAR, new String[]{"GAG", "CDC", "GRG"}, 'G', Material.GLASS,
-            'A', Material.DIAMOND, 'R', Material.REDSTONE_BLOCK);
+        // Tin replaces iron in the power machines, and the solar panel takes tin in place of its copper.
+        var tin = tinChoice(cooking);
+        var windtrap = generatorRecipe(Device.WINDTRAP, new String[]{"ICI", "CDC", "ICI"});
+        windtrap.setIngredient('I', tin);
+        Bukkit.addRecipe(windtrap);
+        var solar = generatorRecipe(Device.SOLAR, new String[]{"GAG", "TDT", "GRG"});
+        solar.setIngredient('G', Material.GLASS); solar.setIngredient('A', Material.DIAMOND);
+        solar.setIngredient('R', Material.REDSTONE_BLOCK); solar.setIngredient('T', tin);
+        Bukkit.addRecipe(solar);
         Material copperBars = Material.getMaterial("COPPER_BARS");
         if (copperBars != null) {
             var transformer = new ShapedRecipe(new NamespacedKey("dunerealms", Device.CONNECTOR.id), Device.CONNECTOR.item());
             transformer.shape(" C ", "RBR", " C ");
             transformer.setIngredient('C', copperBars);
-            transformer.setIngredient('R', Material.REDSTONE);
+            transformer.setIngredient('R', tin);
             transformer.setIngredient('B', Material.BARREL);
             Bukkit.addRecipe(transformer);
         }
@@ -123,17 +129,17 @@ final class RenewablePower implements Listener {
             Bukkit.addRecipe(cable);
         }
         FusionFuel.register(plugin, cooking);
-        registerReactor(Device.REACTOR, Material.IRON_BLOCK);
+        registerReactor(Device.REACTOR, Material.IRON_BLOCK, tin);
         var storage = new ShapedRecipe(new NamespacedKey("dunerealms", Device.STORAGE.id), Device.STORAGE.item());
         storage.shape("CRC", "ABA", "CRC");
         storage.setIngredient('C', Material.COPPER_INGOT);
-        storage.setIngredient('R', Material.REDSTONE_BLOCK);
+        storage.setIngredient('R', tin);
         storage.setIngredient('A', Material.AMETHYST_SHARD);
         storage.setIngredient('B', Material.BARREL);
         Bukkit.addRecipe(storage);
         var incinerator = new ShapedRecipe(new NamespacedKey("dunerealms", Device.INCINERATOR.id), Device.INCINERATOR.item());
         incinerator.shape("IBI", "MFM", "IBI");
-        incinerator.setIngredient('I', Material.IRON_INGOT);
+        incinerator.setIngredient('I', tin);
         incinerator.setIngredient('B', Material.BRICKS);
         incinerator.setIngredient('M', Material.MAGMA_BLOCK);
         incinerator.setIngredient('F', Material.FURNACE);
@@ -143,11 +149,18 @@ final class RenewablePower implements Listener {
         for (var world : Bukkit.getWorlds()) for (var chunk : world.getLoadedChunks()) track(chunk);
     }
 
-    private static void registerReactor(Device device, Material jacket) {
+    /** Tin ingots where they exist; iron keeps the recipes working if the tin items are not loaded. */
+    static org.bukkit.inventory.RecipeChoice tinChoice(RegionalCooking cooking) {
+        return cooking.product("tin_ingot") != null
+            ? new org.bukkit.inventory.RecipeChoice.ExactChoice(FoodWorkshops.variants(cooking, "tin_ingot"))
+            : new org.bukkit.inventory.RecipeChoice.MaterialChoice(Material.IRON_INGOT);
+    }
+
+    private static void registerReactor(Device device, Material jacket, org.bukkit.inventory.RecipeChoice conductor) {
         var recipe = new ShapedRecipe(new NamespacedKey("dunerealms", device.id), device.item());
         recipe.shape("CRC", "JBJ", "CRC");
         recipe.setIngredient('C', Material.COPPER_BLOCK);
-        recipe.setIngredient('R', Material.REDSTONE_BLOCK);
+        recipe.setIngredient('R', conductor);
         recipe.setIngredient('J', jacket);
         recipe.setIngredient('B', Material.BARREL);
         Bukkit.addRecipe(recipe);
@@ -171,7 +184,8 @@ final class RenewablePower implements Listener {
     private static ShapedRecipe generatorRecipe(Device device, String[] shape) {
         var recipe = new ShapedRecipe(new NamespacedKey("dunerealms", device.id), device.item());
         recipe.shape(shape);
-        recipe.setIngredient('C', Material.COPPER_INGOT);
+        String joined = String.join("", shape);
+        if (joined.indexOf('C') >= 0) recipe.setIngredient('C', Material.COPPER_INGOT);
         recipe.setIngredient('D', Material.DAYLIGHT_DETECTOR);
         return recipe;
     }

@@ -1,0 +1,20 @@
+name: Ornithopter and tin
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/ornithopter-ci"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pillow
+      - run: python tools/build_ornithopter_pack.py && python tools/build_tin_art.py && git diff --exit-code -- network/resource-pack/ornithopters network/resource-pack/tin
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.14'}
+      - run: gradle --no-daemon -p JarvisConnector test jar --stacktrace
+      - run: gradle --no-daemon -p DuneTerrain test jar --stacktrace

@@ -14940,6 +14940,90 @@
       ]
     },
     {
+      "id": "raw_tin",
+      "name": "Raw Tin",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "echo_shard",
+      "mark": 3,
+      "quality": "common",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:tin/raw_tin",
+      "icon": "raw_tin.png",
+      "lore": [
+        "Tin, a pale metal found in the deepest rock."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "tin_ingot",
+      "name": "Tin Ingot",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "trial_key",
+      "mark": 3,
+      "quality": "common",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:tin/tin_ingot",
+      "icon": "tin_ingot.png",
+      "lore": [
+        "Tin, a pale metal found in the deepest rock."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
+      "id": "tin_dust",
+      "name": "Tin Dust",
+      "world": "caladan",
+      "station": "harvest",
+      "inputs": [],
+      "amount": 1,
+      "material": "sugar",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:tin/tin_dust",
+      "icon": "tin_dust.png",
+      "lore": [
+        "A mineral product made in the Macerator."
+      ],
+      "productionWorlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ]
+    },
+    {
       "id": "gold_dust",
       "name": "Gold Dust",
       "world": "caladan",
@@ -15274,7 +15358,8 @@
         "sigma_draconis_iv",
         "salusa_secundus"
       ]
-    },
+    }
+,
     {
       "id": "scottish_turnip_seeds",
       "name": "Scottish Turnip Seeds",
@@ -21467,6 +21552,30 @@
       "notes": "Runs in the Macerator on BatBox power."
     },
     {
+      "id": "macerator_crush_tuff_obsidian",
+      "name": "Macerate Tuff into Obsidian",
+      "output": "minecraft:obsidian",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:tuff",
+          "amount": 4
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 800,
+      "machine": "flour_mill",
+      "notes": "Four Tuff are compacted into one Obsidian in the Macerator on BatBox power."
+    },
+    {
       "id": "macerator_crush_stone_dust",
       "name": "Macerate Stone",
       "output": "stone_dust",
@@ -21798,6 +21907,191 @@
       "cookTicks": 400,
       "machine": "flour_mill",
       "notes": "Runs in the Macerator with a powered Machine Connector."
+    },
+    {
+      "id": "macerator_crush_tin_ore_dust",
+      "name": "Macerate tin ore",
+      "output": "tin_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "minecraft:gilded_blackstone",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 400,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_crush_raw_tin_dust",
+      "name": "Macerate raw tin",
+      "output": "tin_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "raw_tin",
+          "amount": 1
+        }
+      ],
+      "amount": 2,
+      "cookTicks": 400,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator with a powered Machine Connector."
+    },
+    {
+      "id": "macerator_crush_tin_ingot_dust",
+      "name": "Macerate tin ingot",
+      "output": "tin_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "mill",
+      "inputs": [
+        {
+          "id": "tin_ingot",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 400,
+      "machine": "flour_mill",
+      "notes": "Runs in the Macerator on BatBox power."
+    },
+    {
+      "id": "macerator_raw_tin_furnace",
+      "name": "Smelt raw tin (furnace)",
+      "output": "tin_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "raw_tin",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
+    },
+    {
+      "id": "macerator_raw_tin_blast",
+      "name": "Smelt raw tin (blast)",
+      "output": "tin_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "blast",
+      "inputs": [
+        {
+          "id": "raw_tin",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 100
+    },
+    {
+      "id": "macerator_tin_ingot_furnace",
+      "name": "Smelt tin dust (furnace)",
+      "output": "tin_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "furnace",
+      "inputs": [
+        {
+          "id": "tin_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 200
+    },
+    {
+      "id": "macerator_tin_ingot_blast",
+      "name": "Smelt tin dust (blast)",
+      "output": "tin_ingot",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "blast",
+      "inputs": [
+        {
+          "id": "tin_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1,
+      "cookTicks": 100
+    },
+    {
+      "id": "macerator_merge_iron_dust",
+      "name": "Merge tin and copper dust",
+      "output": "iron_dust",
+      "worlds": [
+        "arrakis",
+        "caladan",
+        "giedi_prime",
+        "kaitain",
+        "sigma_draconis_iv",
+        "salusa_secundus"
+      ],
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "tin_dust",
+          "amount": 1
+        },
+        {
+          "id": "copper_dust",
+          "amount": 1
+        }
+      ],
+      "amount": 1
     },
     {
       "id": "macerator_crush_deepslate_iron_dust",

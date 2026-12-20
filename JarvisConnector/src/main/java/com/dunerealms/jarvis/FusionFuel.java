@@ -91,7 +91,7 @@ final class FusionFuel implements Listener {
         if (cooking.product("sea_salt") != null) {
             var salt = new RecipeChoice.ExactChoice(FoodWorkshops.variants(cooking, "sea_salt"));
             register(Kind.WATER, new RecipeChoice.MaterialChoice(Material.WATER_BUCKET), salt,
-                new RecipeChoice.MaterialChoice(Material.IRON_INGOT));
+                RenewablePower.tinChoice(cooking));
         }
         Bukkit.getPluginManager().registerEvents(new FusionFuel(), plugin);
     }

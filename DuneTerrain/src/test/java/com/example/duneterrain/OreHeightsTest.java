@@ -33,6 +33,15 @@ class OreHeightsTest {
         assertEquals(Material.ANCIENT_DEBRIS, OreHeights.variant(Material.ANCIENT_DEBRIS, Material.DEEPSLATE));
     }
 
+    @Test void tinFollowsTheDiamondCurveInDeepslateOnly() {
+        assertTrue(mean(Material.GILDED_BLACKSTONE, -63, 70) < -30);
+        assertEquals(Integer.MIN_VALUE, OreHeights.choose(Material.GILDED_BLACKSTONE, 17, 100, .5));
+        assertEquals(Material.GILDED_BLACKSTONE, OreHeights.variant(Material.GILDED_BLACKSTONE, Material.DEEPSLATE));
+        assertEquals(Material.GILDED_BLACKSTONE, OreHeights.variant(Material.GILDED_BLACKSTONE, Material.STONE));
+        assertTrue(OreHeights.tin(Material.GILDED_BLACKSTONE));
+        assertFalse(OreHeights.tin(Material.DIAMOND_ORE));
+    }
+
     private static double mean(Material ore, int minY, int maxY) {
         return IntStream.range(0, 1000).map(i -> OreHeights.choose(ore, minY, maxY, (i + .5) / 1000))
             .average().orElseThrow();

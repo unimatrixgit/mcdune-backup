@@ -5,6 +5,9 @@ api-version: '1.21.8'
 description: Shared J.A.R.V.I.S. website API and native server action translator.
 softdepend: [Citizens, CoreProtect, SCore, ExecutableItems, ExecutableCrafting, DuneEss, ImageFrame, DecentHolograms, MedievalFactions, Towny, WorldGuard, DuneGroups]
 commands:
+  ornithopter:
+    description: Staff: give a house ornithopter
+    usage: /ornithopter give <atreides|harkonnen|corrino|ordos>
   repairwingedstillsuit:
     description: Restore heat protection to one receipt-verified equipped merged winged chestplate
     usage: /repairwingedstillsuit <player UUID> <merge receipt UUID> <item digest>
@@ -22,6 +25,9 @@ commands:
     description: Show the shared API and native adapter status
     permission: dunerealms.jarvis.status
 permissions:
+  dunerealms.ornithopter.admin:
+    description: Give ornithopters and recover any craft
+    default: op
   dunerealms.raid.order:
     description: Open the centrally authorised paid clan raid flow; clan and bank authority are checked centrally
     default: true

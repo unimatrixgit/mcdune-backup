@@ -48,7 +48,9 @@ final class OreHeights {
         Material.REDSTONE_ORE, curve(uniform(-64, 15, 4), triangle(-96, -32, 8)),
         Material.DIAMOND_ORE, curve(triangle(-144, 16, 11 + 1.0 / 9), uniform(-64, -4, 2)),
         Material.EMERALD_ORE, curve(triangle(-16, 480, 100)),
-        Material.ANCIENT_DEBRIS, curve(triangle(8, 24, 1), uniform(8, 119, 1))
+        Material.ANCIENT_DEBRIS, curve(triangle(8, 24, 1), uniform(8, 119, 1)),
+        // Tin ore: the diamond depth curve, deepslate only. Gilded blackstone is its stateless block carrier.
+        Material.GILDED_BLACKSTONE, curve(triangle(-144, 16, 11 + 1.0 / 9), uniform(-64, -4, 2))
     );
 
     private static final Map<Material, Material> DEEPSLATE = Map.of(
@@ -80,7 +82,11 @@ final class OreHeights {
         return low + BELOW_BOTTOM;
     }
 
+    /** Tin ore is carried by a reskinned gilded blackstone, which exists only as tin in these worlds' deepslate. */
+    static boolean tin(Material ore) { return ore == Material.GILDED_BLACKSTONE; }
+
     static Material variant(Material ore, Material host) {
+        if (tin(ore)) return ore;
         return host == Material.DEEPSLATE || host == Material.TUFF ? DEEPSLATE.getOrDefault(ore, ore) : ore;
     }
 
@@ -97,8 +103,9 @@ final class OreHeights {
         for (String key : ores.getKeys(false)) {
             Material ore = Material.matchMaterial(key);
             boolean debris = ore == Material.ANCIENT_DEBRIS;
-            if (ore == null || (!key.endsWith("_ORE") && !(debris && planet.equals("giedi_prime")))) continue;
-            if (planet.equals("arrakis") && ore != Material.COAL_ORE && ore != Material.EMERALD_ORE) continue;
+            boolean tin = tin(ore);
+            if (ore == null || (!key.endsWith("_ORE") && !tin && !(debris && planet.equals("giedi_prime")))) continue;
+            if (planet.equals("arrakis") && ore != Material.COAL_ORE && ore != Material.EMERALD_ORE && !tin) continue;
             int attempts = Math.clamp(ores.getInt(key, 0), 0, 64);
             int size = debris ? Math.clamp(config.getInt(path + "ancient-debris.vein-size", 5), 1, 16) : defaultSize;
             int oldMin = debris ? Math.max(minWorldY + 1, config.getInt(path + "ancient-debris.min-y", -59)) : legacyMin;
@@ -124,7 +131,7 @@ final class OreHeights {
                     if (height == Integer.MIN_VALUE) continue;
                     int vy = Math.clamp(height + dy, lower, upper);
                     Material existing = data.getType(vx, vy, vz);
-                    if (host(existing)) data.setBlock(vx, vy, vz, variant(ore, existing));
+                    if (tin ? existing == Material.DEEPSLATE : host(existing)) data.setBlock(vx, vy, vz, variant(ore, existing));
                 }
             }
         }

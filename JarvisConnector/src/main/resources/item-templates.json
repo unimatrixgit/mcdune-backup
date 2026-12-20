@@ -1768,6 +1768,34 @@
       "quality": "uncommon",
       "equipmentMark": 3,
       "itemClass": "resource"
+    },
+    "dr_s1_ornithopter_atreides": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "rare",
+      "equipmentMark": 8,
+      "itemClass": "flight-equipment",
+      "material": "heart_of_the_sea"
+    },
+    "dr_s1_ornithopter_harkonnen": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "very_rare",
+      "equipmentMark": 10,
+      "itemClass": "flight-equipment",
+      "material": "heart_of_the_sea"
+    },
+    "dr_s1_ornithopter_corrino": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "legendary",
+      "equipmentMark": 12,
+      "itemClass": "flight-equipment",
+      "material": "heart_of_the_sea"
+    },
+    "dr_s1_ornithopter_ordos": {
+      "policy": "s1-item-metadata-v1",
+      "quality": "very_rare",
+      "equipmentMark": 9,
+      "itemClass": "flight-equipment",
+      "material": "heart_of_the_sea"
     }
   },
   "materialGrades": {

@@ -52,11 +52,12 @@ final class BatBox implements Listener {
         this.renewablePower = new RenewablePower(plugin, catalogue);
         var recipe = new ShapedRecipe(BOX, item(0));
         recipe.shape("CRC", "RFR", "CRC");
+        var tin = RenewablePower.tinChoice(catalogue);
         recipe.setIngredient('C', Material.COPPER_INGOT);
-        recipe.setIngredient('R', Material.REDSTONE);
+        recipe.setIngredient('R', tin);
         recipe.setIngredient('F', Material.FURNACE);
         Bukkit.addRecipe(recipe);
-        for (var cooker : ElectricCooker.values()) cooker.registerRecipe();
+        for (var cooker : ElectricCooker.values()) cooker.registerRecipe(tin);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getPluginManager().registerEvents(new NativePowerSlots(workshops), plugin);
         Bukkit.getPluginManager().registerEvents(new ElectricFurnaceDisplay(workshops, poweredDisplays), plugin);
@@ -106,10 +107,10 @@ final class BatBox implements Listener {
             litModel = new NamespacedKey("dunerealms", "tekkit/" + id + "_lit");
         }
 
-        void registerRecipe() {
+        void registerRecipe(org.bukkit.inventory.RecipeChoice tin) {
             var recipe = new ShapedRecipe(key, item());
             recipe.shape("IRI", "CFC", "IRI");
-            recipe.setIngredient('I', Material.IRON_INGOT);
+            recipe.setIngredient('I', tin);
             recipe.setIngredient('R', Material.REDSTONE);
             recipe.setIngredient('C', Material.COPPER_INGOT);
             recipe.setIngredient('F', material);

@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Tin textures derived from the pack's own iron art, so they keep its brushwork: a pale, slightly cool, sand-dusted silver."""
+import pathlib
+from PIL import Image
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "network/resource-pack"
+OUT = ROOT / "tin/overlay/assets"
+
+def ramp(l):
+    """Luminance 0..1 -> tin colour: dark pewter, cool silver, warm sand highlight."""
+    stops = [(0.0, (34, 38, 46)), (0.35, (92, 104, 118)), (0.65, (158, 172, 184)), (0.85, (206, 214, 214)), (1.0, (240, 234, 214))]
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        if l <= b:
+            t = (l - a) / (b - a); return tuple(round(ca[i] + (cb[i] - ca[i]) * t) for i in range(3))
+    return stops[-1][1]
+
+def recolour(src, dst, only=None):
+    im = Image.open(src).convert("RGBA"); px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a == 0: continue
+            if only and not only(x, y, (r, g, b)): continue
+            l = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+            px[x, y] = (*ramp(min(1, l * 1.05)), a)
+    dst.parent.mkdir(parents=True, exist_ok=True); im.save(dst)
+
+def ore(src_ore, src_host, dst):
+    """Recolour only the ore flecks (light tan and their dark outlines); the host deepslate stays as the pack draws it."""
+    im = Image.open(src_ore).convert("RGBA"); px = im.load()
+    host = Image.open(src_host).convert("RGBA").resize(im.size, Image.NEAREST); ph = host.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            o, h = px[x, y], ph[x, y]
+            if sum(abs(o[i] - h[i]) for i in range(3)) < 24: continue          # identical to the host rock
+            l = (0.299 * o[0] + 0.587 * o[1] + 0.114 * o[2]) / 255
+            if (l > 0.5 and o[0] - o[2] > 14) or l < 0.2:
+                px[x, y] = (*ramp(min(1, l * 1.1 + 0.1)), 255)
+    dst.parent.mkdir(parents=True, exist_ok=True); im.save(dst)
+
+if __name__ == "__main__":
+    items = OUT / "dunerealms/textures/item/tin"
+    recolour(ROOT / "vanilla-art/overlay/assets/minecraft/textures/item/iron_ingot.png", items / "tin_ingot.png")
+    recolour(ROOT / "vanilla-art/overlay/assets/minecraft/textures/item/raw_iron.png", items / "raw_tin.png")
+    recolour(ROOT / "coffee/overlay/assets/dunerealms/textures/item/cooking/iron_dust.png", items / "tin_dust.png")
+    b = ROOT / "soft-dune-vanilla/assets/minecraft/textures/block"
+    ore(b / "deepslate_iron_ore.png", b / "deepslate.png", OUT / "minecraft/textures/block/gilded_blackstone.png")
+    for name in ("tin_ingot", "raw_tin", "tin_dust"):
+        (OUT / "dunerealms/items/tin").mkdir(parents=True, exist_ok=True); (OUT / "dunerealms/models/item/tin").mkdir(parents=True, exist_ok=True)
+        (OUT / f"dunerealms/items/tin/{name}.json").write_text('{"model":{"type":"minecraft:model","model":"dunerealms:item/tin/%s"}}\n' % name)
+        (OUT / f"dunerealms/models/item/tin/{name}.json").write_text('{"parent":"minecraft:item/generated","textures":{"layer0":"dunerealms:item/tin/%s"}}\n' % name)
+    print("tin art written")
