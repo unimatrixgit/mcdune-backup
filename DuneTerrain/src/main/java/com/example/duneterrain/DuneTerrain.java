@@ -444,6 +444,7 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
             var emittedSpice=new ArrayList<SpiceDepositProvenance.Position>();
             if (arrakisWorld) {
                 placeDarkstoneIsland(data, chunkX, chunkZ, heights, minY, maxY);
+                placeOutcrops(data, chunkX, chunkZ, heights, minY, maxY);
                 placeSpiceDeposits(data, heights, random, minY, maxY,emittedSpice);
                 placeRandomSpicePatch(data, chunkX, chunkZ, heights,emittedSpice);
                 if (plugin.getConfig().getBoolean("dense-spice.enabled", true)) {
@@ -570,6 +571,56 @@ public final class DuneTerrain extends JavaPlugin implements Listener {
                     }
                 }
             }
+        }
+        private final java.util.concurrent.ConcurrentHashMap<Long,Boolean> outcropClear = new java.util.concurrent.ConcurrentHashMap<>();
+        /** Buttes, monolith clusters and arches between the highlands; see RockOutcrops. */
+        private void placeOutcrops(ChunkData data, int chunkX, int chunkZ, int[][] heights, int minY, int maxY) {
+            String path = "planets.arrakis.outcrops.";
+            if (!plugin.getConfig().getBoolean(path + "enabled", true)) return;
+            int spacing = Math.max(RockOutcrops.EXTENT * 2 + 20, plugin.getConfig().getInt(path + "spacing", 150));
+            double chance = Math.max(0, Math.min(1, plugin.getConfig().getDouble(path + "chance", 0.6)));
+            int[] weights = {Math.max(0, plugin.getConfig().getInt(path + "weight-butte", 4)),
+                Math.max(0, plugin.getConfig().getInt(path + "weight-monoliths", 4)),
+                Math.max(0, plugin.getConfig().getInt(path + "weight-arch", 2))};
+            if (weights[0] + weights[1] + weights[2] == 0) return;
+            int baseHeight = plugin.getConfig().getInt("planets.arrakis.terrain.base-height", 70);
+            double variation = plugin.getConfig().getDouble("planets.arrakis.terrain.height-variation", 11);
+            double scale = Math.max(0.001, plugin.getConfig().getDouble("planets.arrakis.terrain.noise-scale", 0.02));
+            int minimumGap = Math.max(192, plugin.getConfig().getInt("planets.arrakis.highlands.min-spacing", 300));
+            int maximumGap = Math.max(minimumGap, plugin.getConfig().getInt("planets.arrakis.highlands.max-spacing", 500));
+            int minRadius = Math.max(6, plugin.getConfig().getInt("planets.arrakis.darkstone-islands.min-radius", 45));
+            int maxRadius = Math.max(minRadius, plugin.getConfig().getInt("planets.arrakis.darkstone-islands.max-radius", 55));
+            int worldMinX = chunkX * 16, worldMinZ = chunkZ * 16, reach = RockOutcrops.EXTENT;
+            Material[] darkRock = {Material.BLACKSTONE, Material.BASALT, Material.POLISHED_BLACKSTONE};
+            for (int cellX = Math.floorDiv(worldMinX - reach, spacing); cellX <= Math.floorDiv(worldMinX + 15 + reach, spacing); cellX++)
+                for (int cellZ = Math.floorDiv(worldMinZ - reach, spacing); cellZ <= Math.floorDiv(worldMinZ + 15 + reach, spacing); cellZ++) {
+                    var outcrop = RockOutcrops.cell(cellX, cellZ, spacing, chance, weights);
+                    if (outcrop == null) continue;
+                    long key = outcrop.seed();
+                    if (outcropClear.size() > 4096) outcropClear.clear();
+                    boolean clear = outcropClear.computeIfAbsent(key, k -> {
+                        // Stay well clear of the large highlands so the two never merge into one shape.
+                        for (int[] o : new int[][]{{0,0},{34,0},{-34,0},{0,34},{0,-34},{24,24},{-24,24},{24,-24},{-24,-24}})
+                            if (RockPlateaus.regionDepth((int)outcrop.centerX()+o[0],(int)outcrop.centerZ()+o[1],minimumGap,maximumGap,minRadius,maxRadius,scale) > -0.35)
+                                return false;
+                        return true;
+                    });
+                    if (!clear) continue;
+                    int ground = baseHeight + (int)Math.round(RockPlateaus.terrain(outcrop.centerX(), outcrop.centerZ(), scale) * variation);
+                    for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+                        long gx = (long) worldMinX + lx, gz = (long) worldMinZ + lz;
+                        int baseY = heights[lx][lz];
+                        var column = RockOutcrops.column(outcrop, gx, gz, ground, baseY);
+                        if (column == null || column.top() + 2 >= maxY || baseY <= minY + 1) continue;
+                        long rough = mix64(gx * 0x9E3779B97F4A7C15L ^ gz * 0xC2B2AE3D27D4EB4FL ^ outcrop.seed());
+                        for (int y = baseY; y <= column.top(); y++) {
+                            if (column.hasHole() && y >= column.holeBottom() && y <= column.holeTop()) continue;
+                            data.setBlock(lx, y, lz, darkRock[(int)Math.floorMod(mix64(rough + y * 0x9E3779B97F4A7C15L), darkRock.length)]);
+                        }
+                        // An opening keeps the old ground level so the way through stays walkable.
+                        if (!column.hasHole()) heights[lx][lz] = column.top();
+                    }
+                }
         }
         private Material configuredMaterial(String path, Material fallback) {
             String name = plugin.getConfig().getString(path, fallback.name());

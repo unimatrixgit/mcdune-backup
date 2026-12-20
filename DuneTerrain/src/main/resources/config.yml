@@ -57,6 +57,8 @@ planets:
     # Upper terraces are hard capped at 3 levels and 5 blocks between levels.
     # Radius 45-55 gives approximately 90-110 blocks across, including a rough edge.
     darkstone-islands: {enabled: true, spacing: 750, min-radius: 45, max-radius: 55, max-height: 14, max-plateaus: 3, plateau-interval: 5}
+    # Extra rock between the highlands: steep buttes, monolith clusters and arches. Own grid; existing chunks never change.
+    outcrops: {enabled: true, spacing: 150, chance: 0.6, weight-butte: 4, weight-monoliths: 4, weight-arch: 2}
     # Arrakis: coal and emerald seams; other mineral routes remain on their planets.
     ores: {min-y: -48, max-y: 48, vein-size: 5, COAL_ORE: 12, EMERALD_ORE: 3}
   giedi_prime:
