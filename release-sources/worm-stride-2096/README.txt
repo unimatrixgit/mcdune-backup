@@ -1,0 +1,10 @@
+DuneCore worm movement release
+DuneGit source 2a8e305e5ecfe79c75ef8bdd69de1a77985400b1, targeted CI 2096.
+Follow-up test sources cf9e5739cde62cfbc6dc44229f275cc2fce3c5a8. Production code unchanged.
+The source snapshot is separate because this GitHub main predates SalusaV2.
+The patch applies to DuneGit 63485c12b8d66bec40cb93c6a8f963e1584089cc.
+On each retained backend add the compiled WormStride.class and apply StrideMerge to
+SandwormMobs, WormTransport and WormTransport$Rig (SalusaV2 prefix on Kaitain).
+DuneCore-1.0.10.jar SHA256 before and after
+Arrakis 35b059a369892c775e84782567a97ee4652dc84f8285c031954f6cd8a3802fed b14754049169b1368118f0ea3863fa4bb33d7b74e0a15bb851e74ca6e9e35152
+Kaitain dc7cb16c5dca8dee6933f772120a7f229bcad8988eb71aed18b9a92d7cebd43b dbd87c111dbdd70e78c11568d16d01daf6e12b44674e2d54bfd4a46a18176cae

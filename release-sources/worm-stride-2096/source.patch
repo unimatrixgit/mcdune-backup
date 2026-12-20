@@ -1,0 +1,195 @@
+diff --git a/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/SandwormMobs.java b/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/SandwormMobs.java
+index 84ffa74d..6edf2b4c 100644
+--- a/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/SandwormMobs.java
++++ b/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/SandwormMobs.java
+@@ -164,6 +164,7 @@ final class SandwormMobs implements Listener, AutoCloseable {
+         if (body == null || brain == null || !body.isValid() || !brain.isValid()) return;
+         body.getPersistentDataContainer().set(brainKey, PersistentDataType.STRING, brain.getUniqueId().toString());
+         brain.getPersistentDataContainer().set(bodyKey, PersistentDataType.STRING, body.getUniqueId().toString());
++        WormStride.wild(brain, plugin);
+         pairs.put(body.getUniqueId(), brain.getUniqueId());
+         attachModel(body, brain);
+     }
+diff --git a/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/WormStride.java b/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/WormStride.java
+new file mode 100644
+index 00000000..3af8346b
+--- /dev/null
++++ b/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/WormStride.java
+@@ -0,0 +1,62 @@
++package com.example.dunerealms;
++
++import org.bukkit.World;
++import org.bukkit.attribute.Attribute;
++import org.bukkit.entity.HappyGhast;
++import org.bukkit.entity.Husk;
++import org.bukkit.entity.Player;
++import org.bukkit.plugin.Plugin;
++
++final class WormStride {
++    static final int STEP = 4;
++    static double speed(double baseline) { return baseline * 1.5; }
++
++    static void wild(Husk brain, Plugin plugin) {
++        brain.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(
++            speed(plugin.getConfig().getDouble("sandworms.movement-speed", .33)));
++        brain.getAttribute(Attribute.STEP_HEIGHT).setBaseValue(STEP);
++    }
++
++    static void tame(HappyGhast mount) {
++        var flight = mount.getAttribute(Attribute.FLYING_SPEED);
++        flight.setBaseValue(speed(flight.getDefaultValue()));
++        mount.getAttribute(Attribute.STEP_HEIGHT).setBaseValue(STEP);
++    }
++
++    static int support(int center, int edge, double feet) {
++        return edge > center && edge + 1 <= feet + STEP + .001 ? edge : center;
++    }
++
++    // Keep a native step supported until the mount's centre clears the ledge.
++    // Probe a short distance in the driver's actual direction, including reverse.
++    static int floor(World world, int x, int z, HappyGhast mount) {
++        int center = world.getHighestBlockYAt(x,z);
++        var riders = mount.getPassengers();
++        if (riders.isEmpty() || !(riders.getFirst() instanceof Player driver)) return center;
++        var input = driver.getCurrentInput();
++        int forward = (input.isForward()?1:0) - (input.isBackward()?1:0);
++        int right = (input.isRight()?1:0) - (input.isLeft()?1:0);
++        double yaw = Math.toRadians(driver.getLocation().getYaw());
++        double dx = -.18 * (forward * Math.sin(yaw) + right * Math.cos(yaw));
++        double dz = .18 * (forward * Math.cos(yaw) - right * Math.sin(yaw));
++        var box = mount.getBoundingBox();
++        int floor = center;
++        int minX=(int)Math.floor(box.getMinX()+Math.min(0,dx)+.001);
++        int maxX=(int)Math.floor(box.getMaxX()+Math.max(0,dx)-.001);
++        int minZ=(int)Math.floor(box.getMinZ()+Math.min(0,dz)+.001);
++        int maxZ=(int)Math.floor(box.getMaxZ()+Math.max(0,dz)-.001);
++        for(int i=minX;i<=maxX;i++) for(int j=minZ;j<=maxZ;j++) {
++            if ((i==x && j==z) || !world.isChunkLoaded(i>>4,j>>4)) continue;
++            floor = support(floor,world.getHighestBlockYAt(i,j),box.getMinY());
++        }
++        if (floor + 1 > box.getMinY()+.25 && floor > center) {
++            // Check the full vertical sweep and rider clearance before lifting.
++            for(int i=minX;i<=maxX;i++) for(int j=minZ;j<=maxZ;j++) {
++                if (!world.isChunkLoaded(i>>4,j>>4)) return center;
++                for(int y=floor+1;y<=floor+5;y++)
++                    if (y>=world.getMaxHeight() || !world.getBlockAt(i,y,j).isPassable()) return center;
++            }
++        }
++        return floor;
++    }
++}
+diff --git a/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/WormTransport.java b/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/WormTransport.java
+index 5df2915a..24bc455c 100644
+--- a/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/WormTransport.java
++++ b/DuneRealms-minecraft-only/src/main/java/com/example/dunerealms/WormTransport.java
+@@ -20,7 +20,7 @@ final class WormTransport implements Listener,AutoCloseable {
+  private final Plugin plugin;private final NamespacedKey wild,modelKey;private final Map<UUID,Rig> rigs=new HashMap<>();private final Map<UUID,Integer> actions=new HashMap<>();
+  private final class Rig {
+   final HappyGhast body;final SandwormModel model;final WormHitboxes hitboxes;final List<ArmorStand> seats=new ArrayList<>();
+-  Rig(HappyGhast body){this.body=body;model=new SandwormModel(body.getLocation(),body.getLocation().clone().add(body.getLocation().getDirection()),modelKey,.5);model.tick(body.getLocation());hitboxes=new WormHitboxes(plugin,body,model,.5);hitboxes.tick();body.setInvisible(true);}
++  Rig(HappyGhast body){this.body=body;WormStride.tame(body);model=new SandwormModel(body.getLocation(),body.getLocation().clone().add(body.getLocation().getDirection()),modelKey,.5);model.tick(body.getLocation());hitboxes=new WormHitboxes(plugin,body,model,.5);hitboxes.tick();body.setInvisible(true);}
+   int riders(){return body.getPassengers().size()+seats.stream().mapToInt(s->s.getPassengers().size()).sum();}
+   void close(){for(var seat:seats){seat.eject();seat.remove();}hitboxes.close();model.removeNow();body.eject();if(body.isValid()){body.setAI(false);body.setInvisible(false);}}
+  }
+@@ -34,7 +34,7 @@ final class WormTransport implements Listener,AutoCloseable {
+    Rig rig=entry.getValue();HappyGhast body=rig.body;if(!body.isValid()||body.isDead()){rig.close();rigs.remove(entry.getKey());continue;}if(!body.isTicking())continue;
+    var at=body.getLocation();if(!profile.contains(body.getWorld())){body.eject();continue;}
+    int x=at.getBlockX(),z=at.getBlockZ();if(body.getWorld().isChunkLoaded(x>>4,z>>4)){
+-    double ground=body.getWorld().getHighestBlockYAt(x,z)+1;
++    double ground=WormStride.floor(body.getWorld(),x,z,body)+1;
+     if(Math.abs(at.getY()-ground)>.25){at.setY(ground);body.teleport(at,TeleportFlag.EntityState.RETAIN_PASSENGERS);}
+    }
+    body.setAI(!body.getPassengers().isEmpty());rig.model.tick(body.getLocation());rig.hitboxes.tick();var positions=rig.model.surfacePositions();
+diff --git a/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/SandwormMobsTest.java b/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/SandwormMobsTest.java
+index d0a7df00..be714142 100644
+--- a/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/SandwormMobsTest.java
++++ b/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/SandwormMobsTest.java
+@@ -53,7 +53,7 @@ class SandwormMobsTest {
+         when(world.spawn(any(Location.class), eq(Husk.class), any(Consumer.class))).thenReturn(brain);
+         when(world.spawn(any(Location.class), eq(Sniffer.class), any(Consumer.class))).thenReturn(body);
+         BukkitScheduler scheduler = mock(BukkitScheduler.class);
+-        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
++        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class); var stride=mockStatic(WormStride.class)) {
+             bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+             bukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+             bukkit.when(() -> Bukkit.getEntity(body.getUniqueId())).thenReturn(body);
+@@ -62,6 +62,7 @@ class SandwormMobsTest {
+             bodyTags.set(wormKey, PersistentDataType.BYTE, (byte)1);
+             SandwormMobs service = new SandwormMobs(plugin, wormKey);
+             assertSame(body, service.spawn(location, target));
++            stride.verify(() -> WormStride.wild(brain,plugin));
+             verify(world).spawn(eq(location), eq(Sniffer.class), any(Consumer.class));
+             verify(world).spawn(eq(location), eq(Husk.class), any(Consumer.class));
+             assertTrue(body.getPersistentDataContainer().has(wormKey, PersistentDataType.BYTE));
+diff --git a/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/SandwormModelTest.java b/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/SandwormModelTest.java
+index 5e792926..2c2c9107 100644
+--- a/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/SandwormModelTest.java
++++ b/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/SandwormModelTest.java
+@@ -65,7 +65,7 @@ class SandwormModelTest {
+         BukkitScheduler scheduler = mock(BukkitScheduler.class);
+         PluginManager plugins = mock(PluginManager.class);
+         Player target = mock(Player.class);
+-        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
++        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class); var stride=mockStatic(WormStride.class)) {
+             bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+             bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
+             bukkit.when(() -> Bukkit.getEntity(r.body().getUniqueId())).thenReturn(r.body());
+@@ -93,7 +93,7 @@ class SandwormModelTest {
+         Rig r = rig("sniffer");
+         BukkitScheduler scheduler = mock(BukkitScheduler.class);
+         PluginManager plugins = mock(PluginManager.class);
+-        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class)) {
++        try (MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class); var stride=mockStatic(WormStride.class)) {
+             bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+             bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
+             SandwormMobs service = new SandwormMobs(r.plugin(), new NamespacedKey("dunerealms", "sandworm"));
+@@ -106,7 +106,7 @@ class SandwormModelTest {
+     @Test void verticalOnlyMovementHasBoundedHistoryAndDoesNotLoadTerrain() throws Exception {
+         Rig r=rig("display");
+         when(r.world().isChunkLoaded(anyInt(), anyInt())).thenReturn(false);
+-        try(MockedStatic<Bukkit> ignored=mockStatic(Bukkit.class)) {
++        try(MockedStatic<Bukkit> ignored=mockStatic(Bukkit.class); var stride=mockStatic(WormStride.class)) {
+             SandwormModel model=new SandwormModel(r.location(),r.location().clone().add(1,0,0),new NamespacedKey("dunecore","sandworm_model"));
+             for(int i=0;i<600;i++) model.tick(r.location().clone().add(0,i%2,0));
+             var field=SandwormModel.class.getDeclaredField("path"); field.setAccessible(true);
+@@ -117,7 +117,7 @@ class SandwormModelTest {
+     }
+     @Test void stoppingServiceRemovesModelsAndRestoresVisibleHitbox() {
+         Rig r=rig("display");
+-        try(MockedStatic<Bukkit> b=mockStatic(Bukkit.class)) {
++        try(MockedStatic<Bukkit> b=mockStatic(Bukkit.class); var stride=mockStatic(WormStride.class)) {
+             b.when(Bukkit::getScheduler).thenReturn(mock(BukkitScheduler.class));
+             b.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+             b.when(()->Bukkit.getEntity(r.body().getUniqueId())).thenReturn(r.body());
+@@ -129,7 +129,7 @@ class SandwormModelTest {
+     @Test void partialDisplayFailureRemovesPartsAndKeepsSnifferVisible() {
+         Rig r=rig("display");
+         when(r.world().spawn(any(Location.class),eq(BlockDisplay.class),any(Consumer.class))).thenReturn(r.display()).thenThrow(new IllegalStateException("spawn unavailable"));
+-        try(MockedStatic<Bukkit> b=mockStatic(Bukkit.class)) {
++        try(MockedStatic<Bukkit> b=mockStatic(Bukkit.class); var stride=mockStatic(WormStride.class)) {
+             b.when(Bukkit::getScheduler).thenReturn(mock(BukkitScheduler.class));
+             b.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
+             SandwormMobs service=new SandwormMobs(r.plugin(),new NamespacedKey("dunerealms","sandworm"));
+diff --git a/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/WormStrideTest.java b/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/WormStrideTest.java
+new file mode 100644
+index 00000000..236bcf4a
+--- /dev/null
++++ b/DuneRealms-minecraft-only/src/test/java/com/example/dunerealms/WormStrideTest.java
+@@ -0,0 +1,17 @@
++package com.example.dunerealms;
++import org.junit.jupiter.api.Test;
++import static org.junit.jupiter.api.Assertions.*;
++class WormStrideTest {
++    @Test void wildAndRiddenUseSameFactor() {
++        assertEquals(.495,WormStride.speed(.33),1e-8);
++        assertEquals(.075,WormStride.speed(.05),1e-8);
++        assertEquals(4,WormStride.STEP);
++    }
++    @Test void mountedFootprintAcceptsFourButNotFiveAndHoldsTheEdge() {
++        assertEquals(68,WormStride.support(64,68,65));
++        assertEquals(64,WormStride.support(64,69,65));
++        assertEquals(68,WormStride.support(64,68,69));
++        assertEquals(68,WormStride.support(68,64,69));
++        assertEquals(-16,WormStride.support(-20,-16,-19));
++    }
++}
