@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Skin Workshop · DuneRealms</title>
+ <link rel="stylesheet" href="/skin-workshop.css">
+ <script type="module" src="/skin-workshop.mjs"></script>
+</head>
+<body>
+ <header><a href="/"><img src="https://www.dunerealms.com/assets/dunerealms-season-logo-v2.webp" alt="DuneRealms"></a><h1>Skin Workshop</h1></header>
+ <main>
+  <section aria-label="Skin editor">
+   <div class="tools">
+    <label>Open skin PNG <input id="file" type="file" accept="image/png"></label>
+    <label>Colour <input id="color" type="color" value="#cfa968"></label>
+    <button id="erase" type="button" aria-pressed="false">Eraser</button>
+    <button id="undo" type="button">Undo</button>
+   </div>
+   <canvas id="skin" width="64" height="64" aria-label="64 by 64 skin pixel canvas"></canvas>
+   <form id="save"><label>Skin name <input id="name" maxlength="60" required></label><button>Save to library</button><button id="download" type="button">Download PNG</button></form>
+   <p id="status" role="status"></p>
+  </section>
+  <aside><h2>My skins</h2><ul id="library"></ul></aside>
+ </main>
+</body>
+</html>

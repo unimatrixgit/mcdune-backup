@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "transport": {
+    "mode": "local",
+    "local": {"command": "/usr/local/sbin/dune-mail-broker", "sudo": true},
+    "ssh": {
+      "host": "root@mail-controller.example.invalid",
+      "identityFile": "/home/dunerealms/.config/staff-mail-broker-key",
+      "knownHostsFile": "/home/dunerealms/.config/staff-mail-broker-known-hosts"
+    }
+  },
+  "mail": {"host": "localhost", "imapPort": 993, "smtpPort": 587, "webmailUrl": "https://www.lgbbenelux.org/webmail/"},
+  "delivery": {"gatewayHost": "mail-controller.example.invalid", "gatewayPort": 25, "localAddress": "127.0.0.1", "siteAddress": "site.example.invalid"}
+}

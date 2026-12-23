@@ -1,0 +1,205 @@
+{
+  "source": "Minecraft Java client default item textures",
+  "items": [
+    {
+      "material": "wooden_shovel",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/wooden_shovel.png"
+    },
+    {
+      "material": "stone_shovel",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/stone_shovel.png"
+    },
+    {
+      "material": "copper_shovel",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/copper_shovel.png"
+    },
+    {
+      "material": "iron_shovel",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/iron_shovel.png"
+    },
+    {
+      "material": "golden_shovel",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/golden_shovel.png"
+    },
+    {
+      "material": "diamond_shovel",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/diamond_shovel.png"
+    },
+    {
+      "material": "netherite_shovel",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/netherite_shovel.png"
+    },
+    {
+      "material": "wooden_pickaxe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/wooden_pickaxe.png"
+    },
+    {
+      "material": "stone_pickaxe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/stone_pickaxe.png"
+    },
+    {
+      "material": "copper_pickaxe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/copper_pickaxe.png"
+    },
+    {
+      "material": "golden_pickaxe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/golden_pickaxe.png"
+    },
+    {
+      "material": "diamond_pickaxe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/diamond_pickaxe.png"
+    },
+    {
+      "material": "netherite_pickaxe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/netherite_pickaxe.png"
+    },
+    {
+      "material": "wooden_axe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/wooden_axe.png"
+    },
+    {
+      "material": "stone_axe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/stone_axe.png"
+    },
+    {
+      "material": "copper_axe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/copper_axe.png"
+    },
+    {
+      "material": "iron_axe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/iron_axe.png"
+    },
+    {
+      "material": "golden_axe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/golden_axe.png"
+    },
+    {
+      "material": "diamond_axe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/diamond_axe.png"
+    },
+    {
+      "material": "netherite_axe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/netherite_axe.png"
+    },
+    {
+      "material": "wooden_hoe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/wooden_hoe.png"
+    },
+    {
+      "material": "stone_hoe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/stone_hoe.png"
+    },
+    {
+      "material": "copper_hoe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/copper_hoe.png"
+    },
+    {
+      "material": "iron_hoe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/iron_hoe.png"
+    },
+    {
+      "material": "golden_hoe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/golden_hoe.png"
+    },
+    {
+      "material": "diamond_hoe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/diamond_hoe.png"
+    },
+    {
+      "material": "netherite_hoe",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/netherite_hoe.png"
+    },
+    {
+      "material": "wooden_sword",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/wooden_sword.png"
+    },
+    {
+      "material": "stone_sword",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/stone_sword.png"
+    },
+    {
+      "material": "copper_sword",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/copper_sword.png"
+    },
+    {
+      "material": "iron_sword",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/iron_sword.png"
+    },
+    {
+      "material": "golden_sword",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/golden_sword.png"
+    },
+    {
+      "material": "netherite_sword",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/netherite_sword.png"
+    },
+    {
+      "material": "crossbow",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/crossbow_standby.png"
+    },
+    {
+      "material": "trident",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/trident.png"
+    },
+    {
+      "material": "mace",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/mace.png"
+    },
+    {
+      "material": "firework_rocket",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/firework_rocket.png"
+    },
+    {
+      "material": "elytra",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/elytra.png"
+    },
+    {
+      "material": "orange_dye",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/orange_dye.png"
+    },
+    {
+      "material": "compass",
+      "version": "1.21.11",
+      "entry": "assets/minecraft/textures/item/compass_16.png"
+    }
+  ]
+}

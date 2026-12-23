@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {publicationAccessPlan} from '../ops/cms-publication-access.mjs';
+test('publication access is schema scoped, preserves immutable bindings and rejects injected identities',()=>{
+ const input={centralSchema:'central',gameSchema:'gameplay',centralIdentity:'site@127.0.0.1',bankIdentity:'bank@127.0.0.1'},sql=publicationAccessPlan(input).join(';');assert(!sql.includes('*.*'));assert(sql.includes('GRANT SELECT,INSERT ON `central`.jarvis_item_publications'));assert(!/UPDATE.*jarvis_item_publications/.test(sql));assert(!sql.includes('GRANT OPTION'));assert(sql.includes('UPDATE(category),DELETE'));for(const bad of [{centralSchema:'central;DROP'},{bankIdentity:"bank'@%"},{centralIdentity:'root@localhost@other'}])assert.throws(()=>publicationAccessPlan({...input,...bad}));
+});

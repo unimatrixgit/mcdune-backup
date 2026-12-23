@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {assessPromotion,assessTransfer,DAY_MS} from '../node/staff-bureau-promotions.mjs';
+const head={accountId:'head',department:'operations',level:'head',status:'active'};
+const staff={accountId:'member',department:'operations',level:'staff',status:'active',appointedAt:1000};
+test('promotion requires 30 days in staff rank',()=>{const a=assessPromotion({actor:head,target:staff,proposed:'senior',now:1000+29*DAY_MS});assert.equal(a.eligible,false);assert.equal(a.eligibleAt,1000+30*DAY_MS);assert.equal(assessPromotion({actor:head,target:staff,proposed:'senior',now:1000+30*DAY_MS}).eligible,true);});
+test('cannot skip rank or approve own promotion',()=>{assert.equal(assessPromotion({actor:head,target:staff,proposed:'head',now:1000+40*DAY_MS}).eligible,false);assert.equal(assessPromotion({actor:{...head,accountId:'member'},target:staff,proposed:'senior',now:1000+40*DAY_MS}).eligible,false);});
+test('suspension prevents promotion',()=>assert.equal(assessPromotion({actor:head,target:{...staff,status:'suspended'},proposed:'senior',now:1000+40*DAY_MS}).eligible,false));
+test('head cannot transfer users between departments',()=>assert.equal(assessTransfer({actor:head,target:staff,department:'development'}).allowed,false));
+test('director may propose transfer, never owner',()=>{assert.equal(assessTransfer({actor:{accountId:'dir',department:null,level:'director'},target:staff,department:'development'}).allowed,true);assert.equal(assessTransfer({actor:{accountId:'dir',department:null,level:'director'},target:{accountId:'owner',department:null,level:'owner'},department:'operations'}).allowed,false);});

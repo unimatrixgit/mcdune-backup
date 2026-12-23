@@ -1,0 +1,9 @@
+SimpleClansStats
+https://github.com/Tomut0/SimpleClansStats
+Copyright 2021-2024 Minat0_
+Apache License, Version 2.0 — see LICENSE.txt.
+
+cp-v2-war-summary.mjs adapts web/src/lib/components/Widgets/CountWidget.svelte:
+number formatting and title/value card structure. Converted from Svelte to the
+existing DOM helpers; DuneRealms styles and JARVIS campaign counts were added.
+No SimpleClans database, login system, plugin or map is introduced.

@@ -1,0 +1,131 @@
+{
+  "status": "catalogue_preview",
+  "category": "Merch",
+  "currency": "EUR",
+  "shipping": {
+    "amount": 20,
+    "frequency": "once_per_order",
+    "stage": "checkout"
+  },
+  "maker": {
+    "name": "Julla Studentenlinten",
+    "url": "https://www.instagram.com/julla.studentenlinten/"
+  },
+  "personalization": {
+    "label": "Embroidered name",
+    "placement": "Directly below DUNEREALMS",
+    "choices": [
+      "DuneRealms account name",
+      "Chosen name"
+    ]
+  },
+  "products": [
+    {
+      "id": "aerdrecht",
+      "price": 100,
+      "eligibility": "earned_corresponding_three_consecutive_term_honour",
+      "outerPiping": true,
+      "name": "House Aerdrecht Sash",
+      "image": "sash-aerdrecht-v1.png"
+    },
+    {
+      "id": "harkveen",
+      "price": 100,
+      "eligibility": "earned_corresponding_three_consecutive_term_honour",
+      "outerPiping": true,
+      "name": "House Harkveen Sash",
+      "image": "sash-harkveen-v1.png"
+    },
+    {
+      "id": "korenholt",
+      "price": 100,
+      "eligibility": "earned_corresponding_three_consecutive_term_honour",
+      "outerPiping": true,
+      "name": "House Korenholt Sash",
+      "image": "sash-korenholt-v1.png"
+    },
+    {
+      "id": "oordwijk",
+      "price": 100,
+      "eligibility": "earned_corresponding_three_consecutive_term_honour",
+      "outerPiping": true,
+      "name": "House Oordwijk Sash",
+      "image": "sash-oordwijk-v1.png"
+    },
+    {
+      "id": "vrijduin",
+      "price": 100,
+      "eligibility": "earned_corresponding_three_consecutive_term_honour",
+      "outerPiping": true,
+      "name": "Vrijduin Sash",
+      "image": "sash-vrijduin-v1.png"
+    },
+    {
+      "id": "veiled-concord",
+      "price": 100,
+      "eligibility": "earned_corresponding_three_consecutive_term_honour",
+      "outerPiping": true,
+      "name": "Veiled Concord Sash",
+      "image": "sash-veiled-concord-v1.png"
+    },
+    {
+      "id": "spacing-guild",
+      "price": 100,
+      "eligibility": "earned_corresponding_three_consecutive_term_honour",
+      "outerPiping": true,
+      "name": "Vaerkring Sash",
+      "image": "sash-spacing-guild-v1.png"
+    },
+    {
+      "id": "emperor",
+      "price": 125,
+      "eligibility": "earned_corresponding_three_consecutive_term_honour",
+      "outerPiping": true,
+      "name": "Emperor Sash",
+      "image": "sash-emperor-v1.png"
+    },
+    {
+      "id": "crysknife",
+      "price": 125,
+      "eligibility": "current_crysknife_member",
+      "outerPiping": true,
+      "name": "Order of the Crysknife Sash",
+      "image": "sash-crysknife-v1.png"
+    },
+    {
+      "id": "official-staff",
+      "price": 100,
+      "eligibility": "current_staff",
+      "outerPiping": true,
+      "name": "Official Staff Sash",
+      "image": "sash-official-staff-v1.png"
+    },
+    {
+      "id": "patronus-regni",
+      "price": 125,
+      "eligibility": "verified_paid_rank_purchase",
+      "outerPiping": true,
+      "name": "Patronus Regni Sash",
+      "image": "sash-patronus-regni-v1.png"
+    },
+    {
+      "id": "season-tavren-ii",
+      "price": 75,
+      "eligibility": "all_buyers",
+      "outerPiping": false,
+      "name": "Season · The Quest for Tavren II Aedrecht Sash",
+      "image": "sash-season-tavren-ii-v1.png"
+    }
+  ],
+  "notes": [
+    "Purchases grant no ranks or awards.",
+    "Season: The Quest for Tavren II Aedrecht; NO ALPHA; blue/champagne/emerald.",
+    "Staff: two equal emerald/champagne halves, silver fringe.",
+    "Patron: gold/green/gold, gold fringe.",
+    "Staff and Patron use shared official shield; distinct title bands; crowns above DUNEREALMS only on those two.",
+    "Individual PDF references requested for manufacturer; NOT machine embroidery files.",
+    "Shop shipping, personalization, permissions and catalogue are not yet deployed."
+  ],
+  "dimensions_specification": "wearing-specification.json",
+  "ordering": "Unavailable until eligibility, embroidered name, shipping and physical fulfilment are connected."
+}

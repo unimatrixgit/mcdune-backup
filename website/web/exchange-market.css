@@ -1,0 +1,103 @@
+.market{max-width:1200px;margin:2rem auto;padding:1rem;color:#ebddc2}.market-hero{padding:3rem 2rem;background:linear-gradient(100deg,#151617ed,#634322b3),url('assets/arrakis.webp') center/cover;border:1px solid #b08a4c}.market h1{font-size:clamp(2.5rem,6vw,5rem);color:#f4c976}.market-status{color:#f4c976}.market-board{background:#171a1c;border:1px solid #856c46;padding:1.5rem;margin:1.5rem 0}.market-controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:end}.market-controls label{display:grid;gap:.3rem;flex:1 1 180px}.market-controls select,.market-controls input{background:#26292b;color:white;border:1px solid #97774a;padding:.8rem;width:100%;min-height:45px}.market button{background:#5b4427;color:white;border:1px solid #d0a45a;padding:.8rem;cursor:pointer}.market-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}.market-card{background:#222629;padding:1rem;border:1px solid #725d3c;border-top:4px solid #e5a65c}.market-card[data-planet=giedi_prime]{border-top-color:#ba3030}.market-card[data-planet=caladan]{border-top-color:#4fa5c9}.market-card[data-planet=kaitain]{border-top-color:#d5c35d}.market-card[data-planet=sigma_draconis_iv]{border-top-color:#9691c6}.market-card h3{color:#f3cf87;margin:.5rem 0}.market-card p{margin:.35rem 0}.market-price{color:#f7d17c;font-size:1.5rem;font-weight:700}.market-pages{display:flex;align-items:center;justify-content:center;gap:1rem;margin:1.5rem}.market-info{padding:1rem;border-left:3px solid #b89155}.market-info code{color:#ffd68d}.market-empty{padding:2rem;text-align:center;border:1px dashed #776044}.market-card small{color:#aeb4b7}
+
+/* CHOAM exchange layout — matches the Project Dune teal, gold and parchment theme */
+.choam{max-width:1440px;margin:auto;padding:24px clamp(16px,3vw,48px) 72px;color:#f5eddd}
+.choam-hero{min-height:285px;display:flex;flex-direction:column;justify-content:center;padding:44px clamp(22px,5vw,72px);border:1px solid #d5ab63;background:linear-gradient(90deg,rgba(16,32,31,.97),rgba(16,32,31,.56)),url('assets/arrakis.webp') center 55%/cover}
+.choam-hero h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(2.8rem,6vw,5.4rem);line-height:1.05;color:#f5eddd;margin:.3em 0}
+.choam-hero .eyebrow,.choam-hero>p:nth-of-type(2){color:#d5ab63;letter-spacing:.14em;text-transform:uppercase}
+.choam-desc{max-width:650px;color:#e7d9bf}
+.planet-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 26px}
+.planet-tiles button{min-height:122px;padding:16px 8px;background-position:center;background-size:cover;color:#fff;border:1px solid #92784d;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.6rem;cursor:pointer}
+.planet-tiles button small{display:block;font-family:Manrope,sans-serif;font-size:.7rem;letter-spacing:.04em;margin-top:6px;color:#ead6b1}
+.planet-tiles button[aria-pressed=true]{outline:2px solid #d5ab63;outline-offset:2px}
+.market-tabs{display:flex;gap:24px;flex-wrap:wrap;border-bottom:1px solid #886f45;padding:0 12px 12px;color:#c3b79c;font-size:.86rem}
+.market-tabs .selected{color:#e9c078;border-bottom:2px solid #d5ab63;padding-bottom:10px;margin-bottom:-13px}
+.market-layout{display:grid;grid-template-columns:minmax(175px,1fr) minmax(0,3.5fr) minmax(190px,1.1fr);gap:18px;margin-top:20px;align-items:start}
+.market-side,.market-main{background:#142a28;border:1px solid #675c43;padding:22px;min-width:0}
+.market-side h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.55rem;color:#e9c078;margin:0 0 15px}
+.market-side h2:not(:first-child){margin-top:26px}
+.market-side select,.market-toolbar select,.market-toolbar input{width:100%;min-height:44px;background:#10201f;color:#f5eddd;border:1px solid #766544;padding:10px;font:inherit}
+.market-toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.market-toolbar input{flex:1 1 230px}.market-toolbar select{flex:0 1 180px}
+.market-toolbar button,.market-pages button,.market-action{background:#263c37;color:#f4dbac;border:1px solid #a38654;padding:10px 14px;cursor:pointer;text-decoration:none}
+.market-action{display:block;margin:8px 0;text-align:center}
+.market-muted,.market-note{color:#c7baa2;line-height:1.65}
+.market-side code{color:#e9c078;overflow-wrap:anywhere}
+.market-art{width:100%;height:135px;object-fit:cover;border:1px solid #766544}
+.market-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.market-pages{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:22px}
+.market-note{text-align:center;margin-top:22px;font-size:.8rem}
+.choam .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:980px){.market-layout{grid-template-columns:1fr 2fr}.market-layout>.market-side:last-child{grid-column:1/-1}.planet-tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.market-layout{display:block}.market-side,.market-main{margin-bottom:14px}.planet-tiles{grid-template-columns:repeat(2,1fr)}.market-results{grid-template-columns:1fr}.market-toolbar>*{flex:1 1 100%}.market-tabs{gap:12px}}
+
+
+/* CHOAM approved layout using the original Project Dune design system */
+.choam{max-width:none;padding:0;background:#10201f}
+.choam-hero{min-height:440px;border:0;border-bottom:2px solid #d5ab63;padding:75px 8%;background:linear-gradient(90deg,#10201ff5,#10201fb5 48%,#10201f22),url('assets/minecraft-hero.webp') center/cover}
+.choam-hero h1{font-size:clamp(65px,8vw,112px);line-height:.92;letter-spacing:-.04em}
+.choam-hero h1 em{color:#d5ab63}
+.choam-hero-foot{font-size:10px;letter-spacing:.2em;color:#d5ab63;margin-top:35px}
+.exchange-content{max-width:1540px;margin:auto;padding:28px 5% 70px}
+.planet-tiles{grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 22px}
+.planet-tiles button{min-height:120px;text-align:left;display:flex;flex-direction:column;justify-content:end;padding:12px;font-family:Manrope,Arial,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.planet-tiles button small{text-transform:none;letter-spacing:0;font-size:10px}
+.planet-tiles .all-worlds{background:#182f2a;color:#d5ab63}
+.market-toolbar{display:grid;grid-template-columns:minmax(210px,2fr) repeat(3,minmax(110px,1fr)) 44px;margin-bottom:20px}
+.market-toolbar input,.market-toolbar select{font-size:12px}
+.market-layout{grid-template-columns:210px minmax(0,1fr);gap:20px;margin:0}
+.market-side,.market-main{background:#142a28;border-color:#4b5948}
+.market-side .eyebrow,.market-heading .eyebrow{margin-bottom:12px}
+.market-side h2{font-size:34px;color:#f5eddd}
+.category-links{display:grid;gap:4px}
+.category-links button{width:100%;text-align:left;background:transparent;color:#d5cbb7;border:0;border-left:2px solid transparent;padding:11px 12px;font-size:12px}
+.category-links button:hover,.category-links button[aria-current=true]{background:#203d34;border-left-color:#d5ab63;color:#d5ab63}
+.market-help{border-top:1px solid #766544;margin-top:25px;padding-top:22px}
+.market-help h3{font-size:25px;color:#d5ab63}.market-help p,.market-help a{font-size:12px}
+.market-help a{display:block;color:#d5ab63;margin-top:15px}
+.market-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.market-heading h2{font-size:clamp(35px,4vw,55px);margin:0}
+.demo-banner{border:1px solid #97774a;padding:10px 14px;display:grid;gap:2px;color:#e5d2ab;font-size:11px}
+.demo-banner strong{color:#d5ab63;letter-spacing:.08em}
+#market-status{font-size:12px;color:#d5ab63;margin:12px 0}
+.market-results{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.market-card{background:#10201f;border:1px solid #766544;border-top:3px solid #d5ab63;padding:17px}
+.market-card h3{font-size:28px;text-transform:capitalize;color:#f5eddd}
+.market-card p{font-size:12px;color:#c6bca8}
+.market-card .market-price{font-size:21px;color:#d5ab63}
+.market-card small{font-size:10px;color:#d5ab63}
+.market-pages button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:1150px){.planet-tiles{grid-template-columns:repeat(3,1fr)}.market-results{grid-template-columns:repeat(2,minmax(0,1fr))}.market-toolbar{grid-template-columns:repeat(2,1fr)}.market-toolbar input{grid-column:1/-1}}
+@media(max-width:680px){.choam-hero{min-height:340px;padding:55px 6%}.planet-tiles{grid-template-columns:repeat(2,1fr)}.market-layout{display:block}.market-side{margin-bottom:16px}.market-results{grid-template-columns:1fr}.market-toolbar{display:flex}.market-toolbar>*{flex:1 1 100%}}
+
+.category-links button[aria-pressed=true]{background:#203d34;border-left-color:#d5ab63;color:#f3cd86}
+.choam button:focus-visible,.choam input:focus-visible,.choam select:focus-visible{outline:2px solid #f4d99c;outline-offset:4px}
+.market-toolbar label.sr-only{position:absolute;display:block}
+.market-card{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.market-item-art{height:108px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#40514388,transparent 70%),linear-gradient(135deg,#203d34,#0b1716);border:1px solid #3a4a3d;margin:-1px -1px 14px;color:#d5ab63;font-family:Georgia,serif;font-size:54px}
+.market-card[data-planet=caladan] .market-item-art{color:#90bfc9;background:radial-gradient(ellipse at center,#315b6888,transparent 70%),#10201f}
+.market-card[data-planet=giedi_prime] .market-item-art{color:#df9b88;background:radial-gradient(ellipse at center,#773e3a88,transparent 70%),#10201f}
+.market-card[data-planet=kaitain] .market-item-art{color:#eed99c}
+.market-card[data-planet=sigma_draconis_iv] .market-item-art{color:#b5addb;background:radial-gradient(ellipse at center,#51466a88,transparent 70%),#10201f}
+.market-card .market-card-category{text-transform:uppercase;letter-spacing:.1em;font-size:9px;color:#d5ab63}
+.market-card h3{font-size:clamp(24px,2.2vw,30px);line-height:1.1;min-height:2.2em}
+.market-card .market-unit{font-size:10px;margin-bottom:14px;color:#a9b7a7}
+.market-card .market-seller{color:#e4d8be}
+.market-card .market-origin{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#aabca9}
+.market-card .market-instruction{display:block;margin-top:auto;padding-top:14px;border-top:1px solid #3b4d40;line-height:1.6}
+.market-heading{align-items:start}.demo-banner{max-width:310px;line-height:1.6;background:#10201f}
+.market-empty{grid-column:1/-1;line-height:1.7}.market-results{align-items:stretch}
+.market-toolbar{align-items:center}.market-toolbar>*{min-width:0}
+.choam .planet-tiles{position:static;inset:auto;padding:0;background:transparent;border:0;align-items:stretch}
+.planet-tiles button[data-planet=arrakis]{background-image:linear-gradient(0deg,#071917ee,#07191725),url('assets/arrakis.webp')}
+.planet-tiles button[data-planet=caladan]{background-image:linear-gradient(0deg,#071917ee,#07191725),url('assets/caladan.webp')}
+.planet-tiles button[data-planet=giedi_prime]{background-image:linear-gradient(0deg,#071917ee,#07191725),url('assets/giedi.webp')}
+.planet-tiles button[data-planet=kaitain]{background-image:linear-gradient(0deg,#071917ee,#07191725),url('assets/kaitain.webp')}
+.planet-tiles button[data-planet=sigma_draconis_iv]{background-image:linear-gradient(0deg,#071917ee,#07191725),url('assets/sigma.webp')}
+.choam-hero .choam-desc{text-transform:none;letter-spacing:normal;color:#e7d9bf;font-size:14px}
+@media(max-width:680px){.choam-hero h1{font-size:clamp(48px,13vw,72px)}.exchange-content{padding-inline:5%}.market-side{padding:20px}.category-links{grid-template-columns:repeat(2,minmax(0,1fr))}.category-links button{font-size:11px;padding:10px 8px}.market-help{margin-top:18px;padding-top:14px}.market-item-art{height:100px}.market-card h3{min-height:0}.market-pages{gap:8px;margin-inline:0;font-size:11px}.market-pages button{padding:10px}.planet-tiles button{font-size:10px;min-height:104px}}
+
+.exchange-logistics-provider{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:18px 0;padding:16px 4px;border-top:1px solid #bca15c30;color:#acbbab;font:11px/1.5 Arial,sans-serif;letter-spacing:.025em}.exchange-logistics-brands{display:flex;align-items:center;gap:18px}.exchange-logistics-brands>img{display:block;width:130px!important;height:43px!important;object-fit:contain}.exchange-logistics-parent{display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid #7a8b7740;font-size:9px;white-space:nowrap}.exchange-logistics-parent img{display:block;width:116px!important;height:28px!important;object-fit:contain}@media(max-width:560px){.exchange-logistics-provider{justify-content:center;flex-wrap:wrap}.exchange-logistics-brands{gap:10px}.exchange-logistics-parent{padding-left:10px;gap:5px}}
+
+/* Public Exchange: shared forest-green and gold house style. */
+.choam{background:#0b241c}.choam-hero{max-width:1440px;margin:28px auto;border:1px solid #a58c50;border-radius:14px;min-height:260px;padding:36px clamp(22px,4vw,60px);background:linear-gradient(90deg,#143b2eec,#143b2e66),url(assets/minecraft-hero.webp) center/cover}.choam-hero h1{font:700 clamp(34px,4vw,56px)/1.1 Georgia,serif;letter-spacing:0}.choam-hero h1 br{display:none}.choam-hero .world-status{display:none}.choam-hero-foot{margin-top:20px}.exchange-content{padding-top:0}.planet-tiles button,.market-side,.market-main,.market-card,.market-toolbar{border-radius:10px}.market-side,.market-main{background:#15382b;border-color:#9a8753}.market-toolbar{padding:16px;background:#15382b;border:1px solid #9a8753}.market-card{background:linear-gradient(140deg,#244837,#102f24);border-color:#8f8051}.market-side h2,.market-heading h2{font-family:Georgia,serif;color:#e4ca83}.exchange-logistics-parent img{width:165px!important;height:58px!important}.exchange-logistics-parent{color:#d8bd74;text-decoration:none}.exchange-logistics-provider{max-width:1400px;margin:12px auto 32px;padding-inline:24px}@media(max-width:680px){.choam-hero{margin:16px;border-radius:10px}.market-toolbar{display:flex}.market-toolbar>*{flex:1 1 100%}.market-layout{display:block}.planet-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}

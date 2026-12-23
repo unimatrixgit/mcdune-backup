@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "priorityOrder": [
+    "BUGFIX",
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "PARKEREN"
+  ],
+  "tasks": [
+    {
+      "id": "DUNE-001",
+      "priority": "P2",
+      "receiptOrder": 1,
+      "title": "Staff & Contributors page",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-10-14",
+      "commit": "89acb00"
+    },
+    {
+      "id": "DUNE-002",
+      "priority": "P2",
+      "receiptOrder": 2,
+      "title": "Patchnote system and colleague consultation",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-10-14"
+    },
+    {
+      "id": "DUNE-003",
+      "priority": "P0",
+      "receiptOrder": 3,
+      "title": "Persist priority rules and apply them in colleague consultation",
+      "kind": "workflow",
+      "status": "done",
+      "completedAt": "2026-10-14",
+      "commit": "40efbff"
+    },
+    {
+      "id": "DUNE-004",
+      "priority": "P2",
+      "receiptOrder": 4,
+      "title": "End every colleague message with einde prompt",
+      "kind": "workflow",
+      "status": "done",
+      "completedAt": "2026-10-14",
+      "commit": "89acb00"
+    },
+    {
+      "id": "DUNE-005",
+      "priority": "P1",
+      "receiptOrder": 5,
+      "title": "Imperial Postbank",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-11-15",
+      "release": "1.0.0.7"
+    },
+    {
+      "id": "DUNE-006",
+      "priority": "P1",
+      "receiptOrder": 6,
+      "title": "People & Organisation",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-11-15",
+      "release": "1.0.0.7"
+    },
+    {
+      "id": "DUNE-007",
+      "priority": "P1",
+      "receiptOrder": 7,
+      "title": "Personnel Management",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-11-15",
+      "release": "1.0.0.7"
+    },
+    {
+      "id": "DUNE-008",
+      "priority": "P1",
+      "receiptOrder": 8,
+      "title": "Identity & recognition",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-11-15",
+      "release": "1.0.0.7"
+    },
+    {
+      "id": "DUNE-009",
+      "priority": "P1",
+      "receiptOrder": 9,
+      "title": "Clan Control Panel",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-11-15",
+      "release": "1.0.0.7"
+    },
+    {
+      "id": "DUNE-010",
+      "priority": "P1",
+      "receiptOrder": 10,
+      "title": "One connected website",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-11-15",
+      "release": "1.0.0.7"
+    },
+    {
+      "id": "DUNE-011",
+      "priority": "P1",
+      "receiptOrder": 11,
+      "title": "Credit & service clarity",
+      "kind": "product",
+      "status": "done",
+      "completedAt": "2026-11-15",
+      "release": "1.0.0.7"
+    }
+  ]
+}

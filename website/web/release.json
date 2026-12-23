@@ -1,0 +1,32 @@
+{
+  "version": "1.1.0.0",
+  "stage": "beta",
+  "updatedAt": "2026-12-21T15:48:04Z",
+  "scope": "DuneTekkit",
+  "menuUpdates": [
+    {
+      "href": "https://clans.dunerealms.com/",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://corp.dunerealms.com/",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://www.dunerealms.com/government.html",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://www.dunerealms.com/exchange.html",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#realm",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#bureau",
+      "badge": "UPDATE"
+    }
+  ]
+}

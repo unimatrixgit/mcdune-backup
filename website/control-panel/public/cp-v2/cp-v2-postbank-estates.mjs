@@ -1,0 +1,15 @@
+import {element as el} from './cp-v2-page-template.mjs';
+export async function renderEstates(host,{api,isActive}){
+ const data=await api.request('/api/bank/admin/estates');if(!isActive())return;
+ host.append(el('h3','ESK estate restrictions'),el('p','A verified lore-death ESK can restrict existing personal bank accounts. Unlock restores only the accounts restricted by that ESK; it does not erase the death record.','pb-muted'));
+ const status=el('p');status.setAttribute('role','status');host.append(status);
+ const field=(form,title,type='text')=>{const label=el('label',title,'pb-transfer-field'),input=el('input');input.type=type;input.required=true;label.append(input);form.append(label);return input;};
+ const apply=async(button,path,input)=>{button.disabled=true;try{const result=await api.request(path,input);if(isActive())status.textContent='ESK bank state: '+(result.result?.state||'updated')+'. Reload this tab to see the current record.';}catch(error){if(isActive())status.textContent=error.message;button.disabled=false;}};
+ if(data.canManage){const form=el('form',undefined,'pb-admin-tools'),key=field(form,'Lore-death ESK reference'),reason=field(form,'Freeze reason');reason.minLength=5;reason.maxLength=500;const confirm=field(form,'Confirm the estate restriction','checkbox'),button=el('button','Apply ESK freeze');button.type='submit';form.append(button);form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())void apply(button,'/api/bank/admin/estates/freeze',{keyId:key.value.trim(),reason:reason.value.trim(),confirmed:confirm.checked});};host.append(form);}
+ const wrap=el('div',undefined,'pb-ledger-scroll'),table=el('table',undefined,'pb-ledger'),head=el('thead'),header=el('tr'),body=el('tbody');for(const title of ['Client','ESK','Bank state','Action'])header.append(el('th',title));head.append(header);
+ for(const row of data.records){const tr=el('tr'),name=el('td',row.name),reference=el('td'),details=el('details');details.append(el('summary','ESK reference'),el('code',row.keyId));reference.append(details);const state=el('td',row.state==='frozen'?'Frozen by ESK':'Unlocked'),action=el('td');
+  if(data.canManage&&row.state==='frozen'){const open=el('button','Unlock');open.type='button';const form=el('form');form.hidden=true;const reason=field(form,'Unlock reason');reason.minLength=5;reason.maxLength=500;const confirmed=field(form,'Confirm unlock','checkbox'),submit=el('button','Confirm unlock');submit.type='submit';form.append(submit);open.onclick=()=>{form.hidden=!form.hidden;open.setAttribute('aria-expanded',String(!form.hidden));};const requestId=crypto.randomUUID();form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())void apply(submit,'/api/bank/admin/estates/unlock',{keyId:row.keyId,revision:row.revision,requestId,reason:reason.value.trim(),confirmed:confirmed.checked});};action.append(open,form);}
+  tr.append(name,reference,state,action);body.append(tr);
+ }
+ table.append(head,body);wrap.append(table);host.append(wrap);if(!data.records.length)host.append(el('p','No ESK estate restrictions recorded.'));
+}

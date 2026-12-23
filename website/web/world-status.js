@@ -1,0 +1,1 @@
+// Live world status is rendered and refreshed by the shared portal-navigation.js.

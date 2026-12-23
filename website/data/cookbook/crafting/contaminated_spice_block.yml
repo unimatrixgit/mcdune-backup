@@ -1,0 +1,34 @@
+{
+  "recipeType": "CRAFTING",
+  "typeOfCraftingTableRecipe": "SHAPELESS",
+  "input1": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "input2": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "input3": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "input4": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "input5": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "input6": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "input7": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "input8": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "input9": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"polluted_refined_spice\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"3\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated spice\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK III\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}]]",
+  "result": "minecraft:dried_kelp_block[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"contaminated_spice_block\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"4\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Contaminated Spice Block\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK IV\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:item_model=\"dunerealms:ecology/spice_block\"]",
+  "itemCheckers": {
+    "itemCheckerType": "CUSTOM_CHECKS",
+    "checkAmount": false,
+    "checkDisplayName": false,
+    "checkMaterial": true,
+    "checkCustomModelData": false,
+    "checkLore": false,
+    "checkDurability": false,
+    "checkExecutableItemID": true,
+    "checkExecutableItemUsage": false,
+    "checkExecutableItemVariables": false
+  },
+  "playerConditions": {},
+  "blockConditions": {
+    "requiredItems": {},
+    "requiredExecutableItems": {}
+  },
+  "placeholdersConditions": {},
+  "playerCommands": [],
+  "config_update": true
+}
