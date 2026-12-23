@@ -1,0 +1,23 @@
+[
+  {
+    "server": "lobby",
+    "sourceCommit": "02e07b87e56b589986bc86bf4183471af58f62fa",
+    "receipt": "/opt/dunerealms/backups/pillager-02e07b8/20261129T154722.676972Z/lobby/receipt.json",
+    "retainedJarHashesAndMetadataVerified": 27,
+    "incomingHashesVerified": 2,
+    "managedConfigsVerified": 2,
+    "nonPackPropertiesPreserved": true,
+    "packProperties": {
+      "resource-pack": "https://www.dunerealms.com/downloads/DuneRealms-Resources-02e07b87e56b589986bc86bf4183471af58f62fa.zip",
+      "resource-pack-sha1": "53619864e75ef649a10f813563aa51a5fb70d0c5",
+      "resource-pack-id": "c24c7cf5-a292-539d-971f-a96d8b838162",
+      "require-resource-pack": "true"
+    },
+    "startupDone": "[15:48:55] [Server thread/INFO]: Done (86.146s)! For help, type \"help\"",
+    "raidOrMiningInitializationFailures": [],
+    "startupErrorCount": 2,
+    "worldReset": false,
+    "financialTests": false,
+    "clientAcceptance": "not observed"
+  }
+]

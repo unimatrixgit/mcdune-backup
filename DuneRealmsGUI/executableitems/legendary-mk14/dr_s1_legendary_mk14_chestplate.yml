@@ -1,0 +1,52 @@
+name: '&6&lImperial Chestplate'
+material: NETHERITE_CHESTPLATE
+itemModel: dunerealms:equipment/legendary_mk14_chestplate
+lore:
+- '&6LEGENDARY &8· &fMK XIV'
+- '&8S1 · Imperial Atelier'
+- ''
+- '&7&oForged for the long desert.'
+- ''
+- '&6▌ ENCHANTMENTS'
+- '&7Protection &fVI'
+- '&7Unbreaking &fIV'
+- '&7Mending &fI'
+- '&7Thorns &fIV'
+glow: true
+disableStack: true
+keepItemOnDeath: false
+storeItemInfo: false
+canBeUsedOnlyByTheOwner: false
+cancelEventIfNoPermission: false
+keepDefaultAttributes: true
+ignoreKeepDefaultAttributesFeature: false
+config_5: true
+config_update: false
+usageFeatures:
+  usage: -1
+  isRefreshableClean: false
+  usageLimit: -1
+hiders:
+  hideAttributes: false
+  hideEnchantments: true
+  hideUsage: true
+giveFirstJoinFeatures:
+  giveFirstJoin: false
+itemRarity:
+  enableRarity: false
+  rarity: EPIC
+enchantments:
+  enchantment1:
+    enchantment: protection
+    level: 6
+  enchantment2:
+    enchantment: unbreaking
+    level: 4
+  enchantment3:
+    enchantment: mending
+    level: 1
+  enchantment4:
+    enchantment: thorns
+    level: 4
+activators: {}
+variables: {}

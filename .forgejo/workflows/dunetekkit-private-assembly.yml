@@ -1,0 +1,125 @@
+name: DuneTekkit retained release assembly
+on:
+  workflow_dispatch:
+    inputs:
+      stage_id:
+        description: Private staging handoff identifier
+        required: true
+        type: string
+
+jobs:
+  assemble:
+    runs-on: dune-ci
+    timeout-minutes: 30
+    steps:
+      - name: Check out assembly tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add upstream https://www.dunerealms.com/git/unimatrix/plugins.git
+          git fetch --depth=1 upstream "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Receive the reviewed retained inputs
+        shell: bash
+        env:
+          STAGE_ID: ${{ inputs.stage_id }}
+        run: |
+          set -euo pipefail
+          [[ "$STAGE_ID" =~ ^[0-9a-f]{24}$ ]]
+          work="/tmp/dunetekkit-stage-$STAGE_ID"
+          install -d -m 700 "$work"
+          printf '%s\n' "$GITHUB_SHA $GITHUB_RUN_ID" > "$work/WAITING"
+          for attempt in $(seq 1 180); do
+            if [ -f "$work/INPUTS_READY" ]; then break; fi
+            sleep 2
+          done
+          test -f "$work/INPUTS_READY"
+          python3 - "$work" <<'PY'
+          import hashlib, json, shutil, sys, tarfile, zipfile
+          from pathlib import Path, PurePosixPath
+          root = Path(sys.argv[1])
+          pins = json.loads(Path("tools/dunetekkit-retained/release-preimages.json").read_text())
+          preimages = root / "preimages"
+          seen = set()
+          with tarfile.open(root / "retained.tar") as archive:
+              for member in archive:
+                  name = member.name
+                  if name not in pins:
+                      continue
+                  if name in seen or not member.isfile() or member.size > 64*1024*1024:
+                      raise ValueError(f"Unexpected retained input {name}")
+                  destination = preimages / name
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  with archive.extractfile(member) as source, destination.open("xb") as target:
+                      shutil.copyfileobj(source, target)
+                  with destination.open("rb") as stream:
+                      if hashlib.file_digest(stream, "sha256").hexdigest() != pins[name]["sha256"]:
+                          raise ValueError(f"Retained input drift: {name}")
+                  seen.add(name)
+          if seen != pins.keys():
+              raise ValueError(f"Missing retained inputs: {sorted(pins.keys()-seen)}")
+          build = root / "build"
+          with zipfile.ZipFile(root / "ci-donors.zip") as archive:
+              names = archive.namelist()
+              if len(set(names)) != len(names):
+                  raise ValueError("Duplicate CI artifact entry")
+              prefix = next(name.removesuffix("SOURCE_COMMIT") for name in names
+                            if name.endswith("/SOURCE_COMMIT") or name=="SOURCE_COMMIT")
+              if archive.read(prefix+"SOURCE_COMMIT").decode().strip()!="5d0b8627b4327a82267295daec8f278fc6f8c4ce":
+                  raise ValueError("Unexpected CI donor source")
+              if archive.read(prefix+"CI_RUN_ID").decode().strip()!="1855":
+                  raise ValueError("Unexpected CI donor run")
+              for line in archive.read(prefix+"SHA256SUMS").decode().splitlines():
+                  digest, name = line.split("  ", 1)
+                  name = name.removeprefix("./")
+                  relative = PurePosixPath(name)
+                  if relative.is_absolute() or ".." in relative.parts or chr(92) in name:
+                      raise ValueError("Invalid CI artifact path")
+                  data = archive.read(prefix+name)
+                  if hashlib.sha256(data).hexdigest()!=digest:
+                      raise ValueError(f"Invalid CI artifact checksum: {name}")
+                  if name.startswith(("class-donors/", "merge-tools/", "bedrock/")) or name=="DuneTekkit.jar":
+                      destination = build / relative
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      destination.write_bytes(data)
+          PY
+      - name: Build exact comparison revisions and compose the release
+        shell: bash
+        env:
+          STAGE_ID: ${{ inputs.stage_id }}
+        run: |
+          set -euo pipefail
+          [[ "$STAGE_ID" =~ ^[0-9a-f]{24}$ ]]
+          work="/tmp/dunetekkit-stage-$STAGE_ID"
+          before=b433f6c7497f6dfd32777bb11ce637a7c390a856
+          scope=208f173d7ae30e5a5cbdf038298230cde1d45545
+          for pair in "before:$before" "scope:$scope"; do
+            label="${pair%%:*}"; commit="${pair#*:}"
+            git fetch --depth=1 upstream "$commit"
+            mkdir "$work/$label-source" "$work/$label"
+            git archive "$commit" | tar -xf - -C "$work/$label-source"
+            for module in DuneRealms-minecraft-only JarvisConnector DuneRealmsGUI DuneTerrain; do
+              gradle --no-daemon -p "$work/$label-source/$module" jar
+              cp "$work/$label-source/$module/build/libs/"*.jar "$work/$label/"
+            done
+          done
+          asm="$work/build/merge-tools/asm-9.9.1.jar:$work/build/merge-tools/asm-tree-9.9.1.jar"
+          javac --release 21 -cp "$asm" -d "$work/build/merge-tools/classes" tools/CombinedRetainedMerge.java tools/RetainedGodwormHooks.java tools/dunetekkit-retained/{CreakingRetainedMerge,RetainedTravelMerge,VerifyCrops,VerifyIxianClosure,MachineBoundaryVerifier}.java
+          paper_cp="$(find "$HOME/.gradle/caches/modules-2/files-2.1" -name "*.jar" -print | paste -sd:)"
+          python3 -B tools/dunetekkit-retained/assemble-private-release.py             --preimages "$work/preimages" --before "$work/before" --scope-donors "$work/scope"             --input-artifact "$work/build" --output "$work/release" --tools "$work/build/merge-tools"             --paper-cp "$paper_cp" --source "$GITHUB_SHA" --ci-run "$GITHUB_RUN_ID"
+          python3 tools/verify_dunetekkit_release.py --manifest "$work/release/plugin-plan.json"             --artifacts "$work/release/payload" --preimages "$work/preimages" --source "$GITHUB_SHA" --ci-run "$GITHUB_RUN_ID"
+          printf '%s\n' "$GITHUB_SHA $GITHUB_RUN_ID" > "$work/OUTPUT_READY"
+          for attempt in $(seq 1 150); do
+            if [ -f "$work/OUTPUT_COLLECTED" ]; then exit 0; fi
+            sleep 2
+          done
+          echo "CI output was not collected by the staging operator." >&2
+          exit 1

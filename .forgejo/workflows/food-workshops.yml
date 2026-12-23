@@ -1,0 +1,59 @@
+name: Food Workshops and Hazelnut Pod Repair
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/food-workshops-20261207']
+jobs:
+  workshops:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build only the two changed plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          gradle --no-daemon -p DuneRealmsGUI test jar
+          python3 tools/test_cooking_beta_artwork.py -v
+          python3 tools/test_cooking_bedrock.py -v
+          python3 tools/test_food_workshop_artwork.py -v
+          mkdir workshop-artifacts
+          python3 tools/plugin_food_workshops.py package jarvis JarvisConnector/build/libs/jarvistranslator.jar workshop-artifacts/jarvis-classes.zip
+          python3 tools/plugin_food_workshops.py package gui DuneRealmsGUI/build/libs/DunerealmsGUI.jar workshop-artifacts/gui-classes.zip
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Network-f9956b8597828119a3a4845fdb000cb7b42c0339.zip -o baseline-network.zip
+          python3 tools/food_workshop_artwork.py baseline-network.zip network/resource-pack/food-workshops/overlay workshop-artifacts
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from plugin_food_workshops import write
+          root=Path('network/resource-pack/food-workshops/overlay')
+          write(Path('workshop-artifacts/workshop-artwork.zip'),{p.relative_to(root).as_posix():p.read_bytes()for p in root.rglob('*')if p.is_file()})
+          source=Path('DuneRealmsGUI/executableitems/regional-cooking')
+          write(Path('workshop-artifacts/workshop-items.zip'),{i+'.yml':(source/(i+'.yml')).read_bytes()for i in ('flour_sack','flour_mill','fermenter')})
+          PY
+          cp tools/plugin_food_workshops.py tools/FoodWorkshopsMerge.java tools/food_workshop_artwork.py workshop-artifacts/
+          cp network/content-assets/cookbook/regional-cooking.json workshop-artifacts/
+          git rev-parse HEAD > workshop-artifacts/SOURCE_COMMIT
+          (cd workshop-artifacts && sha256sum -- *.zip *.mcpack *.json *.py *.java SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Food-Workshops
+          path: workshop-artifacts/
+          if-no-files-found: error

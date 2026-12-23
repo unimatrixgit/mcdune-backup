@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "dunerealms:block/tekkit/industrial_incinerator_front",
+    "south": "dunerealms:block/tekkit/industrial_incinerator_back",
+    "east": "dunerealms:block/tekkit/industrial_incinerator_side",
+    "west": "dunerealms:block/tekkit/industrial_incinerator_side",
+    "up": "dunerealms:block/tekkit/industrial_incinerator_top",
+    "down": "dunerealms:block/tekkit/industrial_incinerator_bottom",
+    "particle": "dunerealms:block/tekkit/industrial_incinerator_front"
+  }
+}

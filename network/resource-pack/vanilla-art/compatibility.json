@@ -1,0 +1,17 @@
+{
+  "version": "26.2",
+  "client": {
+    "sha1": "2dc72797acbc1b63fc16a11c4ac393605f453754",
+    "size": 39193383,
+    "url": "https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar"
+  },
+  "inputs": {
+    "assets/minecraft/textures/item/filled_map_markings.png": "1499750d9aa5e9677f10d55da6ce5338d6aa32ce571279798ef6c851bf48a36f",
+    "assets/minecraft/textures/item/light.png": "a3a2b2bc7d9763629c5145c7557b7f9a2d8dd2b5fe69b18c1031df2aefc6bde8"
+  },
+  "rootOnly": [
+    "assets/minecraft/textures/item/filled_map_markings.png",
+    "assets/minecraft/textures/item/light.png"
+  ],
+  "overlays": []
+}

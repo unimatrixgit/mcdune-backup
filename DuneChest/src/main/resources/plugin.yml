@@ -1,0 +1,24 @@
+name: DuneTekkit
+version: 1.0.9
+main: com.example.dunechest.DuneChest
+api-version: '1.21.8'
+softdepend: [floodgate, DuneMenus, DuneEss, JarvisTranslator]
+prefix: DuneTekkit
+provides: [DuneChest]
+description: DuneTekkit - machines, equipment and linked storage
+commands:
+  consolidate:
+    description: Staff only - pack all matching goods in groups of 16 or unpack a held crate
+    usage: /consolidate [unpack]
+  dunechest:
+    description: DuneTekkit storage panel and admin give
+    aliases: [dunetekkit]
+    usage: /dunechest panel | /dunechest give <player> <ender|hopper1|hopper2|hopper3|crafter|wrench|beacon|brush> [amount]
+
+permissions:
+  dunetekkit.chest.use:
+    description: Open and use Tekkit Ender Chests you can access
+    default: true
+  dunetekkit.chest.share:
+    description: Invite players to private Tekkit Ender Chests you own
+    default: true

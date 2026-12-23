@@ -1,0 +1,29 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/redstone_timer_front",
+      "sprite": "dunerealms:block/redstone_timer_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/cut_copper",
+      "sprite": "minecraft:block/cut_copper"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/polished_deepslate",
+      "sprite": "minecraft:block/polished_deepslate"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/redstone_lamp",
+      "sprite": "minecraft:block/redstone_lamp"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/redstone_lamp_on",
+      "sprite": "minecraft:block/redstone_lamp_on"
+    }
+  ]
+}

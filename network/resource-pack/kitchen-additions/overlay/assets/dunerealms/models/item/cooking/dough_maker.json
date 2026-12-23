@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "dunerealms:block/workshops/dough_maker_top",
+    "down": "dunerealms:block/workshops/dough_maker_side",
+    "north": "dunerealms:block/workshops/dough_maker_front",
+    "south": "dunerealms:block/workshops/dough_maker_side",
+    "east": "dunerealms:block/workshops/dough_maker_side",
+    "west": "dunerealms:block/workshops/dough_maker_side",
+    "layer0": "dunerealms:item/cooking/dough_maker"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

@@ -1,0 +1,543 @@
+{
+  "size": 256,
+  "inputs": {
+    "netherrack-source.png": "cc0b0c308a46fc78cd2b6967ac576d6d763d1bf98c7f89d4286bfce05345dcba",
+    "ancient_debris-deposit.png": "96bd4f22b18ddfa79f9587e6b8f62abe7ba093a975edb796424cfe89d8beab13",
+    "andesite-source.png": "65d69888644e4b73c51c0cd0dfcb503f6e34749e232723cf992834d4ab2d512c",
+    "basalt-source.png": "90265aeaa7a2a6e06483c6716665fb95eeb3e67bf9ecb1b5245388cfe6e2da1f",
+    "bedrock-source.png": "90f75946f40a66879273d39ce1302e4a93cceca23d733837189cc9da72da2835",
+    "blackstone-source.png": "e67366f994101f3e0a7534656a1a9489bb5f5348d3cee34e56f605e34baa22b6",
+    "calcite-source.png": "1bb34415993defbbe4f20b0369c807b1b4aae40e57effba761a598c04ee5ccfe",
+    "deepslate-source.png": "19d0aa51683af0b4f8b118d0b243812e669086f636d4897d0194901a034cfc45",
+    "red_sandstone-source.png": "afde44c5c192be1b75958b3ca224cd7b93c6ba685814d65d95ac50629f351c47",
+    "sandstone-source.png": "1809f2302e75588ec8dfbf9eed56b1497cd36a53b8306c8160f873165c0bfd4e",
+    "stone-matte-concrete-source.png": "ed3f9ebbd047bbe50182b67970f3c45fc818a843a10dd9fba09cd392dd1bcd4a",
+    "stone-source.png": "053f95e0f40862df1cf4c3481c5500cfc967c13f7c8ef418bcd756be2f3e8b96",
+    "tuff-source.png": "2a4afb4241821194df152b00a7c1058b258c56755cab75213beef402cd7b6788",
+    "coal-deposit.png": "64e0d01f93e59bcb8f19f6d83231eef08bcc5e51c2752728af4618c5666597d1",
+    "cobblestone-source.png": "e05ecff18747714d77b9350aac4b894b60df90990e4625bbe4a1a7b6b5c0d19e",
+    "copper-deposit.png": "590fbb3d52feb722429514e1ff23f3e92b447e38c9e235a785ec1c31d35acde2",
+    "diamond-deposit.png": "b0b70cb644272915911516014ed2cae65274d2de62fb806abfc36fc46c7bbab7",
+    "emerald-deposit.png": "4c08b5193913ca07a5fe0e4890ca47ac9f63f4d54949e507238f15f9ca040c9b",
+    "gold-deposit.png": "1856d1384da4916f8a003b2ecbfcb19eb309c75adb84693d51b97aef48dab5c3",
+    "iron-deposit.png": "22f95c5121f51921d489fe5254eb0fc3bbc48ddf1336fc38dcdc78d3b0ca3f89",
+    "lapis-deposit.png": "873fb9d28efed02b42635953ade06902bc7a8b248489552b6dc47501cc442ae8",
+    "redstone-deposit.png": "93abd2ddd56b4eb774e97c6bc81604ae4c22e67b7d38fc3ed9155f634b306c96",
+    "diorite-source.png": "d0c457e065cb805dcab3094c110fb2024dec179b0ed82d52366251d8050f1965",
+    "dripstone_block-source.png": "3c4602c592ea930bb72f7538250f3d77119cfa6a83001c7c9d0c50760cb8ad9e",
+    "end_stone-source.png": "9fcad09806de9157b6d096d69be458a25d7089e76fc46740c6468c7647d1bcb3",
+    "granite-source.png": "bcb6ea208e2c7b641f02a80177184de4069e390dc676777e0eff147237acb338",
+    "gravel-source.png": "cfe03c10a523f30ed45574ae1a987b9fb4f6b96ef9243c04afa341c7fe8c65b8",
+    "quartz-deposit.png": "64cff09c4291fe2fca5f93d19f58a10852685408e87464fb21caf4055f3e4b9f",
+    "obsidian-source.png": "1e2220ebd26101f0ad4ab9ecaf75c5b3fd04769268d8b2fe3b3b2a69a024c84e"
+  },
+  "entries": {
+    "assets/minecraft/textures/block/ancient_debris_side.png": {
+      "sha256": "d0c81e535f550e040b75b543a287c5bb261672f465f2790bd1f7734d0e6fbafa",
+      "inputs": [
+        "netherrack-source.png",
+        "ancient_debris-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/ancient_debris_top.png": {
+      "sha256": "a4f726b1a70647ebc6e8e08f8a9f54e03ea118e4892cf5d482b3414639fdb56e",
+      "inputs": [
+        "netherrack-source.png",
+        "ancient_debris-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/andesite.png": {
+      "sha256": "8e12c1f25201d4b5e880d133ac28c4dbf93abdcde8ff2b13c4ae6482a4cf0290",
+      "inputs": [
+        "andesite-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/basalt_side.png": {
+      "sha256": "e03113cc17aa7c11b8907cc9c0c6527e4253cc200534398895b6f5523c04c787",
+      "inputs": [
+        "basalt-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/basalt_top.png": {
+      "sha256": "c4f875bb0cd16169582cba44047dc4af41266ac2f168b174923c852661ef25fd",
+      "inputs": [
+        "basalt-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/bedrock.png": {
+      "sha256": "d3a5bd8582f3310e7f885054a8a4613b9bf2798f1b7986c3f33313de31719f81",
+      "inputs": [
+        "bedrock-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/blackstone.png": {
+      "sha256": "df3e2471daf4612bef66835a602c5f7f1631ff8957ab21cb7c0ae79e0b839ea9",
+      "inputs": [
+        "blackstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/blackstone_top.png": {
+      "sha256": "d16cf0c5fc848f5ce1cc26b9a4429d2b12993a9fb684a40a1c59f35ceb483e02",
+      "inputs": [
+        "blackstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/calcite.png": {
+      "sha256": "d535420a75818efeb618af83df878aa8a1b76b4f1635cc5daf9b1987da2e1983",
+      "inputs": [
+        "calcite-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_deepslate.png": {
+      "sha256": "801695e7221ac43f911651276f4b610d36b25d0ecf76bd7737e7d3b3f217a1e6",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_polished_blackstone.png": {
+      "sha256": "d452b0a3d2d1e38a9ac7ad5cbb82bb97a99cbad604eeb6c54fed9a7e42257840",
+      "inputs": [
+        "blackstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_red_sandstone.png": {
+      "sha256": "d69203f7efd61ef645f06d49a5f2807a5cd8940174a92ee60544cee9ff08f5ab",
+      "inputs": [
+        "red_sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_sandstone.png": {
+      "sha256": "54f0f15a95f1bf4554050a871f24096310e840b280fe48cfa65acfbe8b9855f1",
+      "inputs": [
+        "sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_stone_bricks.png": {
+      "sha256": "ed18a3b9475691293cd10fddb5537c16f06575345f44c27d0ae3b1f7520b5f99",
+      "inputs": [
+        "stone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_tuff.png": {
+      "sha256": "8c0db92c0081e6bfe17b1271d9b2eda558cae81f61f3c37d4f3fe689ee1a11b8",
+      "inputs": [
+        "tuff-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_tuff_bricks.png": {
+      "sha256": "8c0db92c0081e6bfe17b1271d9b2eda558cae81f61f3c37d4f3fe689ee1a11b8",
+      "inputs": [
+        "tuff-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_tuff_bricks_top.png": {
+      "sha256": "2f486ed4aa4a5fe89372c328d9fbda74c23a6fdc3edfc36594c9b78e04f632ce",
+      "inputs": [
+        "tuff-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/chiseled_tuff_top.png": {
+      "sha256": "2f486ed4aa4a5fe89372c328d9fbda74c23a6fdc3edfc36594c9b78e04f632ce",
+      "inputs": [
+        "tuff-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/coal_ore.png": {
+      "sha256": "24ee12038190bfb0551c8546dc493416cddee64cafda7ea5e72515fad1ae55d8",
+      "inputs": [
+        "stone-source.png",
+        "coal-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/cobbled_deepslate.png": {
+      "sha256": "da5b059876613a885e199c74d1f1a6b9b5762f163cadf1c7ca8314a9de0f1833",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/cobblestone.png": {
+      "sha256": "d59ecace738ce8e6d9e82f5888baf74dab1eca1d2e05197ba558de2275f10d54",
+      "inputs": [
+        "cobblestone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/copper_ore.png": {
+      "sha256": "adeec9be53a0fe11428aeb565fab00958e639a62ee29ba311a637a8fa3f58af7",
+      "inputs": [
+        "stone-source.png",
+        "copper-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/cracked_deepslate_bricks.png": {
+      "sha256": "4d1806be52f3fa4a05f343031c3ca8ef02472958de7eb234222de0a1ca0449fc",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/cracked_deepslate_tiles.png": {
+      "sha256": "3ec223622575257cfe84586ab1b05ad8c499fef8bb10ecf640333ea5ab0ccf9d",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/cracked_polished_blackstone_bricks.png": {
+      "sha256": "3ebe467b68199c99d51c53eefbbe3efa9647ed87b5e7982535fc445849dd2c10",
+      "inputs": [
+        "blackstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/cracked_stone_bricks.png": {
+      "sha256": "599cef8961d6c237827a987bb990a980325cfbbee2170f4a35f24d1eff23c46d",
+      "inputs": [
+        "stone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/cut_red_sandstone.png": {
+      "sha256": "0c7823f377a036f96901ed1fa8d5a0f9d20e6033fc4ec0ad0ba386a401cb3aad",
+      "inputs": [
+        "red_sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/cut_sandstone.png": {
+      "sha256": "f34b02f7c79d88b35160f31b0ecc0a6e8ba192b6cd8d614f1923c0e02834d942",
+      "inputs": [
+        "sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate.png": {
+      "sha256": "ee340a58d86e38798d81ae59a9f448bd0d2055f2d2b0f41f1169d5dbac9457f7",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_bricks.png": {
+      "sha256": "738f23e6c277dc9dcfd60084eb4eff105f56afcfeca596e93e3b6ad4e26f5e8d",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_coal_ore.png": {
+      "sha256": "ecc8d5998079885d022337fc0b067a3207672af4a9dde1dc25f4963d8d45b27b",
+      "inputs": [
+        "deepslate-source.png",
+        "coal-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_copper_ore.png": {
+      "sha256": "8c958fcedebbcaf2588d6f855367768a5cf6affb6ed09d3ccf76a6a8f965ff49",
+      "inputs": [
+        "deepslate-source.png",
+        "copper-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_diamond_ore.png": {
+      "sha256": "df6a177bf76731beb882a951493e08a00265636f01e1ce1dde88f0abdf10209a",
+      "inputs": [
+        "deepslate-source.png",
+        "diamond-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_emerald_ore.png": {
+      "sha256": "6989aabd270bbcaa0ad0d50e2e5c1e3c503dde52c6c3ce9c183a0a2510c04fb5",
+      "inputs": [
+        "deepslate-source.png",
+        "emerald-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_gold_ore.png": {
+      "sha256": "d5b6879f1660a4404e49281e8407933c0c6adb1aa9edb415c1bc47a817c653ba",
+      "inputs": [
+        "deepslate-source.png",
+        "gold-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_iron_ore.png": {
+      "sha256": "8bc70c11ed54aa8e0dfc809b70be759a94f166b2cb761d026f6f1eae39ef2d61",
+      "inputs": [
+        "deepslate-source.png",
+        "iron-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_lapis_ore.png": {
+      "sha256": "2017080f64c13c72d25c1a9a644c6c4278a7548032f678e07ca047d4fed47cb5",
+      "inputs": [
+        "deepslate-source.png",
+        "lapis-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_redstone_ore.png": {
+      "sha256": "9f5ee37183c0b29728d60ba83d3938e53f2e9cf563685a2122045d0fdd038589",
+      "inputs": [
+        "deepslate-source.png",
+        "redstone-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_tiles.png": {
+      "sha256": "da5b059876613a885e199c74d1f1a6b9b5762f163cadf1c7ca8314a9de0f1833",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/deepslate_top.png": {
+      "sha256": "d75f15219ce3a2b98009dab2bf74376de0035b02573fc1051f1ceaf232ee9272",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/diamond_ore.png": {
+      "sha256": "f8c6ce2ae15993781de7ca501d2fe2f9ab1536bc39590b2563fbcf8a17d5fc06",
+      "inputs": [
+        "stone-source.png",
+        "diamond-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/diorite.png": {
+      "sha256": "e2e14e3b05f683ea67c6a5d9cd61e21cdc33f7381457c36e0c6328a1114bee63",
+      "inputs": [
+        "diorite-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/dripstone_block.png": {
+      "sha256": "62b0b45c4d4c23b2d9affbe582d2a22c7bd9a97f37fbef7cac0e65468346a899",
+      "inputs": [
+        "dripstone_block-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/emerald_ore.png": {
+      "sha256": "01da35c5b3a4f60999c570ebe6a61c578e43b625f9a4f982989e3abbd862da0b",
+      "inputs": [
+        "stone-source.png",
+        "emerald-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/end_stone.png": {
+      "sha256": "100585159e7c5e8da61aafaaa249a1c505fe05c7b44d7698b58d1d4939a261ed",
+      "inputs": [
+        "end_stone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/end_stone_bricks.png": {
+      "sha256": "bda693a4f8563eaa9b8f35a98603016bb83abc5c96bc9cad86845ef04a889140",
+      "inputs": [
+        "end_stone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/gilded_blackstone.png": {
+      "sha256": "f645c908403cc8a47da42b7f9e875e37d90ff5963611afad2e375bc57b723bf4",
+      "inputs": [
+        "blackstone-source.png",
+        "gold-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/gold_ore.png": {
+      "sha256": "618d2648a3c4da26769fd854a389f8157d80c3c37fa393c8b3a7b1ac87afb3cd",
+      "inputs": [
+        "stone-source.png",
+        "gold-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/granite.png": {
+      "sha256": "d4c3388dfd0a37ca99ae004fb1bfe313190cf7d93e6da5607ca1757285dc63b3",
+      "inputs": [
+        "granite-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/gravel.png": {
+      "sha256": "0c7b34b55b2124b13ecec6f7b46253063a2af35a55d15760d3043761cf19c235",
+      "inputs": [
+        "gravel-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/iron_ore.png": {
+      "sha256": "1816a1804cad11c00970377f86193d914d6ffc352d022d8f4d0b1c69246be228",
+      "inputs": [
+        "stone-source.png",
+        "iron-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/lapis_ore.png": {
+      "sha256": "5dffa3b0d217fb7829cf8d3f5475cedfe6b4d79407cb01b816e449846c1423a2",
+      "inputs": [
+        "stone-source.png",
+        "lapis-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/mossy_cobblestone.png": {
+      "sha256": "e8467dfa4acc2e47b9378405f800f056c1d31bb339a92900497b326a079a8392",
+      "inputs": [
+        "cobblestone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/mossy_stone_bricks.png": {
+      "sha256": "718cb12ca397f1d8d2ec8c91a1e99a3fe17ca8a55044ab2a88fef362f5360ba5",
+      "inputs": [
+        "stone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/nether_gold_ore.png": {
+      "sha256": "7a738b05f517b3c82ec95c1bcf07c1d62134594a4466371513e75b91ee572bce",
+      "inputs": [
+        "netherrack-source.png",
+        "gold-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/nether_quartz_ore.png": {
+      "sha256": "8cd16706680ec59172b84c20b440abccafd783ed2f74b75b0c3628c5e3373826",
+      "inputs": [
+        "netherrack-source.png",
+        "quartz-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/netherrack.png": {
+      "sha256": "78feaf9cc6a2ec484cd014aa9d0dd9bb1dea6b7585abe5d4adaee45e441204bb",
+      "inputs": [
+        "netherrack-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/obsidian.png": {
+      "sha256": "f01a95137879781bfb95ddbf0c0f03b892cb5e1b780af3d7d1541cd5b000a107",
+      "inputs": [
+        "obsidian-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_andesite.png": {
+      "sha256": "58155a8d5a5bcaa6073bceaa91ed89f1d0a54b7ddc8b514533520c936e649746",
+      "inputs": [
+        "andesite-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_basalt_side.png": {
+      "sha256": "89cc38e35d6fdf27b496c88e9f8346fce7fb8cecea8d1a7572c52cb62f32e47d",
+      "inputs": [
+        "basalt-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_basalt_top.png": {
+      "sha256": "0a4d7cad423ab3487371ca8e498344c8e4084a9692f0341b92b0759abcff742c",
+      "inputs": [
+        "basalt-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_blackstone.png": {
+      "sha256": "40cd682b13c7e5a686c8cc85067a19577ae532655abddc0284b25bd4d6d78a02",
+      "inputs": [
+        "blackstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_blackstone_bricks.png": {
+      "sha256": "c62bc8dd9f37173ebc5c8d8311f3129efb0bfd5bfe845b29ed2afe0b196a389f",
+      "inputs": [
+        "blackstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_deepslate.png": {
+      "sha256": "53bc3147f92b1711f106acb957095bb828e1ecaed3c85c93e2daa67d6730b57b",
+      "inputs": [
+        "deepslate-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_diorite.png": {
+      "sha256": "d1b45132017bcf2342118714a35f641fb1595f444c503614e265dd95ff5447cc",
+      "inputs": [
+        "diorite-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_granite.png": {
+      "sha256": "5c7a1c15aed85f3c9925cfc32942f6d2399526a5c9cbefaef80a21de4920cf3f",
+      "inputs": [
+        "granite-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/polished_tuff.png": {
+      "sha256": "2f486ed4aa4a5fe89372c328d9fbda74c23a6fdc3edfc36594c9b78e04f632ce",
+      "inputs": [
+        "tuff-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/red_sandstone.png": {
+      "sha256": "47f2bfd4f0e651714d4713f2dc4eb938aeb7298bfe7136973d5c933bbe3ea729",
+      "inputs": [
+        "red_sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/red_sandstone_bottom.png": {
+      "sha256": "c35a3cd28c11131831918ff481356cd6c84f9a797e716d5ababc4787c560cd9b",
+      "inputs": [
+        "red_sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/red_sandstone_top.png": {
+      "sha256": "48812190e0a2caac17d74512c85a8a787599e7c7641b69c0d18a1c20ba27bb8d",
+      "inputs": [
+        "red_sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/redstone_ore.png": {
+      "sha256": "704ee1f115ae5412183f7a05aad00c715202d76ca983db0bcf803ec8f5fde800",
+      "inputs": [
+        "stone-source.png",
+        "redstone-deposit.png"
+      ]
+    },
+    "assets/minecraft/textures/block/sandstone.png": {
+      "sha256": "c5a41418a015037439a736507843288d54467fc5122430cee8c43107b33a2f9b",
+      "inputs": [
+        "sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/sandstone_bottom.png": {
+      "sha256": "0b17e7510c16fdecd76608693effddc6d62c4f8931c308454b8c5a462a12f5b9",
+      "inputs": [
+        "sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/sandstone_top.png": {
+      "sha256": "fc41793a336b6652bc9000e8a940ab0ffb196b47a37ef6e5c678f216e0edddd3",
+      "inputs": [
+        "sandstone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/smooth_basalt.png": {
+      "sha256": "89cc38e35d6fdf27b496c88e9f8346fce7fb8cecea8d1a7572c52cb62f32e47d",
+      "inputs": [
+        "basalt-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/smooth_stone.png": {
+      "sha256": "76310f3d579244001703859867f0f0030004d6a004d6579b45574284bf88f600",
+      "inputs": [
+        "stone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/smooth_stone_slab_side.png": {
+      "sha256": "36a01030f491744237d3b4274bf6d58ef28a1ca3518315362fa9a5f105cfa15c",
+      "inputs": [
+        "stone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/stone.png": {
+      "sha256": "7b137ffe5074b7e9ce137cc1a435f157f82dcbbe902c5a491227ee67f9a9845b",
+      "inputs": [
+        "stone-matte-concrete-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/stone_bricks.png": {
+      "sha256": "d30e42a3c83cd77d73344d380daa64d15625cd87800975d80ffc9e9193602ca3",
+      "inputs": [
+        "stone-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/tuff.png": {
+      "sha256": "d1bb5ffd0e30cf9e57a8081556660db02e4c92eaac9432a5decf77f842cae3b0",
+      "inputs": [
+        "tuff-source.png"
+      ]
+    },
+    "assets/minecraft/textures/block/tuff_bricks.png": {
+      "sha256": "1ebb588deceec962d17724b76a4dfaf7945eb830d928135698f153f7b2457270",
+      "inputs": [
+        "tuff-source.png"
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+name: Arrakis Crysknife Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/jarvis-crysknife-*']
+
+jobs:
+  crysknife:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Package the Arrakis J.A.R.V.I.S., Terrain and resource pack release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          gradle --no-daemon -p DuneTerrain test jar
+          python3 tools/plugin_pillager_abi.py JarvisConnector/build/libs/jarvistranslator.jar
+          python3 tools/verify-arrakis-terrain.py DuneTerrain/build/libs/DuneRealms-Terrain.jar DuneTerrain/src/test/resources/retained-arrakis-terrain.json
+          python3 tools/test_plugin_fleet_install.py -v
+          python3 tools/test_plugin_pillager_profile.py PillagerProfileTests -v
+          python3 tools/test_plugin_pack_properties.py -v
+          mkdir crysknife-artifacts
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneTerrain/build/libs/DuneRealms-Terrain.jar crysknife-artifacts/
+          printf '%s\n' "$(git rev-parse HEAD)" > crysknife-artifacts/SOURCE_COMMIT
+          python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "crysknife-artifacts/DuneRealms-Resources-${GITHUB_SHA}.zip"
+          python3 tools/write-plugin-manifest.py crysknife-artifacts "$GITHUB_SHA"
+          cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/plugin_backend_abi.py tools/plugin_pillager_abi.py tools/plugin_fleet_rollback.py tools/plugin_pack_properties.py tools/publish-plugin-menu.py crysknife-artifacts/
+          cp JarvisConnector/src/test/resources/retained-jarvis-public-abi.json JarvisConnector/src/test/resources/medieval-factions-11.1-raid-api.json JarvisConnector/src/test/resources/worldguard-raid-api.json DuneTerrain/src/test/resources/retained-arrakis-terrain.json crysknife-artifacts/
+          (cd crysknife-artifacts && sha256sum -- *.jar *.zip *.json *.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Arrakis-Crysknife
+          path: crysknife-artifacts/
+          if-no-files-found: error

@@ -1,0 +1,78 @@
+{
+  "sha256": "a3d5d448a15c3a864e90db659342782584bc3284b434ff926f21019d51e3350e",
+  "classes": {
+    "com/dansplugins/factionsystem/MedievalFactions": {
+      "methods": [
+        [
+          "getServices",
+          "()Lcom/dansplugins/factionsystem/service/Services;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dansplugins/factionsystem/service/Services": {
+      "methods": [
+        [
+          "getFactionService",
+          "()Lcom/dansplugins/factionsystem/faction/MfFactionService;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dansplugins/factionsystem/faction/MfFactionService": {
+      "methods": [
+        [
+          "getFactions",
+          "()Ljava/util/List;"
+        ],
+        [
+          "getFactionByPlayerId",
+          "(Ljava/lang/String;)Lcom/dansplugins/factionsystem/faction/MfFaction;"
+        ],
+        [
+          "getFactionByFactionId",
+          "(Ljava/lang/String;)Lcom/dansplugins/factionsystem/faction/MfFaction;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dansplugins/factionsystem/faction/MfFaction": {
+      "methods": [
+        [
+          "getId",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "getName",
+          "()Ljava/lang/String;"
+        ],
+        [
+          "getHome",
+          "()Lcom/dansplugins/factionsystem/area/MfPosition;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/dansplugins/factionsystem/area/MfPosition": {
+      "methods": [
+        [
+          "getWorldId",
+          "()Ljava/util/UUID;"
+        ],
+        [
+          "getX",
+          "()D"
+        ],
+        [
+          "getY",
+          "()D"
+        ],
+        [
+          "getZ",
+          "()D"
+        ]
+      ],
+      "fields": []
+    }
+  }
+}

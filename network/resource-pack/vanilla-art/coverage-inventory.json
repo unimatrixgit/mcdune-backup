@@ -1,0 +1,23 @@
+{
+  "sourceClientVersion": "26.3",
+  "sourceClientSha1": "e877b6a07acd633fb3bb475002175cec036e7b87",
+  "compatibilityClientVersion": "26.2",
+  "compatibilityClientSha1": "2dc72797acbc1b63fc16a11c4ac393605f453754",
+  "primaryStaticItemTextures": 831,
+  "primaryBlockTextures": 1300,
+  "itemDefinitions": 1658,
+  "itemModelReferences": 2344,
+  "generatedBaseTextures": 2289,
+  "protectedCentralSpiceTextures": 7,
+  "versionSpecificUVTextures": 0,
+  "authoredItemTextures": 7,
+  "authoredTrimMasks": 0,
+  "pathAndHashInventory": "material-manifest.json",
+  "status": "candidate artwork, not deployed",
+  "limits": [
+    "Ordinary item silhouettes and native trim templates retained; seven metal ingot/raw-metal icons and eighteen ore textures use futuristic designs.",
+    "No worn-armour, general mob, vehicle or player identity reskin. Shulker-box sheets also affect the shared shulker shell renderer.",
+    "Connected-client appearance remains a rollout acceptance check."
+  ],
+  "preservedNativeTrimTemplates": 4
+}

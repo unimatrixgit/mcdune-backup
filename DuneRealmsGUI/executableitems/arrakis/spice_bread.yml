@@ -1,0 +1,30 @@
+{
+  "name": "&5Spice Bread",
+  "material": "ENCHANTED_GOLDEN_APPLE",
+  "lore": [
+    "&5VERY RARE | MK IX",
+    "&7S1 · ARRAKIS"
+  ],
+  "glow": true,
+  "disableStack": false,
+  "keepItemOnDeath": false,
+  "storeItemInfo": false,
+  "canBeUsedOnlyByTheOwner": false,
+  "cancelEventIfNoPermission": false,
+  "config_5": true,
+  "config_update": false,
+  "usageFeatures": {
+    "usage": -1,
+    "isRefreshableClean": false,
+    "usageLimit": -1
+  },
+  "hiders": {
+    "hideUsage": true
+  },
+  "giveFirstJoinFeatures": {
+    "giveFirstJoin": false
+  },
+  "activators": {},
+  "variables": {},
+  "itemModel": "dunerealms:ecology/spice_bread"
+}

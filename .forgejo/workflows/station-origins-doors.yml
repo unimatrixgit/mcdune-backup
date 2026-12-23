@@ -1,0 +1,51 @@
+name: Station Origins and Iron Doors Overlay
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/station-origins-*']
+
+jobs:
+  station-and-doors:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test both plugins and extract exact overlay donors
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          gradle --no-daemon -p DuneEss test jar
+          mkdir station-and-doors
+          PYTHONPATH=tools python3 - <<'PY'
+          from pathlib import Path
+          from plugin_station_and_doors import donor_archive
+          output = Path("station-and-doors")
+          for role, jar in (
+              ("station", "JarvisConnector/build/libs/jarvistranslator.jar"),
+              ("ess", "DuneEss/build/libs/DuneRealms-Essentials.jar"),
+          ):
+              (output / (role + "-donor.zip")).write_bytes(donor_archive(role, Path(jar)))
+          PY
+          cp tools/{StationAndDoorOverlay.java,plugin_station_and_doors.py,plugin_wild_update.py} station-and-doors/
+          printf '%s\n' "$GITHUB_SHA" > station-and-doors/SOURCE_COMMIT
+          (cd station-and-doors && sha256sum -- *.zip *.py *.java SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Station-Origins-Iron-Doors
+          path: station-and-doors
+          if-no-files-found: error

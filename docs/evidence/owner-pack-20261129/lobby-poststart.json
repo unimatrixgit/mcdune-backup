@@ -1,0 +1,22 @@
+{
+  "servers": [
+    {
+      "server": "lobby",
+      "source": "0a341290b5666b9d5ad6eaddb406d401afe9b9ab",
+      "receipt": "/opt/dunerealms/backups/owner-pack-0a34129/20261129T195519.808442Z/lobby/receipt.json",
+      "active": true,
+      "paperReady": true,
+      "readyLine": "[19:56:57] [Server thread/INFO]: Done (91.010s)! For help, type \"help\"",
+      "jarCount": 30,
+      "allJarBytesAndMetadataPreserved": true,
+      "nonPackPropertiesPreserved": true,
+      "ownedConfigsVerified": true,
+      "packSha1": "5ad20ab46ca10aa3c5d34f40803d0d1eb7e05f18",
+      "packUuid": "c24c7cf5-a292-539d-971f-a96d8b838162",
+      "packUrl": "https://www.dunerealms.com/downloads/DuneRealms-Resources-0a341290b5666b9d5ad6eaddb406d401afe9b9ab.zip",
+      "errors": 2
+    }
+  ],
+  "allReady": true,
+  "clientVisualCheck": false
+}

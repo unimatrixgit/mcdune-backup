@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/windtrap_front",
+    "north": "dunerealms:block/tekkit/windtrap_front",
+    "south": "dunerealms:block/tekkit/windtrap_back",
+    "east": "dunerealms:block/tekkit/windtrap_side",
+    "west": "dunerealms:block/tekkit/windtrap_side",
+    "up": "dunerealms:block/tekkit/windtrap_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

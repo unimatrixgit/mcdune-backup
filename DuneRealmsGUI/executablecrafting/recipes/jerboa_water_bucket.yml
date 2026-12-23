@@ -1,0 +1,32 @@
+{
+  "recipeType": "CRAFTING",
+  "typeOfCraftingTableRecipe": "SHAPELESS",
+  "input1": "minecraft:bucket",
+  "input2": "minecraft:potion[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"jerboa_water_vial\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"6\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Vial of water\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK VI\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:max_stack_size=16]",
+  "input3": "minecraft:potion[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"jerboa_water_vial\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"6\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Vial of water\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK VI\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:max_stack_size=16]",
+  "input4": "minecraft:potion[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"jerboa_water_vial\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"6\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Vial of water\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK VI\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:max_stack_size=16]",
+  "input5": "minecraft:potion[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"jerboa_water_vial\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"6\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Vial of water\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK VI\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:max_stack_size=16]",
+  "input6": "minecraft:potion[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"jerboa_water_vial\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"6\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Vial of water\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK VI\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:max_stack_size=16]",
+  "input7": "minecraft:potion[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"jerboa_water_vial\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"6\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Vial of water\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK VI\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:max_stack_size=16]",
+  "result": "minecraft:water_bucket[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"farmers_bucket\",\"score:usage\":-1,\"dunerealms:quality\":\"rare\",\"dunerealms:equipment_mark\":\"7\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Farmer’s Bucket\",\"color\":\"blue\",\"italic\":false},minecraft:lore=[{\"text\":\"RARE | MK VII\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:item_model=\"dunerealms:ecology/farmers_bucket\"]",
+  "itemCheckers": {
+    "itemCheckerType": "CUSTOM_CHECKS",
+    "checkAmount": false,
+    "checkDisplayName": false,
+    "checkMaterial": true,
+    "checkCustomModelData": false,
+    "checkLore": false,
+    "checkDurability": false,
+    "checkExecutableItemID": true,
+    "checkExecutableItemUsage": false,
+    "checkExecutableItemVariables": false
+  },
+  "playerConditions": {},
+  "blockConditions": {
+    "requiredItems": {},
+    "requiredExecutableItems": {}
+  },
+  "placeholdersConditions": {},
+  "playerCommands": [],
+  "config_update": true
+}

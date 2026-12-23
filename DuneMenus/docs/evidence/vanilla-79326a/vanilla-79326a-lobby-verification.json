@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "79326a2531774dbf57383e4fed1e447dd52b4066",
+  "server": "lobby",
+  "runtimeJarChanges": [],
+  "nonPackPropertiesPreserved": true,
+  "packProperties": {
+    "resource-pack": "https://www.dunerealms.com/downloads/DuneRealms-Resources-79326a2531774dbf57383e4fed1e447dd52b4066.zip",
+    "resource-pack-sha1": "77e78780bcdb14c962c70fc9a3501c35df8bb80a",
+    "resource-pack-id": "c24c7cf5-a292-539d-971f-a96d8b838162",
+    "require-resource-pack": "true"
+  },
+  "startupDone": true,
+  "GUIenabled": true,
+  "errors": [
+    "[10:02:06] [Server thread/ERROR]: Could not pass event ServerLoadEvent to JarvisTranslator v0.5.35",
+    "[10:02:06] [Server thread/ERROR]: Could not pass event ServerLoadEvent to JarvisTranslator v0.5.35"
+  ],
+  "readinessLogs": [
+    "[10:03:28] [Server thread/INFO]: [DunerealmsGUI] Central resource pack loaded for unimatrix999 UUID c24c7cf5-a292-539d-971f-a96d8b838162"
+  ],
+  "ownerConfirmedArtworkAndMenuWork": true
+}

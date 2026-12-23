@@ -1,0 +1,7 @@
+enabled: false
+worlds:
+  - caladan
+interval-seconds: 900
+warning-seconds: 30
+minimum-age-seconds: 120
+preserve-named-items: true

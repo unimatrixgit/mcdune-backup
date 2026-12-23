@@ -1,0 +1,336 @@
+diff --git a/pom.xml b/pom.xml
+index 0e7af57..4e5c7d3 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -71,7 +71,7 @@
+         <dependency>
+             <groupId>org.spigotmc</groupId>
+             <artifactId>spigot-api</artifactId>
+-            <version>1.21-R0.1-SNAPSHOT</version>
++            <version>1.21.4-R0.1-SNAPSHOT</version>
+             <scope>provided</scope>
+         </dependency>
+         <dependency>
+diff --git a/src/main/java/me/fridtjof/minecarttrains/SpiceCoal.java b/src/main/java/me/fridtjof/minecarttrains/SpiceCoal.java
+new file mode 100644
+index 0000000..f65c44d
+--- /dev/null
++++ b/src/main/java/me/fridtjof/minecarttrains/SpiceCoal.java
+@@ -0,0 +1,58 @@
++package me.fridtjof.minecarttrains;
++
++import org.bukkit.Material;
++import org.bukkit.NamespacedKey;
++import org.bukkit.inventory.Inventory;
++import org.bukkit.inventory.ItemStack;
++import org.bukkit.persistence.PersistentDataContainer;
++import org.bukkit.persistence.PersistentDataType;
++
++/** DuneRealms: the only fuel the rail network accepts is spice coal (a coal item carrying the DuneRealms item id). */
++public final class SpiceCoal
++{
++    private static final NamespacedKey ITEM_ID = new NamespacedKey("executableitems", "ei-id");
++    private static final NamespacedKey PREVIEW_ONLY = new NamespacedKey("dunerealms", "preview_only");
++    public static final String ID = "spice_coal";
++    public static final int MAX_FUEL = 32767; // furnace minecart fuel is a short
++
++    private SpiceCoal() {}
++
++    public static boolean is(ItemStack item)
++    {
++        if(item == null || item.isEmpty() || item.getType() != Material.COAL || !item.hasItemMeta())
++        {
++            return false;
++        }
++        PersistentDataContainer data = item.getItemMeta().getPersistentDataContainer();
++        return !data.has(PREVIEW_ONLY) && ID.equals(data.get(ITEM_ID, PersistentDataType.STRING));
++    }
++
++    /** Remove exactly one spice coal from the inventory; plain coal is never touched. */
++    public static boolean take(Inventory inventory)
++    {
++        for(int slot = 0; slot < inventory.getSize(); slot++)
++        {
++            ItemStack item = inventory.getItem(slot);
++            if(!is(item))
++            {
++                continue;
++            }
++            if(item.getAmount() <= 1)
++            {
++                inventory.setItem(slot, null);
++            }
++            else
++            {
++                item.setAmount(item.getAmount() - 1);
++                inventory.setItem(slot, item);
++            }
++            return true;
++        }
++        return false;
++    }
++
++    public static int addFuel(int current, int ticks)
++    {
++        return (int) Math.min((long) MAX_FUEL, (long) current + Math.max(0, ticks));
++    }
++}
+diff --git a/src/main/java/me/fridtjof/minecarttrains/events/OnInventoryMoveItemEvent.java b/src/main/java/me/fridtjof/minecarttrains/events/OnInventoryMoveItemEvent.java
+index 1273460..19f1d2c 100644
+--- a/src/main/java/me/fridtjof/minecarttrains/events/OnInventoryMoveItemEvent.java
++++ b/src/main/java/me/fridtjof/minecarttrains/events/OnInventoryMoveItemEvent.java
+@@ -1,17 +1,11 @@
+ package me.fridtjof.minecarttrains.events;
+ 
+ import me.fridtjof.minecarttrains.MinecartTrains;
+-import me.fridtjof.puddingapi.bukkit.items.HopperUtils;
+-import org.bukkit.Material;
+ import org.bukkit.block.Hopper;
+ import org.bukkit.entity.minecart.StorageMinecart;
+ import org.bukkit.event.EventHandler;
+ import org.bukkit.event.Listener;
+-import org.bukkit.event.inventory.InventoryAction;
+ import org.bukkit.event.inventory.InventoryMoveItemEvent;
+-import org.bukkit.inventory.Inventory;
+-import org.bukkit.inventory.InventoryHolder;
+-import org.bukkit.inventory.ItemStack;
+ 
+ public class OnInventoryMoveItemEvent implements Listener
+ {
+@@ -67,7 +61,7 @@ public class OnInventoryMoveItemEvent implements Listener
+             return;
+         }
+ 
+-        if((event.getItem().getType() == Material.COAL) || (event.getItem().getType() == Material.CHARCOAL))
++        if(me.fridtjof.minecarttrains.SpiceCoal.is(event.getItem()))
+         {
+             return;
+         }
+@@ -76,15 +70,7 @@ public class OnInventoryMoveItemEvent implements Listener
+         {
+             event.setCancelled(true);
+ 
+-            //rearrange to possibly let other itemstacks get through
+-            if(!HopperUtils.rearrangeHopper(event.getSource(), Material.COAL))
+-            {
+-                if(!HopperUtils.rearrangeHopper(event.getSource(), Material.CHARCOAL))
+-                {
+-                    //rearranging was not successful
+-                    return;
+-                }
+-            }
++
+         }
+     }
+ 
+diff --git a/src/main/java/me/fridtjof/minecarttrains/events/OnSpiceFuelEvent.java b/src/main/java/me/fridtjof/minecarttrains/events/OnSpiceFuelEvent.java
+new file mode 100644
+index 0000000..cba7206
+--- /dev/null
++++ b/src/main/java/me/fridtjof/minecarttrains/events/OnSpiceFuelEvent.java
+@@ -0,0 +1,83 @@
++package me.fridtjof.minecarttrains.events;
++
++import me.fridtjof.minecarttrains.MinecartTrains;
++import me.fridtjof.minecarttrains.SpiceCoal;
++import org.bukkit.GameMode;
++import org.bukkit.Material;
++import org.bukkit.entity.Player;
++import org.bukkit.entity.minecart.PoweredMinecart;
++import org.bukkit.event.EventHandler;
++import org.bukkit.event.EventPriority;
++import org.bukkit.event.Listener;
++import org.bukkit.event.inventory.CraftItemEvent;
++import org.bukkit.event.block.CrafterCraftEvent;
++import org.bukkit.event.inventory.PrepareItemCraftEvent;
++import org.bukkit.event.player.PlayerInteractEntityEvent;
++import org.bukkit.inventory.ItemStack;
++
++/** DuneRealms: furnace minecarts burn spice coal only; the fuel cart needs a spice coal to craft. */
++public class OnSpiceFuelEvent implements Listener
++{
++    static MinecartTrains plugin = MinecartTrains.getInstance();
++    private final int spiceTicks = plugin.configManager.mainConfig.getConfig().getInt("trains.fuel.spice_coal_ticks", 18000);
++
++    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
++    public void onFeed(PlayerInteractEntityEvent event)
++    {
++        if(!(event.getRightClicked() instanceof PoweredMinecart cart))
++        {
++            return;
++        }
++        Player player = event.getPlayer();
++        ItemStack held = player.getInventory().getItem(event.getHand());
++        if(held.getType() != Material.COAL && held.getType() != Material.CHARCOAL)
++        {
++            return;
++        }
++        event.setCancelled(true); // the vanilla coal path would add 3600 ticks of plain-coal fuel
++        if(!SpiceCoal.is(held))
++        {
++            player.sendMessage("§6The rails only burn spice coal.");
++            return;
++        }
++        int nextFuel = SpiceCoal.addFuel(cart.getFuel(), spiceTicks);
++        if (nextFuel <= cart.getFuel() || player.getGameMode() == GameMode.SPECTATOR) return;
++        cart.setFuel(nextFuel);
++        var away = cart.getLocation().subtract(player.getLocation());
++        cart.setPushX(away.getX());
++        cart.setPushZ(away.getZ());
++        if (player.getGameMode() != GameMode.CREATIVE) {
++            ItemStack remainder = held.clone();
++            remainder.setAmount(held.getAmount() - 1);
++            player.getInventory().setItem(event.getHand(), remainder.isEmpty() ? null : remainder);
++        }
++    }
++
++    @EventHandler(priority = EventPriority.HIGHEST)
++    public void onPrepareFuelCart(PrepareItemCraftEvent event)
++    {
++        if(!(event.getRecipe() instanceof org.bukkit.Keyed keyed) || !keyed.getKey().equals(RecipeKeys.FUEL_CART))
++        {
++            return;
++        }
++        if (!eligible(event.getInventory().getMatrix())) event.getInventory().setResult(null);
++    }
++
++    private static boolean eligible(ItemStack[] matrix) {
++        for (ItemStack item : matrix) if (SpiceCoal.is(item)) return true;
++        return false;
++    }
++
++    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
++    public void craftFuelCart(CraftItemEvent event) {
++        if (event.getRecipe() instanceof org.bukkit.Keyed keyed && keyed.getKey().equals(RecipeKeys.FUEL_CART)
++                && !eligible(event.getInventory().getMatrix())) event.setCancelled(true);
++    }
++
++    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
++    public void autocraftFuelCart(CrafterCraftEvent event) {
++        if (event.getRecipe() instanceof org.bukkit.Keyed keyed && keyed.getKey().equals(RecipeKeys.FUEL_CART)
++                && (!(event.getBlock().getState() instanceof org.bukkit.block.Crafter crafter)
++                    || !eligible(crafter.getInventory().getContents()))) event.setCancelled(true);
++    }
++}
+diff --git a/src/main/java/me/fridtjof/minecarttrains/events/OnVehicleUpdateEventLowestPriority.java b/src/main/java/me/fridtjof/minecarttrains/events/OnVehicleUpdateEventLowestPriority.java
+index 277a2f6..69bc0ed 100644
+--- a/src/main/java/me/fridtjof/minecarttrains/events/OnVehicleUpdateEventLowestPriority.java
++++ b/src/main/java/me/fridtjof/minecarttrains/events/OnVehicleUpdateEventLowestPriority.java
+@@ -2,7 +2,6 @@ package me.fridtjof.minecarttrains.events;
+ 
+ import me.fridtjof.minecarttrains.managers.LinkageManager;
+ import me.fridtjof.minecarttrains.MinecartTrains;
+-import org.bukkit.Material;
+ import org.bukkit.entity.Entity;
+ import org.bukkit.entity.Vehicle;
+ import org.bukkit.entity.minecart.PoweredMinecart;
+@@ -12,7 +11,6 @@ import org.bukkit.event.EventPriority;
+ import org.bukkit.event.Listener;
+ import org.bukkit.event.vehicle.VehicleUpdateEvent;
+ import org.bukkit.inventory.Inventory;
+-import org.bukkit.inventory.ItemStack;
+ 
+ import java.util.List;
+ 
+@@ -24,6 +22,7 @@ public class OnVehicleUpdateEventLowestPriority implements Listener
+ 
+     private final int FUEL_PER_TICK = plugin.configManager.mainConfig.getConfig().getInt("trains.fuel.consumption_per_tick");
+     private final boolean REFILL_ONLY_FROM_TENDER = plugin.configManager.mainConfig.getConfig().getBoolean("trains.fuel.refill_only_from_fuel_cart");
++    private final int SPICE_COAL_TICKS = plugin.configManager.mainConfig.getConfig().getInt("trains.fuel.spice_coal_ticks", 18000);
+     private final String FUEL_CART_NAME = plugin.configManager.mainConfig.getConfig().getString("trains.fuel.cart_name");
+ 
+     @EventHandler(priority = EventPriority.LOWEST)
+@@ -66,17 +65,10 @@ public class OnVehicleUpdateEventLowestPriority implements Listener
+ 
+                 Inventory inventory = ((StorageMinecart) entity).getInventory();
+ 
+-                if(inventory.contains(Material.COAL))
++                int nextFuel = me.fridtjof.minecarttrains.SpiceCoal.addFuel(cart.getFuel(), SPICE_COAL_TICKS);
++                if(nextFuel > cart.getFuel() && me.fridtjof.minecarttrains.SpiceCoal.take(inventory))
+                 {
+-                    inventory.removeItem(new ItemStack(Material.COAL, 1));
+-                    cart.setFuel(cart.getFuel() + 3600);
+-                    return;
+-                }
+-
+-                if(inventory.contains(Material.CHARCOAL))
+-                {
+-                    inventory.removeItem(new ItemStack(Material.CHARCOAL, 1));
+-                    cart.setFuel(cart.getFuel() + 3600);
++                    cart.setFuel(nextFuel);
+                     return;
+                 }
+             }
+diff --git a/src/main/java/me/fridtjof/minecarttrains/events/RecipeKeys.java b/src/main/java/me/fridtjof/minecarttrains/events/RecipeKeys.java
+new file mode 100644
+index 0000000..bc10aae
+--- /dev/null
++++ b/src/main/java/me/fridtjof/minecarttrains/events/RecipeKeys.java
+@@ -0,0 +1,11 @@
++package me.fridtjof.minecarttrains.events;
++
++import me.fridtjof.minecarttrains.MinecartTrains;
++import org.bukkit.NamespacedKey;
++
++final class RecipeKeys
++{
++    static final NamespacedKey FUEL_CART = new NamespacedKey(MinecartTrains.getInstance(), "fuel_cart");
++
++    private RecipeKeys() {}
++}
+diff --git a/src/main/java/me/fridtjof/minecarttrains/managers/EventManager.java b/src/main/java/me/fridtjof/minecarttrains/managers/EventManager.java
+index 8665c66..a94823d 100644
+--- a/src/main/java/me/fridtjof/minecarttrains/managers/EventManager.java
++++ b/src/main/java/me/fridtjof/minecarttrains/managers/EventManager.java
+@@ -24,6 +24,7 @@ public class EventManager implements Listener
+         getServer().getPluginManager().registerEvents((Listener) new OnVehicleCreateEvent(), plugin);
+         getServer().getPluginManager().registerEvents((Listener) new OnInventoryMoveItemEvent(), plugin);
+         getServer().getPluginManager().registerEvents((Listener) new OnVehicleMoveEvent(), plugin);
++        getServer().getPluginManager().registerEvents((Listener) new OnSpiceFuelEvent(), plugin);
+     }
+ 
+ }
+diff --git a/src/main/java/me/fridtjof/minecarttrains/managers/RecipeManager.java b/src/main/java/me/fridtjof/minecarttrains/managers/RecipeManager.java
+index eafe74b..9249aa2 100644
+--- a/src/main/java/me/fridtjof/minecarttrains/managers/RecipeManager.java
++++ b/src/main/java/me/fridtjof/minecarttrains/managers/RecipeManager.java
+@@ -24,7 +24,20 @@ public class RecipeManager
+         ItemStack tenderItemStack = new ItemStack(Material.CHEST_MINECART);
+         ItemMeta tenderItemMeta = tenderItemStack.getItemMeta();
+         tenderItemMeta.setDisplayName(FUEL_CART_NAME);
++        tenderItemMeta.setItemModel(new NamespacedKey("dunerealms", "crafting/spice_tender"));
++        tenderItemMeta.getPersistentDataContainer().set(
++                new NamespacedKey("executableitems", "ei-id"),
++                org.bukkit.persistence.PersistentDataType.STRING, "spice_tender");
+         tenderItemStack.setItemMeta(tenderItemMeta);
++        var jarvis = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
++        if (jarvis == null || !jarvis.isEnabled()) {
++            throw new IllegalStateException("JARVIS item provisioning is required for Spice Fuel Cart");
++        }
++        try {
++            jarvis.getClass().getMethod("markCreatedItem", ItemStack.class).invoke(jarvis, tenderItemStack);
++        } catch (ReflectiveOperationException failed) {
++            throw new IllegalStateException("JARVIS could not grade the Spice Fuel Cart recipe", failed);
++        }
+ 
+         NamespacedKey tenderKey = new NamespacedKey(plugin, "fuel_cart");
+ 
+@@ -35,7 +48,7 @@ public class RecipeManager
+         //tenderRecipe.shape("#B#", "#M#");
+ 
+         tenderRecipe.addIngredient(Material.MINECART);
+-        tenderRecipe.addIngredient(Material.COAL_BLOCK);
++        tenderRecipe.addIngredient(Material.COAL); // must be spice coal, enforced in OnSpiceFuelEvent
+ 
+         Bukkit.addRecipe(tenderRecipe);
+     }
+diff --git a/src/main/resources/plugin.yml b/src/main/resources/plugin.yml
+index aa470e8..2bb5627 100644
+--- a/src/main/resources/plugin.yml
++++ b/src/main/resources/plugin.yml
+@@ -4,4 +4,4 @@ main: me.fridtjof.minecarttrains.MinecartTrains
+ api-version: '1.21'
+ authors: [ Fridtjof_DE ]
+ website: https://www.fridtjof.me
+-depend: [PuddingAPI]
++depend: [PuddingAPI, JarvisTranslator]

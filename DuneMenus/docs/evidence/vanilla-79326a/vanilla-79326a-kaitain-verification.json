@@ -1,0 +1,40 @@
+{
+  "server": "kaitain",
+  "sourceCommit": "79326a2531774dbf57383e4fed1e447dd52b4066",
+  "runtimeJarChanges": [],
+  "nonPackPropertiesPreserved": true,
+  "artworkPackInstalled": true,
+  "GUIenabled": true,
+  "startupDone": true,
+  "serviceActive": true,
+  "errors": [
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_command' on page 'DuneRealms Imperial Navigator' with type 'custom_command' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_archive_command' on page 'DuneRealms Imperial Navigator' with type 'custom_command' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_archive' on page 'DuneRealms Imperial Navigator' with type 'simple_message' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_speaker' on page 'DuneRealms Imperial Navigator' with type 'simple_speaker' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_home' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_travel' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_arrakis_confirm' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_arrakis_go' on page 'DuneRealms Imperial Navigator' with type 'player_run_command' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_kaitain_confirm' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_kaitain_go' on page 'DuneRealms Imperial Navigator' with type 'player_run_command' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_giedi_confirm' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_giedi_go' on page 'DuneRealms Imperial Navigator' with type 'player_run_command' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_contracts' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_contract_list' on page 'DuneRealms Imperial Navigator' with type 'player_run_command' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_spicejobs' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_job_list' on page 'DuneRealms Imperial Navigator' with type 'player_run_command' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_item_notice' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_item_open' on page 'DuneRealms Imperial Navigator' with type 'player_run_command' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_support' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_links' on page 'DuneRealms Imperial Navigator' with type 'option' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_support_link' on page 'DuneRealms Imperial Navigator' with type 'simple_message' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_appeal_link' on page 'DuneRealms Imperial Navigator' with type 'simple_message' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_account_link' on page 'DuneRealms Imperial Navigator' with type 'simple_message' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_clans_link' on page 'DuneRealms Imperial Navigator' with type 'simple_message' in any extension.",
+    "[10:06:46] [Server thread/ERROR]: [Typewriter] Could not find entry class for 'dr_nav_manual_link' on page 'DuneRealms Imperial Navigator' with type 'simple_message' in any extension."
+  ],
+  "baselineErrorComparison": {
+    "all25TypewriterSignaturesMatchPreviousA3Startup": true
+  }
+}

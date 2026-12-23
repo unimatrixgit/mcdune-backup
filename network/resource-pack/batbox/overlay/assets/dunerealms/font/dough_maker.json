@@ -1,0 +1,6 @@
+{
+  "providers": [
+    { "type": "space", "advances": { "\uE820": -44, "\uE822": -119 } },
+    { "type": "bitmap", "file": "dunerealms:gui/dough_maker.png", "height": 80, "ascent": 22, "chars": ["\uE821"] }
+  ]
+}

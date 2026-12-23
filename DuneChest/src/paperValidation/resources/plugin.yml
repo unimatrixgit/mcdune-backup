@@ -1,0 +1,5 @@
+name: DuneChestPaperValidation
+version: 1.0.0
+main: com.example.dunechest.validation.DuneChestPaperValidation
+api-version: '1.21.8'
+depend: [DuneChest]

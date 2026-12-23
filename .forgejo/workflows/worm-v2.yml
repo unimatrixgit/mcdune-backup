@@ -1,0 +1,42 @@
+name: Arrakis Worm Lifecycle v2
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/worm-v2-20261207']
+jobs:
+  worms:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test and build only the changed Core plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
+          python3 -m unittest discover -s tools -p test_arrakis_tabr_regions.py -v
+          mkdir worm-v2-artifacts
+          python3 tools/plugin_worm_v2.py package DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar worm-v2-artifacts/worm-v2-classes.zip
+          cp tools/plugin_worm_v2.py tools/WormV2CoreMerge.java tools/arrakis_tabr_regions.py worm-v2-artifacts/
+          git rev-parse HEAD > worm-v2-artifacts/SOURCE_COMMIT
+          (cd worm-v2-artifacts && sha256sum -- *.zip *.py *.java SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Worm-Lifecycle-v2
+          path: worm-v2-artifacts/
+          if-no-files-found: error

@@ -1,0 +1,49 @@
+name: Game fixes
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/game-fixes-1218']
+jobs:
+  connectors:
+    runs-on: dune-ci-yousmp
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 "https://www.dunerealms.com/git/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test and package changed modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plugin in JarvisConnector DuneRealms-minecraft-only; do
+            gradle --no-daemon -p "$plugin" test jar
+          done
+          mkdir stage
+          cp JarvisConnector/build/libs/jarvistranslator.jar stage/
+          cp DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar stage/
+          curl -fsSL --retry 3 https://www.dunerealms.com/downloads/DuneRealms-Network-7115aa49759f66980afb083178f8d7b6f65284bf.zip -o base.zip
+          echo "acd893d65baa6cae2adbae17f7660004991e0202  base.zip" | sha1sum -c -
+          python3 -m unittest discover -s tools -p test_isolate_vanilla_item_sprites.py
+          curl -fsSL --retry 3 https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar -o client.jar
+          echo '4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d  client.jar' | sha256sum -c -
+          python3 tools/isolate_vanilla_item_sprites.py --client-jar client.jar base.zip "stage/DuneRealms-Network-$GITHUB_SHA.zip" --proof stage/proof.json
+          printf '%s\n' "$GITHUB_SHA" > stage/SOURCE_COMMIT
+          (cd stage && sha256sum -- *.jar *.zip proof.json SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: Game-Fixes
+          path: stage/
+          if-no-files-found: error

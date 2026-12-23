@@ -1,0 +1,23 @@
+# Multiverse manages local transfers, not the shared network inventory.
+# Existing world owners retain creation, generators, spawn and game-mode policy.
+version: 5.2
+world:
+  auto-import-default-worlds: false
+  auto-import-3rd-party-worlds: false
+  enforce-access: false
+  enforce-gamemode: false
+  enforce-flight: false
+  apply-entity-spawn-rate: false
+  apply-entity-spawn-limit: false
+  auto-purge-entities: false
+teleport:
+  teleport-intercept: false
+spawn:
+  first-spawn-override: false
+  enable-join-destination: false
+  default-respawn-in-overworld: false
+  default-respawn-within-same-world: false
+  enforce-respawn-at-world-spawn: false
+misc:
+  auto-detect-generator-plugins: false
+  show-donation-message: false

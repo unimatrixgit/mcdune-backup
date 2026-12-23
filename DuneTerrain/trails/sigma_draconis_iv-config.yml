@@ -1,0 +1,54 @@
+# Native Trails 1.9, pinned compatibility build; data remains local chunk PDC.
+# DuneRealms nature adaptation overrides claim protection only inside Trails.
+General:
+  Language: en-US
+  enabled-by-default: true
+  boost-enabled-by-default: false
+  run-modifier: 1.5
+  sneak-bypass: true
+  speed-boost-interval: 1
+  speed-boost-step: 0.006
+  speed-boost-only-trails: true
+  use-permission-for-trails: false
+  use-permission-for-boost: true
+  immediately-remove-boost: true
+  trail-tool: STRUCTURE_VOID
+  info-tool: STRUCTURE_VOID
+  trail-decay: false
+  decay-fraction: 0.03
+  chunk-chance: 0.2
+  decay-timer: 1200
+  decay-distance: 5
+  step-decay-fraction: 0.1
+  strict-links: false
+  trails-particle: NAUTILUS
+  enabled-worlds: [sigma_draconis_iv, sigma_draconis_iv_the_end]
+Messages:
+  SendDenyMessage: false
+  Interval: 10
+Plugin-Integration:
+  Towny: {PathsInWilderness: true, TownyPathsPerm: false}
+  WorldGuard: {IntegrationEnabled: false, CheckBypass: false, decay-flag: false}
+  PlayerPlot: {integration-enabled: false}
+  RedProtect: {integration-enabled: false}
+  Residence: {integration-enabled: false}
+  CoreProtect: {LogPathBlocks: true}
+  LogBlock: {LogPathBlocks: false}
+  Dynmap: {trails-trigger-render: false}
+Trails:
+  Surface1: 'SNOW_BLOCK:32:100:1.0 > PACKED_ICE:0:100:1.0'
+  Surface2: 'ICE:32:100:1.0 > PACKED_ICE:0:100:1.0'
+  Surface3: 'PODZOL:32:100:1.0 > DIRT_PATH:0:100:1.0'
+  Surface4: 'DIRT:32:100:1.0 > DIRT_PATH:0:100:1.0'
+  Surface5: 'COARSE_DIRT:32:100:1.0 > DIRT_PATH:0:100:1.0'
+  Surface6: 'RED_SAND:32:100:1.0 > RED_SANDSTONE:0:100:1.0'
+  Surface7: 'END_STONE:32:100:1.0 > END_STONE_BRICKS:0:100:1.0'
+  Surface8: 'STONE:32:100:1.0 > COBBLESTONE:0:100:1.0'
+  Surface9: 'GRANITE:32:100:1.0 > POLISHED_GRANITE:0:100:1.0'
+  Surface10: 'DIORITE:32:100:1.0 > POLISHED_DIORITE:0:100:1.0'
+  Surface11: 'ANDESITE:32:100:1.0 > POLISHED_ANDESITE:0:100:1.0'
+  Surface12: 'TUFF:32:100:1.0 > POLISHED_TUFF:0:100:1.0'
+  Surface13: 'STONE_BRICKS:32:100:1.0 > CRACKED_STONE_BRICKS:0:100:1.0'
+  Surface14: 'GLASS:32:100:1.0 > TINTED_GLASS:0:100:1.0'
+Data-Saving:
+  Interval: 1

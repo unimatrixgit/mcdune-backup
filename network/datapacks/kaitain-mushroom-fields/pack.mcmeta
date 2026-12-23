@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Kaitain mushroom fields with the native planet ore limits",
+    "min_format": [
+      107,
+      1
+    ],
+    "max_format": [
+      107,
+      1
+    ]
+  }
+}

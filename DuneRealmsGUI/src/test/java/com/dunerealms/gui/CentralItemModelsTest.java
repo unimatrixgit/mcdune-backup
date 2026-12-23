@@ -1,0 +1,10 @@
+package com.dunerealms.gui;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+class CentralItemModelsTest {
+ @Test void all224ValidEquipmentPairsResolveWithoutRegrading(){int count=0;var grades=java.util.List.of("common","uncommon","rare","very_rare","legendary");for(int mark=0;mark<=14;mark++)for(String type:java.util.List.of("sword","pickaxe","axe","shovel","hoe","bow","crossbow","mace","trident","helmet","chestplate","leggings","boots","elytra")){String grade=grades.get(mark/3),material=java.util.Set.of("bow","crossbow","mace","trident","elytra").contains(type)?type:"netherite_"+type;assertEquals("dunerealms:equipment/"+grade+"_mk"+mark+"_"+type,CentralItemModelPolicy.resolve(material,null,grade,""+mark,null));count++;if(mark==14){assertEquals("dunerealms:equipment/mythic_mk14_"+type,CentralItemModelPolicy.resolve(material,null,"mythic","14",null));count++;}}assertEquals(224,count);}
+ @Test void missingOrMismatchedGradeNeverInventsProgression(){assertNull(CentralItemModelPolicy.resolve("NETHERITE_HELMET",null,null,null,null));assertNull(CentralItemModelPolicy.resolve("IRON_SWORD",null,"mythic","2",null));assertNull(CentralItemModelPolicy.resolve("STONE",null,"rare","6",null));}
+ @Test void existingCustomModelsAndFoodRemainUntouched(){for(String key:java.util.List.of("other:custom","dunerealms:refits/clan","dunerealms:ecology/jerboa_cooked_meat"))assertEquals(key,CentralItemModelPolicy.resolve("COOKED_RABBIT",key,"rare","6",null));}
+ @Test void nativeArmourIdentityAndExtrasUseExactPublishedKeys(){assertEquals("dunerealms:equipment/uncommon_mk3_helmet",CentralItemModelPolicy.resolve("NETHERITE_HELMET",null,null,null,"dr_s1_uncommon_mk3_helmet"));assertEquals("dunerealms:spice_block",CentralItemModelPolicy.resolve("DRIED_KELP_BLOCK","dunerealms:ecology/spice_block",null,null,"spice_block"));assertEquals("dunerealms:imperial_codex",CentralItemModelPolicy.resolve("BOOK",null,null,null,"dr_imperial_codex"));}
+ @Test void retiredWorldVisualComponentsAreClearedWithoutChangingIdentity(){assertNull(CentralItemModelPolicy.resolve("STONE","dunerealms:planets/arrakis/stone",null,null,null));}
+}

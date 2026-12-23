@@ -1,0 +1,44 @@
+name: Dune Building Materials
+on:
+  workflow_dispatch:
+  push:
+    branches: ['art/dune-building-materials-20261207']
+jobs:
+  materials:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build only the Lobby GUI delivery hook and the texture layer
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRealmsGUI test jar
+          python3 tools/test_building_materials.py
+          mkdir material-artifacts
+          python3 tools/building_materials.py build material-artifacts/building-materials.zip
+          python3 tools/building_materials.py package DuneRealmsGUI/build/libs/DunerealmsGUI.jar material-artifacts/lobby-layer-classes.zip
+          cp tools/building_materials.py tools/BuildingLayerMerge.java material-artifacts/
+          cp network/resource-pack/dune-building-materials/textures.json material-artifacts/
+          git rev-parse HEAD > material-artifacts/SOURCE_COMMIT
+          (cd material-artifacts && sha256sum -- *.zip *.py *.java *.json SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Building-Materials
+          path: material-artifacts/
+          if-no-files-found: error

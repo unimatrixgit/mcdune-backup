@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "layer0": "dunerealms:item/crops/white_grapes_1",
+    "cross": "dunerealms:item/crops/white_grapes_1"
+  },
+  "ambientocclusion": false,
+  "parent": "minecraft:block/cross"
+}

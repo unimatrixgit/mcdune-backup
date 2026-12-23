@@ -1,0 +1,47 @@
+name: Hydration HUD Overlay
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/hydration-hud-*']
+jobs:
+  hydration-hud:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build tested hydration presentation and client assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
+          python3 -m unittest discover -s tools -p test_hydration_hud.py
+          python3 tools/build_hydration_hud.py hydration-hud
+          PYTHONPATH=tools python3 - <<'PY'
+          from pathlib import Path
+          from plugin_hydration_hud import entries,NAMES
+          from build_hydration_hud import archive
+          core=entries('DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar')
+          Path('hydration-hud/hydration-hud-classes.zip').write_bytes(archive({n:core[n]for n in NAMES}))
+          PY
+          cp tools/{build_hydration_hud.py,plugin_hydration_hud.py,test_hydration_hud.py} hydration-hud/
+          echo "$GITHUB_SHA" > hydration-hud/SOURCE_COMMIT
+          (cd hydration-hud && sha256sum -- *.zip *.mcpack *.json *.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Hydration-HUD
+          path: hydration-hud

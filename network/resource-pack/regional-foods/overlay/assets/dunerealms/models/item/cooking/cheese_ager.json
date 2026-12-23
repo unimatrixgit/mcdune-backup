@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "dunerealms:block/regional/cheese_ager_top",
+    "down": "dunerealms:block/regional/cheese_ager_side",
+    "north": "dunerealms:block/regional/cheese_ager_front",
+    "south": "dunerealms:block/regional/cheese_ager_side",
+    "east": "dunerealms:block/regional/cheese_ager_side",
+    "west": "dunerealms:block/regional/cheese_ager_side",
+    "layer0": "dunerealms:item/cooking/cheese_ager"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

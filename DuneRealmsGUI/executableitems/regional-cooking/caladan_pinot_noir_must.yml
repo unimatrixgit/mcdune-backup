@@ -1,0 +1,27 @@
+{
+  "name": "&fPinot Noir Must",
+  "material": "POTION",
+  "lore": [],
+  "glow": false,
+  "disableStack": false,
+  "keepItemOnDeath": false,
+  "storeItemInfo": false,
+  "canBeUsedOnlyByTheOwner": false,
+  "cancelEventIfNoPermission": false,
+  "config_5": true,
+  "config_update": false,
+  "usageFeatures": {
+    "usage": -1,
+    "isRefreshableClean": false,
+    "usageLimit": -1
+  },
+  "hiders": {
+    "hideUsage": true
+  },
+  "giveFirstJoinFeatures": {
+    "giveFirstJoin": false
+  },
+  "activators": {},
+  "variables": {},
+  "itemModel": "dunerealms:cooking/wine_must"
+}

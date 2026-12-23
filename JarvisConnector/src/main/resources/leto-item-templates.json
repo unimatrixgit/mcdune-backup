@@ -1,0 +1,72 @@
+{
+ "version": 1,
+ "note": "Cosmetic identity only. Grade, marks, stats and lore MUST come from ItemMetadataPolicy; nothing here invents quality from material names.",
+ "items": [
+  {
+   "id": "leto/sietch-map-roll",
+   "name": "Sietch Map Roll",
+   "material": "map",
+   "model": "dunerealms:leto/sietch-map-roll",
+   "description": "map of the Tabr region"
+  },
+  {
+   "id": "leto/tabr-water-ring",
+   "name": "Tabr Water Ring",
+   "material": "gold_nugget",
+   "model": "dunerealms:leto/tabr-water-ring",
+   "description": "Fremen water ring"
+  },
+  {
+   "id": "leto/sandtrout-token",
+   "name": "Sandtrout Token",
+   "material": "prismarine_shard",
+   "model": "dunerealms:leto/sandtrout-token",
+   "description": "dried sandtrout"
+  },
+  {
+   "id": "leto/spice-vision-vial",
+   "name": "Spice Vision Vial",
+   "material": "glass_bottle",
+   "model": "dunerealms:leto/spice-vision-vial",
+   "description": "small vial of spice essence"
+  },
+  {
+   "id": "leto/jacurutu-sand-compass",
+   "name": "Jacurutu Sand Compass",
+   "material": "compass",
+   "model": "dunerealms:leto/jacurutu-sand-compass",
+   "description": "compass pointing into deep desert"
+  },
+  {
+   "id": "leto/tabr-fedaykin-knife",
+   "name": "Tabr Fedaykin Knife",
+   "material": "iron_sword",
+   "model": "dunerealms:leto/tabr-fedaykin-knife",
+   "description": "Fedaykin crysknife replica"
+  },
+  {
+   "id": "leto/golden-path-seal",
+   "name": "Golden Path Seal",
+   "material": "amethyst_shard",
+   "model": "dunerealms:leto/golden-path-seal",
+   "description": "wax seal of the Golden Path"
+  },
+  {
+   "id": "leto/tabr-stillsuit-cowl",
+   "name": "Tabr Stillsuit Cowl",
+   "material": "leather_helmet",
+   "model": "dunerealms:leto/tabr-stillsuit-cowl",
+   "description": "Fremen stillsuit hood"
+  }
+ ],
+ "rewards": {
+  "POL-LETO-WHISPER": "leto/sietch-map-roll",
+  "POL-LETO-TABR": "leto/tabr-water-ring",
+  "POL-LETO-JACURUTU": "leto/sandtrout-token",
+  "POL-LETO-PITS": "leto/spice-vision-vial",
+  "POL-LETO-FURNACE": "leto/tabr-fedaykin-knife",
+  "POL-LETO-COURT": "leto/tabr-stillsuit-cowl",
+  "POL-LETO-GUILD": "leto/jacurutu-sand-compass",
+  "POL-LETO-RETURN": "leto/golden-path-seal"
+ }
+}

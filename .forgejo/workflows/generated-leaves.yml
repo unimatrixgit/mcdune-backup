@@ -1,0 +1,42 @@
+name: Generated Leaf Decay Overlay
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/generated-leaf-persistence-*']
+
+jobs:
+  generated-leaves:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build placement-aware leaf decay listener
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          mkdir generated-leaves
+          unzip -p JarvisConnector/build/libs/jarvistranslator.jar com/dunerealms/jarvis/NativeLeafDecay.class > generated-leaves/NativeLeafDecay.class
+          test -s generated-leaves/NativeLeafDecay.class
+          cp tools/{GeneratedLeavesMerge.java,plugin_generated_leaves.py,plugin_leaf_provenance.py,plugin_wild_update.py} generated-leaves/
+          echo "$GITHUB_SHA" > generated-leaves/SOURCE_COMMIT
+          (cd generated-leaves && sha256sum -- *.class *.java *.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Generated-Leaf-Decay
+          path: generated-leaves
+          if-no-files-found: error

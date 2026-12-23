@@ -1,0 +1,87 @@
+[
+  {
+    "server": "arrakis",
+    "service": "active",
+    "paperReady": true,
+    "guiEnabled": true,
+    "incomingAndConfigsVerified": true,
+    "retainedBackendsAndMetadataVerified": true,
+    "terrainUnchanged": true,
+    "receipt": "/opt/dunerealms/backups/gui-0ca1584/20261129T025721.237213Z/arrakis/receipt.json",
+    "canonicalFieldsSha256": "2f680bf6c27da8f8c6b0ce6b38670e9453f1b98d75e8b80e657ee6b1bf476c16",
+    "packFields": {
+      "resource-pack": "https\\://www.dunerealms.com/downloads/DuneRealms-Textures-Restored-arrakis-20261128-1.zip",
+      "resource-pack-sha1": "5d598d1768d08b3a202bf0249131ab7a3fba4467",
+      "require-resource-pack": "true"
+    },
+    "newErrorSignatures": []
+  },
+  {
+    "server": "caladan",
+    "service": "active",
+    "paperReady": true,
+    "guiEnabled": true,
+    "incomingAndConfigsVerified": true,
+    "retainedBackendsAndMetadataVerified": true,
+    "terrainUnchanged": true,
+    "receipt": "/opt/dunerealms/backups/gui-0ca1584/20261129T025938.268932Z/caladan/receipt.json",
+    "canonicalFieldsSha256": "4a3117f17a7ca2760bb11adca9f637fbb0dcc9fe418f4386599af9296d18884f",
+    "packFields": {
+      "resource-pack": "https\\://www.dunerealms.com/downloads/DuneRealms-Textures-Restored-caladan-20261128-1.zip",
+      "resource-pack-sha1": "a79b82a06a39dab9c22d5082323483e046c41a6a",
+      "require-resource-pack": "true"
+    },
+    "newErrorSignatures": []
+  },
+  {
+    "server": "giedi_prime",
+    "service": "active",
+    "paperReady": true,
+    "guiEnabled": true,
+    "incomingAndConfigsVerified": true,
+    "retainedBackendsAndMetadataVerified": true,
+    "terrainUnchanged": true,
+    "receipt": "/opt/dunerealms/backups/gui-0ca1584/20261129T025938.268932Z/giedi_prime/receipt.json",
+    "canonicalFieldsSha256": "06399813bc44b7f3af54746e5da63c467589ae5f899faf5fc17f588ef6f7d25b",
+    "packFields": {
+      "resource-pack": "https\\://www.dunerealms.com/downloads/DuneRealms-Textures-Restored-giedi_prime-20261128-1.zip",
+      "resource-pack-sha1": "39436f73965765814b0847d3fd00e0ee0094478c",
+      "require-resource-pack": "true"
+    },
+    "newErrorSignatures": []
+  },
+  {
+    "server": "kaitain",
+    "service": "active",
+    "paperReady": true,
+    "guiEnabled": true,
+    "incomingAndConfigsVerified": true,
+    "retainedBackendsAndMetadataVerified": true,
+    "terrainUnchanged": true,
+    "receipt": "/opt/dunerealms/backups/gui-0ca1584/20261129T025938.268932Z/kaitain/receipt.json",
+    "canonicalFieldsSha256": "f7c6384c0f8f2129522287cb28ed395e4e27e050e90fab4ff0ab55c82cdee00b",
+    "packFields": {
+      "resource-pack": "https\\://www.dunerealms.com/downloads/DuneRealms-Textures-Restored-kaitain-20261128-1.zip",
+      "resource-pack-sha1": "0bb028d37f53be86ac2ed952708c24f177a901a5",
+      "require-resource-pack": "true"
+    },
+    "newErrorSignatures": []
+  },
+  {
+    "server": "sigma_draconis_iv",
+    "service": "active",
+    "paperReady": true,
+    "guiEnabled": true,
+    "incomingAndConfigsVerified": true,
+    "retainedBackendsAndMetadataVerified": true,
+    "terrainUnchanged": true,
+    "receipt": "/opt/dunerealms/backups/gui-0ca1584/20261129T025938.268932Z/sigma_draconis_iv/receipt.json",
+    "canonicalFieldsSha256": "704d5361ccbb12b20324baf33e13bdad8eb7a1d46dc499fd5a4b4eae56fda1d8",
+    "packFields": {
+      "resource-pack": "https\\://www.dunerealms.com/downloads/DuneRealms-Textures-Restored-sigma_draconis_iv-20261128-1.zip",
+      "resource-pack-sha1": "91f18aa6c113f72c76659ca5c0d1f7e7d7be3776",
+      "require-resource-pack": "true"
+    },
+    "newErrorSignatures": []
+  }
+]

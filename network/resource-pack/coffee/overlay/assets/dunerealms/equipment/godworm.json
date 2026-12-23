@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dunerealms:godworm"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dunerealms:godworm"
+      }
+    ]
+  }
+}

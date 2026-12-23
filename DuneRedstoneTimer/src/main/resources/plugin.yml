@@ -1,0 +1,5 @@
+name: DuneRedstoneTimer
+main: com.dunerealms.timer.RedstoneTimer
+version: 1.0.0
+api-version: '1.21'
+softdepend: [WorldGuard, floodgate]

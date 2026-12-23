@@ -1,0 +1,15 @@
+{
+  "plugin": "Multiverse-Core",
+  "version": "5.8.2",
+  "projectId": "3wmN97b8",
+  "versionId": "de7TbcZG",
+  "filename": "multiverse-core-5.8.2.jar",
+  "url": "https://cdn.modrinth.com/data/3wmN97b8/versions/de7TbcZG/multiverse-core-5.8.2.jar",
+  "sha256": "792252b6bbcf17c94ab8385e595281c830d7a40c946aea1832d8a010702bb630",
+  "sha512": "1165c96755229583477d120485b49ddf731f44a97e17b99f955892e8e90d1f6b24d2e06bd15b6fc4240197c32970592a2af2febe31044afed949dc2d722d17a8",
+  "source": "https://github.com/Multiverse/Multiverse-Core/tree/5.8.2",
+  "license": "BSD-3-Clause",
+  "scope": ["lobby"],
+  "inventoryOwner": "DuneCore shared network profile",
+  "optionalModulesInstalled": []
+}

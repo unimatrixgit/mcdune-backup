@@ -1,0 +1,14 @@
+name: DuneMenus
+version: ${version}
+main: com.dunerealms.menus.DuneMenusPlugin
+api-version: '1.21'
+depend: [JarvisTranslator, DunerealmsGUI]
+softdepend: [DuneEss, floodgate]
+commands:
+  dm:
+    description: Open a DuneRealms menu
+    usage: /dm [hub|travel|exchange|clan|company|missions|spice|war|politics|house|equipment|reload]
+    aliases: [dunemenu]
+permissions:
+  dunemenus.use: {default: true}
+  dunemenus.admin: {default: op}
