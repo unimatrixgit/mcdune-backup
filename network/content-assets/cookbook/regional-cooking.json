@@ -941,6 +941,39 @@
       ]
     },
     {
+      "id": "milk_bottle",
+      "name": "Milk Bottle",
+      "world": "kaitain",
+      "station": "craft",
+      "inputs": [
+        {
+          "id": "minecraft:milk_bucket",
+          "amount": 1
+        },
+        {
+          "id": "minecraft:glass_bottle",
+          "amount": 4
+        }
+      ],
+      "amount": 4,
+      "material": "honey_bottle",
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "model": "dunerealms:cooking/milk_bottle",
+      "icon": "milk_bottle.png",
+      "lore": [
+        "Fresh from the herd. Four fill a bucket again."
+      ],
+      "productionWorlds": [
+        "kaitain",
+        "caladan"
+      ]
+    },
+    {
       "id": "cream",
       "name": "Cream",
       "world": "kaitain",
