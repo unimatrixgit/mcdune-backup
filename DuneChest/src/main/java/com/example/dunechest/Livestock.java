@@ -154,7 +154,7 @@ final class Livestock implements Listener {
         recipe(Kind.TROUT, new String[] {"DND", "EKE", "NRN"}, Map.of('D', Material.DIAMOND_BLOCK, 'N', Material.NETHERITE_INGOT,
             'E', Material.ENDER_EYE, 'K', Material.BARREL, 'R', Material.REDSTONE_BLOCK));
         var bucket = new ShapelessRecipe(MILK_RECIPE, new ItemStack(Material.MILK_BUCKET));
-        bucket.addIngredient(4, Material.HONEY_BOTTLE);
+        bucket.addIngredient(3, Material.HONEY_BOTTLE);
         bucket.addIngredient(Material.BUCKET);
         Bukkit.addRecipe(bucket);
         Bukkit.getPluginManager().registerEvents(machine, plugin);

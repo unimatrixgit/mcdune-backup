@@ -952,10 +952,10 @@
         },
         {
           "id": "minecraft:glass_bottle",
-          "amount": 4
+          "amount": 3
         }
       ],
-      "amount": 4,
+      "amount": 3,
       "material": "honey_bottle",
       "mark": 3,
       "quality": "uncommon",
@@ -966,7 +966,7 @@
       "model": "dunerealms:cooking/milk_bottle",
       "icon": "milk_bottle.png",
       "lore": [
-        "Fresh from the herd. Four fill a bucket again."
+        "Fresh from the herd. Three fill a bucket again."
       ],
       "productionWorlds": [
         "kaitain",
