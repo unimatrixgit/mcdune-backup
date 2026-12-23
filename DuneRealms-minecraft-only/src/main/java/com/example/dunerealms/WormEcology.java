@@ -138,6 +138,20 @@ final class WormEcology implements Listener, AutoCloseable {
         return spawned;
     }
 
+    /** One machine-bred sandtrout, on a worm planet only, under the same global cap as bloom releases. */
+    boolean breedSandtrout(Location at) {
+        World w = at.getWorld();
+        if (w == null || !worms.profile().contains(w) || !w.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return false;
+        if (youngCount(w) >= plugin.getConfig().getInt("sandworms.blooms.makers-max", 400)) return false;
+        Frog maker = w.spawn(at, Frog.class, a -> {
+            a.getPersistentDataContainer().set(makerKey, PersistentDataType.LONG, System.currentTimeMillis());
+            a.setRemoveWhenFarAway(false); a.setCustomNameVisible(true); a.setInvisible(true);
+        });
+        if (maker == null || !maker.isValid() || maker.isDead()) return false;
+        style(maker, WormLifeCycle.Stage.SANDTROUT);
+        return true;
+    }
+
     private void style(Frog maker, WormLifeCycle.Stage stage) {
         boolean trout = stage == WormLifeCycle.Stage.SANDTROUT;
         maker.setCustomName(ChatColor.GOLD + (trout ? "Sandtrout" : "Little Maker"));

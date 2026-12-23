@@ -18,6 +18,20 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
         return isEnabled() && Bukkit.isPrimaryThread() && ticks > 0 && ticks <= 200 && BatBox.drawAttached(battery, ticks);
     }
 
+    /** A regional item (cream, milk bottle...) for a machine in another plugin; null when this server lacks it. */
+    public org.bukkit.inventory.ItemStack regionalItem(String id, org.bukkit.World world) {
+        return isEnabled() && Bukkit.isPrimaryThread() && id != null && world != null ? RegionalCooking.create(id, world.getName()) : null;
+    }
+
+    /** Draw straight from a Reactor, Fusion or Cold Fusion core touching the machine; true only if the full amount was supplied. */
+    public boolean drawAdjacentCore(org.bukkit.block.Block machine, int ticks) {
+        return isEnabled() && Bukkit.isPrimaryThread() && ticks > 0 && ticks <= 200 && RenewablePower.drawAdjacentCore(machine, ticks);
+    }
+
+    public boolean breedOrdosDeer(org.bukkit.entity.Horse a, org.bukkit.entity.Horse b) {
+        return isEnabled() && Bukkit.isPrimaryThread() && OrdosDeer.breedPair(a, b);
+    }
+
     public boolean drawTekkitPower(org.bukkit.block.Block machine, int ticks) {
         return isEnabled() && Bukkit.isPrimaryThread() && ticks > 0 && ticks <= 200 && BatBox.draw(machine, ticks);
     }

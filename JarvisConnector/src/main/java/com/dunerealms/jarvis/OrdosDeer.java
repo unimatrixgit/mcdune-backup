@@ -71,6 +71,28 @@ final class OrdosDeer implements Listener {
         at.getWorld().spawn(at, Horse.class, OrdosDeer::configure);
     }
 
+    /** Breed two adult reindeer for a machine; the caller pays the berries. */
+    static boolean breedPair(Horse a, Horse b) {
+        if (a == b || !tundra(a.getWorld()) || a.getWorld() != b.getWorld() || !a.canBreed() || !b.canBreed()
+            || !a.getPersistentDataContainer().has(MARK, PersistentDataType.BYTE)
+            || !b.getPersistentDataContainer().has(MARK, PersistentDataType.BYTE)) return false;
+        Horse foal = a.getWorld().spawn(a.getLocation(), Horse.class, CreatureSpawnEvent.SpawnReason.CUSTOM, child -> {
+            configure(child);
+            child.setBaby();
+        });
+        if (!foal.isValid()) return false;
+        var breed = new EntityBreedEvent(foal, a, b, null, new ItemStack(Material.SWEET_BERRIES), 0);
+        Bukkit.getPluginManager().callEvent(breed);
+        if (breed.isCancelled()) {
+            foal.remove();
+            return false;
+        }
+        a.setAge(6000);
+        b.setAge(6000);
+        a.getWorld().spawnParticle(Particle.HEART, a.getLocation().add(0, 1, 0), 5, 0.3, 0.2, 0.3);
+        return true;
+    }
+
     private static void configure(Horse horse) {
         horse.getPersistentDataContainer().set(MARK, PersistentDataType.BYTE, (byte) 1);
         horse.setTamed(false);

@@ -95,6 +95,11 @@ public final class DuneCore extends JavaPlugin implements Listener, CommandExecu
     String factionOf(UUID id) { return selected.getOrDefault(id, ""); }
     private DiscordWebFeed discordWebFeed;
     void websiteNews(String message) { if (discordWebFeed != null) discordWebFeed.news(message); }
+    /** Used by the Sandtrout Breeder (DuneTekkit); false off the worm planets or at the population cap. */
+    public boolean breedSandtrout(Location at) {
+        return wormEcology != null && at != null && wormEcology.breedSandtrout(at);
+    }
+
     Map<String, Object> websiteExchangeSnapshot() {
         List<Map<String, Object>> offers = new ArrayList<>();
         for (Job job : jobs.values()) {

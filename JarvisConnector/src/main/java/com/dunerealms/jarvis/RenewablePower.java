@@ -208,6 +208,23 @@ final class RenewablePower implements Listener {
         };
     }
 
+    /** A machine touching a reactor core burns that core's fuel directly; partial supply counts as none. */
+    static boolean drawAdjacentCore(Block machine, int ticks) {
+        for (var side : new org.bukkit.block.BlockFace[] {org.bukkit.block.BlockFace.NORTH, org.bukkit.block.BlockFace.SOUTH,
+                org.bukkit.block.BlockFace.EAST, org.bukkit.block.BlockFace.WEST, org.bukkit.block.BlockFace.UP, org.bukkit.block.BlockFace.DOWN}) {
+            var core = machine.getRelative(side);
+            if (!PowerGrid.now().loaded(core)) continue;
+            var device = device(core);
+            if (device == null || !device.reactor() || !device.allowed(core.getWorld())) continue;
+            var fuel = FusionFuel.forWorld(core.getWorld());
+            if (fuel == null || !(core.getState(false) instanceof org.bukkit.block.Barrel barrel)) continue;
+            int cost = ticks * fuel.chargePerTick();
+            if (FusionFuel.available(barrel, fuel, cost) < cost) continue;
+            if (FusionFuel.generate(barrel, fuel, ticks, cost) >= cost) return true;
+        }
+        return false;
+    }
+
     static boolean insulated(Block block) { return device(block) == Device.INSULATED; }
 
     static boolean source(Block block) {

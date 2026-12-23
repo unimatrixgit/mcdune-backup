@@ -44,8 +44,17 @@ final class RegionalCooking {
     record Input(String id, int amount) {}
     private record Drink(List<ItemStack> prototypes,int restoration) {}
 
+    private static volatile RegionalCooking current;
+
+    /** A fresh regional item for other plugins' machines, or null when this server does not define it. */
+    static ItemStack create(String id,String origin){
+        var cooking=current;
+        return cooking==null||!cooking.prototypes.containsKey(id)?null:cooking.item(id,origin);
+    }
+
     static void start(Plugin plugin,ItemMetadataOverlay metadata,SurvivalFoodRecipes engine) throws ReflectiveOperationException {
         var cooking=new RegionalCooking(plugin,metadata,engine);
+        current=cooking;
         String server=plugin.getConfig().getString("native.server-key",
             plugin.getDataFolder().getAbsoluteFile().getParentFile().getParentFile().getName());
         var recipes=new ArrayList<>(cooking.recipes());

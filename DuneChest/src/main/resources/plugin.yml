@@ -2,7 +2,7 @@ name: DuneTekkit
 version: 1.0.9
 main: com.example.dunechest.DuneChest
 api-version: '1.21.8'
-softdepend: [floodgate, DuneMenus, DuneEss, JarvisTranslator]
+softdepend: [floodgate, DuneMenus, DuneEss, JarvisTranslator, DuneCore]
 prefix: DuneTekkit
 provides: [DuneChest]
 description: DuneTekkit - machines, equipment and linked storage
