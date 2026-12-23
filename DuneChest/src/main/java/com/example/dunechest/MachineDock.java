@@ -148,7 +148,7 @@ final class MachineDock implements Listener {
             var tags=b.getPersistentDataContainer();
             String stock=tags.get(key("chopblock_seed"),PersistentDataType.STRING);
             boolean orchard=tags.has(key("chopblock_orchard"));
-            panel.button(3,Material.COCOA_BEANS,"Pick coffee, cocoa and hazelnuts");
+            panel.button(3,Material.COCOA_BEANS,"Pick coffee, cocoa, hazelnuts and apples");
             panel.button(6,stock==null?Material.OAK_SAPLING:Material.valueOf(stock),
                 orchard?"Orchard":stock==null?"Right-click block with sapling":stock.replace('_',' ')+(tags.has(key("chopblock_giant")) && tags.get(key("chopblock_giant"),PersistentDataType.BYTE)==1?" 2x2":" 1x1"));
         }

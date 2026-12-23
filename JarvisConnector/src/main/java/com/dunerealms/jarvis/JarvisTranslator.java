@@ -35,6 +35,9 @@ public final class JarvisTranslator extends JavaPlugin implements Listener {
     public boolean drawTekkitPower(org.bukkit.block.Block machine, int ticks) {
         return isEnabled() && Bukkit.isPrimaryThread() && ticks > 0 && ticks <= 200 && BatBox.draw(machine, ticks);
     }
+    public java.util.List<org.bukkit.inventory.ItemStack> orchardYields(org.bukkit.block.Block pod) {
+        return isEnabled() && Bukkit.isPrimaryThread() ? HazelnutPods.orchardYields(this, pod) : null;
+    }
     public org.bukkit.inventory.ItemStack orchardYield(org.bukkit.block.Block pod) {
         return isEnabled() && Bukkit.isPrimaryThread() ? HazelnutPods.orchardYield(this, pod) : null;
     }

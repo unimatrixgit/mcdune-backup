@@ -195,7 +195,7 @@ final class Chopblock implements Listener {
     private static boolean orchardStock(ItemStack item) {
         if (!item.hasItemMeta()) return item.getType() == Material.COCOA_BEANS;
         var id = item.getItemMeta().getPersistentDataContainer().get(REGIONAL_ITEM, PersistentDataType.STRING);
-        return "hazelnuts".equals(id) || "coffee_beans".equals(id)
+        return "hazelnuts".equals(id) || "coffee_beans".equals(id) || "apple_seeds".equals(id)
             || item.getType() == Material.COCOA_BEANS && id == null;
     }
 
@@ -318,15 +318,16 @@ final class Chopblock implements Listener {
             var block = world.getBlockAt(x, y, z);
             if (block.getType() != Material.COCOA || !(block.getBlockData() instanceof org.bukkit.block.data.type.Cocoa pod)
                 || pod.getAge() != pod.getMaximumAge()) continue;
-            var result = orchardYield(block);
-            if (result == null) continue;
+            var results = orchardYields(block);
+            if (results == null || results.isEmpty()) continue;
             var stock = MachineDock.inventory(dock,true);
             var output = MachineDock.inventory(dock,false);
             if (stock == null || output == null) return;
+            // Everything one pod gives must fit in one place, so a pod is never half-harvested.
+            var target = fits(stock,results) ? stock : fits(output,results) ? output : null;
+            if (target == null) { next = cell; break; }
             var deposits = new ArrayList<Runnable>();
-            int left = planDeposit(stock,result,result.getAmount(),deposits);
-            if (left > 0 && !stock.equals(output)) left = planDeposit(output,result,left,deposits);
-            if (left > 0) { next = cell; break; }
+            deposits.add(() -> results.forEach(target::addItem));
             var permission = new BlockBreakEvent(block, owner);
             permission.setDropItems(false);
             permission.setExpToDrop(0);
@@ -339,6 +340,40 @@ final class Chopblock implements Listener {
             break;
         }
         orchardCursor.put(anchor, next);
+    }
+
+    /** Whether every stack fits together, merging into partial stacks and then empty slots. */
+    static boolean fits(Inventory inv, List<ItemStack> items) {
+        var slots = new ItemStack[inv.getSize()];
+        for (int i = 0; i < slots.length; i++) { var item = inv.getItem(i); slots[i] = item == null ? null : item.clone(); }
+        for (var item : items) {
+            int left = item.getAmount();
+            for (int i = 0; i < slots.length && left > 0; i++) {
+                if (slots[i] == null || slots[i].isEmpty() || !slots[i].isSimilar(item)) continue;
+                int add = Math.min(left, Math.min(inv.getMaxStackSize(), item.getMaxStackSize()) - slots[i].getAmount());
+                if (add > 0) { slots[i].setAmount(slots[i].getAmount() + add); left -= add; }
+            }
+            for (int i = 0; i < slots.length && left > 0; i++) {
+                if (slots[i] != null && !slots[i].isEmpty()) continue;
+                int add = Math.min(left, Math.min(inv.getMaxStackSize(), item.getMaxStackSize()));
+                slots[i] = item.asQuantity(add);
+                left -= add;
+            }
+            if (left > 0) return false;
+        }
+        return true;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<ItemStack> orchardYields(Block block) {
+        var jarvis = Bukkit.getPluginManager().getPlugin("JarvisTranslator");
+        if (jarvis == null || !jarvis.isEnabled()) return null;
+        try {
+            return (List<ItemStack>) jarvis.getClass().getMethod("orchardYields", Block.class).invoke(jarvis, block);
+        } catch (ReflectiveOperationException unavailable) {
+            var single = orchardYield(block);
+            return single == null ? null : List.of(single);
+        }
     }
 
     private static ItemStack orchardYield(Block block) {

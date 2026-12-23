@@ -9624,6 +9624,30 @@
       ]
     },
     {
+      "id": "apple_seeds",
+      "name": "Apple Seeds",
+      "material": "cocoa_beans",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/apple_seeds",
+      "station": "forage",
+      "inputs": [],
+      "amount": 1,
+      "mark": 3,
+      "quality": "uncommon",
+      "kind": "resource",
+      "nutrition": 0,
+      "saturation": 0,
+      "hydration": 0,
+      "icon": "apple_seeds.png",
+      "lore": [
+        "Pips from a ripe birch-grown apple pod. Press them into a birch log to grow more."
+      ],
+      "productionWorlds": [
+        "kaitain",
+        "caladan"
+      ]
+    },
+    {
       "id": "coffee_beans",
       "name": "Cherry-Grown Coffee Beans",
       "material": "cocoa_beans",

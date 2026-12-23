@@ -28,6 +28,9 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
 final class HazelnutPods implements Listener {
+    static final String APPLES = "apple_seeds";
+    /** A ripe apple pod gives two seeds and one apple. */
+    static final int APPLE_SEEDS = 2;
     private final String podPrefix;
     private final String product;
     private final String worldName;
@@ -51,6 +54,9 @@ final class HazelnutPods implements Listener {
             new HazelnutPods(plugin, cooking, "hazelnuts", server, Material.OAK_LOG, "hazelnut_pod/").register();
         if (CoffeeBrewing.WORLDS.contains(server) && cooking.product("coffee_beans") != null)
             new HazelnutPods(plugin, cooking, "coffee_beans", server, Material.CHERRY_LOG, "coffee_pod/").register();
+        // Apples grow in pods on birch logs, on every planet.
+        if (cooking.product(APPLES) != null)
+            new HazelnutPods(plugin, cooking, APPLES, server, Material.BIRCH_LOG, "apple_pod/").register();
     }
 
     private void register() {
@@ -62,7 +68,7 @@ final class HazelnutPods implements Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         World world = Bukkit.getWorld(worldName);
         if (world != null) for (Chunk chunk : world.getLoadedChunks()) restore(chunk);
-        plugin.getLogger().info(product.equals("hazelnuts") ? "Caladan hazelnut pods ready" : worldName + " coffee pods ready");
+        plugin.getLogger().info(product.equals("hazelnuts") ? "Caladan hazelnut pods ready" : worldName + " " + product + " pods ready");
     }
 
     private boolean local(World world) {
@@ -87,6 +93,12 @@ final class HazelnutPods implements Listener {
     }
 
     static ItemStack orchardYield(JarvisTranslator plugin, Block block) {
+        var all = orchardYields(plugin, block);
+        return all == null || all.isEmpty() ? null : all.get(0);
+    }
+
+    /** Everything one ripe pod gives a Chopblock: three beans or nuts, or for apples two seeds and an apple. */
+    static java.util.List<ItemStack> orchardYields(JarvisTranslator plugin, Block block) {
         if (!loaded(block) || block.getType() != Material.COCOA
             || !(block.getBlockData() instanceof org.bukkit.block.data.type.Cocoa pod)
             || pod.getAge() != pod.getMaximumAge()) return null;
@@ -97,19 +109,26 @@ final class HazelnutPods implements Listener {
         var tags = block.getChunk().getPersistentDataContainer();
         boolean hazelnut = tags.has(key(block, "hazelnut_pod/"), PersistentDataType.BYTE);
         boolean coffee = tags.has(key(block, "coffee_pod/"), PersistentDataType.BYTE);
-        if (!hazelnut && !coffee) {
+        boolean apple = tags.has(key(block, "apple_pod/"), PersistentDataType.BYTE);
+        if (!hazelnut && !coffee && !apple) {
             var cocoa = new ItemStack(Material.COCOA_BEANS, 3);
             plugin.markCreatedItem(cocoa, block.getWorld());
-            return cocoa;
+            return java.util.List.of(cocoa);
         }
-        if (hazelnut && coffee) return null;
-        String product = hazelnut ? "hazelnuts" : "coffee_beans";
+        if ((hazelnut ? 1 : 0) + (coffee ? 1 : 0) + (apple ? 1 : 0) != 1) return null;
+        String product = hazelnut ? "hazelnuts" : coffee ? "coffee_beans" : APPLES;
         for (var registered : org.bukkit.event.HandlerList.getRegisteredListeners(plugin)) {
             if (registered.getListener() instanceof HazelnutPods pods && pods.product.equals(product)
                 && pods.marked(block) && pods.support(log)) {
                 var result = pods.cooking.item(product, pods.worldName);
-                result.setAmount(3);
-                return result;
+                if (!product.equals(APPLES)) {
+                    result.setAmount(3);
+                    return java.util.List.of(result);
+                }
+                result.setAmount(APPLE_SEEDS);
+                var fruit = new ItemStack(Material.APPLE);
+                plugin.markCreatedItem(fruit, block.getWorld());
+                return java.util.List.of(result, fruit);
             }
         }
         return null;
@@ -174,8 +193,8 @@ final class HazelnutPods implements Listener {
         var data = stack.getItemMeta().getPersistentDataContainer();
         return product.equals(data.get(RegionalFoodItem.FOOD_ID, PersistentDataType.STRING))
             && product.equals(data.get(RegionalFoodItem.ENGINE_ID, PersistentDataType.STRING))
-            && (product.equals("hazelnuts") ? "caladan".equals(data.get(ItemOrigin.WORLD, PersistentDataType.STRING))
-                : CoffeeBrewing.WORLDS.contains(data.getOrDefault(ItemOrigin.WORLD, PersistentDataType.STRING, "")));
+            && (product.equals(APPLES) || (product.equals("hazelnuts") ? "caladan".equals(data.get(ItemOrigin.WORLD, PersistentDataType.STRING))
+                : CoffeeBrewing.WORLDS.contains(data.getOrDefault(ItemOrigin.WORLD, PersistentDataType.STRING, ""))));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -193,7 +212,15 @@ final class HazelnutPods implements Listener {
     public void harvest(BlockDropItemEvent event) {
         Block at = event.getBlock();
         if (!marked(at) || event.getBlockState().getType() != Material.COCOA) return;
-        for (Item drop : event.getItems()) convert(drop);
+        boolean fruit = false;
+        for (Item drop : new java.util.ArrayList<>(event.getItems())) {
+            if (!convert(drop)) continue;
+            if (product.equals(APPLES)) {
+                if (fruit) { event.getItems().remove(drop); drop.remove(); } // one apple and one seed stack per pod
+                fruit = true;
+            }
+        }
+        if (fruit) at.getWorld().dropItemNaturally(at.getLocation().add(.5, .5, .5), new ItemStack(Material.APPLE));
         Bukkit.getScheduler().runTask(plugin, () -> pruneMarker(at));
     }
 
@@ -206,17 +233,19 @@ final class HazelnutPods implements Listener {
         // Shape updates spawn the original loot before replacing the pod with air.
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (event.isCancelled() || !drop.isValid() || !loaded(at) || at.getType() == Material.COCOA) return;
-            convert(drop);
+            if (convert(drop) && product.equals(APPLES))
+                at.getWorld().dropItemNaturally(at.getLocation().add(.5, .5, .5), new ItemStack(Material.APPLE));
             pruneMarker(at);
         });
     }
 
-    private void convert(Item drop) {
+    private boolean convert(Item drop) {
         ItemStack original = drop.getItemStack();
-        if (original.getType() != Material.COCOA_BEANS || seed(original)) return;
+        if (original.getType() != Material.COCOA_BEANS || seed(original)) return false;
         ItemStack replacement = cooking.item(product, worldName);
-        replacement.setAmount(original.getAmount());
+        replacement.setAmount(product.equals(APPLES) ? APPLE_SEEDS : original.getAmount());
         drop.setItemStack(replacement);
+        return true;
     }
 
     @EventHandler public void load(ChunkLoadEvent event) {

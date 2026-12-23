@@ -104,3 +104,23 @@ if __name__ == "__main__":
     for name, (hue, sat, icon) in MACHINES.items(): machine(name, hue, sat, icon)
     milk_bottle()
     print("livestock art written")
+
+def apple_seeds():
+    """Apple Seeds: the coffee-cherry pod icon recoloured from green to apple red."""
+    src = ROOT / "network/resource-pack/coffee/overlay/assets/dunerealms/textures/item/cooking/coffee_beans.png"
+    img = Image.open(src).convert("RGBA"); hue_shift_all(img)
+    out = PACK / "textures/item/cooking/apple_seeds.png"; out.parent.mkdir(parents=True, exist_ok=True); img.save(out)
+    (PACK / "items/cooking/apple_seeds.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": "dunerealms:item/cooking/apple_seeds"}}))
+    (PACK / "models/item/cooking/apple_seeds.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": "dunerealms:item/cooking/apple_seeds"}}))
+
+def hue_shift_all(img):
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            h, s, v = colorsys.rgb_to_hsv(r/255, g/255, b/255)
+            if a and s > .15:
+                nr, ng, nb = colorsys.hsv_to_rgb(0.99, min(1, s*1.9), v * (0.98 if v > .5 else 1.0))
+                px[x, y] = (round(nr*255), round(ng*255), round(nb*255), a)
+
+apple_seeds()
