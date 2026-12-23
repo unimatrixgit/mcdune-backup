@@ -118,11 +118,15 @@ final class Livestock implements Listener {
     /** Whether this stack is food for that species. Custom animals take their own foods; vanilla ones plain vanilla food. */
     static boolean accepts(String species, Animals sample, ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
+        return acceptsFood(species, stack.getType(), eiId(stack), () -> sample.isBreedItem(stack));
+    }
+
+    static boolean acceptsFood(String species, Material material, String customId, java.util.function.BooleanSupplier vanilla) {
         return switch (species) {
-            case "jerboa" -> "refined_spice".equals(eiId(stack));
-            case "tiny_worm" -> "jerboa_stew".equals(eiId(stack));
-            case "ordos_deer" -> stack.getType() == Material.SWEET_BERRIES && eiId(stack) == null;
-            default -> eiId(stack) == null && sample.isBreedItem(stack);
+            case "jerboa" -> "refined_spice".equals(customId);
+            case "tiny_worm" -> "jerboa_stew".equals(customId);
+            case "ordos_deer" -> material == Material.SWEET_BERRIES && customId == null;
+            default -> customId == null && vanilla.getAsBoolean();
         };
     }
 

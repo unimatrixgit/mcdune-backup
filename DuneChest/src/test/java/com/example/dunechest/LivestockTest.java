@@ -1,11 +1,8 @@
 package com.example.dunechest;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 import org.bukkit.Material;
-import org.bukkit.entity.Animals;
-import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
 
 class LivestockTest {
@@ -33,21 +30,18 @@ class LivestockTest {
     }
 
     @Test void vanillaFoodIsAskedOfTheAnimalAndPlainOnly() {
-        var cow = mock(Animals.class);
-        when(cow.isBreedItem(any(ItemStack.class))).thenAnswer(call -> ((ItemStack) call.getArgument(0)).getType() == Material.WHEAT);
-        assertTrue(Livestock.accepts("cow", cow, new ItemStack(Material.WHEAT)));
-        assertFalse(Livestock.accepts("cow", cow, new ItemStack(Material.CARROT)));
-        assertFalse(Livestock.accepts("cow", cow, null));
-        assertFalse(Livestock.accepts("cow", cow, new ItemStack(Material.AIR)));
+        assertTrue(Livestock.acceptsFood("cow", Material.WHEAT, null, () -> true));
+        assertFalse(Livestock.acceptsFood("cow", Material.CARROT, null, () -> false));
+        assertFalse(Livestock.acceptsFood("cow", Material.WHEAT, "enchanted_wheat", () -> true), "custom items are not plain food");
     }
 
     @Test void customAnimalsTakeOnlyTheirOwnFood() {
-        var rabbit = mock(Animals.class);
-        when(rabbit.isBreedItem(any(ItemStack.class))).thenReturn(true);
-        assertFalse(Livestock.accepts("jerboa", rabbit, new ItemStack(Material.CARROT)), "jerboa need refined spice, not carrots");
-        assertTrue(Livestock.accepts("ordos_deer", rabbit, new ItemStack(Material.SWEET_BERRIES)));
-        assertFalse(Livestock.accepts("ordos_deer", rabbit, new ItemStack(Material.GOLDEN_CARROT)));
-        assertFalse(Livestock.accepts("tiny_worm", rabbit, new ItemStack(Material.BONE)));
+        assertFalse(Livestock.acceptsFood("jerboa", Material.CARROT, null, () -> true), "jerboa need refined spice, not carrots");
+        assertTrue(Livestock.acceptsFood("jerboa", Material.SLIME_BALL, "refined_spice", () -> false));
+        assertTrue(Livestock.acceptsFood("ordos_deer", Material.SWEET_BERRIES, null, () -> false));
+        assertFalse(Livestock.acceptsFood("ordos_deer", Material.GOLDEN_CARROT, null, () -> true));
+        assertTrue(Livestock.acceptsFood("tiny_worm", Material.MUSHROOM_STEW, "jerboa_stew", () -> false));
+        assertFalse(Livestock.acceptsFood("tiny_worm", Material.BONE, null, () -> true));
     }
 
     @Test void everyMachineHasItsOwnModelAndIdentity() {
