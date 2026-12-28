@@ -28,7 +28,14 @@ import org.bukkit.event.block.BlockMultiPlaceEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.CrafterCraftEvent;
+import org.bukkit.event.inventory.CraftItemEvent;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.Keyed;
+import org.bukkit.inventory.Recipe;
+import org.bukkit.inventory.ShapedRecipe;
+import org.bukkit.inventory.recipe.CraftingBookCategory;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -46,6 +53,65 @@ final class GoldenBuilding implements Listener {
     private static final NamespacedKey PREVIEW=new NamespacedKey("dunerealms","preview_only");
     private static final Map<Material,String> TYPES=Map.of(Material.IRON_DOOR,"golden_door",
         Material.IRON_TRAPDOOR,"golden_trapdoor",Material.IRON_BARS,"golden_bars");
+    /** Gold-ingot recipes for the three gold building items. The vanilla iron recipes are untouched (different ingredient). */
+    record Spec(Material material,String id,int count,List<String> shape) {
+        int ingots(){return shape.stream().mapToInt(String::length).sum();}
+    }
+    static final List<Spec> SPECS=List.of(
+        new Spec(Material.IRON_DOOR,"golden_door",3,List.of("GG","GG","GG")),
+        new Spec(Material.IRON_TRAPDOOR,"golden_trapdoor",1,List.of("GG","GG")),
+        new Spec(Material.IRON_BARS,"golden_bars",16,List.of("GGG","GGG")));
+    private static final NamespacedKey ENGINE_ID=new NamespacedKey("executableitems","ei-id");
+    private static final NamespacedKey LEGACY_ID=new NamespacedKey("dunerealms","item");
+    static NamespacedKey recipeKey(Spec spec){return new NamespacedKey("dunerealms",spec.id());}
+    private static Spec spec(Recipe recipe){
+        if(!(recipe instanceof Keyed keyed)||!"dunerealms".equals(keyed.getKey().getNamespace()))return null;
+        for(var spec:SPECS) if(spec.id().equals(keyed.getKey().getKey())) return spec;
+        return null;
+    }
+    /** Only ordinary gold ingots count: no custom/engine items, previews or currency-style metadata. */
+    private static boolean plainGold(ItemStack item){
+        if(item==null||item.isEmpty()||item.getType()!=Material.GOLD_INGOT)return false;
+        if(!item.hasItemMeta())return true;
+        var data=item.getItemMeta().getPersistentDataContainer();
+        return !data.has(ENGINE_ID)&&!data.has(LEGACY_ID)&&!data.has(PREVIEW);
+    }
+    private static boolean plainGold(ItemStack[] matrix){
+        if(matrix==null)return false;
+        boolean any=false;
+        for(var item:matrix){
+            if(item==null||item.isEmpty())continue;
+            if(!plainGold(item))return false;
+            any=true;
+        }
+        return any;
+    }
+    private static void register(){
+        for(var spec:SPECS){
+            var key=recipeKey(spec);
+            Bukkit.removeRecipe(key);
+            var recipe=new ShapedRecipe(key,item(spec.material(),spec.count()));
+            recipe.shape(spec.shape().toArray(new String[0]));
+            recipe.setIngredient('G',Material.GOLD_INGOT);
+            recipe.setCategory(CraftingBookCategory.BUILDING);
+            Bukkit.addRecipe(recipe);
+        }
+    }
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void prepare(PrepareItemCraftEvent event){
+        if(spec(event.getRecipe())!=null&&!plainGold(event.getInventory().getMatrix()))event.getInventory().setResult(null);
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void craft(CraftItemEvent event){
+        if(spec(event.getRecipe())!=null&&!plainGold(event.getInventory().getMatrix()))event.setCancelled(true);
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void crafter(CrafterCraftEvent event){
+        if(spec(event.getRecipe())==null)return;
+        var contents=event.getBlock().getState() instanceof org.bukkit.block.Crafter crafter?crafter.getInventory().getContents():null;
+        if(!plainGold(contents))event.setCancelled(true);
+    }
+
     private record Pos(UUID world,int x,int y,int z) {
         static Pos from(Block b){return new Pos(b.getWorld().getUID(),b.getX(),b.getY(),b.getZ());}
     }
@@ -57,6 +123,7 @@ final class GoldenBuilding implements Listener {
 
     static void start(Plugin plugin){
         var listener=new GoldenBuilding();
+        register();
         Bukkit.getPluginManager().registerEvents(listener,plugin);
         for(var world:Bukkit.getWorlds()) for(var chunk:world.getLoadedChunks()) listener.chunks.addLast(chunk);
         Bukkit.getScheduler().runTaskTimer(plugin,listener::tick,1,1);
