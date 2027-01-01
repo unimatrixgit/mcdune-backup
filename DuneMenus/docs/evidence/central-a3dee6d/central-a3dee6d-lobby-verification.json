@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "a3dee6dfd8289b8c6d5c00b70b798661e96a62b9",
+  "server": "lobby",
+  "changedJars": [
+    "DunerealmsGUI.jar"
+  ],
+  "nonPackPropertiesPreserved": true,
+  "packProperties": {
+    "resource-pack": "https://www.dunerealms.com/downloads/DuneRealms-Resources-a3dee6dfd8289b8c6d5c00b70b798661e96a62b9.zip",
+    "resource-pack-sha1": "c3aac94fc0265702aae4e4a6d03af3d4b3ae5ce3",
+    "resource-pack-id": "c24c7cf5-a292-539d-971f-a96d8b838162",
+    "require-resource-pack": "true"
+  },
+  "startupDone": true,
+  "GUI": "1.1.35",
+  "readinessLogs": [
+    "08:09:08 UTC: Central resource pack loaded; UUID c24c7cf5-a292-539d-971f-a96d8b838162"
+  ],
+  "ownerConfirmedMenuOpens": true,
+  "knownBaselineErrors": {
+    "JarvisTranslatorServerLoad": 2,
+    "food": "missing chukka_cooked_meat",
+    "brewing": "missing water_of_life",
+    "previouslyVerified": true
+  }
+}

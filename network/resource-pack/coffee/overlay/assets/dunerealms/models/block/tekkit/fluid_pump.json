@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/fluid_pump_front",
+    "north": "dunerealms:block/tekkit/fluid_pump_front",
+    "south": "dunerealms:block/tekkit/fluid_pump_back",
+    "east": "dunerealms:block/tekkit/fluid_pump_side",
+    "west": "dunerealms:block/tekkit/fluid_pump_side",
+    "up": "dunerealms:block/tekkit/fluid_pump_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

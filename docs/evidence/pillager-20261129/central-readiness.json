@@ -1,0 +1,59 @@
+{
+  "sourceCommit": "699c66f064b206bdb76c1552b9c61d23b49e1523",
+  "featureEnabled": true,
+  "readOnlyAuthenticatedPolls": [
+    {
+      "server": "arrakis",
+      "status": 200,
+      "ok": true,
+      "schema": 1,
+      "orders": 0
+    },
+    {
+      "server": "caladan",
+      "status": 200,
+      "ok": true,
+      "schema": 1,
+      "orders": 0
+    },
+    {
+      "server": "giedi-prime",
+      "status": 200,
+      "ok": true,
+      "schema": 1,
+      "orders": 0
+    },
+    {
+      "server": "kaitain",
+      "status": 200,
+      "ok": true,
+      "schema": 1,
+      "orders": 0
+    },
+    {
+      "server": "sigma-draconis-iv",
+      "status": 200,
+      "ok": true,
+      "schema": 1,
+      "orders": 0
+    }
+  ],
+  "accessBackup": "/root/dunerealms-pillager-access-backups/2026-11-29T16-05-55-886Z",
+  "configurationBackup": "/root/dunerealms-pillager-configuration-backups/2026-11-29T15-51-11-610Z",
+  "accessPrivileges": [
+    "SELECT",
+    "INSERT",
+    "UPDATE"
+  ],
+  "grantsAreTransactional": false,
+  "financialTests": false,
+  "raidCombatTests": false,
+  "clientAcceptance": "not observed",
+  "kaitainBaseline": {
+    "currentErrorCount": 25,
+    "previousLog": "2026-11-29-5.log.gz",
+    "previousErrorCount": 25,
+    "normalizedErrorsIdentical": true,
+    "component": "Typewriter missing entry extensions"
+  }
+}

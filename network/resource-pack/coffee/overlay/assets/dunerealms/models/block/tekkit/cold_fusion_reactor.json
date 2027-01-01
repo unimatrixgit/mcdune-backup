@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/cold_fusion_reactor_front",
+    "north": "dunerealms:block/tekkit/cold_fusion_reactor_front",
+    "south": "dunerealms:block/tekkit/cold_fusion_reactor_back",
+    "east": "dunerealms:block/tekkit/cold_fusion_reactor_side",
+    "west": "dunerealms:block/tekkit/cold_fusion_reactor_side",
+    "up": "dunerealms:block/tekkit/cold_fusion_reactor_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

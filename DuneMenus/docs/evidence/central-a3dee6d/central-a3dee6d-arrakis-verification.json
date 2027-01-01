@@ -1,0 +1,12 @@
+{
+  "server": "arrakis",
+  "sourceCommit": "a3dee6dfd8289b8c6d5c00b70b798661e96a62b9",
+  "changedJars": [
+    "DunerealmsGUI.jar"
+  ],
+  "nonPackPropertiesPreserved": true,
+  "GUIenabled": true,
+  "startupDone": true,
+  "serviceActive": true,
+  "errors": []
+}

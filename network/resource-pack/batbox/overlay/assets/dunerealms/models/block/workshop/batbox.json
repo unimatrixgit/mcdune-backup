@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "side": "dunerealms:block/workshop/batbox_side",
+    "front": "dunerealms:block/workshop/batbox_front",
+    "top": "dunerealms:block/workshop/batbox_top"
+  }
+}

@@ -1,0 +1,40 @@
+name: Woodcutting Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/woodcutting-*']
+
+jobs:
+  woodcutting:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build and test Woodcutting
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          mkdir woodcutting-artifacts
+          cp JarvisConnector/build/libs/*.jar woodcutting-artifacts/
+          printf '%s\n' "$(git rev-parse HEAD)" > woodcutting-artifacts/SOURCE_COMMIT
+          (cd woodcutting-artifacts && sha256sum -- *.jar SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Woodcutting
+          path: woodcutting-artifacts/
+          if-no-files-found: error

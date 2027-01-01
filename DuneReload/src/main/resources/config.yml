@@ -1,0 +1,5 @@
+# This optional pack has its own UUID. Never use a proxy pack here.
+candidate:
+  url: https://www.dunerealms.com/downloads/DuneRealms-Freight-d518b8f68095c061cfb8a62fcb3e93fa9c819238.zip
+  sha256: 9f663e28cb9736df4f009316db12a28a4aa916c5ce3b48889b7788eba453efb1
+  sha1: b8f145e43f55d76d3f292d41d2b01bfd54e805fc

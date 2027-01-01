@@ -1,0 +1,49 @@
+name: Guild and Smuggler Navigator Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/smuggler-navigator-*']
+
+jobs:
+  navigator:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build the reviewed Navigator plugin transition
+        shell: bash
+        run: |
+          set -euo pipefail
+          for module in JarvisConnector DuneRealmsGUI DuneMenus; do
+            gradle --no-daemon -p "$module" test jar
+          done
+          python3 tools/plugin_navigator_transition.py
+          python3 tools/test_plugin_fleet_install.py -v
+          python3 tools/test_plugin_pack_properties.py -v
+          mkdir navigator-artifacts
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar DuneMenus/build/libs/DuneMenus.jar navigator-artifacts/
+          printf '%s\n' "$(git rev-parse HEAD)" > navigator-artifacts/SOURCE_COMMIT
+          python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "navigator-artifacts/DuneRealms-Resources-${GITHUB_SHA}.zip"
+          echo "446c0b60fa6e6752ff5260bb22c9a76280b7b10ffa03c3cca4b08f4d9320105b  navigator-artifacts/DuneRealms-Resources-${GITHUB_SHA}.zip" | sha256sum --check
+          python3 tools/write-plugin-manifest.py navigator-artifacts "$GITHUB_SHA"
+          cp tools/install-plugin-fleet.py tools/plugin_menu_pack.py tools/plugin_backend_abi.py tools/plugin_pillager_abi.py tools/plugin_navigator_transition.py tools/plugin_fleet_rollback.py tools/plugin_pack_properties.py tools/publish-plugin-menu.py tools/navigator-transition.json JarvisConnector/src/test/resources/retained-jarvis-public-abi.json navigator-artifacts/
+          (cd navigator-artifacts && sha256sum -- *.jar *.zip *.json *.py SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Navigator
+          path: navigator-artifacts/
+          if-no-files-found: error

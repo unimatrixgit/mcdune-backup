@@ -1,0 +1,183 @@
+{
+  "lobby/plugins/DuneChest.jar": {
+    "adapters": [],
+    "sha256": "f797c8bea59817a761ab18d87b045258698881d38e9aff776462cedb7d94627a"
+  },
+  "lobby/plugins/DuneCore-1.0.10.jar": {
+    "adapters": [],
+    "sha256": "e7b05e2af6c52043b85a26f5a71265ce19e4c243519d8a805114bb188b6c76eb"
+  },
+  "lobby/plugins/DunerealmsGUI.jar": {
+    "adapters": [],
+    "sha256": "15bf658175bc9db018b27ddf16c1d84237e786929e7bb80e0479a65bc6eb00b9"
+  },
+  "lobby/plugins/jarvistranslator.jar": {
+    "adapters": [],
+    "sha256": "ffaf4e3ba85b954fd463bae9af255a2ebb454c83d423ef5c38fcb5789be003d6"
+  },
+  "servers/arrakis/plugins/DuneChest.jar": {
+    "adapters": [],
+    "sha256": "f797c8bea59817a761ab18d87b045258698881d38e9aff776462cedb7d94627a"
+  },
+  "servers/arrakis/plugins/DuneCore-1.0.10.jar": {
+    "adapters": [
+      "com/example/dunerealms/DuneCore.class",
+      "com/example/dunerealms/IxianFarmJournal.class",
+      "com/example/dunerealms/IxianFarmWorker.class",
+      "com/example/dunerealms/WormEcology.class"
+    ],
+    "sha256": "a1f7e179aa60815bb4f3375f4ab1434d7cb3581c94b28b2594c66e603b6dd97e"
+  },
+  "servers/arrakis/plugins/DunerealmsGUI.jar": {
+    "adapters": [
+      "com/dunerealms/gui/DuneGUI.class",
+      "com/dunerealms/gui/OrganisationMenus.class"
+    ],
+    "sha256": "12d38d69b4988de94e8521aeeea360407d4a2f4592bf17c4b11fa57fcba67bf6"
+  },
+  "servers/arrakis/plugins/jarvistranslator.jar": {
+    "adapters": [
+      "com/dunerealms/jarvis/RegionalCrops.class"
+    ],
+    "sha256": "61790cf80c28ab4ec9c9492ecc95830c56895483c86c165fe40f49bf69086149"
+  },
+  "servers/caladan/plugins/DuneChest.jar": {
+    "adapters": [],
+    "sha256": "f797c8bea59817a761ab18d87b045258698881d38e9aff776462cedb7d94627a"
+  },
+  "servers/caladan/plugins/DuneCore-1.0.10.jar": {
+    "adapters": [
+      "com/example/dunerealms/DuneCore.class",
+      "com/example/dunerealms/MachineController.class",
+      "com/example/dunerealms/MachineHome.class",
+      "com/example/dunerealms/MachineRig$Display.class",
+      "com/example/dunerealms/MachineRig.class",
+      "com/example/dunerealms/MachineSupplies.class",
+      "com/example/dunerealms/WormEcology$Bloom.class",
+      "com/example/dunerealms/WormEcology.class"
+    ],
+    "sha256": "cb58f93a6a6c173566d752ec138ac4474659f793b9864e72f3df40ee837c7780"
+  },
+  "servers/caladan/plugins/DuneTerrain-1.0.7.jar": {
+    "adapters": [
+      "com/example/duneterrain/NativePlants.class",
+      "com/example/duneterrain/PlanetMobs.class",
+      "com/example/duneterrain/TemperateLandscape.class"
+    ],
+    "sha256": "89bfdba066e2674bfad17ee82cb1af1241b3ab2e2630a3b7d6b58c6cf2fc9193"
+  },
+  "servers/caladan/plugins/DunerealmsGUI.jar": {
+    "adapters": [
+      "com/dunerealms/gui/DuneGUI.class",
+      "com/dunerealms/gui/OrganisationMenus.class"
+    ],
+    "sha256": "1d529e5ae8b4244832e82d890fd8535eb1f1c8adcf00e3eb25bef0d36546c7ec"
+  },
+  "servers/caladan/plugins/jarvistranslator.jar": {
+    "adapters": [],
+    "sha256": "4872bde83e86dd7c47f4d6b183dfc39a1df2762b0ab8865fbf88db9d0f3ed7a3"
+  },
+  "servers/giedi_prime/plugins/DuneChest.jar": {
+    "adapters": [],
+    "sha256": "f797c8bea59817a761ab18d87b045258698881d38e9aff776462cedb7d94627a"
+  },
+  "servers/giedi_prime/plugins/DuneCore-1.0.10.jar": {
+    "adapters": [
+      "com/example/dunerealms/DuneCore.class",
+      "com/example/dunerealms/MachineController.class",
+      "com/example/dunerealms/MachineHome.class",
+      "com/example/dunerealms/MachineRig$Display.class",
+      "com/example/dunerealms/MachineRig.class",
+      "com/example/dunerealms/MachineSupplies.class",
+      "com/example/dunerealms/WormEcology$Bloom.class",
+      "com/example/dunerealms/WormEcology.class"
+    ],
+    "sha256": "a98488cd6915a1e2fc28740997f3f250d1d80c03b844cec552066a0b204b530c"
+  },
+  "servers/giedi_prime/plugins/DuneTerrain-1.0.7.jar": {
+    "adapters": [
+      "com/example/duneterrain/TemperateLandscape.class"
+    ],
+    "sha256": "97f4e03daf18ee59e2b9c29e4e11eac84ff27de9e5e72460bfa29526739e2f39"
+  },
+  "servers/giedi_prime/plugins/DunerealmsGUI.jar": {
+    "adapters": [
+      "com/dunerealms/gui/DuneGUI.class",
+      "com/dunerealms/gui/OrganisationMenus.class"
+    ],
+    "sha256": "863eda7c2ac44755f1fdfff746e607c6067570ec46ad864de680a0ea8ce74727"
+  },
+  "servers/giedi_prime/plugins/jarvistranslator.jar": {
+    "adapters": [
+      "com/dunerealms/jarvis/RegionalCrops.class"
+    ],
+    "sha256": "2d4e50d3db577efde3577ef600568290166e31f477e1fb3f6af112544d764ce7"
+  },
+  "servers/kaitain/plugins/DuneChest.jar": {
+    "adapters": [],
+    "sha256": "f797c8bea59817a761ab18d87b045258698881d38e9aff776462cedb7d94627a"
+  },
+  "servers/kaitain/plugins/DuneCore-1.0.10.jar": {
+    "adapters": [
+      "com/example/dunerealms/DuneCore.class",
+      "com/example/dunerealms/WormEcology$Bloom.class",
+      "com/example/dunerealms/WormEcology.class"
+    ],
+    "sha256": "7590f2488e85c1f8807360b9383ec34a1a332e4786dcd381b4a06047782c9d45"
+  },
+  "servers/kaitain/plugins/DuneTerrain-1.0.7.jar": {
+    "adapters": [
+      "com/example/duneterrain/PlanetMobs.class",
+      "com/example/duneterrain/TemperateLandscape.class"
+    ],
+    "sha256": "492d1d8b3f345e12dfe9ddcb303cc5a5523c81e415fe126bec3cf5dd191c0c7e"
+  },
+  "servers/kaitain/plugins/DunerealmsGUI.jar": {
+    "adapters": [
+      "com/dunerealms/gui/DuneGUI.class",
+      "com/dunerealms/gui/OrganisationMenus.class"
+    ],
+    "sha256": "789f34c5cb20dc798ec5db2dc399a95a8d18dc421e3c63b91e7df24d5994d083"
+  },
+  "servers/kaitain/plugins/jarvistranslator.jar": {
+    "adapters": [],
+    "sha256": "d949e2d844270803430c029610af7ededfda10faa9baebd487ed869d0178499d"
+  },
+  "servers/sigma_draconis_iv/plugins/DuneChest.jar": {
+    "adapters": [],
+    "sha256": "f797c8bea59817a761ab18d87b045258698881d38e9aff776462cedb7d94627a"
+  },
+  "servers/sigma_draconis_iv/plugins/DuneCore-1.0.10.jar": {
+    "adapters": [
+      "com/example/dunerealms/DuneCore.class",
+      "com/example/dunerealms/MachineController.class",
+      "com/example/dunerealms/MachineHome.class",
+      "com/example/dunerealms/MachineRig$Display.class",
+      "com/example/dunerealms/MachineRig.class",
+      "com/example/dunerealms/MachineSupplies.class",
+      "com/example/dunerealms/WormEcology$Bloom.class",
+      "com/example/dunerealms/WormEcology.class"
+    ],
+    "sha256": "515761b1a840e9a7fe6c0c534a25751ba53849f5c242e51524369f7b23a8fe8e"
+  },
+  "servers/sigma_draconis_iv/plugins/DuneTerrain-1.0.7.jar": {
+    "adapters": [
+      "com/example/duneterrain/PlanetMobs.class",
+      "com/example/duneterrain/TemperateLandscape.class"
+    ],
+    "sha256": "90eb78e29d44acac4a7e718e4affa79252e3f2e52e6aeae99b8456e8c15ce1d0"
+  },
+  "servers/sigma_draconis_iv/plugins/DunerealmsGUI.jar": {
+    "adapters": [
+      "com/dunerealms/gui/DuneGUI.class",
+      "com/dunerealms/gui/OrganisationMenus.class"
+    ],
+    "sha256": "104bb90485d5bd08b2313bfffa8b3d0ce0a2f7bfd919d8a9b18281ee676f4222"
+  },
+  "servers/sigma_draconis_iv/plugins/jarvistranslator.jar": {
+    "adapters": [
+      "com/dunerealms/jarvis/RegionalCrops.class"
+    ],
+    "sha256": "c22b57317585bdb27eade7e8082c4058730db06eb1e006564be6ef760bf14fd7"
+  }
+}

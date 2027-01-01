@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "dunerealms:block/regional/wine_aging_barrel_top",
+    "down": "dunerealms:block/regional/wine_aging_barrel_side",
+    "north": "dunerealms:block/regional/wine_aging_barrel_front",
+    "south": "dunerealms:block/regional/wine_aging_barrel_side",
+    "east": "dunerealms:block/regional/wine_aging_barrel_side",
+    "west": "dunerealms:block/regional/wine_aging_barrel_side",
+    "layer0": "dunerealms:item/cooking/wine_aging_barrel"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

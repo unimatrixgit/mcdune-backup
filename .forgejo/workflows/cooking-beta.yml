@@ -1,0 +1,85 @@
+name: Cooking and Baking Overlay
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/regional-cooking-beta-*']
+
+jobs:
+  cooking-beta:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build and package scoped regional cooking donors
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          gradle --no-daemon -p DuneRealmsGUI test jar
+          gradle --no-daemon -p DuneTerrain test jar
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
+          PYTHONPATH=tools python3 -m unittest discover -s tools -p test_cooking_beta_artwork.py
+          PYTHONPATH=tools python3 -m unittest discover -s tools -p test_cooking_bedrock.py
+          mkdir cooking-beta
+          PYTHONPATH=tools python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from plugin_regional_cooking import ROLES, slice_donor
+          from plugin_wild_update import read_archive, write_archive
+
+          out = Path("cooking-beta")
+          catalogue = Path("network/content-assets/cookbook/regional-cooking.json")
+          modules = {
+              "jarvis": "JarvisConnector/build/libs/jarvistranslator.jar",
+              "gui": "DuneRealmsGUI/build/libs/DunerealmsGUI.jar",
+              **dict.fromkeys(("arrakis", "giedi", "kaitain"), "DuneTerrain/build/libs/DuneRealms-Terrain.jar"),
+              "arrakis-core": "DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar",
+          }
+          for role in ROLES:
+              archive = read_archive(Path(modules[role]).read_bytes())
+              payload = slice_donor(archive, role)
+              if role in ("jarvis", "gui") and payload["regional-cooking.json"] != catalogue.read_bytes():
+                  raise ValueError(f"{role} catalogue payload drift")
+              (out / f"{role}-donor.zip").write_bytes(write_archive(payload))
+          core = read_archive(Path("DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar").read_bytes())
+          (out / "HydrationProfiles.class").write_bytes(core["com/example/dunerealms/HydrationProfiles.class"])
+          ei = Path("DuneRealmsGUI/executableitems/regional-cooking")
+          ids = {row["id"] for row in json.loads(catalogue.read_bytes())["items"]}
+          if {p.stem for p in ei.glob("*.yml")} != ids:
+              raise ValueError("EI item IDs must exactly match catalogue")
+          (out / "executable-items.zip").write_bytes(write_archive({"regional-cooking/" + p.name: p.read_bytes() for p in sorted(ei.glob("*.yml"))}))
+          art = Path("network/resource-pack/cooking-beta")
+          stone = Path("network/resource-pack/realistic-stone-family/assets/minecraft/textures/block/stone.png")
+          paths = [catalogue, stone, art / "artwork-manifest.json", *(p for p in (art / "overlay").rglob("*") if p.is_file())]
+          if len(paths) != 300:
+              raise ValueError("Incomplete artwork payload")
+          (out / "artwork-source.zip").write_bytes(write_archive({p.as_posix():p.read_bytes() for p in paths}))
+          biomes = Path("DuneTerrain/planet-datapacks/giedi_prime/data/minecraft/worldgen/biome")
+          names = ("badlands", "dripstone_caves", "eroded_badlands", "pale_garden", "stony_peaks", "windswept_gravelly_hills", "wooded_badlands")
+          (out / "giedi-biomes-donor.zip").write_bytes(write_archive({
+              "data/minecraft/worldgen/biome/" + name + ".json": (biomes / (name + ".json")).read_bytes() for name in names
+          }))
+          PY
+          PYTHONPATH=tools python3 tools/build_cooking_bedrock.py . cooking-beta
+          cp tools/{RegionalCookingMerge.java,plugin_regional_cooking.py,plugin_golden_path.py,plugin_wild_update.py,HydrationMerge.java,plugin_hydration.py,cooking_beta_artwork.py,build_cooking_bedrock.py} cooking-beta/
+          echo "$GITHUB_SHA" > cooking-beta/SOURCE_COMMIT
+          (cd cooking-beta && sha256sum -- *.zip *.py *.java *.class *.mcpack *.json SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Cooking-Beta
+          path: cooking-beta
+          if-no-files-found: error

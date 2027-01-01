@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/lava_harvester_front",
+    "north": "dunerealms:block/tekkit/lava_harvester_front",
+    "south": "dunerealms:block/tekkit/lava_harvester_back",
+    "east": "dunerealms:block/tekkit/lava_harvester_side",
+    "west": "dunerealms:block/tekkit/lava_harvester_side",
+    "up": "dunerealms:block/tekkit/lava_harvester_top",
+    "down": "dunerealms:block/tekkit/chopblock_bottom"
+  }
+}

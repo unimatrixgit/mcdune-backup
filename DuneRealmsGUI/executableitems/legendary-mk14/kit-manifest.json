@@ -1,0 +1,214 @@
+{
+  "policy": "s1-equipment-ladder-v2",
+  "season": "S1",
+  "quality": "legendary",
+  "mark": 14,
+  "enchantments": {
+    "helmet": {
+      "protection": {
+        "min": 4,
+        "max": 6
+      },
+      "unbreaking": {
+        "min": 3,
+        "max": 4
+      },
+      "mending": {
+        "min": 1,
+        "max": 1
+      },
+      "thorns": {
+        "min": 3,
+        "max": 4
+      },
+      "respiration": {
+        "min": 3,
+        "max": 4
+      },
+      "aqua_affinity": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    "chestplate": {
+      "protection": {
+        "min": 4,
+        "max": 6
+      },
+      "unbreaking": {
+        "min": 3,
+        "max": 4
+      },
+      "mending": {
+        "min": 1,
+        "max": 1
+      },
+      "thorns": {
+        "min": 3,
+        "max": 4
+      }
+    },
+    "leggings": {
+      "protection": {
+        "min": 4,
+        "max": 6
+      },
+      "unbreaking": {
+        "min": 3,
+        "max": 4
+      },
+      "mending": {
+        "min": 1,
+        "max": 1
+      },
+      "thorns": {
+        "min": 3,
+        "max": 4
+      },
+      "swift_sneak": {
+        "min": 3,
+        "max": 4
+      }
+    },
+    "boots": {
+      "protection": {
+        "min": 4,
+        "max": 6
+      },
+      "unbreaking": {
+        "min": 3,
+        "max": 4
+      },
+      "mending": {
+        "min": 1,
+        "max": 1
+      },
+      "thorns": {
+        "min": 3,
+        "max": 4
+      },
+      "feather_falling": {
+        "min": 4,
+        "max": 6
+      },
+      "depth_strider": {
+        "min": 3,
+        "max": 4
+      },
+      "soul_speed": {
+        "min": 3,
+        "max": 4
+      }
+    }
+  },
+  "pieces": [
+    {
+      "id": "dr_s1_legendary_mk14_helmet",
+      "slot": "helmet",
+      "model": "dunerealms:equipment/legendary_mk14_helmet",
+      "enchantments": {
+        "protection": 6,
+        "unbreaking": 4,
+        "mending": 1,
+        "thorns": 4,
+        "respiration": 4,
+        "aqua_affinity": 1
+      },
+      "lore": [
+        "&6LEGENDARY &8· &fMK XIV",
+        "&8S1 · Imperial Atelier",
+        "",
+        "&7&oForged for the long desert.",
+        "",
+        "&6▌ ENCHANTMENTS",
+        "&7Protection &fVI",
+        "&7Unbreaking &fIV",
+        "&7Mending &fI",
+        "&7Thorns &fIV",
+        "&7Respiration &fIV",
+        "&7Aqua Affinity &fI"
+      ],
+      "yaml": "name: '&6&lImperial Helmet'\nmaterial: NETHERITE_HELMET\nitemModel: dunerealms:equipment/legendary_mk14_helmet\nlore:\n- '&6LEGENDARY &8· &fMK XIV'\n- '&8S1 · Imperial Atelier'\n- ''\n- '&7&oForged for the long desert.'\n- ''\n- '&6▌ ENCHANTMENTS'\n- '&7Protection &fVI'\n- '&7Unbreaking &fIV'\n- '&7Mending &fI'\n- '&7Thorns &fIV'\n- '&7Respiration &fIV'\n- '&7Aqua Affinity &fI'\nglow: true\ndisableStack: true\nkeepItemOnDeath: false\nstoreItemInfo: false\ncanBeUsedOnlyByTheOwner: false\ncancelEventIfNoPermission: false\nkeepDefaultAttributes: true\nignoreKeepDefaultAttributesFeature: false\nconfig_5: true\nconfig_update: false\nusageFeatures:\n  usage: -1\n  isRefreshableClean: false\n  usageLimit: -1\nhiders:\n  hideAttributes: false\n  hideEnchantments: true\n  hideUsage: true\ngiveFirstJoinFeatures:\n  giveFirstJoin: false\nitemRarity:\n  enableRarity: false\n  rarity: EPIC\nenchantments:\n  enchantment1:\n    enchantment: protection\n    level: 6\n  enchantment2:\n    enchantment: unbreaking\n    level: 4\n  enchantment3:\n    enchantment: mending\n    level: 1\n  enchantment4:\n    enchantment: thorns\n    level: 4\n  enchantment5:\n    enchantment: respiration\n    level: 4\n  enchantment6:\n    enchantment: aqua_affinity\n    level: 1\nactivators: {}\nvariables: {}\n"
+    },
+    {
+      "id": "dr_s1_legendary_mk14_chestplate",
+      "slot": "chestplate",
+      "model": "dunerealms:equipment/legendary_mk14_chestplate",
+      "enchantments": {
+        "protection": 6,
+        "unbreaking": 4,
+        "mending": 1,
+        "thorns": 4
+      },
+      "lore": [
+        "&6LEGENDARY &8· &fMK XIV",
+        "&8S1 · Imperial Atelier",
+        "",
+        "&7&oForged for the long desert.",
+        "",
+        "&6▌ ENCHANTMENTS",
+        "&7Protection &fVI",
+        "&7Unbreaking &fIV",
+        "&7Mending &fI",
+        "&7Thorns &fIV"
+      ],
+      "yaml": "name: '&6&lImperial Chestplate'\nmaterial: NETHERITE_CHESTPLATE\nitemModel: dunerealms:equipment/legendary_mk14_chestplate\nlore:\n- '&6LEGENDARY &8· &fMK XIV'\n- '&8S1 · Imperial Atelier'\n- ''\n- '&7&oForged for the long desert.'\n- ''\n- '&6▌ ENCHANTMENTS'\n- '&7Protection &fVI'\n- '&7Unbreaking &fIV'\n- '&7Mending &fI'\n- '&7Thorns &fIV'\nglow: true\ndisableStack: true\nkeepItemOnDeath: false\nstoreItemInfo: false\ncanBeUsedOnlyByTheOwner: false\ncancelEventIfNoPermission: false\nkeepDefaultAttributes: true\nignoreKeepDefaultAttributesFeature: false\nconfig_5: true\nconfig_update: false\nusageFeatures:\n  usage: -1\n  isRefreshableClean: false\n  usageLimit: -1\nhiders:\n  hideAttributes: false\n  hideEnchantments: true\n  hideUsage: true\ngiveFirstJoinFeatures:\n  giveFirstJoin: false\nitemRarity:\n  enableRarity: false\n  rarity: EPIC\nenchantments:\n  enchantment1:\n    enchantment: protection\n    level: 6\n  enchantment2:\n    enchantment: unbreaking\n    level: 4\n  enchantment3:\n    enchantment: mending\n    level: 1\n  enchantment4:\n    enchantment: thorns\n    level: 4\nactivators: {}\nvariables: {}\n"
+    },
+    {
+      "id": "dr_s1_legendary_mk14_leggings",
+      "slot": "leggings",
+      "model": "dunerealms:equipment/legendary_mk14_leggings",
+      "enchantments": {
+        "protection": 6,
+        "unbreaking": 4,
+        "mending": 1,
+        "thorns": 4,
+        "swift_sneak": 4
+      },
+      "lore": [
+        "&6LEGENDARY &8· &fMK XIV",
+        "&8S1 · Imperial Atelier",
+        "",
+        "&7&oForged for the long desert.",
+        "",
+        "&6▌ ENCHANTMENTS",
+        "&7Protection &fVI",
+        "&7Unbreaking &fIV",
+        "&7Mending &fI",
+        "&7Thorns &fIV",
+        "&7Swift Sneak &fIV"
+      ],
+      "yaml": "name: '&6&lImperial Leggings'\nmaterial: NETHERITE_LEGGINGS\nitemModel: dunerealms:equipment/legendary_mk14_leggings\nlore:\n- '&6LEGENDARY &8· &fMK XIV'\n- '&8S1 · Imperial Atelier'\n- ''\n- '&7&oForged for the long desert.'\n- ''\n- '&6▌ ENCHANTMENTS'\n- '&7Protection &fVI'\n- '&7Unbreaking &fIV'\n- '&7Mending &fI'\n- '&7Thorns &fIV'\n- '&7Swift Sneak &fIV'\nglow: true\ndisableStack: true\nkeepItemOnDeath: false\nstoreItemInfo: false\ncanBeUsedOnlyByTheOwner: false\ncancelEventIfNoPermission: false\nkeepDefaultAttributes: true\nignoreKeepDefaultAttributesFeature: false\nconfig_5: true\nconfig_update: false\nusageFeatures:\n  usage: -1\n  isRefreshableClean: false\n  usageLimit: -1\nhiders:\n  hideAttributes: false\n  hideEnchantments: true\n  hideUsage: true\ngiveFirstJoinFeatures:\n  giveFirstJoin: false\nitemRarity:\n  enableRarity: false\n  rarity: EPIC\nenchantments:\n  enchantment1:\n    enchantment: protection\n    level: 6\n  enchantment2:\n    enchantment: unbreaking\n    level: 4\n  enchantment3:\n    enchantment: mending\n    level: 1\n  enchantment4:\n    enchantment: thorns\n    level: 4\n  enchantment5:\n    enchantment: swift_sneak\n    level: 4\nactivators: {}\nvariables: {}\n"
+    },
+    {
+      "id": "dr_s1_legendary_mk14_boots",
+      "slot": "boots",
+      "model": "dunerealms:equipment/legendary_mk14_boots",
+      "enchantments": {
+        "protection": 6,
+        "unbreaking": 4,
+        "mending": 1,
+        "thorns": 4,
+        "feather_falling": 6,
+        "depth_strider": 4,
+        "soul_speed": 4
+      },
+      "lore": [
+        "&6LEGENDARY &8· &fMK XIV",
+        "&8S1 · Imperial Atelier",
+        "",
+        "&7&oForged for the long desert.",
+        "",
+        "&6▌ ENCHANTMENTS",
+        "&7Protection &fVI",
+        "&7Unbreaking &fIV",
+        "&7Mending &fI",
+        "&7Thorns &fIV",
+        "&7Feather Falling &fVI",
+        "&7Depth Strider &fIV",
+        "&7Soul Speed &fIV"
+      ],
+      "yaml": "name: '&6&lImperial Boots'\nmaterial: NETHERITE_BOOTS\nitemModel: dunerealms:equipment/legendary_mk14_boots\nlore:\n- '&6LEGENDARY &8· &fMK XIV'\n- '&8S1 · Imperial Atelier'\n- ''\n- '&7&oForged for the long desert.'\n- ''\n- '&6▌ ENCHANTMENTS'\n- '&7Protection &fVI'\n- '&7Unbreaking &fIV'\n- '&7Mending &fI'\n- '&7Thorns &fIV'\n- '&7Feather Falling &fVI'\n- '&7Depth Strider &fIV'\n- '&7Soul Speed &fIV'\nglow: true\ndisableStack: true\nkeepItemOnDeath: false\nstoreItemInfo: false\ncanBeUsedOnlyByTheOwner: false\ncancelEventIfNoPermission: false\nkeepDefaultAttributes: true\nignoreKeepDefaultAttributesFeature: false\nconfig_5: true\nconfig_update: false\nusageFeatures:\n  usage: -1\n  isRefreshableClean: false\n  usageLimit: -1\nhiders:\n  hideAttributes: false\n  hideEnchantments: true\n  hideUsage: true\ngiveFirstJoinFeatures:\n  giveFirstJoin: false\nitemRarity:\n  enableRarity: false\n  rarity: EPIC\nenchantments:\n  enchantment1:\n    enchantment: protection\n    level: 6\n  enchantment2:\n    enchantment: unbreaking\n    level: 4\n  enchantment3:\n    enchantment: mending\n    level: 1\n  enchantment4:\n    enchantment: thorns\n    level: 4\n  enchantment5:\n    enchantment: feather_falling\n    level: 6\n  enchantment6:\n    enchantment: depth_strider\n    level: 4\n  enchantment7:\n    enchantment: soul_speed\n    level: 4\nactivators: {}\nvariables: {}\n"
+    }
+  ]
+}

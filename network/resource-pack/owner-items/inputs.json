@@ -1,0 +1,3276 @@
+{
+  "archiveSha256": "58ef5d8764cfb02fcfd155b5e32d3b898f42db5e3edcca8f1c175cb2113f053d",
+  "source": "Owner supplied DuneRealms-Vanilla-Items-Dune-2.zip",
+  "entries": [
+    {
+      "path": "assets/minecraft/textures/item/abandoned_camp_map.png",
+      "beforeSha256": "7cbf5994c38818b5cf5f41513d17db1acdf89d15902fcb39a53ffdf68b079e44",
+      "sha256": "36babc37c260e5ec70b01015814be1151e0ca9e2d67c66794ee5ac4cfcb4856c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/acacia_boat.png",
+      "beforeSha256": "4b163d6d4f0d2fdc60bfa5cd1336eae18fa4e8395d387093b5d99c3aa6907ea1",
+      "sha256": "b5f78b95694668942d8f3ceded7507e73a40af7391bc9c4f8b14d4fb5cb14032"
+    },
+    {
+      "path": "assets/minecraft/textures/item/acacia_chest_boat.png",
+      "beforeSha256": "985420c6607dead9b8670cb73ce2e667027d2137423ad7c8ea8da33407f1ea50",
+      "sha256": "1eb9c49e09253c672adb6065308483caa83d474bc786d453effaf4da4fdd7c98"
+    },
+    {
+      "path": "assets/minecraft/textures/item/acacia_door.png",
+      "beforeSha256": "1094f21a76bddaac83bb4df14df616321496bac023fdfdd8b58a4c81ddcdc573",
+      "sha256": "e6de20c7367e5fd7df5d12b75985719c00337551f0463e99a29599da77f9630e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/acacia_hanging_sign.png",
+      "beforeSha256": "12e0be5ca53fbfba286b1d2bec55610539bac6cb885216d11b439b714adf996d",
+      "sha256": "4305132255408eaf903e9b3e8fc9a2b72e16cbb83e7c77af271dca9a808d80bf"
+    },
+    {
+      "path": "assets/minecraft/textures/item/acacia_sign.png",
+      "beforeSha256": "151902d29ef453733bf9e8e655487461ca33e64c6771e8afe038725a8253af4d",
+      "sha256": "33bf28e8582ef6bf193059d47b963b498a0207086ad60d45038682cd4cab580f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/allay_spawn_egg.png",
+      "beforeSha256": "2cb71d5543527b389e63194ad236c437037fcdfbf0296c199845d23bb0539194",
+      "sha256": "ce4555911ac6d380b7d8da1da9a759c6441fd3b572a3cf55f7d280cdf78e4d6b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/angler_pottery_sherd.png",
+      "beforeSha256": "dc25160085453c10621166f09fc6a092b6948a2843a569588a122e404a21479c",
+      "sha256": "295526125557521b063534d83b77c37df9c6297bd2d7584e6615a118f46ed84d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/apple.png",
+      "beforeSha256": "a36956d2383883ae64218b22b81dc313fa88bdb428d10d12e7fb95fb2f129907",
+      "sha256": "7bb92b97243a0638dc5f349c76c254104becb2d0a90c63bebea7cad84393a2c2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/archer_pottery_sherd.png",
+      "beforeSha256": "1959929dee4d7344aef8233a9cc65973df9b8734f72de280b9312e8f0d75adf4",
+      "sha256": "360e2b87df8bbee9a7f5801ffbc0467b130ebcf0b30aa41ebff2e46e7a3faf66"
+    },
+    {
+      "path": "assets/minecraft/textures/item/armadillo_scute.png",
+      "beforeSha256": "472b391badd350499582c2fab1c0dbd79fcfbf39710575f146fc289bec98098d",
+      "sha256": "ed83f5ea438e0a44c491aa4067ae876226c858afae4d05ecc0d9d196be7ef343"
+    },
+    {
+      "path": "assets/minecraft/textures/item/armadillo_spawn_egg.png",
+      "beforeSha256": "e076b39e9f527147c8ce956be5d8f871ffb573d9469394aff8fa55c35484b990",
+      "sha256": "9ad99012021b0e24a01d367e50a8b197b3b03114b952cb1fac66af451add6e0d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/armor_stand.png",
+      "beforeSha256": "e22fb604cadc8db95585ac191abc91231709d97ad4aeac5ad9256f2058fdb3aa",
+      "sha256": "1e9822c731491fcb2a5303141fe08f8db3d364a79a045fd609c4548e24340f48"
+    },
+    {
+      "path": "assets/minecraft/textures/item/arms_up_pottery_sherd.png",
+      "beforeSha256": "d88ff8d9472b3ecd84a3a0f0d1e19d3520e74ec11c7fcb1af7c26ace938e95b8",
+      "sha256": "3b9ee60b0f38d1521530f0b468199adf3ceec9f180e71654177edfd0ef52bc2c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/arrow.png",
+      "beforeSha256": "8b6e32f8edb08715f1266b38debc712a1dcc3d6b27c0cf94bceea1e3ea0c8455",
+      "sha256": "726ba2c32f1bcde4454fa6c09a53fa7ecfa74a9f0fadc5ab7dbb00d7483d9e91"
+    },
+    {
+      "path": "assets/minecraft/textures/item/axolotl_bucket.png",
+      "beforeSha256": "baf38e8850be1933736bbafd939f9cb1157df782e73786e41c2cb59baac4d57c",
+      "sha256": "68c14927b8b139f45ce946d1b63c398928d0840456b68cec1699de71b5051fe7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/axolotl_spawn_egg.png",
+      "beforeSha256": "a089b4b1074eab7ef53d263f98609fac79a346850a9e72a7673725394acc86de",
+      "sha256": "ea7b6bb7df1c0f5e5271e0bf36cf0f9d4b2ee9beb718a03109e548e81651134f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/baked_potato.png",
+      "beforeSha256": "e394a8afeba9864e5472c2e771bedecedcb5a9022f212b8147bb8f8a07fb356a",
+      "sha256": "81ff12e59f8ec3521197bf62b3154c2c3a1a8dde989687a8be4bca38997dc3bd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bamboo.png",
+      "beforeSha256": "8cd80018d4aaf8b506ba4e73802f16c49e272b494ce9941c9786c20cc8ef8812",
+      "sha256": "657eb1a14b0dc674be8f20794aadccbd6d93571109c4bf7e59641d743ef13a2e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bamboo_chest_raft.png",
+      "beforeSha256": "555df6b9e427767a3d9c9841af3722230ee94f4f2bc88de74323a626ea080104",
+      "sha256": "68eff36c2d76dc0a19fd59c893c21e80e59872fa999034f06a9631fc7e82fd45"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bamboo_door.png",
+      "beforeSha256": "57ad3bc1d1b819df375b0ee954d4db824b46ef592547b9f7d2f2b0875cfee387",
+      "sha256": "72dae9671852dc2833f3c76b1765069f2761eef71ff11a65bdd2a2e54f46a4e5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bamboo_hanging_sign.png",
+      "beforeSha256": "905b5378db79e970aad3690716743388f460ec65d6b02267b0a1cd1c720eeca0",
+      "sha256": "6e885bdfad86485be2b4d74236f4e79758cf3d034f86a222933dd0ec929728e5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bamboo_raft.png",
+      "beforeSha256": "fda3235dbdce07120326f411296b469a30c5288bd5c124718a7c313523e33b79",
+      "sha256": "25f2492aed0bca0869123ef726ba6757cc45a2376a07c4c4cfbefe16dea57cf2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bamboo_sign.png",
+      "beforeSha256": "1ba7fefd46810c7152b5ce9b6b613c835496e4f90c9c2fbf434805a6a20fc217",
+      "sha256": "dc653c311311c001d27913431c18819d5c22cabccb3e707486bce6fd51fbd2b9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bat_spawn_egg.png",
+      "beforeSha256": "074b897ec4963c800b6a8d6570b3d23413d6be32a81113d2ae0302b0977684d3",
+      "sha256": "607d24e54ce0146d262ae61a9c7b047091e561dad00eda9bb326343f9e81ff1a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bee_spawn_egg.png",
+      "beforeSha256": "0c5e1b9231b8d24401580a528f6c05716d0ef8b2353fe1c0b3d412d600bd96b7",
+      "sha256": "91b8bb38b919f6f7e48cd91b657cd1ff94c41dc45f5539a4b1ef9e52cb8cb209"
+    },
+    {
+      "path": "assets/minecraft/textures/item/beef.png",
+      "beforeSha256": "99d079cbab04159f848631001051eb33edb64675c0e069d33c57478d51b02bc1",
+      "sha256": "923c92443b0697f2a72f258f7a99ff558890711105b4cffc76510e1e42f0a72e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/beetroot.png",
+      "beforeSha256": "afedebadc37dd6b4591d80cb27b1bf53167b8fc2f59d00d1b6cdff23317b990d",
+      "sha256": "f1d303a957d30a53c93cd538566780f843744d2e1a840660677da597a557cc50"
+    },
+    {
+      "path": "assets/minecraft/textures/item/beetroot_seeds.png",
+      "beforeSha256": "dd598ad3bad29fc99fc5e3fe20ea40fe96679a978eb4ff1552e1ac6b6bb22cdc",
+      "sha256": "376ed5aa43aba3e53e1d324b3546d9c95aefbd4499ebd0c6849ee7ce55b28439"
+    },
+    {
+      "path": "assets/minecraft/textures/item/beetroot_soup.png",
+      "beforeSha256": "0aa0acf633b917e23ef59b01ef36798836daf60e7578c1703dc0b78c259c31ed",
+      "sha256": "9746074b28a593a86b090591868c86d8fe0de8a6ed526cb824645d858409b596"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bell.png",
+      "beforeSha256": "90975414e6ebfc041f4543eb4cd531ef6d01b8e5fefdb458cd344740ded5f128",
+      "sha256": "de9930bac089ed692d8b4ff3395f560b0c6f7ec9939df2a9afbde9af1a16e9ae"
+    },
+    {
+      "path": "assets/minecraft/textures/item/birch_boat.png",
+      "beforeSha256": "4d1abe84c2b535a357872068d71749d1b026bd507d1404ab3d4414a8f838733d",
+      "sha256": "c04e41728fc04c4a2f616035bf81e677b698c7b4f0258dc863364d8d656ff439"
+    },
+    {
+      "path": "assets/minecraft/textures/item/birch_chest_boat.png",
+      "beforeSha256": "a191451e5b864c21955b74799f92a3fddfbd97b1bbaca823a46dc46868b326d0",
+      "sha256": "a67d46c4308b56e54c77bf5b0611220c39327df19770d2206c5aad02858c5247"
+    },
+    {
+      "path": "assets/minecraft/textures/item/birch_door.png",
+      "beforeSha256": "ef4cde8e22e6eea3e8ca40776008bd5bae889237dcf8e15fdcd4b0941195f771",
+      "sha256": "d28fa754fe9c7a6c012e29033b632e755df33ec6e924c996681afb8da0b6aa14"
+    },
+    {
+      "path": "assets/minecraft/textures/item/birch_hanging_sign.png",
+      "beforeSha256": "45890f3179f93d851269724dce7642307e81b05fd07ff99649ae1c7dc6581aec",
+      "sha256": "014d92772ab3032e10ed8f37151ec675b48245637932fa78b64dacbe1370655d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/birch_sign.png",
+      "beforeSha256": "beafdcce281507b20566a4c877a2fc0778d758493f834c481936f9450aef07ea",
+      "sha256": "1563dd7f66d1b55e29df75b3e845834cb3450a2dee3fe7024f250f0e0451f541"
+    },
+    {
+      "path": "assets/minecraft/textures/item/black_bundle.png",
+      "beforeSha256": "4f1ac1e07c521a59da95749317b924afb4f3e1fe406dceac0ce4f19b6f01d91d",
+      "sha256": "4acfc75915f7364af82f891e3cac0b9ff948ee05132221b631ee92dcfd4955e8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/black_bundle_open_back.png",
+      "beforeSha256": "45b8ae9c31a030e9a61f44ebafeead3791df80ce75fbd5a171b235bcaf59c1f0",
+      "sha256": "aecbf4553f9441bc204960a82237efa4f9fe526a315115847f9a8e4d0621ad90"
+    },
+    {
+      "path": "assets/minecraft/textures/item/black_bundle_open_front.png",
+      "beforeSha256": "fde53fdb5f70d98c02bf31856cb0fce7a7ad6ac2002ee78e4f3d857ae35a8711",
+      "sha256": "52aa9a359c699e10971ab22dfaf70ce6af82d9ef85fd1de7610a06296ff0afba"
+    },
+    {
+      "path": "assets/minecraft/textures/item/black_candle.png",
+      "beforeSha256": "28892c5d43cfd5a6a9d2d6b34e2d989657942652dfabf6f159acad717e51bd69",
+      "sha256": "a478427e25281370ff1a5e9bd90db70a2a3031f97982e685d2d787536680e47e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/black_cushion.png",
+      "beforeSha256": "7ed6a74685d28f0a2ddcb26d16c2a5bc7857c9b2b1274a794d940880c3992aae",
+      "sha256": "0f008b456fd08455a5fc1812abf68174381bd600054f06e990aeff567d447aca"
+    },
+    {
+      "path": "assets/minecraft/textures/item/black_harness.png",
+      "beforeSha256": "18b8bb8893c5a48d4270369f1ae53b1c953a9dba4f54d8e0fd758838c65344c7",
+      "sha256": "bb57b3fa07dcbd0c28297575f35aa348f7b5636f38f72aaefcc3271cfdfc3e7c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blade_pottery_sherd.png",
+      "beforeSha256": "819dd4d743264159f1de1a31d43d34d29451ae3df12ff65278733607c2e114a0",
+      "sha256": "359278e5c7f6ae5baec0308d19d60dadc9ec625522bd0719cea77982283a274c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blaze_powder.png",
+      "beforeSha256": "7e52fc1f330f652c8c555414961cbc124518184676fbf9b0ac355b54e9fe0094",
+      "sha256": "e12e593c289a4483270c0a108348cac9c4b68fa58875092c798baa0c55592492"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blaze_rod.png",
+      "beforeSha256": "eda9f3297c489e23ad90a3534dc1dcd546ab78034fccd9b0ca7e2f9c5091a3fd",
+      "sha256": "d9605042d8dd68f6b1ab5f6d35f6a3deacf5a0b81a61b1d44e520fc71823707c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blaze_spawn_egg.png",
+      "beforeSha256": "09e286bd3bf9ad6d840dd5d5d2c0a93ac05cd6094357bb3f360d190417f660d0",
+      "sha256": "a636985c7ef77709ba24539c43588ae85a95dcbb12684d61f4cc1a0a14d9b919"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blue_bundle.png",
+      "beforeSha256": "a521c87ab3c2baca47d74357af3067d70678beadca71facffb3c7ced4011aef3",
+      "sha256": "dd83b71aa491e1eec70691a6c418158f8d961374ed5ab970640808920d4bbb3d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blue_bundle_open_back.png",
+      "beforeSha256": "c8d88fe1d219119071bfe2407c93d661117a178eb21e2fd652a11fc0e6aa161c",
+      "sha256": "e48fc6928c3c490675ac09afd2b7d333b63c85265771186a3e9cb972bb449b91"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blue_bundle_open_front.png",
+      "beforeSha256": "59874d6236bd063a9f804ab58f6cbc23f152d13b045ca3e4e331acec32c949d5",
+      "sha256": "028f761356589fc60335a2bda75077c25e2edf2c133f82bb7e5d424dc81bb5f7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blue_candle.png",
+      "beforeSha256": "82d614594146ab9acb44bf05ccc51b733ebe2d2a4f9621163ae3782ad74bc38c",
+      "sha256": "02e861e0351e6607ceda99de549b4f90b36cc0eb542b3912a776b73a5681ab93"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blue_cushion.png",
+      "beforeSha256": "1852d8fe2f216546c5cc3c807fc0779460343b709c2b582ee66d51c682159e44",
+      "sha256": "0b2aaab316bdb9c045358f0b43a0d3f6e5a371da93dc37567b4b27b195f6af13"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blue_egg.png",
+      "beforeSha256": "2c91ff77a62f5f73c0b2cddba1d8c9d4b216e17fd63e9a9bd6609593eb4603a2",
+      "sha256": "65b3e2deabb45922ac63c1ffbe70379f7545d3d12f0f771556b91fe8a96e6c05"
+    },
+    {
+      "path": "assets/minecraft/textures/item/blue_harness.png",
+      "beforeSha256": "69251933398027fbed6a1d7f2115049a5e5d8e5a45277ffcf14bee9f542b5ad3",
+      "sha256": "e8b0d938aaaaa492fb2a1fe4d5142a727b294a0793ef35d874839e8c55947984"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bogged_spawn_egg.png",
+      "beforeSha256": "3ba856e164d58f7f5510ddd1d99c851b96bd27d01d086856887fd4e19d805843",
+      "sha256": "f4519ebc99a296ecb27ec4f37e62894e3b0d22def64ad0ac8e38e511c1f15ac6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bolt_armor_trim_smithing_template.png",
+      "beforeSha256": "0fbe957de0b5d3d62ba5fd1377fee46804f1a87d2dcbf5c4a81a24b6fc086855",
+      "sha256": "1909655ad4cad03a1bcf89cf9f1bdb8d2805b80e73b8fd5754eef00a187909c2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bone.png",
+      "beforeSha256": "fec4807b50817305fbf4c07658c5ce217ff192422acc7a5c6078361c04a6afde",
+      "sha256": "4ba63cdd4fc6ba803962902810641854319584d76c2a7dd649f34892836838a5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bone_meal.png",
+      "beforeSha256": "651849c894a6535b97872a13b922eec0fa0ad4afecb446769a0b5e4bdfbd375f",
+      "sha256": "4ecac4ac31dfd4acca2b70209f393fcece0475595240cd9e56840bd327215e17"
+    },
+    {
+      "path": "assets/minecraft/textures/item/book.png",
+      "beforeSha256": "6d529f04e98f5a10e0ed35b42b74df206261da7b3d0477d6cc57968a1adc1fcc",
+      "sha256": "8f9c3fb69ececa498acfe10fb78a7003a21d3571d3097e1e3744ffbd7350d414"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bordure_indented_banner_pattern.png",
+      "beforeSha256": "d7a0e2622be0f150f2dc654df45f623463c49803b83fe9049bd5646978ea4a68",
+      "sha256": "98867f1abdcc9cfa7e8b994abe665209cb23d66ba5f3526bd47c052e033825f6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bow.png",
+      "beforeSha256": "e124fd70094f8b4f6739a21534b8fa3770982c419f517e65216d88c901f0b293",
+      "sha256": "6728500b0949132529d78c22693afebab4e0ebeea481bae1cd357ea26ceed930"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bow_pulling_0.png",
+      "beforeSha256": "b5288a8685513b5b03f4dfa806a3d2574a745b2d7d938f3d57014d70d3d83910",
+      "sha256": "29dee7ba86876b2677280b733568e52a7111d26bffd0204fa015c577acd36377"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bow_pulling_1.png",
+      "beforeSha256": "0d2ba75cf3d9a50c4fa2bea89fbe1d8d9fde48ba0b1408e3d46b6af795e0fac7",
+      "sha256": "25f882f886025e1d3a51cd83e455b2a66edfcf636225cb4345cad041f63164d5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bow_pulling_2.png",
+      "beforeSha256": "a8bf88acb9a678bb0cf7bbf7e406490c3820954b3c88657ff2e829ea0c4e94de",
+      "sha256": "1dcbb4d4a5179e2c11e30c24d16ad5dcb581174caa5d6a6718b08476e32d9030"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bowl.png",
+      "beforeSha256": "f32ecbd0b5e2570018eb4cd4f43f27acea14c37e3373f1c37b4d75fce73e7d69",
+      "sha256": "663a7155dc36a88cae9231a070b7a6b9ded370f203e9dc665c6b850bb9d4e1e9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bread.png",
+      "beforeSha256": "f23afe2f320efa63d46ea7547c1c21f67d97cf3b8a231aa3292d85be25e7fb08",
+      "sha256": "9a2ae6c9b883457eaae4bf2cd62d9c138f74cd201c3a0ef1a5c6f80a959ffbca"
+    },
+    {
+      "path": "assets/minecraft/textures/item/breeze_rod.png",
+      "beforeSha256": "6446412d66945253ee5ce5944c64e0171a629b2e43984be5c35aaaba59003c8c",
+      "sha256": "5acfc3cfd3a361f673da52f16cdbef48bea6ba8574e051d6306cf20845f02378"
+    },
+    {
+      "path": "assets/minecraft/textures/item/breeze_spawn_egg.png",
+      "beforeSha256": "6c05e034621cce51de56c91a3053191c7b8b6fc9ec0049ee09d571a785f070e4",
+      "sha256": "ce703f967a066164ff442cf3b550543307d3f03b9c65f6b6658f2c0b50e28f3f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brewer_pottery_sherd.png",
+      "beforeSha256": "d554fa7132c9510a5d683f2ebe0edcf42a891862ca34341f2b21e88e80502ba6",
+      "sha256": "01f5fcd6758629797a5a718dc422d400f2a2277917102813b77193e87632f2e8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brewing_stand.png",
+      "beforeSha256": "23599962d4f20c7d3fe679f2384450347357f61b50b1aec8b3b1fe7e0a639cb3",
+      "sha256": "caf074e0c74e82088b0932844edcdeaa8d017e55a0b1ecb5ef34d706f666fbc3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brick.png",
+      "beforeSha256": "c0282afb2e9fe06dac50489ab8b4594364daa98d39cdf2be4eeb83992e30e386",
+      "sha256": "660e48ad475badbbe6fce3e506976eccb7efd4abeb4435eaf9e8ecbe9c9f4e78"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brown_bundle.png",
+      "beforeSha256": "64c93a76ee2fecb33c8566b52a45fd658cd60395ba4c94d91c028ace25df4f30",
+      "sha256": "616a568014067e747170d384550d7192afcfeec1f5b60835ed2f8e00d0d6382b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brown_bundle_open_back.png",
+      "beforeSha256": "60218e26f403230be126beefb432432d67b477a81f2931b9d24e62d7dcdbb163",
+      "sha256": "c72afbef819914cf1145e4f55584b39ba54ab2394b7ddf9936f4624659049011"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brown_bundle_open_front.png",
+      "beforeSha256": "03a483cea2d51586ed05a26add7a198c2524ab50983e23422fe632820dd696b2",
+      "sha256": "686975c0bc404e381a932c445989deea8d09205712fc09039ad8b67b8c66b019"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brown_candle.png",
+      "beforeSha256": "2d304ea190de5e3510ef2c4b32c2344721ae665b00e2b382eab181db13184f61",
+      "sha256": "29aaf7ba795a0552e5f4b100df0039efa285fcbe9b22f0b6684e03f1ac02be60"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brown_cushion.png",
+      "beforeSha256": "61743d5fff5e2616a4f25911325d3cdd435d4db98b3b6e9c4aa2510cc1288548",
+      "sha256": "f02cf2371c0ea12461e9b9f7d8054b9ee74216ce11f1a9981a59041d57fab035"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brown_egg.png",
+      "beforeSha256": "b5c2776d0ad1be77961003bcbbc8cb4312016777f134dc738320809be7993e5a",
+      "sha256": "0397ae7fd30eadbb7185ac4cee02e235f3c8bc0cb39f89f2a1709eb21556cf46"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brown_harness.png",
+      "beforeSha256": "a82c98c319378029609e25eb6a491f80ec651dec56166f82de76a45061a98486",
+      "sha256": "42aa589446030ef6d8f1cb55de0b13e2b1ddf30b6daa9be39d63ae5aaf3cde44"
+    },
+    {
+      "path": "assets/minecraft/textures/item/brush.png",
+      "beforeSha256": "34ce9a5fdc1b9368d39a08c967ec98526856c78697a30b56e2652cb4cb7e03d3",
+      "sha256": "24d21f3d99f1e237b6fb0f86315556f6e17d3b597dddb8d1739e6e076e0029be"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bucket.png",
+      "beforeSha256": "eeb8fc30388fa25fea0594da6fdd8150b3fe72e87fe3ed8efe2be89f6f4e553e",
+      "sha256": "452c55b41a38ca5c510af9337b7b158282f2822958fc461beb6180655375b50a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bundle.png",
+      "beforeSha256": "4ef558d607b02c531397c0e0478e88c584b57da597e3f288b2bf4828d8d9761e",
+      "sha256": "11c6aaed398e757c9c3000a6e17e5c8635991fbc1988ec9dd5c7989aea171fe7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bundle_open_back.png",
+      "beforeSha256": "5eb88e5a0b8e875571442ba3cb33a3182ef3205e15dd79133b1f25e89d1bdc36",
+      "sha256": "5fc547c3fe43a056dc9689da19b35f604fdf8faee7a7c0629b466cf3b1815b86"
+    },
+    {
+      "path": "assets/minecraft/textures/item/bundle_open_front.png",
+      "beforeSha256": "b89e3b9151aa778e4b013f2aad893c659352d0e69b96401fd34a7e596b0919cf",
+      "sha256": "7dc9d844ee33cf3c89a67bc5657e910900e8807c5d3086198393127b82485c6d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/buried_ancient_city_map.png",
+      "beforeSha256": "52f46aa3c44680a87b751ab3b27bedf5cafb43721883817d2e5c498c9d566098",
+      "sha256": "92990aa977a87e9210543b3ae2ed8c604c023c86ef5feebef9669227791203c7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/buried_mineshaft_map.png",
+      "beforeSha256": "3b0b4de659bfecc731b2eb929c1f29a71949fd2fc51e817dc8994c813c784607",
+      "sha256": "595bd8c0b2c80a73713daf4abef6bfac4c1c38ab412a3b4036131054770747ed"
+    },
+    {
+      "path": "assets/minecraft/textures/item/buried_treasure_map.png",
+      "beforeSha256": "275c9147cb6bfb492115fa7d53fa9258df99cc85866e8b1326ec7e45c40945ec",
+      "sha256": "365d3a79be41351f69c96863fc5128f542a49704a01b10feb95ffde2abcad431"
+    },
+    {
+      "path": "assets/minecraft/textures/item/buried_trial_chambers_map.png",
+      "beforeSha256": "eb9b93d108c42cb3bf5bf045ec97e11de0c7d0e942309d74302f3ffe56901d62",
+      "sha256": "cbb70a95a4f940f63db9f1aa963bab33dc4733287a274e24eed69c84b313ae82"
+    },
+    {
+      "path": "assets/minecraft/textures/item/burn_pottery_sherd.png",
+      "beforeSha256": "895beed902771d471875aa265ae84be4573739e7bcbee4a521fa1034ab9963ff",
+      "sha256": "d43391bab8033e0d44ee938cb912e1b75d6674948af14d55c8454d5191280209"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cake.png",
+      "beforeSha256": "b8696757d83a582c6f426b7dddbbf948ba41f03a04782045b09982d519f27981",
+      "sha256": "f848e6403b4db3ac2bdadaaa5ab5726966665d26e5c9977798e8340c151594fb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/camel_husk_spawn_egg.png",
+      "beforeSha256": "84106c923b54ae3582d9732f5548221215c04056b85c7760d27ae5754fbb1ea1",
+      "sha256": "e991de6c47e2a2fce50cf90ae1e5e40aa13a07d0b7008073b5b8650c808f2efd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/camel_spawn_egg.png",
+      "beforeSha256": "2aa16251e52d7e7118b5b60e223426c7f106f21e2c43a464e1e82807791b0b92",
+      "sha256": "2d154e7705ebe9fa196846c98c77e483dc5f54d5bb0818e75ee622b918531c98"
+    },
+    {
+      "path": "assets/minecraft/textures/item/campfire.png",
+      "beforeSha256": "4d6b53d65d86910898a646970b57967578aa28ee7341eb6d242fc17d06595cbe",
+      "sha256": "2057ec8034dcb7d4f1a513414c5c589c374b2781c06f3e50ed0768a071ccaf2b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/candle.png",
+      "beforeSha256": "c046f841a5cfc151be00c2c157be41409a7c77f7c6f82072bbf04feb83b1c9e6",
+      "sha256": "6dad13d984ccd7dc65c6d3ec170b9271d473d04dfd1c61ba5538ff864d5d83b6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/carrot.png",
+      "beforeSha256": "ff8e62bad62434e556172c61307c0ab2aad94a0d6a5ab3d9bb2baeecda06458c",
+      "sha256": "438bbff2bc8b561f8762b55fdfcba84e7b4c8ebafba1653c54fb20f80185b4b7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/carrot_on_a_stick.png",
+      "beforeSha256": "4a177c30d1fa948e81bd4e6b9d7cadbcd512eafdc8680d4141ada2c1da50c77c",
+      "sha256": "75f0b4b3624bb6f8218edd828a791bbcc9bb07c6368ec3e60f1243a50f18400c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cat_spawn_egg.png",
+      "beforeSha256": "b0800a69c6db942072c72ca7ad900cb61072d4e2b2ddddb2305ecff2e03ee58b",
+      "sha256": "2027df6263d56ec6371c698d6f18493b46a7479f2edb703b02a4b7817dcc6a4a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cauldron.png",
+      "beforeSha256": "626528401af6d828707c90cbfc68f09583c3e8e26743a80ed2f374548b604e43",
+      "sha256": "443df9f8e738fe31e0ae9dc8479d5e7a3bd0c9f785552a39042dfbde85128e0f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cave_spider_spawn_egg.png",
+      "beforeSha256": "0602fd018a32cd3392d5971a236031fbb257e1ff30ec90b982cfbc898808a4da",
+      "sha256": "e5cfe2446f28d02111398900630cdf7b1cf016ce1e17f88ab115383f0c70f9f7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/chainmail_boots.png",
+      "beforeSha256": "0d49bfb33814f979739e994934e210ae069f4a7fbb75531164b6eebd1be83020",
+      "sha256": "40c95efbd2c3fe590ebdc41fd10e7707761a462602de6818dc5406253e9c3637"
+    },
+    {
+      "path": "assets/minecraft/textures/item/chainmail_chestplate.png",
+      "beforeSha256": "9e385815c9b80b601efbb89037b5528f24364ad5365ad2c8e6e990f4814a1c62",
+      "sha256": "a85d1f25334206acd1aa7821d060f3d723b100d0ce53401dd9dbb4953b54765f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/chainmail_helmet.png",
+      "beforeSha256": "8726160820fb6959803f340ddbb373e3288ed36a367db576ffad52c5c1f01b4e",
+      "sha256": "92bb4cfda651714aa797439905f0d5d5ac560297eb3473d5b6fd5f4134dfd14d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/chainmail_leggings.png",
+      "beforeSha256": "2af97c5043d81a5db3e67f9a6a7fca90206f2872b5fe98b71043fbc3887156aa",
+      "sha256": "30fa6a56f822854fc8303dde50081ebfd1ed03249c1752033415486b4f577dc5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/charcoal.png",
+      "beforeSha256": "abb30c82ab47ba0b428d156b44a853d07ed7c226ac0fecdda7f95017b05971db",
+      "sha256": "1d89a7dedf6eb88c7f6e9df34cb2bb410fd04d5fe88fbdf874f8e3266d585d78"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cherry_boat.png",
+      "beforeSha256": "eca255ed5b71518331e9e3f8f082de3028be5bcde2598d093ce530119c5c0696",
+      "sha256": "374e0b18968cfa24c9f48eb9973699e48e75f838346fafd26852ce2bc72f19cd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cherry_chest_boat.png",
+      "beforeSha256": "bcbf7b57ab22628b4b1a3a299c3e9b58cf2bfe63733da5fd0ce82d540eb5e726",
+      "sha256": "ba6e4339bbea817a18cdb96609a095810b07ba51b5bc588dae3291ff32428503"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cherry_door.png",
+      "beforeSha256": "4409136a8f0283e44a24bd143c8a4c6ac958cf8d0b7c82070a78e82bec7f3fbd",
+      "sha256": "9fcd9859a7fba3726ff88b4885c4d97e6098d713fe605cf254ee9223190d00a1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cherry_hanging_sign.png",
+      "beforeSha256": "e058d8058c26533913dbf73b29eb9844e450c7cddcf266b6ad08d02a2f013d7a",
+      "sha256": "5b99d1a84cfd5aaeb7e56f14370be875d0d33525544e4905f345fe5144c751a1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cherry_sign.png",
+      "beforeSha256": "51a5436d2083e83758136a930e38b68fa72bcb259b54db01526258907844afa5",
+      "sha256": "4f45dcb0e1456b2417ec3961123d38e37ebfc776ac370618c03d6304e06f0255"
+    },
+    {
+      "path": "assets/minecraft/textures/item/chest_minecart.png",
+      "beforeSha256": "d078daa8da12b77d089ed0a3dea324f8ddc60a5dc487aef467b95dafa04cd9b4",
+      "sha256": "3cc7755c51f9530b2f921473ccb9f15d9e82556b5e0190bf44f4a3725b862050"
+    },
+    {
+      "path": "assets/minecraft/textures/item/chicken.png",
+      "beforeSha256": "ea37bec5125e42ca7bf55e46144e0b400de683458976846786d9646d0443aef7",
+      "sha256": "187a3fca7efc2722d0c41366f12b05b52fc043f70a4388b3b95447a2e872d252"
+    },
+    {
+      "path": "assets/minecraft/textures/item/chicken_spawn_egg.png",
+      "beforeSha256": "db7a08cf6b4fe5276b081ec5351f0b7536afb603a1c5c330f132a6a671fa4131",
+      "sha256": "0dd08c1384275d8074220e8de6cd7fcfb9d8f95e2e47cff06b6849e0bfca6615"
+    },
+    {
+      "path": "assets/minecraft/textures/item/chorus_fruit.png",
+      "beforeSha256": "8472dc1b79eb44bd6deb484b6b5dcc06bd4bfd29915e5b227a9f13fe5c6b435c",
+      "sha256": "f2449b586c53107cc71b8a84257a70df9be9746fbf15d3b9abd98d370125e503"
+    },
+    {
+      "path": "assets/minecraft/textures/item/clay_ball.png",
+      "beforeSha256": "479740cd2d0a050ae365f02c593fed38c1352f829f8cb1ea85738cfb0ad1ad90",
+      "sha256": "55cd6bc66e281bac1e026bf77640599a4146ba286e9b31c03b77bacf8bee3ea3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/coal.png",
+      "beforeSha256": "4cbf02a74af9a676b768c89192a73c1666711fa445274bace7bdd3948450252f",
+      "sha256": "07f8619471b9da8a41f0a47fa25c81ecfceed4198d91488e12abe22f0bb26a04"
+    },
+    {
+      "path": "assets/minecraft/textures/item/coast_armor_trim_smithing_template.png",
+      "beforeSha256": "d067af251c4175c6ab26ce76cb5fc839bd84a7fe116ccaf94b4d6f475c207098",
+      "sha256": "3b18c0660011d094be72a4892819b32cea329084ea83185b45768bb07115ed48"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cocoa_beans.png",
+      "beforeSha256": "353e56d1bb971b4a1f49e81ba577f8e8b5096616569ce75ffba9d0da86a51b32",
+      "sha256": "3f4a03ddceb79ab756c7a4bfb5aff877822964c61d7fce2ea3c9e034a687286b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cod.png",
+      "beforeSha256": "8500f3846771c6ec644f60f089bce003a2f10d18b21bad8268d3f7613315e0bf",
+      "sha256": "12689ce37dd38ac845f592cb2c7538ac836782bc6f2fd1e57ea53ec9b0089e3d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cod_bucket.png",
+      "beforeSha256": "fbaf6b1e0a6bc923af344bd2080a278e2478a6ac4788641c34244895ce3d0e5a",
+      "sha256": "e1c5f4568c529730f6b3ce7068cc461f59e01e3276a7349318c5469e633015ea"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cod_spawn_egg.png",
+      "beforeSha256": "0f4d194a5444d3873eefdd0f5df9caea067d8113dc201198e8ca1a1f2951240a",
+      "sha256": "07332569804e2fe26fccbb6d17c067202dd95a6b21aeece732c6498ae4f90637"
+    },
+    {
+      "path": "assets/minecraft/textures/item/command_block_minecart.png",
+      "beforeSha256": "5606dbf649adc835968a586cd648bc9fc05c3d9fadc79cde31bd3ff9f1c5841f",
+      "sha256": "251907de3b72775e17ccc0934bdc49bc0096b279a64b231f04ac551ea9cf7041"
+    },
+    {
+      "path": "assets/minecraft/textures/item/comparator.png",
+      "beforeSha256": "45341ae7b1258315564d81979ddf9c2a002a951f0a5ace5fa16a0df2fc449041",
+      "sha256": "0d1efb1ed89087f9477a9c4d6ef64c847fb579dcb5016908c6f486ee8d64a940"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cooked_beef.png",
+      "beforeSha256": "bbc2ec4ed1b3c10f658440c831e442b9bafce650f22b505dd382a1ce566fed92",
+      "sha256": "97149ce1b74eda655710fa213cf5f4313e484073bd391d98a176ae7caef6ecc5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cooked_chicken.png",
+      "beforeSha256": "c5715c6ee788b004bb577095cecc0d916697a03c767531b3efd1582ca12b695a",
+      "sha256": "7efea500713530f85505133da63e82c9f4fc4afaa5d3daef803c58e5e113e315"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cooked_cod.png",
+      "beforeSha256": "296316fc3ad39f5118d0e3477b643005369a6e73d882db9873e750e54e041fb6",
+      "sha256": "e9b9de688cf729c60f1635c214e7bc95ecf880fbdb262645639c19c94c9667b8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cooked_mutton.png",
+      "beforeSha256": "3759f13219a735f2550f722931e7b788617341e44a8b5e7b4ce8e16721348d7b",
+      "sha256": "2268191f5a0f2a7022f0bc2ff5d60ace6b99de2143a673a080b14d63c357314e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cooked_porkchop.png",
+      "beforeSha256": "9409b9368c396b924394727243936a13f0f46090a56ce1c26d0c6e590bd13779",
+      "sha256": "57ebe9bc5ca1e72db719ad0ee4a8108da94ea9b56cd7ba1791cb9abdf76243e1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cooked_rabbit.png",
+      "beforeSha256": "848fd49d531335ff804eaf9833e4b036c999dcaf46479203219909ad6b45b087",
+      "sha256": "652d826b7ad9cf1050765ba713c6095dc0a40bf11287f88785be502cdad9f909"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cooked_salmon.png",
+      "beforeSha256": "11ce7a974c298287468aa58bd8690f99b1b387a4390a13bdc879f85196027bb8",
+      "sha256": "d470cc17102908f9a8f4dd98e2c695a503d5c2471670676781c85e046c5ed93f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cookie.png",
+      "beforeSha256": "5f06b1266194a3e33101ff42440b22dff0458c495d38f0840411316f06446d07",
+      "sha256": "14527951103f1b31f1adafa379d3f419d222f03104c8007bb23c1e311fd84c8b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_axe.png",
+      "beforeSha256": "6d4f54b442fc0445b84805250febaa7dd5f6c14c73bc1a5d490419677115bf95",
+      "sha256": "f3c5150be3b26e9505bf5990077fec032da7dc9ebe303b4b08ee6cbad85a6b14"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_boots.png",
+      "beforeSha256": "207f9ce1d49b2de231df2ea7f6fef9ca66df6d3e3ac88af0bc417ce357bca1d0",
+      "sha256": "01de9e87b8533caa04678eee307c09abb8ff589ae7016fe0d139fdd435f3d349"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_chain.png",
+      "beforeSha256": "7b9bfb097b5d3aed2d3288d7884a409be4c110240d335dba33337cc73af90ee9",
+      "sha256": "46156c0ba9c3ba59aff4aa19f9c43baedc7f32af7b3977412317de17124b1310"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_chestplate.png",
+      "beforeSha256": "7c417cea16c5947b5ec0a718e619cbc42d3bbca447d23d1aa060ed06320c6e9b",
+      "sha256": "907ef4844284f30faadf7c8d29b4ab35307b87ae3565cafd27a2ec124bc9c390"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_door.png",
+      "beforeSha256": "d119621c93361719777676eee6fd38a9c1d72faed3a0f0e83937d0fb02c78531",
+      "sha256": "baa6de4d8a6ef105c4ad92d37650b70b23857e125aca62f87f5f10d0ad4cbcb0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_golem_spawn_egg.png",
+      "beforeSha256": "48e68d93b6ec17c19f73d057656bcf3832b73d5ecc57c1f3a75b41ebbfaa8b7e",
+      "sha256": "691ecb35d6252cc86d12440f0b5f8eb16a8023d0405915cb9e3efef612c05735"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_helmet.png",
+      "beforeSha256": "a91c488e65420c7c3c2dbdf224aed23555aced39dc05f5ec47ba53d8e478d88e",
+      "sha256": "ec18edbf613257a6970a71f74fb2ce80dedb244cf99a4ddf9bbff8daabbda7df"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_hoe.png",
+      "beforeSha256": "fb573d22b38ae3f0adf8237e58fbbeca4b5ae05eb6b8f51821a4ef4289a0e65e",
+      "sha256": "319949b4102359d03d70c0f16d144a520122cd46d22faed0803368aeedc9ff40"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_horse_armor.png",
+      "beforeSha256": "be6437e7e6f133f2a8c93f2e79bbc8d1f208d6dba9faab2bd7ea951fb7ff42cb",
+      "sha256": "609f37b0d33725dd0175904e921d97292f47ba26f6907fd7068dfabf04354002"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_ingot.png",
+      "beforeSha256": "2101af08cad15631d3b309eb4aa78467cab194c7071222330282fdfbd96d940d",
+      "sha256": "1fc93e618fc4314985a3f44354619e80041e6f5dc15c3e631c50bb03a03a796c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_lantern.png",
+      "beforeSha256": "c36ea5bcc4d1517c4fcc2bbd56b22836478350617dbe0b8e533fd2ad10c62779",
+      "sha256": "15608a954a278bd59c8d77e914ad679444b1a6555a9d08ff0eee7ad3eec8b7d5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_leggings.png",
+      "beforeSha256": "21a07556d9661b3fc5eb46b5c2d6ecc1299637e56aa3fd5b4121a2015510adcc",
+      "sha256": "30c294309dd0482e3bd919f0f64ecf39c026356d76f51b1ffed8795720718dd5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_nautilus_armor.png",
+      "beforeSha256": "8ac202e1bb75419e30e20b1c532528492ddd7eb15fc9c3abbb4d4121897151d6",
+      "sha256": "50d69cc1d1002c49f86ef38f7b01b22c2a3ed90ac6a6a9f03c4edc1aaa9a1bb8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_nugget.png",
+      "beforeSha256": "86f43334be3c176c78611b979d4f57bd1e0b4e5bac5f0705fec34b6592c53903",
+      "sha256": "5fecb1975232255e1515fd27ab42baa025b455e948fb1aa00bd9e64022d5fa54"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_pickaxe.png",
+      "beforeSha256": "3532f53cada37a8d418cbe705f702a95b224744fd50474a0cc1dc5614ef40aab",
+      "sha256": "8c8ccf234f40708ac79402746d65605d44829cda49b99094fe7c0a4b5c0d4108"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_shovel.png",
+      "beforeSha256": "d54364b14c8f478aced15c8ab33004f81e3c99faff403538ba57f79577eec400",
+      "sha256": "ab08755dfa35b3ec6e11a2e8e3c9979b28f4a02476bb915719ce58aa681ca1b3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_spear.png",
+      "beforeSha256": "8aba0603a150a9984a1b9ad8bbde27066abea8fd6879f9e2a8dc80e322b3acc2",
+      "sha256": "ffaa7eb51d46e1bb6ed71875ed220fa2dd1c922c6f141347c9beb1a5519cb614"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_spear_in_hand.png",
+      "beforeSha256": "7873b046e1c3dedcbc8dd246594129d29fd8cc7b0b5bb39195a399f630588551",
+      "sha256": "ffaa7eb51d46e1bb6ed71875ed220fa2dd1c922c6f141347c9beb1a5519cb614"
+    },
+    {
+      "path": "assets/minecraft/textures/item/copper_sword.png",
+      "beforeSha256": "3253d74047b60250e581a7a9e0a22c401df0474f2189db7ee5dfcf2fddaf8017",
+      "sha256": "8ebc0123b964d3af6861868680f4aece471b547deafb24f3df169aebece28227"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cow_spawn_egg.png",
+      "beforeSha256": "9c461bb28c65d99884f3a9a98a62dae91a6a46fb5ca43927711f7b6cc39ca4d9",
+      "sha256": "fad626adbfd7226ceb46578eb2562c1cb31d48799264826477ed39faa298b811"
+    },
+    {
+      "path": "assets/minecraft/textures/item/creaking_spawn_egg.png",
+      "beforeSha256": "2574ce1c5e117336828a65eac6007b5fc0d40c58f21ced00e795f9bfdc8166e8",
+      "sha256": "6ff288c4b509960ea61ba63874d26a21209cbb4a346cd9d152c42cf870a27a42"
+    },
+    {
+      "path": "assets/minecraft/textures/item/creeper_banner_pattern.png",
+      "beforeSha256": "c7268f3b135dc7c6563d45bfa242739be928459f10c4b8e1deb1866355f10daf",
+      "sha256": "253427533c4b6bf7bd033d149a1361a707684c99b24a050d97b4efc7f5890c3b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/creeper_spawn_egg.png",
+      "beforeSha256": "38f571bded974b6457e5d7aa1088820efce1224fc6893490db40e3a47f6c8f80",
+      "sha256": "3697519670500094681320142c1e871cbb11842c434bc353b636feca757af205"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crimson_door.png",
+      "beforeSha256": "f8626147b8ff3e93ea49835ea2893c3543ba7856d6fe309dcf122eab3235420f",
+      "sha256": "033b30e52925da703eb95985fbe21b338061fe307e3d2d1df0f8e74933828d01"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crimson_hanging_sign.png",
+      "beforeSha256": "91ff7225c1cfa4061cba63425b726e3fb5d3c3832284432c80e4bea6868ae124",
+      "sha256": "28b7cabeceaa75e229d225db21e99fbdc55d1590bda7e2ec5d95b233150b2eac"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crimson_sign.png",
+      "beforeSha256": "1120cd1d3911100379f65d8464df2861c8b2a3ad758c561bcc73d3658a2159be",
+      "sha256": "a73e701dc80e5b907da4ffd8d47da9cee453162f79aab368b50e2c4e56c5f5dc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crossbow_arrow.png",
+      "beforeSha256": "ad32232a66ced9738514b892569ae334e5b56896a9f1ac1fdda5965bc984c0b7",
+      "sha256": "fa35b33c5a9fe8860b952056b67f47fecb3a98208b4d4b7d37d3aa179ffe583e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crossbow_firework.png",
+      "beforeSha256": "f45fe01a069f83f000c9cbcf61f7b40a9ec7c0f74a3a61bc9b2c360078063b3b",
+      "sha256": "440bf3154ed3348fdb5e9ec9c842e99885cdec7bc425c6d0ee88050c7103dc9a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crossbow_pulling_0.png",
+      "beforeSha256": "117e20a3294b2f0468eb513613e154952acfbdeb0fc04b27f2c3256f3607da4d",
+      "sha256": "67880bff8dfb940c0214b420828365ad2abdae2f00afdd080ff7ff76b383bd76"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crossbow_pulling_1.png",
+      "beforeSha256": "171f71f472f085691200a4f5970abe59d11615d9ff4801090af3b759c77fb819",
+      "sha256": "2d32f52e512c28674811ffb50cb463c5b36d3dd6e5c335206fdff4fe42317da2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crossbow_pulling_2.png",
+      "beforeSha256": "1f9a652602a94b1f150073134efad7c0ef6a9076f576fa3fc104c84e4a47a72f",
+      "sha256": "b5501196f388d2c4f333c45a132acdc226ba2f971003042af9fae5109df2d1ff"
+    },
+    {
+      "path": "assets/minecraft/textures/item/crossbow_standby.png",
+      "beforeSha256": "696fd8e137a746a2db4e66207876c38e18bf0a33666d061dd46cc124bf685622",
+      "sha256": "50a6ec3caac450d643230eecd5ee876bb73c29bb41442ca8f4b33f072d261d6e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cyan_bundle.png",
+      "beforeSha256": "ff135d8f765b25424d98757864b8b3465db192fc748a78363374f720899a52c1",
+      "sha256": "fa5c681d091f34ac0a38994e3f30f7f2268fde161cbbe81edb48bf7bf25fd9c5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cyan_bundle_open_back.png",
+      "beforeSha256": "55a4ade30a408cd0195c8bb517e1c0be8d8c693c5d2aa48fd4e8e1a01db3696d",
+      "sha256": "e5caee9aa4f687b62c24ab20e59e46ffd600e4ffc9d79876b60a3384eeb93379"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cyan_bundle_open_front.png",
+      "beforeSha256": "a085cff244cb7002666b05995390f16c3316898fd2499ed57be75629122e3566",
+      "sha256": "5a541fdceb50dea4c20fda4e824c5beae0dc32534ef2d74e39e89c37efc51f52"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cyan_candle.png",
+      "beforeSha256": "d219a17013bf4f964708247d5c7d2d0d1ef52817a7971d92db06f1435c4a87a7",
+      "sha256": "5c57a07ed7085f60fd4babbdab52c8149f050c04eadbbf9938aeb602950da897"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cyan_cushion.png",
+      "beforeSha256": "971c5eba28a269a4ce46647839b096b49381f879fd7d5579794e10bc4e5ea1ef",
+      "sha256": "a5081fa6474a8140704db023df4b053012f980680253eaefba11fa6ceda9bb26"
+    },
+    {
+      "path": "assets/minecraft/textures/item/cyan_harness.png",
+      "beforeSha256": "c606b32d6dbb3279cf824c8582bf84b87ae6833dba8d28dbe513056cca5e0c05",
+      "sha256": "579692c24a1a21d3599239b14c787f518d37b99a7dee0d5c8f28a4657abfe7b0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/danger_pottery_sherd.png",
+      "beforeSha256": "ec2beb7837b19f19df10a5f0b770dbef5a81437aa8d8969e9bbc17761d541268",
+      "sha256": "9ec80839192f3db89a50c084c93dd7a4b2a3c4abbc88518cf31ebf8a7ab81017"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dark_oak_boat.png",
+      "beforeSha256": "29bf840c245a862dd5cf3b918502e75f00db49a2c7a76ca11ac17a06c559760a",
+      "sha256": "b4071fcde068407ed51cc347e95c6384f6e8585d50f611b1f64a6a152631554a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dark_oak_chest_boat.png",
+      "beforeSha256": "ccf6457356187c906f29fcda9fdf0dad3b96360443b03bd6334b96975ac38949",
+      "sha256": "e0c79b2009387a09ac389f2e98fcc12f15169b8f49b06ab288c33b6a03484419"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dark_oak_door.png",
+      "beforeSha256": "e18817bbd379f0a711dbb9e801199b3f0004dece090dd0e8820b52ccf84632dc",
+      "sha256": "8b9e0dd4a2cd845b0eca2896b13d6146f67e023b5370e2fc6943ae7922c731cf"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dark_oak_hanging_sign.png",
+      "beforeSha256": "1b688beb972a6138116c567c1453e163fef38cedf3b7cdbb364c736135f4d053",
+      "sha256": "f9572f4baf36f52602b21338b609717df9d373fe92005078d0f5a5f634e7d6aa"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dark_oak_sign.png",
+      "beforeSha256": "cc9e78319ddaa757295f2be83b31fccb599c69c914337ab550f4099e2e7da327",
+      "sha256": "de061afbf1458ab08ae107cca17f990b43a43b0e6918b6b4bdca22471fdf3587"
+    },
+    {
+      "path": "assets/minecraft/textures/item/desert_pyramid_map.png",
+      "beforeSha256": "38d10b4769a4c87c0f2a68f62319fd30d9720e3991148897b2c460c7a9d7a1ee",
+      "sha256": "13c0bf2d3172e0c2ca9cb85a97165129caba77d5f1924234b5eafcfed858392a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/desert_village_map.png",
+      "beforeSha256": "174c84bee8fee6bca07728276a4e3c2284bf607fddd5091df505e99c24b7079a",
+      "sha256": "bf51881580414aa678d3d9e75466d36e60ae81903eb3b5f36efe24e7e452c730"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond.png",
+      "beforeSha256": "ac640a4b974c138a70e171b0ddd013b57cedc1e31f4d738218404cbb832daa71",
+      "sha256": "17c19f598471128a84962c1725cefc4325c26a2ea84a718c4b2ab8b2cdcbf3b6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_axe.png",
+      "beforeSha256": "0b6e1f777992ffdaf0fce7f7efa52b86b54ab481a377b8c14aa62a7f71d777a6",
+      "sha256": "14fb64ba3865e52def884545b92a2fc4cd9c1dc75f047f6e5fe1eb8d9b7a0fb8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_boots.png",
+      "beforeSha256": "998a9e163668c1a6f046552feb33e07f4cf1849dd5eb7492dfc30d3b10608e17",
+      "sha256": "fafa071e0b25367d8f0f3bb1965a9f3cb1f7517a062b3afe308d2fdc8d764f06"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_chestplate.png",
+      "beforeSha256": "876fc8ff5386c3d2ef83bec8fa099d6b8900e1210b5fe5946c22aee2e37ced62",
+      "sha256": "91d9bd89d583700b1bda6c30d987ca4f5d8eca0e73f09c197d3d109790379b42"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_helmet.png",
+      "beforeSha256": "515571bf43a5337b44ba8d2657ebbdfba36aa8efe4e765f003ae376a4a7c6707",
+      "sha256": "1bcbd5004f723f021031aa7c3eac8116cf62e44312b374f88c2099178be2ceca"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_hoe.png",
+      "beforeSha256": "c760d344806566d34f50e67cab426f2d83ed6e2b33dbbf2cfe52d68f8de9df56",
+      "sha256": "e03e3449a6545ccf8f6d3e1d365214b4f90d92e2fe8c85b42a7fed0322b6c90f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_horse_armor.png",
+      "beforeSha256": "d380efdfc91aa9d2705a97d0926ccf5824ee169a73e32d1ac4526b621dec6c7d",
+      "sha256": "1da119d2ecd5a0c1d5d1e2477e1f4e0af89c8631fce6598c52e5e1a448839a27"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_leggings.png",
+      "beforeSha256": "64fc61b0dc71443ae16d1975774aaf70c93afad2663c7d3636bc460984be2276",
+      "sha256": "86895f70a9a66be619d195243405b43d070b9495d9e87d02f1dd1077ce542443"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_nautilus_armor.png",
+      "beforeSha256": "ebbe5156d7ccc8805d24658e5ed06e1bb66bd16420a3ff06c80320666eb558fe",
+      "sha256": "28d644ef8d53f07aa79f3093f928ce41d32bfd86c91c9f706966f9e9f0398a65"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_pickaxe.png",
+      "beforeSha256": "5ccf45a826eacd9c73d3944e76acbf4bcba3ce501e5a6bb44bb9e545a4a9135e",
+      "sha256": "c1b522fa9a159932414b6443ddb11837827196603e45f2cff0ae383e16092848"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_shovel.png",
+      "beforeSha256": "7fdfc90b37176574ab742c47f60f2c9225ab354ad547e3e06f7ea4c89717690e",
+      "sha256": "f5956d67f453dad4a20b03e8f67228bfdaf5fc8c4434ae0a82c1dff38daa6552"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_spear.png",
+      "beforeSha256": "b8e7ac614f0bd4c3c2d963fd8a2ce5d8e588405de5dc6d748a3360999753bb03",
+      "sha256": "3d0ed49ee3c63b2e49aab350bcb14328af79883995df007e55eb4811aaa0b48b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_spear_in_hand.png",
+      "beforeSha256": "595add8c20802e64b2f58387b537e87ad4843ee08888f53ee227c5dd03dc61da",
+      "sha256": "3d0ed49ee3c63b2e49aab350bcb14328af79883995df007e55eb4811aaa0b48b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/diamond_sword.png",
+      "beforeSha256": "11acae59c8fa4a7ce29c5c1a0fefc561a49e731f8984ca5931c5b673f71e2e23",
+      "sha256": "cc7f7d1156adc0ad540feed025b17aac189726abddfbead6f8ef2595a4f60a1f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/disc_fragment_5.png",
+      "beforeSha256": "1e5a283967ecf834f13c11b2c7b82097b62f2bbee3605b72f7312a07c39ab20a",
+      "sha256": "fad083108a4f90cf735d91ad3785f5a827f1611d527017482c8c9b6308e1820e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dolphin_spawn_egg.png",
+      "beforeSha256": "707ebbbf37ce78a1197e4f5e61e3a5c361b690019b482e57fb55b0ae6a7db301",
+      "sha256": "43c1740f54ce0f6d9d9a5469188ba119d33189f9cda64904496f37725a7b66c0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/donkey_spawn_egg.png",
+      "beforeSha256": "878cd961ed29f8f376e5f022f3e917ad90eee28ab445835134a38485a6f2cfce",
+      "sha256": "3fab87351120a0b5287b9a90bb236553233291848f6285ff4a0ee5fe3648f11e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dragon_breath.png",
+      "beforeSha256": "73bd9661c67d6e848308b4a9aac07095cbeb63f2b6a0f1f4a134671e6f50c73b",
+      "sha256": "10fde6bdbccdf83125af46344723be797d1a87b70c75cc67140219c36e0a3b67"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dried_kelp.png",
+      "beforeSha256": "3599ce3c23675193ab73f78a5973fb64a780ad3e9c1a77df62ae5df07f416dac",
+      "sha256": "e7a9eb321b8ca52a97fb8f6116d771e25b129b4491186413c3ce0a6e6d2199e1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/drowned_spawn_egg.png",
+      "beforeSha256": "d457aac6d3f0c5c4cfc5800ebaced2161464956185f11b54e004c3240eb93646",
+      "sha256": "84b9d9725603f5be2fbc9194b5711dfe86a5e1c57ae83c88d5cd92a49e4a3e8b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/dune_armor_trim_smithing_template.png",
+      "beforeSha256": "17f106c9bfffa9ca8e0f3f836f9c3a51d734ee1786562530013c12ec06062b53",
+      "sha256": "6393478ee0a15e2068d10e30e507f4d43f33a6132853575c0f8d7f05a9aa508f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/echo_shard.png",
+      "beforeSha256": "83722cb852b026d85385f44ee954eda6633a1b73c12d3b98d64dd31efd49d617",
+      "sha256": "32541d7d64e021ff4cfde59eeb6ab814884e7a724767bdf1c36e3564f0c7c70f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/egg.png",
+      "beforeSha256": "e983c9aee48cfca54af5daca430f600894d9abccd0bf63b3134297ae9826f198",
+      "sha256": "0b1d39ee4a9a4478b81a48c38096a9adf8951ecf01a0bdc0222ee95e5924a1f2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/elder_guardian_spawn_egg.png",
+      "beforeSha256": "8acd790d09aa8da7f8ac2454f5a784a76ff7aaaaf4cbfbec28926c27bf3dcfd1",
+      "sha256": "31a17531c7172a44ce50d59d4debccfb9c038a6da7111ddd201fd4d2ba3f0682"
+    },
+    {
+      "path": "assets/minecraft/textures/item/elytra.png",
+      "beforeSha256": "9bcc79052bc8952385bb181cd8c7b313f9eff70eb5573d0edf995e9672227ae3",
+      "sha256": "e20f2fb5defe3dcb09c006251c96bbd63f2ef28666104895794141e234b21af8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/elytra_broken.png",
+      "beforeSha256": "97d28df153fbae4209dac11bc0986a87d18808078c22684d704e68b27fdc4300",
+      "sha256": "0a189d6880cbdac41119ec6989066b9106a02639b7c126fe91134aab1d24cddf"
+    },
+    {
+      "path": "assets/minecraft/textures/item/emerald.png",
+      "beforeSha256": "090424269ce706fc34926dbeeaf8173db3cbfce988c46f4ca7c43399109e8e73",
+      "sha256": "72c3f37207fd1e2f60baf5797e0454a8c705746996651fd906f1856a926d63fc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/enchanted_book.png",
+      "beforeSha256": "703c3e7790788e204cafb8b98158cfc789e8969a12ff0806d6e362c30f144d08",
+      "sha256": "f57bba62cdb1ce46e51e2c2bc6b539549c2137cb773640680e887316d21fc76a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/end_crystal.png",
+      "beforeSha256": "2135976987334d3d457b6ede52abbd26c05adbc8af89678d24c39d4facbeb99a",
+      "sha256": "99e186d46c14f7c154c3eaff91280b844194fb50559a6e98884f6215b99035d7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ender_dragon_spawn_egg.png",
+      "beforeSha256": "45e236fc040d5fe77ab58799431b13c4530fdd37f468d8e21d0847a8d0f6bc2e",
+      "sha256": "8d607c2c12567e9ecbb421b1fbae73c864ab471bb8fa0bcaaae6a159dac0c237"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ender_eye.png",
+      "beforeSha256": "be125524ffdf02b9ca0a242bfbedbb3f36e65208f65156daa53042a98fac1d8c",
+      "sha256": "e3e037e4c14d581437506ea960b7c71a0242913fae9d282bfae6412d783389ea"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ender_pearl.png",
+      "beforeSha256": "6d1ef4503e30c8637df849b1688639f9c67461a56b2ac7a4a64f1e177e42157a",
+      "sha256": "3a031c2821b9e8edd8b71648f333d6c2f4a6b4332cdf1f1ac9e21e16c9b45159"
+    },
+    {
+      "path": "assets/minecraft/textures/item/enderman_spawn_egg.png",
+      "beforeSha256": "2072278bd8d74fcb6084fb3f31762f6781ed40788bc4e173071467ba54d25d53",
+      "sha256": "7367b35a440b1e41f16dba712ab754bbf1949a99fef0dff4a492447fbe05c423"
+    },
+    {
+      "path": "assets/minecraft/textures/item/endermite_spawn_egg.png",
+      "beforeSha256": "b59f223c0fcae143fb9998e9d07b9691d12a25bcc13c5a03904a68117072254f",
+      "sha256": "20691d187a29b39852eb2b1009c5369b5f8f4264ef2b667a80a58c349ac5fb30"
+    },
+    {
+      "path": "assets/minecraft/textures/item/evoker_spawn_egg.png",
+      "beforeSha256": "17d8b24ba36efa240e3da460247c72852bbd76a1bfdbc46925785e0a7e92b3fb",
+      "sha256": "b285685d8d7fc1531bcb322d99ccff2e67bedb6f014e0f1f307cec445e4ba805"
+    },
+    {
+      "path": "assets/minecraft/textures/item/experience_bottle.png",
+      "beforeSha256": "f169e57298dda6f7c07dd7bc4d64bbc49395c3a34c0769497a4da9fcdbe39e90",
+      "sha256": "3efc648c155ba694052d32e5fe4edf8aa8489e1c0c135eab27a1b89d5e609692"
+    },
+    {
+      "path": "assets/minecraft/textures/item/explorer_pottery_sherd.png",
+      "beforeSha256": "73677bcdc939c210ca50956a854f56f8f0ed355422c21ad30135fd57c9ab646c",
+      "sha256": "5b077e13986a44b0035a79ea41fbf7460d6b166a2aaf88a975897517317785b8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/exposed_copper_chain.png",
+      "beforeSha256": "7e602724cd1076667119eb2ac48e7f20edb8ac895c098782cd0e296edef7a34b",
+      "sha256": "a0ece324a0450bca7549c4f59ee3140e903cf9ba3fa09f5574b1233dec65f6ae"
+    },
+    {
+      "path": "assets/minecraft/textures/item/exposed_copper_door.png",
+      "beforeSha256": "193bb0e2d3ccc39fa444317198a2e324470291fe00614224486ef08c25d97c26",
+      "sha256": "e0a94bc0271fa20b314f000d42b96aa430331b92f5242042d96a145942c81de9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/exposed_copper_lantern.png",
+      "beforeSha256": "1296b24191818266e79f619ef7ab5d99de05176e3f9fddb77783aa93f6a542e2",
+      "sha256": "c3bdcc1adc98790ee81f018fc510161062312c2689851934727dbb59573c759e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/eye_armor_trim_smithing_template.png",
+      "beforeSha256": "bf89267dc1eedddf27cda9867d51963fd82196c189a9659a08ce9c6523343d40",
+      "sha256": "bb4d74ac57b7beec3860100ff425e8a3b72a933775873b381f322cb9db89eb2c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/feather.png",
+      "beforeSha256": "125f3d5a0187bde7f78a6ef2781c41320ae459576d2ee628fb60f2c74c452d4b",
+      "sha256": "7d2cf36ca2a4f0e67df4d462df999f9118b9832c93e0484ea3d4580c3681bc68"
+    },
+    {
+      "path": "assets/minecraft/textures/item/fermented_spider_eye.png",
+      "beforeSha256": "40732898a32a8e0e4bc6ff2f7660beb7441a1a42dc35575bdfad5a984f7ce1dc",
+      "sha256": "0a8c9d5b0a1767e0023ca3671985c7c6c557dd839a17cbfde0bc3ee61583967d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/field_masoned_banner_pattern.png",
+      "beforeSha256": "46e1d21da4fb67d5946fa126ecdab6be6c6cd67468344de5ae397bb49103cfa6",
+      "sha256": "5599174077502b3d9a6eb68b55b419967b23bb87e54969c8b9589b24050747f0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/filled_map.png",
+      "beforeSha256": "1e50524cb3e4413615ca40097e6265b346be432f34afe54151cf881cd8e0f357",
+      "sha256": "415674d377f8e8c7dfba6c4a3a7f3eb397a38618d782976bf7b2f60dfac5b017"
+    },
+    {
+      "path": "assets/minecraft/textures/item/fire_charge.png",
+      "beforeSha256": "c260af778797bdfc1b0cd2b1291552b03930e4ef5a6481c61ab52b59df352386",
+      "sha256": "2119c3858dbcd12d5d00271f43e12856b489317a0eba9b62bc0ed88f51543df0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/firefly_bush.png",
+      "beforeSha256": "ff4c5fff7101990fa2c538673f401295ff27186abc63572623b6da876c87a33f",
+      "sha256": "40ab6ca11fb7008fa48acf6a556bc0eb60f62f9afbdf9cb7d9d5c20120c63bb4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/firework_rocket.png",
+      "beforeSha256": "50a7cc1bddfb2f35a09cc6319775eae8906a332e14b0f3cd83d77fe2365b1722",
+      "sha256": "7ad25aea2df751aaa2f8f009b5c9c851590dadafe50340fa03399a5ce4023446"
+    },
+    {
+      "path": "assets/minecraft/textures/item/firework_star.png",
+      "beforeSha256": "39c27646c9a673c85e417386033fe3be8c2a66e1ef066101cf8dc0d7f40fd36c",
+      "sha256": "6b4194d8daef4d4e50d569fc83b445ff11213a851dd7a8a65e6840c9938d68b1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/fishing_rod.png",
+      "beforeSha256": "5292c487c29cb28ca0a1a5191f4d78b0ee09a76e32d26890443033e551717c20",
+      "sha256": "771b334997295b16cd9a21ec544fe8781efbbfe4b8e346f77566b3ddcdd1c7ac"
+    },
+    {
+      "path": "assets/minecraft/textures/item/fishing_rod_cast.png",
+      "beforeSha256": "b0c1c46dd63d08f6bd1b0a12b6ed42de4f9a3f56f8503e8e91f2300125320289",
+      "sha256": "b42c3b00a1b036baaa7b22b1319d9da1f348ed7b18b64157ca1aa5f7d4d4e238"
+    },
+    {
+      "path": "assets/minecraft/textures/item/flint.png",
+      "beforeSha256": "934da7854bb1a594f517b224a346c3c1a1ed4d1e41fca239ed12a32ab7a112ee",
+      "sha256": "b01cc3b853cf0592356f56732b30c5092c1d4db1d9a712bad82be4450976f083"
+    },
+    {
+      "path": "assets/minecraft/textures/item/flint_and_steel.png",
+      "beforeSha256": "04ca48b59ecab634a8568ba1cc17a13db9922957cab61064da6e14584c12f4ea",
+      "sha256": "393367ef819c73df52bde90031349209707b8e82d9f58af12a818bf84db1da13"
+    },
+    {
+      "path": "assets/minecraft/textures/item/flow_armor_trim_smithing_template.png",
+      "beforeSha256": "48af6b352d1bfaaba0a8f0dd3c14598d569695b141363895f14e888faafae96c",
+      "sha256": "e17cd514dd7c365f0449dfe941698c4822662d42f76cb847541f012d187bf3a8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/flow_banner_pattern.png",
+      "beforeSha256": "bc88f84eb966ab530c2d088f744bcf2601a6580eb2522fe45f56637b40d4cc51",
+      "sha256": "3c442e435aa191f8bcc58abd2624d31e874995c410e6d6f57f0b139aaaa8b865"
+    },
+    {
+      "path": "assets/minecraft/textures/item/flow_pottery_sherd.png",
+      "beforeSha256": "31f37d7607a5aa215502551a88cf540dedd4990dc2516624e01ccd3a26360bfd",
+      "sha256": "4ff12cd01b80f2b425a5b6c4980e3206e287b9cff38625ce5be5ea82446fcd6e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/flower_banner_pattern.png",
+      "beforeSha256": "cb0e33ff534bc33caf85da12b098d620f73e85db5c98eec643f672a9455ae888",
+      "sha256": "0c46839a21bf537286731c634942ed7847ceec89c256b5e841f59795f6bc78d7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/flower_pot.png",
+      "beforeSha256": "c711bd02c80a63ed0390cbb669e9ed886ebbd4f031bcef50890417f3b6e8fc5b",
+      "sha256": "43d705fb5719b4f483acbc5e5ec8865f89693f8d92ea1e63dea9222992695b42"
+    },
+    {
+      "path": "assets/minecraft/textures/item/fox_spawn_egg.png",
+      "beforeSha256": "0954adfcd3c959fd2c27d89e9999e4d281eb364d8cf8d95b0202efc2d5a1ba45",
+      "sha256": "1dd31c0659ef9a2f2433b8194b5e5fa0d51ff136cfea1f0b83085d9f323dbe96"
+    },
+    {
+      "path": "assets/minecraft/textures/item/friend_pottery_sherd.png",
+      "beforeSha256": "46c9c8b0064ecb6ebac5b15b8214c44fcf2cca74b9d9227e17e20d32c501bf53",
+      "sha256": "dc40f99e8955197393ab774065bb6aaf6b6a11a18586c1e4a87efc64328eae7a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/frog_spawn_egg.png",
+      "beforeSha256": "b69a7f1d919bcf5b7cb941e2736880a20817891fd1bdee0dab482cad25fbacec",
+      "sha256": "04eac0b5574574331a90ef427ff6a3870dabaa63e68a02939cb0a80ab8c148b8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/furnace_minecart.png",
+      "beforeSha256": "2575bc7a464b21f5b2da77cea8d37bcd8a85b0fa34a40540e3fb02072cee15f3",
+      "sha256": "b65993155edc4d23d291d88a8b801e74114439a6f9d79de1d35cf9d9e53fed9b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ghast_spawn_egg.png",
+      "beforeSha256": "0d9cba2ed1ab6a5448f4baf71cba37dd58e5900e910af1acb33e943d1872ef72",
+      "sha256": "a048a0cbfbd77bbfce31b56d884bc97d76a23d86da755d3dac6eccdaff5a9890"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ghast_tear.png",
+      "beforeSha256": "16a51a19486e2edbba42f92cf1e271fbb184d5a74951a086b8ec6dce10fbc09f",
+      "sha256": "c3242f4584f413fdbbe46507ad379b7ee5a3db85acbc438bfff90248bec73f18"
+    },
+    {
+      "path": "assets/minecraft/textures/item/glass_bottle.png",
+      "beforeSha256": "aa71b7ba9e57da45bbc2beeb7423bafcb4e7f4b6eda2bc4fa91cca99ecab530b",
+      "sha256": "6495aec8d58e6f27790c1cea15f87bc6c8e2ed35ef2991696189ad009ead1756"
+    },
+    {
+      "path": "assets/minecraft/textures/item/glistering_melon_slice.png",
+      "beforeSha256": "bbed3d22fbb53b3a8cf4037d85f22ccca86aa55a63373cff62fcc21b72965417",
+      "sha256": "c06985247a133826e8386277e375a0d19499e24b21259567234cb41cf56ea0c1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/globe_banner_pattern.png",
+      "beforeSha256": "35d00282d5d6431e001eb0c8805894990fb76c749f39d8d102f783eb155ea341",
+      "sha256": "f5abaa3cc86292edc53e1cae3bd632546b73541c23bd027c5c07c5b9ba0cb737"
+    },
+    {
+      "path": "assets/minecraft/textures/item/glow_berries.png",
+      "beforeSha256": "bb239706c1a2cfd2a810da66895625401be3e0bf55f9f47f341885e0cab0ce63",
+      "sha256": "ff56fa7eaed6401cfbccbd020265be1f9169d6ef3022235d1814130a1eedca50"
+    },
+    {
+      "path": "assets/minecraft/textures/item/glow_ink_sac.png",
+      "beforeSha256": "797efe782317de68e4af129ee33ca2f17d1e21e74c2f7bc335fd7da5ba184a7e",
+      "sha256": "0345027ee5cbdf53a9b4d03733d9466c8c7caacd7bec04239ec04dd7cab06ba5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/glow_item_frame.png",
+      "beforeSha256": "98bcd4221f532d00081d7e11d8043ae7119df4a3a64b32ec856b9e514fd14318",
+      "sha256": "0361f5cbcd060a09c809915c73c1c83e08367d94aa16aff18567318d2d804605"
+    },
+    {
+      "path": "assets/minecraft/textures/item/glow_squid_spawn_egg.png",
+      "beforeSha256": "592f0ab7601ca2e60f04a8dcfd7982b5b2d66bd27bcd405b3ed4c44275b37aec",
+      "sha256": "c79b341fffca7a15223114ab979198c9ae67bc9fe13f036d8f42a442a8acc010"
+    },
+    {
+      "path": "assets/minecraft/textures/item/glowstone_dust.png",
+      "beforeSha256": "a9497220db9cafb436ca7c918b6e574f93b81e4a27300752baf846f558341015",
+      "sha256": "a209e12219a5f16b65e0403328b04f8813ad7fd464c9f7e9b2dfcc255912d629"
+    },
+    {
+      "path": "assets/minecraft/textures/item/goat_horn.png",
+      "beforeSha256": "aa5baa25fe60de0947d810e0ed15a13375b1fd527b527c21f690d57bb9883c87",
+      "sha256": "0fd2c505a08692ea76824512fb3814a4d3c1c821d41d1dd1d92d915f602ff0c4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/goat_spawn_egg.png",
+      "beforeSha256": "802bc9ea0f7e1c9757064a5bae7991a1ead4799d2b882a368148b746efc483ca",
+      "sha256": "334e984253236895e4388872c7eb4d4ddfba85a21330344457281f02b4546dfa"
+    },
+    {
+      "path": "assets/minecraft/textures/item/gold_ingot.png",
+      "beforeSha256": "798a521b9105120a6fcfb18f6e1dc5e815a1db509eeea3b4771de783ebd124af",
+      "sha256": "ca4bab384aadff966cb50e6e14e8e72c44f847b66ff8ec266cd1324013b86963"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_apple.png",
+      "beforeSha256": "3c4c584b14f46baaaa2ae498b31f6124465ec3a35bc592ca71445f3e9496f054",
+      "sha256": "7d94b9577bce0816eb677f22234cec4dbcc1b4f3b70bdacd50eb21dcf1656f97"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_axe.png",
+      "beforeSha256": "619eb0834737018d05435c49e43b7c23117f08f3fc198e8043af27b40239c14f",
+      "sha256": "da5a2ef2d063eb3bccd953f3fc2bbf2b29c4b5fc0a8a1c8b7a8805198342763a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_boots.png",
+      "beforeSha256": "a3cf706c43027b3d5b6e146988a10a139d5feab3c4e5cb62db8b763111707d63",
+      "sha256": "515f6196285504c69f3242aef20f5c74b84b331a25d768293b18e084c1c7c649"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_carrot.png",
+      "beforeSha256": "abd21ffb556a7fca5a33a375d61aa8e2a247bfeb9cd3521770a5b9184692e00b",
+      "sha256": "5b9b4a46ce6fac30c40d6a4312dddcdb32d296b7552ba2e42814063dd83a2c7d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_chestplate.png",
+      "beforeSha256": "6f4c3c2d73c6355e24a2d5d2bed903df558abec188c4f0cf3265146d3d172116",
+      "sha256": "1c032745c67a58f312ee078ee2d6ab1fc3bb8ad69ad3180a65d04e76ec7a3264"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_helmet.png",
+      "beforeSha256": "fc82da5f966c01e32504f3a6621ebc66f44fc64da22123f9a16fdcd7243c1640",
+      "sha256": "c616de674694b7e2d0a2162e913a4b6818f9012c98341e585820a045f8aa1f20"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_hoe.png",
+      "beforeSha256": "d184bdcb717e0b342132c77b1a687cd923b2e3836ebeb5a0612bde5fc81286ad",
+      "sha256": "b726a2e1ae237a52afdbea48a4d798dec15a08409e83e834e8573f0685c1aedb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_horse_armor.png",
+      "beforeSha256": "085f5fb95e89e305bcc1f920edfce0768fa7a0b3ba55ff6f17bd7f94fe797f84",
+      "sha256": "8af8fd274e239bb216a6dd8534ecf437be53db8e6223c6326e3ec5722d3f50e0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_leggings.png",
+      "beforeSha256": "9bfdd5c0c244b07aadffbbcb9249c3c08816af9c4f8b905beaa7c81edbfdaf7d",
+      "sha256": "ca47187635b138de6409489feead63ae1445f6c19d6bbf5e3a8fd7573d6151d3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_nautilus_armor.png",
+      "beforeSha256": "851b17fcdf4cd97fc4ecdd2454944789f6809acdcf31943f81099fd479d59265",
+      "sha256": "bdeebd9baff184b79a0f2e0a9cf92acf2d2f62bc6ec0a62a16f63669feec576c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_pickaxe.png",
+      "beforeSha256": "930afbad7f246bfd50265df9d9f1282b3e7526fbd654182dbd6871b7df28cf1e",
+      "sha256": "9c80311c1c69f0612eb2a3c6a37c0afab16047383ea2fc2e63831ad17bedbf11"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_shovel.png",
+      "beforeSha256": "0a34e216ce0c1201f4440f8d5a92e5d78762389d6cbad1211772d5f726f4a932",
+      "sha256": "7b90f492f45c540074c50c1f04fea7e5a98c424ec59bbdb3a6282cf521872451"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_spear.png",
+      "beforeSha256": "118d33e9267daadb5fbf375d37b03dcd75572de9481d68682dcb78b7b3abccc1",
+      "sha256": "ad2a7409535ea57f0b4522e52e226abe441f1fbf83560c0707ac1810166d36e2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_spear_in_hand.png",
+      "beforeSha256": "503e4f90729bf7912cc4aa094c52b53999a8b2665748750ac736bd4956ae8da7",
+      "sha256": "ad2a7409535ea57f0b4522e52e226abe441f1fbf83560c0707ac1810166d36e2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/golden_sword.png",
+      "beforeSha256": "c21dfc33baf1be5bb8b23d55900f2da76efd78dda108f514c8b59d87be230d82",
+      "sha256": "9deb8831fcaf07935752fcead0cf2a97a8acab6d0f772a6988742ec19c0fd56e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/gray_bundle.png",
+      "beforeSha256": "bfddcfb3558d61c8fdc3421dc0416b1147b7544770d581f888868a619772f698",
+      "sha256": "84b0e8a6e8392e7fb596ce40403dbb1c6099385cb0d1a6e8f8271b7a3585f851"
+    },
+    {
+      "path": "assets/minecraft/textures/item/gray_bundle_open_back.png",
+      "beforeSha256": "155c32330129e119df1e040056832dbe6aa3826f7adb8b12a82fc4f2c8e45b1d",
+      "sha256": "b2ee3e3c08275dc5057d04005baad31022fe1a5450395722b0908478efe4dc42"
+    },
+    {
+      "path": "assets/minecraft/textures/item/gray_bundle_open_front.png",
+      "beforeSha256": "57cdbbc32fbc524afddbcaa03f93dfdbd8d1d576b3aac2847d2f0f54b8d0e531",
+      "sha256": "08ec01d72a1f22197f306ee20d8be47868e6ce0938bcf6ea87acecd8744edc49"
+    },
+    {
+      "path": "assets/minecraft/textures/item/gray_candle.png",
+      "beforeSha256": "a55e6ae8e206c5e7947288a3af495fca0853988356a429f1376d4d70fa8f2de2",
+      "sha256": "a5bc49c47e345489ecdc91305b4e90c2424f5ed5d583812fe31cad1f5c93c40d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/gray_cushion.png",
+      "beforeSha256": "25058543c6e22a2f15234accb1b5c16a3e5772ce4a16ca2cdebc8c493ca9559f",
+      "sha256": "dc0cca4c1992a5dfdf7041597e8dbe10c22947f946561b1d22ad92b3b1a6b768"
+    },
+    {
+      "path": "assets/minecraft/textures/item/gray_harness.png",
+      "beforeSha256": "22db88eeb9cc1dd9ea7d303df0631ce5b9a29a188319cf63365979bb9219830e",
+      "sha256": "a8aa72080610dd013ca8630c5fa866828008061bb948f7468a7b4e002344b318"
+    },
+    {
+      "path": "assets/minecraft/textures/item/green_bundle.png",
+      "beforeSha256": "6baaf7139f0341bcd05078e80e5496fff4a4165905af8aa05481825747f52bd4",
+      "sha256": "66c6230ccf4f04580315a69ebcbca9a9197f0cd6041586d85bec69e030beb4a7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/green_bundle_open_back.png",
+      "beforeSha256": "674eb367e87fa425ebde622e48b1c9e7c419d16a4d1e3f310d4dd7da372a5f5f",
+      "sha256": "c4c242fd41a2e42677a77c28d14be1e061dabddfacd3bba6007a56ea44b32a6b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/green_bundle_open_front.png",
+      "beforeSha256": "e91533a6c21d44a94ba6be066b3fe0ed2a1126411ae9cbea8fc0e646d16c6080",
+      "sha256": "2421b979a214eaa12283871c3ad1562f49dd82315f2ef1d3f2908643a401810f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/green_candle.png",
+      "beforeSha256": "0a9d33c321869ce0b9ce1d0c1d07be319195ef923043748c557c5522e7a49d41",
+      "sha256": "821f113bebd2cc7c9e68895f8a8fa40e09a091635aa8de070906c77ac2c98d22"
+    },
+    {
+      "path": "assets/minecraft/textures/item/green_cushion.png",
+      "beforeSha256": "112938e9089aae49186b02aff5506f2adde895e62abafcbab1b6e21a75264da7",
+      "sha256": "7a7e18817412d2f6af5f55090af5195a8a4a00bc38436b731c869775c19e950d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/green_harness.png",
+      "beforeSha256": "b3ff427e533d405f585e05b4d4586cdf58e107a804bdad8a689c8aa6bdf1b2dd",
+      "sha256": "3cb2be1bcb643fd1ccdeaf3ffe8b8d083cdc9b9bf8e998a780da5bd9169c6498"
+    },
+    {
+      "path": "assets/minecraft/textures/item/guardian_spawn_egg.png",
+      "beforeSha256": "96d71757f8085b8b21a8e6d75158b0e979f36bab52c23c5fd169f46180b98cac",
+      "sha256": "414d6969b10233598e6a399c0e2d6dc3d3b9700aaa58cc06d6e539291620f03a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/gunpowder.png",
+      "beforeSha256": "dfa313c1d1d900f2e9f96b903aca23e3b42c25d142d136d4513ce2a7cbec68a1",
+      "sha256": "3729a11531f0640fdf1874a6fc6b3086bb9dea962c8901649e668d4ff02c5710"
+    },
+    {
+      "path": "assets/minecraft/textures/item/guster_banner_pattern.png",
+      "beforeSha256": "1f5e9da80e4560a7c337640dfa100b8537af969311ec97c98e8ed9d6d994f6da",
+      "sha256": "feae4f07b8aa2d64e449d81d089370ccb9033ea32ed5b76db776711013a162e9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/guster_pottery_sherd.png",
+      "beforeSha256": "57722fe05c7e132dd7fc97de803c28a95c97fb1a68e18542c9a6e14291300f57",
+      "sha256": "2b9ceced719d9aafab8b15854407825d34f3d397bc734ee1c0b49dc842e14030"
+    },
+    {
+      "path": "assets/minecraft/textures/item/happy_ghast_spawn_egg.png",
+      "beforeSha256": "20b951e5e51124a45255e5177ecefd36cb422dc2830c98c147dc821569f7a12e",
+      "sha256": "6e70c12d27e3ab839941f8b7c993e9706ea5c6610ab3cf0b683704c736331674"
+    },
+    {
+      "path": "assets/minecraft/textures/item/heart_of_the_sea.png",
+      "beforeSha256": "abfc3861e3c16e5df3621a93dac95b96ef82b04cda238cc931eb15d9d65b7c2b",
+      "sha256": "4615c44d0765c94922cb7892dfc52b4ba1e04b9245470f475f3794906c064b01"
+    },
+    {
+      "path": "assets/minecraft/textures/item/heart_pottery_sherd.png",
+      "beforeSha256": "ad282ee5ac4acdbae84b16517094781b5bd91a5a39c9f3331d35c4cafbdef35b",
+      "sha256": "7fe1569b8fc3bcf3a526f5c2d7db2877200c7d3ac21fb230da8a093bcc3d6ca6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/heartbreak_pottery_sherd.png",
+      "beforeSha256": "94a800df6a33a39d3892d1e4257774b869bf7ccd94498d20bf625167d99e69b1",
+      "sha256": "227012765dfe6601687b3ee4a6b7281c7debcbf79b91e31f5a8f3ec91d085de7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/hoglin_spawn_egg.png",
+      "beforeSha256": "21453fb7c93ec46d47958f26ef6c14bd73a722a7714e378bf1640b2dfc06b6df",
+      "sha256": "eb5eb666b1cb2e4ed19b820c2dc2761ea30b7fc4c7a857372a72859dfc8fe24b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/honey_bottle.png",
+      "beforeSha256": "902903acc5f3807676903da8331a77260d0bbf430ac1efe2370c47e38fce2d70",
+      "sha256": "11e2a190661abca0a78ed53ba88b4750337a427261128c1f8ce93cea9e48aef0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/honeycomb.png",
+      "beforeSha256": "ad8a66fb876967aa6f9a6ee5148a3599240060315ed1bf9b825ed138b06179a2",
+      "sha256": "7f269f04d911f4939281f1a03541a8941a3ce0a7fa218ce245a71afd6a0d674a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/hopper.png",
+      "beforeSha256": "83d106d15ba374858ee1ccdea4027fe4780cd24f99a91030cc8e2f262bbb8325",
+      "sha256": "c71ab756a4edfa4ee109927eb7a906d471b6a93181cb453df5fbc8017cbd5c8c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/hopper_minecart.png",
+      "beforeSha256": "c15c46b3d46dd91b23694f111075375873a1a6dbf4944836f1f257ebf1ceda6d",
+      "sha256": "ef6f102a6f3c98ea26fcfd18e7ebd3ce9ead1b755dbaf91afa8908440d73e48c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/horse_spawn_egg.png",
+      "beforeSha256": "89ccf53418e99df22a8ee33125e87b995d71fa70e14df6446618cbc280bacc8c",
+      "sha256": "64eea41271b5bf5a9740035bbb442c70d4873cde16aa502bee62ac327a4871c5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/host_armor_trim_smithing_template.png",
+      "beforeSha256": "ec4c1c4389f99030863ada7586a8ad38cbdbc6bd9d73c7dc65775ccb9916ce6d",
+      "sha256": "45992b1ceca4270d7a3d0902b6751ed978b2b723dd65fdcd8b251dfeb5e23bf2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/howl_pottery_sherd.png",
+      "beforeSha256": "c6ab3b006c1d82aee6241e1f8c8b21843037b4dcfa6a671cae42c69454b201cb",
+      "sha256": "1e6f9d11196d2863923d3306ae0d641a6996f734c2b512c8d11097dba3466a6f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/husk_spawn_egg.png",
+      "beforeSha256": "05ff2867a27551375736eaf1e6576e2376e2bf747f22b47d8d9a8fad6c08ce01",
+      "sha256": "11f250cd2483b41fcb49fc7931eef33cad7fbf278f210e0354a3937017d26b6c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ink_sac.png",
+      "beforeSha256": "22ebd59efc5b95e45645f03fa70a4a4c24f0ddb5dec6d8e49cc4639b55c70019",
+      "sha256": "6a05b0ced55e3cb4820128a6e9975ce431990d9db3c35bc278fd28a792e27143"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_axe.png",
+      "beforeSha256": "3d03fef51d43d80ab8e0be31f7f0a5ae947aa7c899354eb19566b8ee7b0443ad",
+      "sha256": "5d4f05191e56595ec37f0fde1bba955012e1dc95fca2ac09203cc2269bf48cd7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_boots.png",
+      "beforeSha256": "0d18c7173fc51aca312ba59c0555ec69d2fd644e38be11cf4059a657a7280725",
+      "sha256": "df8dd93e8a75fcb179d6c12f01830f5be12f1d4434ce2b6bd919daaa091f730f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_chain.png",
+      "beforeSha256": "22806b206f2994c3cb151617f12e801bbd150f46390fab50ed1adf4467181d4e",
+      "sha256": "04fef6b231f85aea5e5c6f3105d5aa0eec6744de198550b901bfe42efffc7b72"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_chestplate.png",
+      "beforeSha256": "42706fc8f348c6bf34ac044a58194078b85b2616bccfff81159fd75a2d461062",
+      "sha256": "84de3599a659d562ea7f308209809f85adefc45973d5ff77275d7be4101a5af9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_door.png",
+      "beforeSha256": "7418f4d5da9780cd49c9dacbab397e372e75b3a3d45de2a819d23f2eda20c4ce",
+      "sha256": "bf3b36fc10a89890b0746ea075388743590d2b0192842f285e09681dda0f88dc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_golem_spawn_egg.png",
+      "beforeSha256": "07853cbdc2dbf5e1a5597787d37c65c85931b17c9d2636d833840e4fd9070d07",
+      "sha256": "9273676845a710a770e38f6ae3056e1c077c33b171668a1305867193d25a4211"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_helmet.png",
+      "beforeSha256": "76de4460344941fffec970385615582a425b5117d2f93ff18ee9cde56996b4f6",
+      "sha256": "1e4e30890625bc08f66c2c0683c7f2895f551509a8364c2aed6f2a4df5130824"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_hoe.png",
+      "beforeSha256": "da2a5e98f4639006fe9143f589ec3208c0c5833199dfaa4ef71cfa09573926d6",
+      "sha256": "fb4b13a7a368275548c2b8418f45fb2315ca2047b8ccd43db37f1b30dcbbad63"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_horse_armor.png",
+      "beforeSha256": "b4dfccc1389391dc9da78d6321e2361d488feb4c9f7e615ab37fb705cbf8df3c",
+      "sha256": "0852fa2b53e4c1b256503ed1067597207a4eaf4618c8431d2733b8b06847af82"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_ingot.png",
+      "beforeSha256": "49050ca19f63a5ffe79547b7fce723b460c6c1a3d01a38c268b6ee3f4f6597c4",
+      "sha256": "290b8194d44b9d8d11c939d090d1b4a4e87aca7fa8b686f663f40e55e629afab"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_leggings.png",
+      "beforeSha256": "7378ab2909d00123f31efc8f2613d7bfe2c73fbb9267e0c903d104eb1d040180",
+      "sha256": "0fefb2e8da81c6f88a14c8765c0a227cfa8b948a6f401f7c9145050b3ec0c37d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_nautilus_armor.png",
+      "beforeSha256": "9c1919e78038189de084bd4ae5ca7adc92d866a8ad75fce37a53b033e93e5bbd",
+      "sha256": "6a70b1004827fb7578c118a676ccefb4cd397201a0b593df90fe51f038361872"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_nugget.png",
+      "beforeSha256": "f2e7c3813bf0a23c58c2f2d02785f95aec115bb229ef36767aa260dc711eccfc",
+      "sha256": "f5160b9396dde3efc67b46b81353836ef92c1d0162feb219e2d2c5dd1c9b6453"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_pickaxe.png",
+      "beforeSha256": "254af32e61f744a893096ae1924c17d566597c1d53ac52f31d800e586d587480",
+      "sha256": "544b7f73aa8c8a8978a5e98b7218ec5dc733a1527e7541f587ecdf95399461eb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_shovel.png",
+      "beforeSha256": "1bc009216cb73f4c8538ea7cddeec13a6cb33b245c0851255d06f438659c8436",
+      "sha256": "a5a1f40ea9e1cff06fd5382bbdee91b9a15f33d0c8fa6d6b364f6fa7a18c2d73"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_spear.png",
+      "beforeSha256": "8667f5a87f7728bc922b5e08082dfd05fb2e3541c9ccb8f3d52c3f82387bb5b8",
+      "sha256": "dba742e7f041a3c32c4cff0ea343a0c3abdcdda63a8b054c1a19cf63a4d7ffff"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_spear_in_hand.png",
+      "beforeSha256": "bd0963677a9a7e709988b23429d3806913e85244eba6a43023dfe12c26436045",
+      "sha256": "dba742e7f041a3c32c4cff0ea343a0c3abdcdda63a8b054c1a19cf63a4d7ffff"
+    },
+    {
+      "path": "assets/minecraft/textures/item/iron_sword.png",
+      "beforeSha256": "927a29b2e9beb06cd3d03b8cdd4ecb8950b5d3f011af520dace942a5de3fde26",
+      "sha256": "010d4b5f32f0c7176013830a4168517fbc3a48d734257959ef1d37e92506853a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/item_frame.png",
+      "beforeSha256": "7ed198ffc469aea1bbc9aa53a835201750d49c8e04f99ea55e8ebefd393195c0",
+      "sha256": "7785e3cc0b39834c13932ed5f8ff0d9e84b75c72e586a6f15e54f5df9f199a3e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/jungle_boat.png",
+      "beforeSha256": "402669a0a02b2593a29584371c4801c419054f8be11f62c8e535f5d7fa121e3c",
+      "sha256": "144e0da5807ebdaace0a7c17a43df5a91a1b77bbcb38a9b1dc104662d2d77726"
+    },
+    {
+      "path": "assets/minecraft/textures/item/jungle_chest_boat.png",
+      "beforeSha256": "484b8a0fb091faf28b209d8de8f0659414c0666ea9f117e514911851d37b5e29",
+      "sha256": "476130349775aad24ca38d88d37c0d4380388f1f0245c3f0f0fcc66b6b441297"
+    },
+    {
+      "path": "assets/minecraft/textures/item/jungle_door.png",
+      "beforeSha256": "a8af9607d44612b82d2f002df84666e98006645b21b8689289ee13637e6732af",
+      "sha256": "8f47cf50dbe36a619233648e1d76f45344305897d88602b4ec1182e9c7cff418"
+    },
+    {
+      "path": "assets/minecraft/textures/item/jungle_hanging_sign.png",
+      "beforeSha256": "3a2fe3ef164953961ba11a260c3b4047fed749d94c3f8377b714a31f168d64fc",
+      "sha256": "1a73f8b3b8159cb5f5d8bb786442dfd14cbd90aec161bdaca79daa4907842ea2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/jungle_pyramid_map.png",
+      "beforeSha256": "212acd8a0b06656eb9571995915d78aca7c90b3ecb5a61b73af1e2dc5bcb2663",
+      "sha256": "a56442d14d2ed89e80515f72017821438b639c6e476ec9e452884754a0d2bc6b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/jungle_sign.png",
+      "beforeSha256": "b15496ed5ffb589bb8ac382c005498caca4965e2853f6b7a774589aad1f12e5d",
+      "sha256": "6827f74d2fef745fddffdf834cbcbab62e3c7caecfd58077a92f8d92097f599c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/kelp.png",
+      "beforeSha256": "556a54d986b2e36d52c622a8bf6e1d8614e5e090207f671782f63dae9240f139",
+      "sha256": "9766d23811be02bc195ae42e2f3be403a29c7631ea30e8591b39a55cde9cf1ba"
+    },
+    {
+      "path": "assets/minecraft/textures/item/knowledge_book.png",
+      "beforeSha256": "d51f3ffbfca66e6e001cc9db9d719c17df32be261e377c2075d29fbb5def3561",
+      "sha256": "85519f4e38e09a56c0586426edeec0f6420bfbc1e9070c3044ad2f677752ade9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lantern.png",
+      "beforeSha256": "ab54c10f1a18725069c70883d5704fd9fc625c4130a3d316b20c883b794bd715",
+      "sha256": "fd47425677481b5a313890c243744a0587099edba8cae64c62f7053bb4b9009e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lapis_lazuli.png",
+      "beforeSha256": "7f9e95bb18415a4f22767b52f2de277ac743fda11f2e343893d9a187d6c4152c",
+      "sha256": "ed2ec3ea7ed28b24a3c98c9fd1e48269025adb306cf1e380d486da2fc12d9307"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lava_bucket.png",
+      "beforeSha256": "96d2a9063df24212d26f1d40d3534100aa4dba3eba00de4fda6a026e24fd817e",
+      "sha256": "b09b33fef19e80c83952157e24629faa3bb2a7caa27397821c963a1c55363475"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lead.png",
+      "beforeSha256": "86318b58d105f5aa6a36b2e44c77bfb2637f94495137dd73d739d541a3512eff",
+      "sha256": "54422309dcf4cac78fd0171663446a483e05208db62d325f547e67bd979a137f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/leaf_litter.png",
+      "beforeSha256": "eaa89e0e1b0afa25321699f55cd1ff6e8c45590bb097e000cdd37d5f18c9a0e0",
+      "sha256": "32cc939b23ef94ee8ff69f112ec8c3d776fc35b77d45aec63e955388a2099042"
+    },
+    {
+      "path": "assets/minecraft/textures/item/leather.png",
+      "beforeSha256": "e65d8e1fa97a96798058c6950ce0889dffaaeea60ceeb5f8e13b4ed9f28a80d8",
+      "sha256": "cd235f1100a1e48cc491e08ae89021e8a9641ded6e7ad8a6e3ff3bab663ac7fe"
+    },
+    {
+      "path": "assets/minecraft/textures/item/leather_boots.png",
+      "beforeSha256": "3968a3313bbadbc149bb419d6f3e2126695f4da49fa1dc5020dd7b4fa0059557",
+      "sha256": "dfa8e9e061a2de0bdc77e2536c498c78ad7c47496aab4790beaea355fc7563ae"
+    },
+    {
+      "path": "assets/minecraft/textures/item/leather_chestplate.png",
+      "beforeSha256": "422b37480043ee1c7f99472073ae463e0c47fba01c7f198f954b531e4c717ea1",
+      "sha256": "e8669c51068fea86083b6cb8f73ea12407891b61da6b36c3d09eefbad65df94b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/leather_helmet.png",
+      "beforeSha256": "9713fdfb2f900a6ca6bc59c62b089e15d843e8b3231ddd79cdddb0dbaff2a637",
+      "sha256": "0b04fdb2108bc601aa3ef7a90884efe7a5943dab36a8df0a5832a30e22a6de17"
+    },
+    {
+      "path": "assets/minecraft/textures/item/leather_horse_armor.png",
+      "beforeSha256": "d0c36247e3f9b150d8aef8a83e18fe9a0aeb5bc6859919f7227c8811ce569e87",
+      "sha256": "7a994e71ea4808c46edae8f1b11bd0a9e9fbe1b527296be0977877f5e262e2ab"
+    },
+    {
+      "path": "assets/minecraft/textures/item/leather_leggings.png",
+      "beforeSha256": "9e998d9b2f170db157a6189c8977ef5b2b48b8dbfdb07ba1d33c354d7a15535f",
+      "sha256": "22e6f066128954a6d4855a2e6178cf6324c4fdb47aa20d670c91ff0cd887002c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_blue_bundle.png",
+      "beforeSha256": "94bb34b2cffb9238969f1a2939c15e163db40bf18aa8394b98830cc31884fafa",
+      "sha256": "d1e0101b49f6441572328b62bbea64dff10b3162f59c9852e4172f6eebca5c1d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_blue_bundle_open_back.png",
+      "beforeSha256": "92b4368755ecb10ebd09f3189e578bc1803a5385b2b4867e1572a3b5309b6eaa",
+      "sha256": "05f1cbee1c5c57bf64df3b044841398567045f42a55028c5403fbfd026e32a51"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_blue_bundle_open_front.png",
+      "beforeSha256": "6235539518e3875c61cde44c14c5003019a969f646fdddebfabc29dc01caea6b",
+      "sha256": "274047f9202ff0e35f03c261209cac4bb5add924eccf59bc8251a8bd220b11bd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_blue_candle.png",
+      "beforeSha256": "5684679977023140d4c0885d3199369028a9362bc3d42044fe8b314aa74c6f1e",
+      "sha256": "a646dea21c16d1ae52abf4763d73f1a8bb2b79346129a1ae7bc1d7cfb19049ea"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_blue_cushion.png",
+      "beforeSha256": "29c32e0f65d3f24238b317f54a7366a73ebac420ba4de00b5f6c7876ed3b2d37",
+      "sha256": "cec88c38695714ad35e03322a35d4a4e19126446f61f66806e7ed9292bff1410"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_blue_harness.png",
+      "beforeSha256": "e5d1488990a3dbd9a4dd14a363d9da9fd5c81acc7a9c695a9e84ab55f1ea9f04",
+      "sha256": "4ba11a817fd3666a0dbfdbbd3ffab0ec220c2df60f1aa9c1d7a2dcd3dc00a54e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_gray_bundle.png",
+      "beforeSha256": "6fdeb97994bfe625a03939b27bb7d637e4ee33bd9036935cfe7f2c371de5204f",
+      "sha256": "159d5c2ad5d4b945b0acb4edc3db94c9976d62873a78151c3bd6dc4c0274ef9f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_gray_bundle_open_back.png",
+      "beforeSha256": "f3f246624035c828fcaf78ea331971ddd09c533584f0f9b0fe8bdb0c8d8e64db",
+      "sha256": "0fddf6746e87d1962d8c4bc5c5e474d03462bc9ec7467ecf6a4fe74236df1d9f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_gray_bundle_open_front.png",
+      "beforeSha256": "6562611d999ab86ae79a31b7cd2c1f5a616ef80ae2e31b99f5f045b76623e09c",
+      "sha256": "a7d68f58668728ff7a2ed68b72daadfb471f693d01ffd211a3003459ee047a85"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_gray_candle.png",
+      "beforeSha256": "299635645ce7c9f3e6bb077d85a9e48b3940df828cd1e5e5ff81a75ff08059b3",
+      "sha256": "e1713439c2c9c0c2c7d7037d785bcb9fd2fa8d519f2876b3557616c701ccff7a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_gray_cushion.png",
+      "beforeSha256": "7f5c7916d59bc46b22c96f0a4d2611830dd7ecd0520b464cc44ffd7ba541803a",
+      "sha256": "84f5e075f8ec5f3d95f7b4d1f433b64d058d8e2718832c67a4bc395c1e0b507e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/light_gray_harness.png",
+      "beforeSha256": "5c96dc9997100a965172a26a3d6c7e4c0445ccb3360838c3b57a22032b7c74dc",
+      "sha256": "1c6150b8ad01d1c7df3ccd3ce92b5054b4f30b6d4a76847c12e05ae7d11e0985"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lime_bundle.png",
+      "beforeSha256": "6a7f1cfd223ad40828a9636c8cbf608f9becab4f1619e54f80e332387e2d72c1",
+      "sha256": "486119c51a4a481d4942bb3e8defd918082a8da526b0ded9dedb05dd1b6ab1e3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lime_bundle_open_back.png",
+      "beforeSha256": "8b98f5f62d167dcec70ab9bedbfb254b6b7ecc596b0f6e0ce7bbb960c502070b",
+      "sha256": "a28f16a570478955fbcbb166947899214d2dcaec3ff1e63314121742fbb146cc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lime_bundle_open_front.png",
+      "beforeSha256": "e4918ac4451655da58fe18b35ec5d816c22eff3f374bfe835b430483135049a5",
+      "sha256": "49e1e5e9c1fc60850d3df46ea9775b4835bc9758a478365d30be201a582e4126"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lime_candle.png",
+      "beforeSha256": "d790dbc50f9a4831f71be9171bafbcab7e308d3ab8880ee55e489bcd9748e1f0",
+      "sha256": "59760e618d3e33c8c4ba592038d16c3c3fcecb28d49118246524b3eb92abb32b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lime_cushion.png",
+      "beforeSha256": "4a1b64ec37e70f4a331ae6958b437c8cbfe385f2c24c905a4f29018d62462cfd",
+      "sha256": "6aa15ba4fb937fa8255303f3eb52f3cbfc00a37cd3e2306de82f2c8bcd7eabb1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lime_harness.png",
+      "beforeSha256": "1e0f1b14bbbdce2daef64951c7936314b0b5af3dd2e7fda66d3c12b4c4b54d03",
+      "sha256": "2b4a28373e8a245e6ff5cce7ed8b793b387595170548ca8fb6fc80806f6cb3c6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/lingering_potion.png",
+      "beforeSha256": "b3991f13cc95f0dff370d0b1fb205a1b6eddd7abea7306a3142009bd011a4dc3",
+      "sha256": "21787f643d03ddad3d95a9558968580e73de00f92d438b412c86bc0dac249284"
+    },
+    {
+      "path": "assets/minecraft/textures/item/llama_spawn_egg.png",
+      "beforeSha256": "8ac166379e728442e367404e636599b086af69795b0f424dcc55488d1e1ebc55",
+      "sha256": "b2d917196dbdb0856c5b6fcb0463612a5c0216374dd2ed275c4204c4a962b9d7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mace.png",
+      "beforeSha256": "43ebc5eeca4ce9c47a9adb737c30ea1a7af49aa3732700944ca775f557d84dfb",
+      "sha256": "aa31782f90508d01de46144cce9521d476a3384a32054c4a26fc66147d81adfd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/magenta_bundle.png",
+      "beforeSha256": "0a00b848090c1bc98e02ba2a581d5a3e0dc5dbfa4087d3e54c6c39ce2942967f",
+      "sha256": "780808304abd2ffa8ea177cb81e495fdcefadadcd47705583eeffa2b0e4e0597"
+    },
+    {
+      "path": "assets/minecraft/textures/item/magenta_bundle_open_back.png",
+      "beforeSha256": "f3e32ebc928d9cfa68be9ea799af5d21c34931878a4d413284837a04b62a5085",
+      "sha256": "33ec90c78bae0d98f82a87ce74f29e7f6c6c9f3cafb319b00c2d1eb103b84abb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/magenta_bundle_open_front.png",
+      "beforeSha256": "5d885c684962a7c5779a191407baff0dfda6717b92ac6f9c193b27c59cb6850d",
+      "sha256": "fd1e697b0e8ca5534ebfbd392b47affb038b3c6f5a8bc2f44fbc8244bf9a0230"
+    },
+    {
+      "path": "assets/minecraft/textures/item/magenta_candle.png",
+      "beforeSha256": "9c92a5488be710bdc506f2c4471e20f61038d6b673fe072046d9b5c99802b894",
+      "sha256": "90f8781f60cef375e2b42b301d40d13654db1c12e6adec3eb50db9fc8cc111a2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/magenta_cushion.png",
+      "beforeSha256": "c62e2e8a526eb4e2c20080cad33896626469f8bd8e274b953833e853cd4c893c",
+      "sha256": "b099d1bec5aecba190ceaadf6772de4963a68d89fe85cfe56e866df90178c268"
+    },
+    {
+      "path": "assets/minecraft/textures/item/magenta_harness.png",
+      "beforeSha256": "22e1413b1c59957892748769e4cd130a84afe16bf45f73cd2409f4e232253801",
+      "sha256": "7a1548bbb3944f71dff2057470120aad71cf3f9261201d58a3783659e7e64707"
+    },
+    {
+      "path": "assets/minecraft/textures/item/magma_cream.png",
+      "beforeSha256": "29db2acf8b710cdeac73234ffeeba925f1fb5d8bb60b10ccfeb21b0e6d9de158",
+      "sha256": "a6f1413fa44099a3e598e27913ae4dde673c0b6c97b4408ad26a53dcc63b988f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/magma_cube_spawn_egg.png",
+      "beforeSha256": "88aade97966234f3a30410fa83e442a79ef454748c5813f6723c03097a5d01b1",
+      "sha256": "002dbd203e3cbc602c4937c4b8af62c46cb74b2eed8b955f22479129a86ce65b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mangrove_boat.png",
+      "beforeSha256": "cf4e9597c90ca21a5b636fea518177b1b0361b0e01b635441309223f076a6778",
+      "sha256": "a67d810386a239da80300bef197f275daae087d2ff03ae2d38226e79c56629ca"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mangrove_chest_boat.png",
+      "beforeSha256": "244aa4860e35ee318db4470106798c9a5c02bb7f505237969f04bb9185afe045",
+      "sha256": "6bd1ba1cb01b001b0921128fb06dd9500c5cb3367f3866a04f19889880bbdbfa"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mangrove_door.png",
+      "beforeSha256": "01de2521dd86c258805c99fbd1d69467c91dca22151a4aadd9f9081de6a01c02",
+      "sha256": "699a53833ddb3010a89666fe849c51d2646e14440b636a3fb37381c28c6f54a6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mangrove_hanging_sign.png",
+      "beforeSha256": "81745fec141eb4911e171ccf2c93485236d1bfec3ed0a2dfcfb892c484126ad6",
+      "sha256": "6b6755c420edead8341c8e0aee7c014572d38bb55d699c021541ec1831e04c5c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mangrove_propagule.png",
+      "beforeSha256": "a20bcdb5ac7bc865ca1630c0d817f14fea51d767a19bb615ffeff209ab7fb744",
+      "sha256": "f0bf4d5cf35be384bce1e3c4af8d25ff8d8d43744d057bfa11f89a74b0179447"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mangrove_sign.png",
+      "beforeSha256": "2263c0a3f2011a37d3d26630649b9738d7a5e29de0a17e2ffe288571431e3514",
+      "sha256": "f88ea5ba5d2b1ce5050047c818e79a79336b488bdc8e3d5d16982ca1009b6f79"
+    },
+    {
+      "path": "assets/minecraft/textures/item/map.png",
+      "beforeSha256": "b2c8f8505f0b40cec37b97c29b1684ce98e4ba1102ab9299a1c363c71560ef78",
+      "sha256": "ff3e30e1d71fe6ea4950b02474f64265ac68aab6654bec61c764e15fc3aaad44"
+    },
+    {
+      "path": "assets/minecraft/textures/item/melon_seeds.png",
+      "beforeSha256": "6d88b0b749411e6553b301a8c5852009e4f70f792646dc22836909571981492b",
+      "sha256": "d7eb6021017c3f86c824c1dd80c1a850d8ec07f8c0a6c6821c86dc9d084078d0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/melon_slice.png",
+      "beforeSha256": "80e18cac5e268863c81718c1505cf2253b700b113fb4ae952e0628a118bfab1b",
+      "sha256": "5e3fd7134f9345664e242b2a20d5e0188a10289695e10b66073d250f73fe3a33"
+    },
+    {
+      "path": "assets/minecraft/textures/item/milk_bucket.png",
+      "beforeSha256": "35d62878e5bffb3bd988ab6f73f215d92f05d91f2e231eb867233f6bf64772ae",
+      "sha256": "fc38ab8947bf7f4a730082c1f686ede37ad1db76988e13478d5e2eeace440f98"
+    },
+    {
+      "path": "assets/minecraft/textures/item/minecart.png",
+      "beforeSha256": "9257e03a8f6f0596aaa460f92113f402f57be529ea432d662c196ffe0bdfa84f",
+      "sha256": "214f57d6680607043fbdb1e25eed10371da65291786272d9d465a788033213a0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/miner_pottery_sherd.png",
+      "beforeSha256": "6c34afc28c3539223fdf67511d568b134aa4de6dfc5d00a67a55d52cc386a0fc",
+      "sha256": "b99b4d75acf760c0de83bde7bf6411b0e086871783ec99dedd8d6d2638af1346"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mojang_banner_pattern.png",
+      "beforeSha256": "fc7dc9a7ebcb3e95de98bace4ec5199d2e3149e2355a3516e1e7f76125bbb07b",
+      "sha256": "043678b39e3c4d2cccf28b8b5ef7096892c021e3c9e51db571509b0b698b87f2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mooshroom_spawn_egg.png",
+      "beforeSha256": "cfd8e2539ec007a93dda6ba96ba47118330c776785954c58134f7b5c7bc6dba6",
+      "sha256": "161aca13712c69e45f143254763fdb386d7728ce52f06837b5fdc7ec1bb376f0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mourner_pottery_sherd.png",
+      "beforeSha256": "f381081a979951aa78be2935ec4912aabf02d58a90fac81e3497c42a14bd0c60",
+      "sha256": "16a2a1da9c49b276eb809549e6f13e1b8c16a85d3c4a9d34f0a029ba065f08ce"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mule_spawn_egg.png",
+      "beforeSha256": "4e804c2d61bdaf2b2e42935066460e831718cf24c7f47231d49e07d6f4b6eae8",
+      "sha256": "c2067ebdfe7f85b4c2e1affd735a6bbdfbad57428650640e4f25abf9c7f0c158"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mushroom_stew.png",
+      "beforeSha256": "77951c57f025e9a11b5224ddc3ccec5839c4c273319f3780b748a4ce48dc35ea",
+      "sha256": "72eba247675dd613eb939e3b346a7a6f105978153f7535817538ccced54f2f18"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_11.png",
+      "beforeSha256": "970afd494f11cc8eb02b8e5444c51490387e15aa29301aa4c33da8ebd283d41e",
+      "sha256": "661ab7a2a33eb8e6f5c764699b568f13d50e1b2f47df3765ad3f10ee3f956245"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_13.png",
+      "beforeSha256": "f9abf8c6ed8e1c1169a4e49a49a34755da8d7f17c46b595d3b8ec87066926228",
+      "sha256": "2f5a63515116aa3225ebaba41789771104b5cf53c43637d5d9f5f95473ae6b33"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_5.png",
+      "beforeSha256": "eccee9b60a2dddc679e429496456d0eab167f07db71274969bd1d3253a5b7589",
+      "sha256": "26f8fe6ead4a1010ae294d501f54ed96ad2e1c0143c982ded8f0a8df89037dc2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_blocks.png",
+      "beforeSha256": "a07c2513e07dac85c6215460e4594041dd23eb81aca4b365568a37846dae1a7c",
+      "sha256": "660ff42d9bf2174b989974d969bc38862506ca5e20b3464b0000bc42bd9dba3b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_bounce.png",
+      "beforeSha256": "8fe62c93dbb4c5eeebbf8565a9ef6b188f02138a1cac1be8dddb2000bd17fe6d",
+      "sha256": "6494321e38cd5c098f81072c51a83466b981b9b0cc8778b4792761b3439bfdc2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_cat.png",
+      "beforeSha256": "aadfcb3cc0551fa42f99d46c4a3c1d2f85271d9b05fc358f35eb91f44e4eb0bc",
+      "sha256": "3dda912648adcb53faccc3143745b4a64b7a4139553382b4fbb06f32986500fa"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_chirp.png",
+      "beforeSha256": "65b77e6b2a368fc271dccb2b0de50e660f6a6c790eeeb9a6dbfe69f8a875cecf",
+      "sha256": "8eee6497fffc3d2b6d23693158bcd0734d32fb641e471baf2f0a412b0d3df399"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_creator.png",
+      "beforeSha256": "282850e89685cfdc10e2cee799d9fb3bb946f4e620249ecd112a687348a9747e",
+      "sha256": "04ab2115ce7eb8fdcf0d56b1917bb0b734710cec7b4768a8298c6785290ccf3f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_creator_music_box.png",
+      "beforeSha256": "eb5d5ce293dfaad65301dc99f73bc0a858012d4ad79e8caf3dbe7a827e386959",
+      "sha256": "030742294918eed1f1958601966a5496744de231d6e90bdaeaaf11b30cb5c72d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_far.png",
+      "beforeSha256": "aab645e651755dc3b7c395909b72eda51e52083705cdbf5ba8cf41884d45ca42",
+      "sha256": "c996102037dd2b978b222886081cf3091a2dfefe639a6658d1f78ea3f7b8448d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_lava_chicken.png",
+      "beforeSha256": "62852ce7958ba937fc88ed3c8bc7d5bcaa2463e959be2bf4ef3adceb70cb82db",
+      "sha256": "ad65da600a513f4baa21e15f9545bf69fb7917d7c92836655b11690b3d1a4084"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_mall.png",
+      "beforeSha256": "ed31857cc01f3c23fb0cfff413d74deaf25527471e89463da1973f88707cd071",
+      "sha256": "428aa247a94b63340b233cf74a5f3b7af9c1456bb6961d4323613681f99823e7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_mellohi.png",
+      "beforeSha256": "d4860e4b6dbe80dd283657c1f88ac7fe679cffed651c9488565a143475cae4c1",
+      "sha256": "b235aeaeaf5a30b0fc826b67f538404d433ee50ba07533d1aa53843df4bda330"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_otherside.png",
+      "beforeSha256": "40b4ea512937844cc76e8122ac585f19dcb61d94fde405ec177a526ab4334cca",
+      "sha256": "140cdf2d80a4199bc126914f8eed76f7d610649089149693c0262cdc89292abc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_pigstep.png",
+      "beforeSha256": "1f05fe91c7bb14f070dd77e5440453365f2846d41bd20e2c650ea61779fa6967",
+      "sha256": "23198b2d23841540c976e208def3193668dc63ad588ffc0bafb6e735d7e230a9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_precipice.png",
+      "beforeSha256": "fb5d882ced51a0e7753d92066d3e1e1aafafdce17599cf989a99453f32db672b",
+      "sha256": "f8f481e3d4e62af8dbed10b1d72c7333f8163c7f886f3218a4ae27160596906b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_relic.png",
+      "beforeSha256": "d7447b8fe89109bc18cfa8cab3d4a8420acfcc0fc6e8ae8521f3190a06fa8202",
+      "sha256": "9d7ff5b68be857e1b4976473d857624ae83f7db9bd0ab3493859c9006ecab475"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_stal.png",
+      "beforeSha256": "e4cec338e73970e152600e9ec95a0d1ae2e53e73bb4379e4b3636dc3431ebd0e",
+      "sha256": "140cdf2d80a4199bc126914f8eed76f7d610649089149693c0262cdc89292abc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_strad.png",
+      "beforeSha256": "693c193074a984f0355b9c6aad2885530c222b7491d56133c4bdcbe98204662f",
+      "sha256": "140cdf2d80a4199bc126914f8eed76f7d610649089149693c0262cdc89292abc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_tears.png",
+      "beforeSha256": "1e2ea6b0eec14c9842859b0e369ed0ff895d35064ba40c6cc0656eb6ea9ebf44",
+      "sha256": "89ca775d40d0683c8d73854f42955b0c5cfb6b29c4362833a8968cbc2b953cfe"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_wait.png",
+      "beforeSha256": "c53a464267180246018e63d17f77f23a3da831265ca817891684fd5b57c23351",
+      "sha256": "140cdf2d80a4199bc126914f8eed76f7d610649089149693c0262cdc89292abc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/music_disc_ward.png",
+      "beforeSha256": "5055c49cd7d5f12f05cbe2692b1c21c3456eb6ccfadd7c34b5f80442bb8098c1",
+      "sha256": "21a0cf3589ebf5c348505d2826c4586d1c2fbc38f5ec804591d7518029e1aee4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/mutton.png",
+      "beforeSha256": "d44e8aa7f08a211342b6216826329999c9f5b0c960684e217e182dc0a7711ceb",
+      "sha256": "a7de646b169a26fc21541ff4a7aa6d5590cd7df56c16857cb108d64443cf0ca6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/name_tag.png",
+      "beforeSha256": "344602317b2287c953e6a607e13585c3272220efcbb5c21cf59b5d9b9217002f",
+      "sha256": "d208a2346d6102f76f0b04097553e6cdf20dbc65772624e49fab2b5a676cafd0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/nautilus_shell.png",
+      "beforeSha256": "958a6c58042dc7f09f34ccf0d4dfc9466d659da8c42bd89b7cd958e86e2c2362",
+      "sha256": "ade85a587f9d9ec3bf237f096f30f44673b8472b261826ad759f5f877d79b377"
+    },
+    {
+      "path": "assets/minecraft/textures/item/nautilus_spawn_egg.png",
+      "beforeSha256": "8271e44df85b9acc9b996c6dccb9e68df5262858a75b64873c1119a38f9b0967",
+      "sha256": "6d0fd2af5493d7b3570840c4988d289834ea9c8b00af7b67f28e42d5cd844949"
+    },
+    {
+      "path": "assets/minecraft/textures/item/nether_brick.png",
+      "beforeSha256": "835e5f4bed0e50aae3fd33262b5fdba63ff3157c5532c4cd0792e0a37032178a",
+      "sha256": "40e774b6e17c1c6787111b064159dd6c2c5d9ad8e2eba36707d2278cbc2c4480"
+    },
+    {
+      "path": "assets/minecraft/textures/item/nether_sprouts.png",
+      "beforeSha256": "b475383cb426db430f647198920ff8959539264b4c9608fe772f42d4af1103e6",
+      "sha256": "fd9be8d9a2e398acdcf4f14be34133ef595ef3bbd1d58ee9a405330885a91e0d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/nether_wart.png",
+      "beforeSha256": "b617d52e4e30f4292018ed25d65e0b626e8ba3001359e5206721f6da9af04f01",
+      "sha256": "a3ab7dac634ca18f5db427906ab0758d1996e506eaa4a55238d9ceaa6c2174a1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_axe.png",
+      "beforeSha256": "a1fa2a041378005e5bf17e2d85a6281abadbaee2eb6a874bcb23632e165e9322",
+      "sha256": "38bfad0e8c69f616fa5346778450cdde623aea8f588977f270686c673f0978e7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_boots.png",
+      "beforeSha256": "4b361733f3dd765834829e9595c9c9fadaf0c56f26b8c09ae382731643998b2a",
+      "sha256": "1a2aa55075a56a52deb043ffb6719b04dba5008cd5cc62d2bdf7b7d1864a0b39"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_chestplate.png",
+      "beforeSha256": "ef66a3f78591e9ea6f5f6e7596744969a3eda1eb4de8c572cd2b9989f344219a",
+      "sha256": "4655be744a0b44003a9453ba0714e1e753a6a67bdafdb4a7aadaf80cac46a802"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_helmet.png",
+      "beforeSha256": "627738792708d4e6f135197da2be3d7067fd5997fc32301b824fd9a9564abf03",
+      "sha256": "ea78949f90dc9eb88d45b8eb63da97a6e4403499f0ae4f0d5a634954430959f4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_hoe.png",
+      "beforeSha256": "5003668e9304b098bde286fe3ac82a57e82cca6261c524fe24ec9176547cb365",
+      "sha256": "6d4766b9375cc7caeef91a0dbd7e63e6d80d4d206204bc9ddc3c3ee87fbeffbb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_horse_armor.png",
+      "beforeSha256": "0b8f24399c5e5096983b3d4697943e2fc14787a3649e5e894d9fb1b4cb9f176c",
+      "sha256": "e951a1053e3ca9c5015c62af5b62f2c20e37d6b43a7a460026ad3777b93a05f1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_ingot.png",
+      "beforeSha256": "9f3d756ece05e8d853a2c5f872ab38f71e515134defc706060ea0c964edfab92",
+      "sha256": "73fc538491894b0b942a9c105c9990d6e070d7dbdc4b5ec46f73b8513c1c3b4b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_leggings.png",
+      "beforeSha256": "ef498f8afeffaa2a5276be701a43fdf9fc1e60b533a6090ff5d70be4dac539f0",
+      "sha256": "b5ab1e8c30a3c932238de2c2faf13b072cd9fe38a1763c8566a2445e0e379b72"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_nautilus_armor.png",
+      "beforeSha256": "4661aa490b061e527b756c21d8a364a047a3b4a19824d1a8330e78800da678b7",
+      "sha256": "c6aa7a4d76b7b2cb2627436bcb4da04350edf226bbf48686b70c8f98ff09ed9e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_pickaxe.png",
+      "beforeSha256": "d6112742d9fa5d710245bfec502880d2b3e597bd2649d36625bb072c43e0e567",
+      "sha256": "9e3fb529366839dfc4fb1ecf81468ba1269903268f7ea69e8d9b3d03345c7026"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_scrap.png",
+      "beforeSha256": "492895ecf149ac439e043a23bf73baa81246a6044eaad394c3ad5147c719c78e",
+      "sha256": "72d7e02c4939ddc7a70c65281e4ab27fbfffa422cfc3ba52203af7f0b64a1118"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_shovel.png",
+      "beforeSha256": "c030c00c85f66a7cce9c4e3601080a555d839b2fa5e565f6f1c7fe4c30297d53",
+      "sha256": "eedfc7ad3c50fe434f9d87f7ae421da62f380f954419ae536c412c169b077fe4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_spear.png",
+      "beforeSha256": "4f6b1ae52daba2bf1f7564308cddf2b84d4000afb82db2b8bc7dccc131c62914",
+      "sha256": "fdebc590e48b4524630f5a6e70c6e3affe3d56251d23c4463d16c17c4def1edb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_spear_in_hand.png",
+      "beforeSha256": "7256ae6adc2c05a396a3ac096ff4bf53c435f11c3a9a0f91ec010e8322297593",
+      "sha256": "fdebc590e48b4524630f5a6e70c6e3affe3d56251d23c4463d16c17c4def1edb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_sword.png",
+      "beforeSha256": "8eaa0795255f61fb47d0c5149c0e3b916bd6aa3206a8f6be5fa84e6e9b8ebefd",
+      "sha256": "4d15e9ba76315c69e1ff7cb239d7a5eb0dd0c1e648ebe4871f6507a5c8b459ab"
+    },
+    {
+      "path": "assets/minecraft/textures/item/netherite_upgrade_smithing_template.png",
+      "beforeSha256": "e15955ba019b0d56c3d7eaf22312fc66f52876896e088fcc5477324878ed4503",
+      "sha256": "eabdbe1236e0bdaecf78da39982626c46ce11e14aa0d381a4b6837670a9933c5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/oak_boat.png",
+      "beforeSha256": "407fd7de0a686e98517103ad4d54d5d0a6d6a247740601c5ea8e9bfda52e0509",
+      "sha256": "8c6e064ac08a067beb958d5396a89fc95e1174255ef448c89288ae85201c2871"
+    },
+    {
+      "path": "assets/minecraft/textures/item/oak_chest_boat.png",
+      "beforeSha256": "47654f36e02892d9e14f2d8e7ddf6115fa2a9271a5c9da3d8b15c9ed764a961f",
+      "sha256": "007304a511e9c127289d700a505f54986af84aab48339bc9ad107ee32a1fd3f5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/oak_door.png",
+      "beforeSha256": "ad1baf8b39c002c25ce252b608c401dfc3a86ee3b2c274a5f83b8b015f1dd4f5",
+      "sha256": "e05473cb25e16620070cb948474460b165cae0e0a561ec6402846f13b551eb45"
+    },
+    {
+      "path": "assets/minecraft/textures/item/oak_hanging_sign.png",
+      "beforeSha256": "79a99b8ac96b9130341b96a923f9523d696e4eb78b56071f20bd826f55ea53c5",
+      "sha256": "9e825a93bdef3c9ff0415e228bf33a2d1cfe70e5462182f6e692c0708b5355dc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/oak_sign.png",
+      "beforeSha256": "1c23d7453d8c7f5cdfcdea2a9314bb89f1ee21e4acba70b6822d935f25742b5c",
+      "sha256": "2f87cf8f575943cc7095da03f3ebd6841f05909de47043f5b192d69869ba7571"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ocean_monument_map.png",
+      "beforeSha256": "2d05ad3cc56436cc1dd63eb2f853e922694e36ceacf9a8a1ed52728e6ab9f2b8",
+      "sha256": "7cb28844ee63fe8a53ca52233c3613fbb3fe5d0317cba8c87261d530b1703629"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ocelot_spawn_egg.png",
+      "beforeSha256": "c78e748d0379aa34026ed67f7cde81f7bb653bb1fb82a4aeaafd906aaca66860",
+      "sha256": "b3f20e698da72ae1ee1fa893ad6cdf667a6a4af9ac12ae75bf54c7a726a7a018"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ominous_bottle.png",
+      "beforeSha256": "1abe4f688a1b77c75274060a2b87bec839ca4d09c418481d4098f4eaff86843c",
+      "sha256": "3cf6ee1b0684a72a827f876c56c5e240b1b64d3e5694fddd57e023222d4b2100"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ominous_trial_key.png",
+      "beforeSha256": "a8e857e43dacab5dfa37dc9ece8ecfca0d6b9a73af2a55915358c9bd373a83aa",
+      "sha256": "ac14fc47a1d88bf649679dc7cb13bcf9a5978832aba9eea32acdbffec76d0b86"
+    },
+    {
+      "path": "assets/minecraft/textures/item/orange_bundle.png",
+      "beforeSha256": "0ec6655bab3493b3ff53aa1af575a51d6b0e35caafff35ed5e7f10f7f31f28f6",
+      "sha256": "d0641e56660a668887ccb0bc81d71e70c86f2c2cb98d6c66b9a5c22775938f1e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/orange_bundle_open_back.png",
+      "beforeSha256": "1c6848f9cfc9a1f37807f5643c414d45a3fa8bfb790222deee27521fa7308a72",
+      "sha256": "ce2094e9c93dbd39306594803ff840b215e87945784ee01a64622f0b5a88b140"
+    },
+    {
+      "path": "assets/minecraft/textures/item/orange_bundle_open_front.png",
+      "beforeSha256": "6527247af26a8003feebcc95189de44917bb7b1e1326a2d246af38b24fe0d30c",
+      "sha256": "bb1f98d074612b0709537bd72d04533195fb2368e0cba3d2898c81598980c7bb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/orange_candle.png",
+      "beforeSha256": "5e71551d2b9f852d71a2624ab68165bbd7e8e2bdbc087c0e0018aa8c4d753248",
+      "sha256": "54be1548813e2690c3a12ef075ef166de1e9ca8494ecde35a94e2fc58f32b351"
+    },
+    {
+      "path": "assets/minecraft/textures/item/orange_cushion.png",
+      "beforeSha256": "566baf49608b9a0d792d6de89357f5b177129dd3b2f81489c4080c3c46d0e4f0",
+      "sha256": "ab4a189e6bd7f1d65adb09c068d11d2f9e2b210b1dea8aeb827d9542d5ca1e6b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/orange_harness.png",
+      "beforeSha256": "841b279dfe6bcc59fb24bff3e2f90eacbdc676f5b72864df11bd5384e0c8f031",
+      "sha256": "01fcf1a55d45d87acb0cc95112395646d5e760565ae4b79bd9fc73428bd58f79"
+    },
+    {
+      "path": "assets/minecraft/textures/item/oxidized_copper_chain.png",
+      "beforeSha256": "37c146982a4fb9f0bdfa8250c29cfe4d6fc71c09a639d8f1120049d8d3ce546d",
+      "sha256": "6dcd0fc1793d782f862c79d7d67d652333abfa7733f02cbbc3f0886328d58bf7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/oxidized_copper_door.png",
+      "beforeSha256": "a6f26c57fe77685f82ec5487e1325ef3ed0aed62323f3be8bcb492a1cf076ed7",
+      "sha256": "64d8f197303a2a294a50aafdf0e58b931ef0d179355f28c0df464676ec1287b1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/oxidized_copper_lantern.png",
+      "beforeSha256": "db5f84b3755382939841606198a48b7682340b02ad56c6d72865cfdd9ca99aa2",
+      "sha256": "904e6f0296858814fdcc382ffb27aa97321aa9ed7ea76602a03b898afbabca38"
+    },
+    {
+      "path": "assets/minecraft/textures/item/painting.png",
+      "beforeSha256": "84c4ba00836182491ba33cb33eca5e058e23c639052ca1c1c440be57902b748c",
+      "sha256": "2577c3d062840889293a9d1c38394b928cb3de180c844a87646e2f879383b7ed"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pale_oak_boat.png",
+      "beforeSha256": "88353859e0140dfdac59df533bf5978c1f8bb98fa6c44a4c3bf088733092c2a5",
+      "sha256": "cedbc36ab23524003df1aae109d7a6f8955d3189bb5393c1ff967eaf351986b0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pale_oak_chest_boat.png",
+      "beforeSha256": "6b83ed63e4b76164802a2c3689387b2841840dcb7a3a38ad77599d624799b7fe",
+      "sha256": "2a09a0358acf29d9f8ea5051632f154c46caa1c48dd0d0faebe8a6ef893fdaac"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pale_oak_door.png",
+      "beforeSha256": "3da84cdf6218fb457c07ab21d4cb11059a65b058e7d31b0366179e23b8e69d6b",
+      "sha256": "cc1622f25f43d0777eb4a38b669ee159cc021c20684767ef0082d23c561c69fd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pale_oak_hanging_sign.png",
+      "beforeSha256": "dc3825a4103885604e20bfb17502c428ba6ceeb8fa800fd47ea22f4087b08254",
+      "sha256": "e238422b3d4a17a5c3ae0d05e2bfafbe318428f08e220e2f69ff0c0cea64759b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pale_oak_sign.png",
+      "beforeSha256": "da6e038a36d07d5d31d32eebfd5836f0c1a230d6abb8f04973f78e700f7819fa",
+      "sha256": "0ee7a0b39e107c938e98f5ed1bcf2e9fc40ef53d4ede11c5a4794684ea1541e3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/panda_spawn_egg.png",
+      "beforeSha256": "867734c83343f66aa8eec57d6b46889425ebc5fbdf12b8cea84cad4338c1e270",
+      "sha256": "df19d1359fd5a22b2d65833cd2e01d234a12012a85f5d2dcef53b18c54eea056"
+    },
+    {
+      "path": "assets/minecraft/textures/item/parched_spawn_egg.png",
+      "beforeSha256": "88bf8aeb46d85c9011241bee0fd7c9c1cd785a3f46f6974b36d212c072a09b02",
+      "sha256": "ad12aa1be678c11a00cc3d50ffe427834d156124835eebc6c4b8b5e7118a9657"
+    },
+    {
+      "path": "assets/minecraft/textures/item/parrot_spawn_egg.png",
+      "beforeSha256": "31fab73a08143f11656128980162f09a3f6d840c926d5a4d98e4c660336d5359",
+      "sha256": "98dea0e331f0e0a0e9ed9de9960ed6cc4bde36566ea145f812dcf4c29e9715a5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/phantom_membrane.png",
+      "beforeSha256": "fed75b7b1855c5786f719966d125a1ff401f6b8f3a93d09b4e0c7eea7468eb31",
+      "sha256": "9ac3c55fa9b901453618ba56305e00ac447dd276259f1155eb9fd2cef1a41ab0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/phantom_spawn_egg.png",
+      "beforeSha256": "1c9f9b7947dd43dfebe19b18368cdeddc46b9fb5f2d08aca63d23abf027bf9fe",
+      "sha256": "f744171c802fe64d50e310f482f7b76dc2305daee8d86d360261f9830ad0f3f1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pig_spawn_egg.png",
+      "beforeSha256": "82690870d9b0dc8c10fd46870c73b3ba7940afb42123cd64786d659a199e75a4",
+      "sha256": "fd2448ec48d12b3a426f67bf211a07af9af34ca8fb59e4fc4076edf7dc72d196"
+    },
+    {
+      "path": "assets/minecraft/textures/item/piglin_banner_pattern.png",
+      "beforeSha256": "abf7b4e7d37373079201379626fdf75cc25669d5a8f8daae1c38cc78e8acc496",
+      "sha256": "06cecc75e122842d92eca117f8d20d09bbeac1df921b813dea27fd8c22be4337"
+    },
+    {
+      "path": "assets/minecraft/textures/item/piglin_brute_spawn_egg.png",
+      "beforeSha256": "134bb3334b8f59eaf953ec8053879b7d27c59106be2cd6912af6b332f219bbcf",
+      "sha256": "6a7644771cebe6e95e5746e39f7ab5508d42bd679cbda47820980b0484d7d474"
+    },
+    {
+      "path": "assets/minecraft/textures/item/piglin_spawn_egg.png",
+      "beforeSha256": "8d0f265300bcfcee600222bbbae55dbba4066cd5c1fb0c49f52c13a77d9de6cd",
+      "sha256": "d39c53c4b65a4b838915c44855a2dec984a0021415beeb58c9e7d1133570c134"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pillager_spawn_egg.png",
+      "beforeSha256": "c8fdc37bb60c54c35dcf3b8169ec4d470f9ac6ff9e8ef483fe4650232cff4a3e",
+      "sha256": "c76e045e1c9a3acb95c950abdf49a29001cada39621bb4cc223afe5821f9e544"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pink_bundle.png",
+      "beforeSha256": "a8e1b67ede4131f70746c6eb2ae96c7197b6dc4056a9333d4c1980b97e4ca05a",
+      "sha256": "27a8842e962f0e8b5f257a3f9f6a5dd965597a208b41928c8c26a511b87bd4ec"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pink_bundle_open_back.png",
+      "beforeSha256": "282b5b9b9cb747bd171907e528f65e2a756d319b7d581026fe126600c847c966",
+      "sha256": "c015c0620eecf191d3984a29883c29a2c24ed3f72543e576e6d20c608a66b7be"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pink_bundle_open_front.png",
+      "beforeSha256": "69fe14a4886ce1e2543d128dc9011134bf120ec2ebdbbd40ed7518078db8dbc9",
+      "sha256": "2eeaebfecc69ddb3d3a6225013ad6b2e80249abd149afa09dc65a1a36b915715"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pink_candle.png",
+      "beforeSha256": "2a4ab25b46a03e01a235485e2c3cda512235fbdda0b258450b68ba42e786dad7",
+      "sha256": "27979cf18d69e178bf2950babf47ac4d278df17660f71a593270f1e4fe901b4b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pink_cushion.png",
+      "beforeSha256": "16b3b2566a0ea2ede9551c650a8a54897b6a4d07c63c3bc4708027c1ce3e920f",
+      "sha256": "779185df4fe5ae685d1128cd8a12a1bcac5819331bb4ded1cdab4570af93efc9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pink_harness.png",
+      "beforeSha256": "f12f67bf0c620e7fb369b32e0945b96c58741a7c447839f8659e249c954b3cb4",
+      "sha256": "a6f03c57165c7d3b3deef2ee4de4971ac67e23375f479506176992581e4d7fb5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pink_petals.png",
+      "beforeSha256": "b40fd33c78cccf7bfb5b03975b03d239ec0a3f48afeb2e0fc098b2e8401c99fc",
+      "sha256": "06694902f726756fc9cd070376be52e8ed4743dc7d3ceccbe531f7c167cba489"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pitcher_plant.png",
+      "beforeSha256": "e4f0bc5e742bcb1be7320f463d46b73d2bb3086a504203de8b9e36e5f791d8ba",
+      "sha256": "dcce72f1e962933c0d5b7168b221fc03ea0ede0172e4dde694e6a800356abcd6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pitcher_pod.png",
+      "beforeSha256": "0a16aa6ed8fcf59b464b32645e5720fd32ea9705cf0bc4b2beee328b8125ee22",
+      "sha256": "ddea5388dd8849efdc715e85fc6f03f054d4185d55ca8bbedd4f8432b53d860c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/plains_village_map.png",
+      "beforeSha256": "e0516bd0bc096cdf1b23ef58cd98616d400215f3e46c3a7e1b756b41e7ca5271",
+      "sha256": "14e4d3be184cfe45da28781bb867dc3349ef98f5e60238182d0d11575ae55938"
+    },
+    {
+      "path": "assets/minecraft/textures/item/plenty_pottery_sherd.png",
+      "beforeSha256": "3dcc3267a3396d0edf045fed9feeeef0e05b5e67812dd8cb33cdab7268c3ae17",
+      "sha256": "d498dcd994224463a4512da421edde393b042d5a8afc25fd53af361069b9b3a2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pointed_dripstone.png",
+      "beforeSha256": "4d52bbd556a3540c00016b0e1c81d856373f00134441cab9f69383346ec9e876",
+      "sha256": "1adf5ff3a4f651737c79b44401c4469846700b9e7d6e9c7a4765e5d6ca625411"
+    },
+    {
+      "path": "assets/minecraft/textures/item/poisonous_potato.png",
+      "beforeSha256": "4b23bacb32e7097f5ccdb1249a5d99430e361ec10d073366799db735afd6ba0e",
+      "sha256": "71c651ae1dd9ebc40b9ed7907b5acd07124ae1afeee39ab0be0abf077eba2fe5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/polar_bear_spawn_egg.png",
+      "beforeSha256": "a3a2d7b9c52963ba8495a44baa52134392f1a886450be5388b8ac2a381ca6331",
+      "sha256": "bc7ff628b0fbf227ed06d3ee232c92e75c12efc0f3ab932bb25631ecb4aa449d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/poplar_boat.png",
+      "beforeSha256": "d361fa94c05083fd7906fdd78d9d3989b0d13dbb8f512026173bc538d34b18f8",
+      "sha256": "03be3b1aff7d5f31cc0c7b7635eaf405a2ceba130420f5fba10e6ed9f93f8ba0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/poplar_chest_boat.png",
+      "beforeSha256": "97bc96b169382ae08c180d5608dce607d5c13d545df294150107a5ffe3c2903b",
+      "sha256": "205965fea1b82c187395bc27316c75a97b9b0ecfe454481a245a17b67e53e5ad"
+    },
+    {
+      "path": "assets/minecraft/textures/item/poplar_door.png",
+      "beforeSha256": "f10cd3de994c1e38f7623e24f89a3f3430eb01fe7d0dc995dad6b8b5c64a1b91",
+      "sha256": "94a50cc5d18f1ab749aed45e153c8e996fc4d5a608b57a4765bf8be6c3815715"
+    },
+    {
+      "path": "assets/minecraft/textures/item/poplar_hanging_sign.png",
+      "beforeSha256": "e31cc830ad6a7f60e5a070aa7e756addaa70fe6283e2195d13e5dff160cb5a7b",
+      "sha256": "26c42bfaabd5cfeb6a10ae09111e8f0a9af9dd94fe1ca7ca05f16e7213451ae5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/poplar_sign.png",
+      "beforeSha256": "e740336f45a88f4437e224a01f75fd832a43ab5163bb62e4522dd86b2999500f",
+      "sha256": "c352b5a683254237eabc1932648954d0100cd72c49e93ef5cc98a97ce07cf72a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/popped_chorus_fruit.png",
+      "beforeSha256": "5798e4807ec14f16f58f5574be51c22dcd646a3948f43a6e98af911930fbbf82",
+      "sha256": "02c07ca5a8eecc60bfb4ed4ce9b6392f3fca0e97d68af809a088e2eca52263ad"
+    },
+    {
+      "path": "assets/minecraft/textures/item/porkchop.png",
+      "beforeSha256": "76804146aa193ccd31e5621ee5835a9a2685997099dbb9895e4655e29118be9c",
+      "sha256": "3b3df0e37ecf060f1e5492cfeb7eb7c1514da14086415ebb9817b3246dc3b1ce"
+    },
+    {
+      "path": "assets/minecraft/textures/item/potato.png",
+      "beforeSha256": "32df0ca6ba5fe470b190e6a8f6335d055de628e875afaf8abb5f03b6797c5b28",
+      "sha256": "142392f0e18bedbb5d9b06ef705435981cf6ec1b5f76b477092dd9927ce7b576"
+    },
+    {
+      "path": "assets/minecraft/textures/item/potion.png",
+      "beforeSha256": "4eca6ae5b4478d645a5b38fafb0834c38d0dcfccf0c9a0da8a14d1a55bdbe215",
+      "sha256": "9254fce21dcbbd74fbc8d99daa56ae631c68150efb8828cbca63f2363436abed"
+    },
+    {
+      "path": "assets/minecraft/textures/item/powder_snow_bucket.png",
+      "beforeSha256": "8800061f5df71c0791e2651ca1f698e248f783867b3ef9818d4675466cfec048",
+      "sha256": "36e2fc1613cadd33dcc3b2818a52582c8a6155c8b530e2003912dd17f0272ee2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/prismarine_crystals.png",
+      "beforeSha256": "84bc7e58efc8561fcd9832d05ee45bf51e1d0b1c8ae9f929351702f575eb5b91",
+      "sha256": "e6158653bbe60329bc2d4b8ca878fc4fdcbeff87abfd58aa62edf332d0b30b54"
+    },
+    {
+      "path": "assets/minecraft/textures/item/prismarine_shard.png",
+      "beforeSha256": "2134a01a0faa5da1daa30c9eb312f71b6c9c4b067f040ee286772ee53845234c",
+      "sha256": "340c212117f9667b332306be5a53807eaab2533cfc999e4fabd66558124b6b98"
+    },
+    {
+      "path": "assets/minecraft/textures/item/prize_pottery_sherd.png",
+      "beforeSha256": "dce7b6de27c1978fe16962c56aac7217eb93a47a212ae1db67c5fc400e117100",
+      "sha256": "ecc1427cdc9ed0a999f1e1c30ffaf34f425b56749a337cebafaa3cd049361711"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pufferfish.png",
+      "beforeSha256": "edd5558aa59611d5a7f10c45d8f6e266acf8aba38d60ae6fbd540ca48b450a0f",
+      "sha256": "9e6796bd2cc6fa286f611a36b925406f8545f380020888040e3eb51107345d4e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pufferfish_bucket.png",
+      "beforeSha256": "19f4212c50590793fa91e3ea76ce1734aae3697ee66b4faf145a3ffc411297f8",
+      "sha256": "9b1c2f2700d978d630c477ef25b6dd77e69fc7bce046f10334c6f835c763aeac"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pufferfish_spawn_egg.png",
+      "beforeSha256": "4fd37d0c2e1e3b1d4c2ac9d31d879a01944d96ced810a1c99d478cee63aa8bc9",
+      "sha256": "cb50f062cd336ffd27f37ae90066c6fda23aafd84b49383c8dfba0e35e1b4ab7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pumpkin_pie.png",
+      "beforeSha256": "df9fd6047dcd9151f9c446e9b1b7b7608b283e91e5051cac099249793f6da42f",
+      "sha256": "4a6fc2d3b1e4b76d374d03ba14ebda07e0a3e4dce95c58c638edece033621bc9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/pumpkin_seeds.png",
+      "beforeSha256": "24b8378906e6ce365b587bb3311a09d46cdfa4cd82faa22f22924213604226a9",
+      "sha256": "4382d05a6bf7cb288ca7666362f38983c0368afcaab86417dfe3518b0e045515"
+    },
+    {
+      "path": "assets/minecraft/textures/item/purple_bundle.png",
+      "beforeSha256": "720c87c874c5a705fcb9db7b5eb5c0451cbc2a629d4aca2946743543cb7d500c",
+      "sha256": "29bce74f8d3547c3185f1664e06bc5b23ae69ed02e872019399aad95b353ffb0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/purple_bundle_open_back.png",
+      "beforeSha256": "4c65d4348d3843bab1f3a3bd33486ac07a40fc30352db550cecb7a7816f66bb3",
+      "sha256": "d8af25681c8591266d1170deed95ce792f8f860454f031340b2e949dbef05025"
+    },
+    {
+      "path": "assets/minecraft/textures/item/purple_bundle_open_front.png",
+      "beforeSha256": "d71ab391a1839fb6d3d85c182567d11d19c0e8e0f0e8f32363627b22961e7fac",
+      "sha256": "866840e36bf3087c82700437e7c3927c5749ba9bbd1096a85c24490933d69981"
+    },
+    {
+      "path": "assets/minecraft/textures/item/purple_candle.png",
+      "beforeSha256": "40be72e99c4fe838d26b1b46be086d74330a2d060f739e04623c39fb180e2823",
+      "sha256": "3bce81ba60faa4bc1cb62778370a10b8ee103ddfe34958fe4f518eff0c267f7e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/purple_cushion.png",
+      "beforeSha256": "c24dcb14c87147684575126e875450dec321cca8d931ad5933f7a0869904fd66",
+      "sha256": "b4c6409f81c589d6e9a6212657aa1f11c5978c128445223d98fb6bf9ddc4614c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/purple_harness.png",
+      "beforeSha256": "672edec8a44ccc622438a16f14107480ed68b7d19a49b40fe21b00b5b2dc0b3c",
+      "sha256": "0250c16bb5bd1213be836aec08e5ad4878db9c452825df046c5e73eb0f0caae1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/quartz.png",
+      "beforeSha256": "8cc86c5fae476a391bd9b1ff6b0a60ee658098febd33bfc28ac2c2506af0d550",
+      "sha256": "dddfd096d21a255c83c67c0ace8c7a0cdc1fb9c6ca81644c0ef5b1f5d07f9760"
+    },
+    {
+      "path": "assets/minecraft/textures/item/rabbit.png",
+      "beforeSha256": "9fa5c390ef864d74b11e0cb0844e8c9476650913b3fee38413df2a87c70a6d69",
+      "sha256": "7696623cacae739af9b33e54a656e0d5dbe26fdcab348b4a9e43b143a0ae3932"
+    },
+    {
+      "path": "assets/minecraft/textures/item/rabbit_foot.png",
+      "beforeSha256": "f6f8ae0c28981e0eee95241de71f98140ea3fce9ec34ee82c5a7734f638f8872",
+      "sha256": "65a29b82893e9e708d0100c08c713a4157a127dca3e0e6b7c328660b6505efa3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/rabbit_hide.png",
+      "beforeSha256": "bf69333cde9717a205da6f6857d01fa1102cd9cd033810e80f60e144d27c7459",
+      "sha256": "b532111c76a5d8fa1f00a3ff80deebdbb03b448c97ac6b08d0e3e960359edcf0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/rabbit_spawn_egg.png",
+      "beforeSha256": "a8c044ecdfda37ed4de944c5332458c246881aca07ecbb227d926279b5250874",
+      "sha256": "4e66ba9958ed2ebd14d61ef2f9c7094e6a9596d42bee8f218bd68d41a5f947cf"
+    },
+    {
+      "path": "assets/minecraft/textures/item/rabbit_stew.png",
+      "beforeSha256": "9a32078dee4e388706b9fdfb12ebefda7f5edc4e2ddbcb52a1eff6c17e6edcc5",
+      "sha256": "7d221f9f177f699c306398826d5caffa89763818babbcd739f215dc6dc7c71e6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/raiser_armor_trim_smithing_template.png",
+      "beforeSha256": "f3a696ba24a167e9cfaa34c97bd69d1ca55c62a2c6047d003c827266662008be",
+      "sha256": "7329b857c8cac0a7459c1e040810719edb421ab9848b7c2b945230f3c51a81e8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ravager_spawn_egg.png",
+      "beforeSha256": "61fa9b1dddb1fffa9d20e1330e54314340dfd648e03513b86a50580444f710af",
+      "sha256": "4600614215e69ade7b83a03ea74b2f74e72e59ea29f5385d2822bec3da16b7cc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/raw_copper.png",
+      "beforeSha256": "25ca6c638178846909bd2d69a393edec2d7d19666719c38d9471bfa42ceea053",
+      "sha256": "57516aff375a0d004a102ade38fddad6ebd2b6abe17c163694cb2502728dd4df"
+    },
+    {
+      "path": "assets/minecraft/textures/item/raw_gold.png",
+      "beforeSha256": "c18103663b3d9ae090a3c32e9f6bce90e74f15306e245f3260d962a687cd7032",
+      "sha256": "fc78125fa60d1d834bbfe0b3378601e290066d7aadcf43118866ceda74975c72"
+    },
+    {
+      "path": "assets/minecraft/textures/item/raw_iron.png",
+      "beforeSha256": "14900a692e0aadb354d2d54b1ed297469e4266fc9fabb79a10fb063e5d4fdfe4",
+      "sha256": "a57b4c427119a1a71ea2e0f89e7608f4b4e779254c92b3d9911d679dfc1934c8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/red_bundle.png",
+      "beforeSha256": "428ca0b003a58ba8fe7d8ef10d22f5045b22a6a2a02f21fdb27e65261ceeac74",
+      "sha256": "f3e96c4ebd85496ecdfac1a76ab614c0b850c1e10d0eee5eb0100e9223c361e1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/red_bundle_open_back.png",
+      "beforeSha256": "85579406b939cb9721f3439088fb7f02109931e6a615986da6e4ee790c43a9c2",
+      "sha256": "b67a722141c8978b96202dfdac5748cc47e641897108f22ca3acd6b95bfec6a4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/red_bundle_open_front.png",
+      "beforeSha256": "e7e1a191b76601b457b5508be097d93b3756dcbcfadaceb26dd4b4df0849ecd8",
+      "sha256": "df8f5057c9184ed2055857f050c037516edef823bddc13d5db253e1fcbf0f667"
+    },
+    {
+      "path": "assets/minecraft/textures/item/red_candle.png",
+      "beforeSha256": "ecfb2e7626de598e1e537b2a74347627953db23f9b4b7c09a580f7ca1b703154",
+      "sha256": "1c85186f541331f5d8f8cb479d3ce4a9ebc67ab6707662e4f4732960b1aa3ddf"
+    },
+    {
+      "path": "assets/minecraft/textures/item/red_cushion.png",
+      "beforeSha256": "46fca6d8c06db10f9fbb1562c04ddcaf333bdfaa0f0e8ae539499277a0d84636",
+      "sha256": "5adf785d762b8fba672a4ee778d4251480b4e440898bac8ba6edd1ba5acbd6b5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/red_harness.png",
+      "beforeSha256": "5b3541d17c71fced7b3a2646be0f778de6cde89d95e9843d15ae6abf5e2231cc",
+      "sha256": "5ee7c3e21deea97a45da51b3c7caecb84b97d53825e396de0ecd06408bd70670"
+    },
+    {
+      "path": "assets/minecraft/textures/item/redstone.png",
+      "beforeSha256": "ccf1807166221c7a394471625c351f77b2220b399b37f2859ccb947dfb8bda28",
+      "sha256": "af70d99b83747c536ad431530b49439141db48b9f631995eeb7aff374d29ad00"
+    },
+    {
+      "path": "assets/minecraft/textures/item/repeater.png",
+      "beforeSha256": "a615efaa8976105fc98fefa3ba380b69c3405326bd33b81b85ed965086240daa",
+      "sha256": "b0e6eb021faca567d8c4235122f6d4856f727c1ff68d458a54b2ef96f7c35f0f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/resin_brick.png",
+      "beforeSha256": "b6beb6d3cab8227fca2d0b941e6542fecf1d74d3ccbfc99d34b8593d35e3421d",
+      "sha256": "bb3aa22e3283b7217aca4fee8a226dbb418e556603ce56be48dc3738f935046f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/resin_clump.png",
+      "beforeSha256": "0f28ed9b0c78ccb48bcfca0422ed0395ee036986eca807f9281fc78b019ff6bf",
+      "sha256": "1144c6bfd76315d44a0d5bfcebd7e72f43a7641ca0a392f61148f1a5321a57c5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/rib_armor_trim_smithing_template.png",
+      "beforeSha256": "fba6b19bffc0bba8157b9698adbbf27375abc6f0bd9b504f6a6f8c99a22432b7",
+      "sha256": "f75babef7f3768bbbeae3c7d074b2abf31cc0428a37cd7e945e3abe42d1b48cf"
+    },
+    {
+      "path": "assets/minecraft/textures/item/rotten_flesh.png",
+      "beforeSha256": "ea14e21b93bb321622e239849dc4ee3c45908e206eae314b0221046941b7a7a6",
+      "sha256": "409ee9062f9bdbf361005abf4c965e9b3afbf7f64f8a4ae10ec7890914f695aa"
+    },
+    {
+      "path": "assets/minecraft/textures/item/saddle.png",
+      "beforeSha256": "47cef49cedb1884c247c0c7c88ebbfb3cb42e2b2bc2f48121961ff352037ed62",
+      "sha256": "7f0da243d0bfc393b1a1c2e3eabcf447b99bb85e8119ce42d5fa3b0f6ca7586f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/salmon.png",
+      "beforeSha256": "968063d5a8bbfbc8d705fdfb35eb8e05ad31842b013f8a19dffd052ae323e024",
+      "sha256": "75efdb8482cd60bc90ba52605f321d82e807f3958f8d15eaeab11a04c2595f26"
+    },
+    {
+      "path": "assets/minecraft/textures/item/salmon_bucket.png",
+      "beforeSha256": "0615e07f0957fa6809718a73fb95c4341c65cb1dad44a33eb59b226bfe3583a0",
+      "sha256": "63533fba3606fb4a035e8ad8f1ab971a6d636e88f126e4f835a40fd68c58f7ec"
+    },
+    {
+      "path": "assets/minecraft/textures/item/salmon_spawn_egg.png",
+      "beforeSha256": "5e504bf0e140864c1c06338e50668172def9faec43f3aebee2622d4adb6a8260",
+      "sha256": "a52c589c7a0b774a33788b4dfe07fd43caf289a220f25674775a8c785e1cc320"
+    },
+    {
+      "path": "assets/minecraft/textures/item/savanna_village_map.png",
+      "beforeSha256": "b2bfae518696363dd7f31bce035e38e4c9578013935a5846d4991d672c7c7844",
+      "sha256": "1f1c119bc38101149c4b7653aa91dc32bb7e60d726fa08bf13d285f007d40ff8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/scrape_pottery_sherd.png",
+      "beforeSha256": "c7166fd54b655d74164289da72a15f033d2a088b638d8e873272b907024b6744",
+      "sha256": "88304dc819b97cd66d27acd0bfb9fcee8fe768121404605be428fe88593cb1af"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sea_pickle.png",
+      "beforeSha256": "c13968b75b4f9614acb2e5cc7f0397b9a800dd6894fb6a8636c8dc258873b9a7",
+      "sha256": "ac3ee96c657cc2cc55ff79485411b4692f7e0e33ba2d1536c20fc12407d82315"
+    },
+    {
+      "path": "assets/minecraft/textures/item/seagrass.png",
+      "beforeSha256": "cbc8636e1ebfbb32d2f767c3359a5c6a237a83057b347f5dd9a06352c3bdec15",
+      "sha256": "d0de882f3329c87f267293563a7aea7afebb8c4cdd5495ef4459029b2b896b5d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sentry_armor_trim_smithing_template.png",
+      "beforeSha256": "a75dc8cbd0cb17c4635898b4ba31e0c69ca936b4b0561d20f94ea2c37f48baa8",
+      "sha256": "703882420ab95a706774a63de5c438a3ac40b5f63c508451e5fde50e1ddd6016"
+    },
+    {
+      "path": "assets/minecraft/textures/item/shaper_armor_trim_smithing_template.png",
+      "beforeSha256": "942631dd648db98f14aba8618df3c363028183426c81fb83591eaf6471b63f88",
+      "sha256": "bfc1743646725bf7f8a69f4020442c421e7854ffa56d0eeebfc10a61e842cfbe"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sheaf_pottery_sherd.png",
+      "beforeSha256": "c46b6789682f86bc4369cb604be88cc893353621a2aeff657fa31dd4eebc04eb",
+      "sha256": "b3b947107c19b39b316574dae7ed6cda199b5a8b0b00bddb4243b0bc0c4912b7"
+    },
+    {
+      "path": "assets/minecraft/textures/item/shears.png",
+      "beforeSha256": "d5db325956ef6b1cd00f21432e4bdbc2f58a4777fd16dc9648549e349f634c44",
+      "sha256": "dca22366b4c5249f10b8173314681feab2f5506a141c4b39697b7cfbc9850363"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sheep_spawn_egg.png",
+      "beforeSha256": "af6f1658ab603f5a0eeaf1c39512bbc262d6889984a97e02276223cd5ea939de",
+      "sha256": "ed27b52f2ee4c39ad981544678fb4d36a66ad535719e8cedea47487f00e023d1"
+    },
+    {
+      "path": "assets/minecraft/textures/item/shelter_pottery_sherd.png",
+      "beforeSha256": "a32a5b42cc49a85fff9be1984f489a25072b7e29939217157b40812f656d2d39",
+      "sha256": "895fe5bda269be13fb9c94ecdd1aefd571ebf545a934ee6a92c243881d3b9edc"
+    },
+    {
+      "path": "assets/minecraft/textures/item/shulker_shell.png",
+      "beforeSha256": "1d0bcf336aa5b00f8efa184e87696b9f3c095912bdb333fa1754e4f01913367b",
+      "sha256": "85b52830789308142426858865d34b87d25a07e64872a2031289611f90353930"
+    },
+    {
+      "path": "assets/minecraft/textures/item/shulker_spawn_egg.png",
+      "beforeSha256": "be151c65d6a502112d85bbda4bd8d62209b9a36dbf627d43577cd44f26a86432",
+      "sha256": "65938dc73bb205f33cc323871c8d9173f62812781b49dbfa15265d1627a6552e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/silence_armor_trim_smithing_template.png",
+      "beforeSha256": "126a8f72922cb4d45cf59a3e63ecbc4c0c07913e5a2d542e36de2d26c3f93ff4",
+      "sha256": "83e17779bd6c3f6b9b3ad41aa20154220f71c21572848057a45b3849df9d9c14"
+    },
+    {
+      "path": "assets/minecraft/textures/item/silverfish_spawn_egg.png",
+      "beforeSha256": "2a220d1772aa659d33f4199a26a208cccd201cac0a65da685ea1c4699710ad8c",
+      "sha256": "988241e7015ff13e08b749e0a7589f276001609ee1934859484a4b7d9e219764"
+    },
+    {
+      "path": "assets/minecraft/textures/item/skeleton_horse_spawn_egg.png",
+      "beforeSha256": "cc3b133a433ef300507db1d3ec8d11f230580b97862cbad2ce66eb10fa4edaae",
+      "sha256": "90a65ca6c5a10493d12ad5c7b21755c4a6101bbffd5fa6dbd0e24aea71c779b4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/skeleton_spawn_egg.png",
+      "beforeSha256": "01df9c8bb2d287b88e50653adaea4f2d54e3f306a4e88787a25a90664d7f9a01",
+      "sha256": "ad3afe899b75e7bcab20376170f0d855279748cc7aa68a2f8bf24e8ce8024c40"
+    },
+    {
+      "path": "assets/minecraft/textures/item/skull_banner_pattern.png",
+      "beforeSha256": "59c80a555267f847164f27d9dffd47f17270b0b5d62349707e1c146164c448ac",
+      "sha256": "f30912908139e22b4f97509aa4c2b6652b217757ef585366eef5dab6381dddae"
+    },
+    {
+      "path": "assets/minecraft/textures/item/skull_pottery_sherd.png",
+      "beforeSha256": "d67ea115cad347d1f18e54dcc356773497652a1b2219ab9554423d9ec4d09dd8",
+      "sha256": "5e4712f4142a05c7d910b2a6b004a70f81cee9791bb9f24ab1cacdc98cc26274"
+    },
+    {
+      "path": "assets/minecraft/textures/item/slime_ball.png",
+      "beforeSha256": "2473c4b2ee377bc4e2ae92338157c01c551d66e2352acc93573969211a4bb1f2",
+      "sha256": "6de370966f7741ade1e474dfbe5e3da0e843df1c2fa9243cde5c034ee08f976a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/slime_spawn_egg.png",
+      "beforeSha256": "abfd9d29e303792e0b74bd32727f69c4806c10f23df52d9ecf8476fca6824b9f",
+      "sha256": "a523ebf26e538caff23a69de6ed58c0ab5f2f2017b52cb15825f5de703a867de"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sniffer_egg.png",
+      "beforeSha256": "af2266436339067e668c7afea651e540046f9ceede1bc4e6f36750d43a7f7419",
+      "sha256": "06afe851f389ab7408b92afa4ac1de7304efe6f716e39ef0145cc48a3082ab16"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sniffer_spawn_egg.png",
+      "beforeSha256": "055a9483ddbd7ee65fc0e63d15ab8451479370cb8cfa99e34166d5ec063353c4",
+      "sha256": "510d829700082db459dd0b2ece5e609918627d039f71e6ed07585d5167876969"
+    },
+    {
+      "path": "assets/minecraft/textures/item/snort_pottery_sherd.png",
+      "beforeSha256": "9b3877987c89954f26a76df2640dfd15d02dae4c909bf16072eec626e640d6f5",
+      "sha256": "ee14a282e67782a4e888b9b44fb75a959e82898e8d64450abc8be7475d1da5fd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/snout_armor_trim_smithing_template.png",
+      "beforeSha256": "c5557c54a2c8df73517059185b2de55577a1aaa572bf1e6fe5f7c9e1bb22fb1a",
+      "sha256": "58f08263bb6da294616df696000158a58f456811d3baf9e6d9e8f24967fa63c5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/snow_golem_spawn_egg.png",
+      "beforeSha256": "16f5e0f44b04a5e3a47260f8c11de70844b4ed68a9562b9b4bf2a43c5ee65436",
+      "sha256": "8ca560b1c453c6d1786d2254a3c1e48a2a09e04bf0db497562ba0bbe5d618402"
+    },
+    {
+      "path": "assets/minecraft/textures/item/snowball.png",
+      "beforeSha256": "b6e22ea012a412986f3943187390e5d1e5f8e9690b53b4908254780deeaf9754",
+      "sha256": "8085dd9541c3413d88933ed340954905b0a3e6a1f5db67b884ef4e873574c583"
+    },
+    {
+      "path": "assets/minecraft/textures/item/snowy_village_map.png",
+      "beforeSha256": "d044f037dd40fc58763964abf502033f6956f20ec0d6b934c046191678787978",
+      "sha256": "c22bc51140fdf9e2ba524725da0376b274bc31efde975803f83aaa6cdbffe0f5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/soul_campfire.png",
+      "beforeSha256": "ee4d188ae4626229bca28d53b404f3a9aa633c355f73e3b3ca7b2d40bc041a91",
+      "sha256": "c2ae180961483c91f09eff541eeecb37e846ab71287227d3495e473cb2990591"
+    },
+    {
+      "path": "assets/minecraft/textures/item/soul_lantern.png",
+      "beforeSha256": "f1a2e2c8ce2a64ea43376c19e06f71a180b7bc2a7fd0333a6399e9c4b8cc1505",
+      "sha256": "46a1cbe35e7a73b03606e945dfac27cc68618c7c2b3fcf2858ceb6f7c4d632af"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spectral_arrow.png",
+      "beforeSha256": "3b00d47799a3bd59fc1616278a937cfe4589e07ed7b8dbd54ea20405f9e9e258",
+      "sha256": "37dda7ab611056fd7559d7e3aa4cc8716295034d20e00533b5770c2932f3bf71"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spider_eye.png",
+      "beforeSha256": "6d9ccaedc7f595eb2c42822326d7540c08bde3518eaa7d5093c23cce7570ba8a",
+      "sha256": "f312c8a57ede535ac791b6d72c42e4022305392d225105ca6091a94e3bed891c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spider_spawn_egg.png",
+      "beforeSha256": "0443d66b05737cae540e9e76bc159636eb7de13ac2df6afd54cf8ae85535ed42",
+      "sha256": "4d2b6e6ad74b617dce537d5017a05d6f1563f2be93e0c34a495bcb8d56ca8903"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spire_armor_trim_smithing_template.png",
+      "beforeSha256": "c1c7f0d590d54c6afaa0aff459ff05df60182ecd649a6ad24b8bc189dd7d2090",
+      "sha256": "5d6188586bafd1ec7f244dbc8fed7df060812c91141067bedba4a6e91429a8c9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/splash_potion.png",
+      "beforeSha256": "19d3e37817518f18fe4289d5ad509371de2aacba5f2a296af30d53a434cd73ab",
+      "sha256": "0d24e2e662b4648fa6e0366c954ae4410b53864c5dad663183f59cb35878eb64"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spruce_boat.png",
+      "beforeSha256": "4b11c404e66ef229f0b62ebb51567ccf4fa61687568dfd6a6aac018690c7cda0",
+      "sha256": "84e264f19211182dc963cd4fd867db91f12dbc31ee64d1595ecceefa14a886d8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spruce_chest_boat.png",
+      "beforeSha256": "8bb123574195daec35fb075f429369178863fddd6f29453aa312eb462fd4c280",
+      "sha256": "9474ea43c3365f58120749c9a716b61da7808eb318f9ec21b39e058fb810ef2a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spruce_door.png",
+      "beforeSha256": "c1312e02e9c58c313644bc56288b3c7085a4bb975be09f73924d43b6f78d278c",
+      "sha256": "b79c2b9b8b8a7354cb28d73335bbf7c832595cd53d5c0a78b09683acf3277425"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spruce_hanging_sign.png",
+      "beforeSha256": "81fa64fca74c03f4f42696d6a278a907847b720ea6ddaeb55cb5f8a88a6d8c5c",
+      "sha256": "beae9761289d25dafb3e6683c742dadd8f16e29a96cbaa03466c54f2761b9f12"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spruce_sign.png",
+      "beforeSha256": "1fbb380be5e1ac6ef5479abc176e64d3e94255cd8b56d2874ab32759f3ee7c02",
+      "sha256": "e71170b1e7ced36e392ee7f650b29d0e1c7fa7de571ee1b9ab9b18c60d0bdd01"
+    },
+    {
+      "path": "assets/minecraft/textures/item/spyglass.png",
+      "beforeSha256": "0ae21eb1c334bef4347e77f19c042e80266d85ae52b4332fe5cdeed2571abdb6",
+      "sha256": "6f466349054e333e95ebcda40248cf197652da7d366fa3f2d74944d0e5098bb5"
+    },
+    {
+      "path": "assets/minecraft/textures/item/squid_spawn_egg.png",
+      "beforeSha256": "993de9cec7e9aa8c13720abfedfaa1832303a3a39392776e49179bf63a72c655",
+      "sha256": "77dae90982e08d19e66cb9ead98d3b0da6f648254dd1820f138050f1bbcd9998"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stick.png",
+      "beforeSha256": "677bf6d60add8140025c8b5979a53642cf3d8d959dc9062c26374ce092a4581c",
+      "sha256": "ff1b6358c70d5770429e0b1511dce03ae397c5ff4034a95e6bdea3fdead2aadd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stone_axe.png",
+      "beforeSha256": "d316bbd20a5d0085adef79d8479c194ee3ea950a98dfd63615693cabcb1108ae",
+      "sha256": "abfc6ceaf6a630635fd526aa664d56d359d5f9e98c21070f19cfc6bea7634f80"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stone_hoe.png",
+      "beforeSha256": "df85f397f6151134065e717273f929529ddeb01f3a6ab457b4a0f9c905ccf829",
+      "sha256": "34cb712dc033d3d9bd050b4718426622532b376b553feda9236d01f2e39b2094"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stone_pickaxe.png",
+      "beforeSha256": "d697b0993dea78730865d80cf76d64d6678d936df9e168b024da365dae3b6f84",
+      "sha256": "f6e028c768701789f6d9a4d61fd87410e3b57f692f93b6051628f3acebec2b3e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stone_shovel.png",
+      "beforeSha256": "0b586d11f41e72197bbf2dcce9d5fe709dbedefac8261ae31546160206c00fdf",
+      "sha256": "1f671e9874e936e81338cec9ff95be799e24395a6f4639eeda81155e4c3427fd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stone_spear.png",
+      "beforeSha256": "f8ae1b6c3d4d71cbb17dec4a867f6dfaeaa2a34d361b715c1ffdcde2bec0b346",
+      "sha256": "5ef8b4f2c060364d84e49dcb268fcf92bfc85cbc8ab81b12b9602436414b8c83"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stone_spear_in_hand.png",
+      "beforeSha256": "2b7aa83279f7d9bf4ffced4be0ecf34606255b62a53e2bf7cd370f4cda7da54a",
+      "sha256": "5ef8b4f2c060364d84e49dcb268fcf92bfc85cbc8ab81b12b9602436414b8c83"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stone_sword.png",
+      "beforeSha256": "c8b1905c889c84bb34ce7755938148589b1f23d586070398bca75662b1706edf",
+      "sha256": "265044e98ef3738225e68ffec796d520e5a21b960ca99b5fac974de9dd180705"
+    },
+    {
+      "path": "assets/minecraft/textures/item/stray_spawn_egg.png",
+      "beforeSha256": "7f867d89b04f108fffee23339c9ef4b1c49e4fe3df2219aa23739480169b6f1e",
+      "sha256": "86a9ffa28723a9a4747f38e6ffcf8fd9aa5b0bc5af2178df9905bd491adc9d99"
+    },
+    {
+      "path": "assets/minecraft/textures/item/strider_spawn_egg.png",
+      "beforeSha256": "7e67c00482f83dfbde33c3e195ec1892cedad84da3ac8dbd70b413ff248fd3b2",
+      "sha256": "37d59390e039b8f6ea32524bfa11454100bbd5b2640649c4cedcf66568898203"
+    },
+    {
+      "path": "assets/minecraft/textures/item/string.png",
+      "beforeSha256": "1b25e8a0aa3f99c019292b83bb6fd67259231803a4947024435ac257986c73ff",
+      "sha256": "6abd99095cdd5222b59748aff2d0bf4b0894626fd90bdd4bbfb0cfb9f7a787a4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sugar.png",
+      "beforeSha256": "456279d092707adf103f696aa3218e00bfadd8ab91821b7b4d6291267c4bb7ea",
+      "sha256": "5177513193068b837984bd9133d1d8d815990663ad2d83897a27a7550976f8b0"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sugar_cane.png",
+      "beforeSha256": "ef1e55583ee274801ed2fdf8ce9f18545d7750a91d47b7c4c5f866de70cfafa6",
+      "sha256": "5234a5940e1d5d4e21e7692f19dc84d531998f8024bf72b9301cd1584e6f1c3b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sulfur_cube_bucket.png",
+      "beforeSha256": "b00ec452c4f68de4bc90d76a62a57c0744e431a785e0a4464fb8989e73a0a412",
+      "sha256": "b15488f9cfd251091931e5ac75e5cdf36e6711d4e13a0d11a8e015b905804d0f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sulfur_cube_spawn_egg.png",
+      "beforeSha256": "d136e8b07fd5d0297d9bd68d7f6c1f4b2ce51c1611a772c3f584058cc2588d67",
+      "sha256": "b772384daa62b453096952fde5994c486e1ff12e6bdd95c87be37504eec07e6a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sulfur_spike.png",
+      "beforeSha256": "7b579ebc3ec00b608e51400397abaad1e115031509ae58a9c21e1fedd9589ed3",
+      "sha256": "15a6976a30bf2f7c9d55c6869c707f96cc0fd4b651430832d2658e4757dd774c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/suspicious_stew.png",
+      "beforeSha256": "e755cb7c870bd365cb7ec47eb9a2ea4a7e13221d0e2ef5ffe8ffbf14c7d7934c",
+      "sha256": "3d15aa901335043d77dee8cc4586f420d481980789f6b52f6600c5a0c3b0787a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/swamp_hut_map.png",
+      "beforeSha256": "a9b01547179063eef0a072c0dfe4c67c02a6ac671c382cf9dfd405ffa867e5f8",
+      "sha256": "b193ef9d1cea7b5448d7312fe88980e2e9b506d1a4f5377a8e7aed2127e36eea"
+    },
+    {
+      "path": "assets/minecraft/textures/item/sweet_berries.png",
+      "beforeSha256": "44b1e8b90b9756998bfd7a8390a3b03bf842fcf806d5a9bf65e851ab01c9c741",
+      "sha256": "df82b441c4ce82f137feb48dde2196b86fa38b4ce7e8a59e482811cda337d588"
+    },
+    {
+      "path": "assets/minecraft/textures/item/tadpole_bucket.png",
+      "beforeSha256": "6d871500d367805805c2d3f158acf1ba66279e937354fe54d2f333ef727bd7d3",
+      "sha256": "d51be8d247404f25fdd138932de72fcbbc26de2adc4fb832fc3cd732d8cc872c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/tadpole_spawn_egg.png",
+      "beforeSha256": "3c24efa437108360f1ec57eddb770db5733b60ec55121ed83a8a196dffa01168",
+      "sha256": "6f77db5d31b3e3ae0d87138537d2d5281dce9b48376964dafe98ee78201deb8a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/taiga_village_map.png",
+      "beforeSha256": "0677f595e646ad8b36f7fba47379a6e572a81de53411d97e4cd0570d1775af6b",
+      "sha256": "7db1c5ef4855fe43073afa66dabde0091e07b14d9ec64b51483d6ef0814abdf3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/tide_armor_trim_smithing_template.png",
+      "beforeSha256": "91dbeb14a41f602f8c5e20358894efe72a279f5ae8ab59344952cf14d907fc68",
+      "sha256": "918558d6ba6723d9bb1e8bfda5bb11a7615741e867a73c5ba230a8d38e63c43b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/tnt_minecart.png",
+      "beforeSha256": "39bdd6bcd2d6c1c7f7001d0ff0a2555a72108ab31955fdfb01229d48f2ede9ff",
+      "sha256": "9d5d254090c8c3829e5a5774aabb6add0f7dcddbfe47cbf557e5a04b61bea0ac"
+    },
+    {
+      "path": "assets/minecraft/textures/item/torchflower_seeds.png",
+      "beforeSha256": "c046c512e12f72ebe668230d529e208daf1b2bf4e9e0407e5d7c92bba77fb2d4",
+      "sha256": "2dc01c8db66a1994cb51ea0457a262de702294f4b19c3c277852d2514ae46b02"
+    },
+    {
+      "path": "assets/minecraft/textures/item/totem_of_undying.png",
+      "beforeSha256": "bdcbe763b2d68b56194ba8ead303e03acf6701a2ccedd95132b85500999693ff",
+      "sha256": "dea209500fee6f59350e5146935970b249c0cada0aebded6de883be3c0b0b446"
+    },
+    {
+      "path": "assets/minecraft/textures/item/trader_llama_spawn_egg.png",
+      "beforeSha256": "ebe0e317cf621ee7a3259bb0c1bc9c62c58e846953c387b009c7cddf30ace7f7",
+      "sha256": "285d4885558d94a7ff1b9365cb503a135224e750446e250ddc68b80628c24aba"
+    },
+    {
+      "path": "assets/minecraft/textures/item/trial_key.png",
+      "beforeSha256": "754814a83f8969cdc9c3b87a6c232738fb757f9f5e60e236ca87d12f0f636637",
+      "sha256": "d83f4b740215b048b8be33be81fe19f5b8c6efd9c3ed1c8e639bd2a879ae54f4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/trident.png",
+      "beforeSha256": "456c20a9e3725af15e234b08e56d667542c9d213787bec9f2e06e4fd1046e543",
+      "sha256": "9f2baf63bf4f24bd08eaa862d08a41b6312fb351dffc6c404252768470bdce5c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/tropical_fish.png",
+      "beforeSha256": "b0556ba4ace77bbb33db0632f03e2ca329c928e5f79301fd6634547bae19cd80",
+      "sha256": "17fba8dcb86457667295091d1ee18c2d936a9f8364056d284de31dd5a1e357b4"
+    },
+    {
+      "path": "assets/minecraft/textures/item/tropical_fish_bucket.png",
+      "beforeSha256": "e5be8175eb5dfd1804fa9fd275f1b70e5551e32f3829f1b9aec021067ced5810",
+      "sha256": "101b1ad3e7173318c0076d13268b0746fef7616f3587504fd6d893deab484a44"
+    },
+    {
+      "path": "assets/minecraft/textures/item/tropical_fish_spawn_egg.png",
+      "beforeSha256": "f7ce03e5fb54d811108117e340e62a099d7bd82963caaad3cf3ccdbf10dac97d",
+      "sha256": "2645b8fe55de3903ec14ae7aa240f584bc4b5223550b84aebda109a94f10162f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/turtle_egg.png",
+      "beforeSha256": "703f00c8048027e79a9dd882891e2c9a62a6202b1bf15a0c4488db27b61d4550",
+      "sha256": "8f8167143c2d388ff0bd1ca39c6885255ddf2f1cb546b7424fb8cd28d1b5aca8"
+    },
+    {
+      "path": "assets/minecraft/textures/item/turtle_helmet.png",
+      "beforeSha256": "8a9e2a1572b36fc444a93674db345cf32b1327841af7ddb2ab8b199907eb161b",
+      "sha256": "23ea4234c2ec09dd0348cc91cf2a080287edd0bed1f43e1ac3a692147e5b024d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/turtle_scute.png",
+      "beforeSha256": "99b2c2c115d70497cb70a2e2586294df742b44c3178012b00f82c1ac5afc1ae4",
+      "sha256": "1b90769b3631ace4ea69c5ef4d51fbe92176a6e8cdbfd30816a9c61c8590cd63"
+    },
+    {
+      "path": "assets/minecraft/textures/item/turtle_spawn_egg.png",
+      "beforeSha256": "c2528a3b47b0e08ff05095d356f66f35f337a6e7c22bb872d9d5d73282c1ed22",
+      "sha256": "6904edcfdf2102cef61b0185bc5f0f52940062f86bb30f302e107ceb0056fc31"
+    },
+    {
+      "path": "assets/minecraft/textures/item/vex_armor_trim_smithing_template.png",
+      "beforeSha256": "b5b8c0655cd4587ec2a3562f1380627532bcaeb804f9eea372224fc1bd7d8cc2",
+      "sha256": "e461e9c7f58aee41c03e2c08923674c6d934984b9b725fed659a094c008754d9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/vex_spawn_egg.png",
+      "beforeSha256": "ee873615ced886c06c8c6768100a5a2e62d99d0339bab877fd6fbd3647bb4ef3",
+      "sha256": "7d974ba47f46d8ec7327457355442d704fccc6b380ddd23da1a40bf0fd84e043"
+    },
+    {
+      "path": "assets/minecraft/textures/item/villager_spawn_egg.png",
+      "beforeSha256": "1688621e60a2efd4986fd179259e4f8cb1fa13fd3c225bcd1133c2418bdea9bb",
+      "sha256": "2bbc77ac75961d7648fac5d6491b884593785d4bae0489afbb555421339d6982"
+    },
+    {
+      "path": "assets/minecraft/textures/item/vindicator_spawn_egg.png",
+      "beforeSha256": "059a8e03e1464e31fc4773e468c385ab4fcc4822da2e849622b06815b0d3a052",
+      "sha256": "f4e43d3bb6e4029214b1d0c13e16bb2032843801e7f0d52a6d91085b4e1c0935"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wandering_trader_spawn_egg.png",
+      "beforeSha256": "72b4251b9f713a880ab33d603d000b55e692baedb01376a234a983614630f49c",
+      "sha256": "eb464fb095839a0c9695403eb1dfaea5ecd6c10f95bf8fc6072d43d9dc716a2b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/ward_armor_trim_smithing_template.png",
+      "beforeSha256": "f8ac225b0b16b98b5fbc1614a13f6695ce56e712d8e9f3ab297d283a852f9b68",
+      "sha256": "e8415a0ec861a6c20069a25b0f2981b66062d488926b01f99e95ea35eb589f06"
+    },
+    {
+      "path": "assets/minecraft/textures/item/warden_spawn_egg.png",
+      "beforeSha256": "4139175ced0b85d96a007e15d42c25112f390169857f96a26b689029a3ef25a3",
+      "sha256": "d85c3fc6cd422eac198176fe8df44a22b702cc91ca3174f3bbd766ff1028aa43"
+    },
+    {
+      "path": "assets/minecraft/textures/item/warm_ocean_ruins_map.png",
+      "beforeSha256": "4af7794b6f50176058e414a3fad2fc7ff7194e2e81ae8bd97f0ff1555d87bc2d",
+      "sha256": "3d6c078ea9f548b93e832c43145526ec160718b3713f603fdba0beb7bd25862a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/warped_door.png",
+      "beforeSha256": "2379cdce639480dbb8c64ccabb97f49d28010a5b9ae96678b32a5c9af7913f5f",
+      "sha256": "dd6bc230095eb643f836fafce8ed4db16547ba3691dc1cc0034b3dbe59a19e9d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/warped_fungus_on_a_stick.png",
+      "beforeSha256": "22bd5b14bec1bc42d7b86d87e61587e094a92d7f97a7a259e4bddcdda901dc24",
+      "sha256": "cb324f7f5c32b60070a1e8931a69f5144ae85ed81c6892e2ab85378acd16cd0c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/warped_hanging_sign.png",
+      "beforeSha256": "5ad80196bc344a79e03dd8304878b8ef397e179ec5256cff0478683c0b63ea9c",
+      "sha256": "c5adce6d207f17991b15f8c45c035f230a71be26d72ba4b9e1e42399f9b7b269"
+    },
+    {
+      "path": "assets/minecraft/textures/item/warped_sign.png",
+      "beforeSha256": "edf46ebd32fd651452fc90ea7c5d3bfaf0616b1f6c73ad6fe3185db718decefd",
+      "sha256": "5203deb4bcecb4522c713f91abea8e19344173afd2ab61f86796c150bc67b129"
+    },
+    {
+      "path": "assets/minecraft/textures/item/water_bucket.png",
+      "beforeSha256": "ee656a43253c94e2c2a121d5d2764b56997c275781365764fc5abc44abae7842",
+      "sha256": "72550ebc9e4f98aa511ade8813f4598a27609e4e2d524d51579787c477070fcb"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wayfinder_armor_trim_smithing_template.png",
+      "beforeSha256": "58749d7a6e7c03d87d24f83c999fbd58e1281d9a9271fee2797701ac023104cd",
+      "sha256": "eb2e1edbc7027d8a109c2ef612d9aea9d12aaf7bb6e282b9784287f9ae5d3e1d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/weathered_copper_chain.png",
+      "beforeSha256": "481229c5c63df2f10ba2fe610ca6af2404ffed41a6cd19724d72f3a2ab2b8278",
+      "sha256": "1f45eec94adf344a727017b9ea29b4ba40d9c6e8948d99aa2eb740fdb83e19ed"
+    },
+    {
+      "path": "assets/minecraft/textures/item/weathered_copper_door.png",
+      "beforeSha256": "f2cd71bccda5629847e98f19138805dab65f62077e46efe366f4d33a689fabf8",
+      "sha256": "8a40198a833af3591019cd62e3d94ac5d108f1c13d29b67f81fa3134cbf46db9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/weathered_copper_lantern.png",
+      "beforeSha256": "68952902254d78751dd2003311ae4877c378fe8395ea11d349d71001b1b5ce5c",
+      "sha256": "9930890000635bb940f6cb1c1b472346b3a0f111bb045d2f5db32aa7e9e04e6b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wheat.png",
+      "beforeSha256": "65d80e495c45c77af02c996c1f65ae0a0d51c9faf1374b0f387cb25c28ca1698",
+      "sha256": "c19439948b3254c58d82c868b0ab2c786b4d1aff24e2f5fa384dec6e9336ec28"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wheat_seeds.png",
+      "beforeSha256": "5ce1e2911b4d94dcb20dfb9a578e8c2c812883b2fd5b4802d2fcd88df0f4a02c",
+      "sha256": "387e4468610b908ab6d408521f55a970188168e9259e3d26d9aaaaaa056adc29"
+    },
+    {
+      "path": "assets/minecraft/textures/item/white_bundle.png",
+      "beforeSha256": "49629e6ceb5a87abf9803d9e8c3aacc717a5191585e725370054088662734a81",
+      "sha256": "c41d043133a0248a9d8d71d6bb4eed6417070f831a60836ba4d0a46dc948e97a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/white_bundle_open_back.png",
+      "beforeSha256": "a9cb90d322a1ff3abe94afd5170f5f5a12ce2b31ad667c754e1206893e691ea2",
+      "sha256": "f18999aefb5fe5c379fb1067249ce239ed1604208cf463f0bb6c266261179ba9"
+    },
+    {
+      "path": "assets/minecraft/textures/item/white_bundle_open_front.png",
+      "beforeSha256": "28ca6b91615abd2300d9c3c3b9937a6b47875c965f9f0a07475a75b8c3a425ed",
+      "sha256": "e215f909dab02890e9c12e4407774dc32b7f9d721d9af69957de054b519eb645"
+    },
+    {
+      "path": "assets/minecraft/textures/item/white_candle.png",
+      "beforeSha256": "d1037c2042ed166af65ee68fef340df0acd28154e1de51a3f596c783c6aa44a5",
+      "sha256": "cd906a145bec43407a59464a8f3f09207d4cc35b50af40d8b001d311f27a67cd"
+    },
+    {
+      "path": "assets/minecraft/textures/item/white_cushion.png",
+      "beforeSha256": "3af4e813a88cbc989813f5d17341e03e85566386661afac24e87fd8a4b8b807d",
+      "sha256": "43b58444cd896a617a1efba2730ce68f7cf7e67bf582859c938e999bf2af575a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/white_harness.png",
+      "beforeSha256": "519c130348c1f36cc34bb64fe14b94f33ce9bd8169cd1026c507c60abfbb557a",
+      "sha256": "1cdff8b36274681ef25f4b9b93b0d8807f87b1353da4989fca494159d1304498"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wild_armor_trim_smithing_template.png",
+      "beforeSha256": "eaeadb0109a17778869b3a9c56c77cddec59578f02989bd4068c7743b9a696dc",
+      "sha256": "8021e3c7777910f20da62fbe6af369318fc996301ca2d816b5a10e5608a7d144"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wildflowers.png",
+      "beforeSha256": "41e9f525c29e9946f98ab7aec9bf26e5f4d031351d558996924bdd847c93a6f4",
+      "sha256": "1095fcd9dc3fe215ee9ff73a1e18384fc302814cda2febb8db5276200a304dad"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wind_charge.png",
+      "beforeSha256": "e67f8e83e30f410fb6d151d402f5f66b6c10e0136d7ad9b57b5baf4ce243db40",
+      "sha256": "ecece6fdb4fcae3cde3f3c98d2cdd9e7c194d934f23509b95bd4eba0648a6280"
+    },
+    {
+      "path": "assets/minecraft/textures/item/witch_spawn_egg.png",
+      "beforeSha256": "dc4306d1db340cea3d60291cbf58c10eb5e77c64f94bc93cd875e83eef072238",
+      "sha256": "54b893cccc7ce68d46caca134767b68d85b8b5b5e79b7310414aad1154fae72a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wither_skeleton_spawn_egg.png",
+      "beforeSha256": "a1577bad28a5dc675bbd1684f63627dbdd393d4f69aab999f675c4aaeb5cf0a9",
+      "sha256": "3e406b426c54a7eee5574e6883abd95136ab4c2cddd822b2c9e542287591bb95"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wither_spawn_egg.png",
+      "beforeSha256": "5fe5555570b2a5faf92fb35562f9b614ca984660b7364e81f3726bd849a6ab95",
+      "sha256": "74ef56a028c9ba9cbd87ba2ef8c76d919aa4d5a9c6f1bb78d0718ce80be242ac"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wolf_armor.png",
+      "beforeSha256": "4813fb3c9e8370e47e7993d7d77fe103034abeeb82725b70b0c6efb84f033546",
+      "sha256": "394cea90720ea246e5b01a3085a88a830173bed157d2d499a3d255233dfb56c6"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wolf_spawn_egg.png",
+      "beforeSha256": "f01f197113045eb61855e8c27886b61b77198c726450a46f0449a1edcca0bc20",
+      "sha256": "730f55a2f4864eb3fe1b78ce2826369f51f1aab1dd250b4c4066ff5a0f635d50"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wooden_axe.png",
+      "beforeSha256": "488a874eff6a356208e0fad424c6957b3fa503476ff4c002a6b88bc3eadb400b",
+      "sha256": "9ea4e6755bf21b4da01907d127cab80379b67057f729ec34160ae33a32acc425"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wooden_hoe.png",
+      "beforeSha256": "0eb2a5574ddc3b10098deab54971bcccba343a810431ac9e666646bf509ead91",
+      "sha256": "aeff50bb020d286abaff315c1305f80d7497fe0c71562b6970e1400bc5829e2f"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wooden_pickaxe.png",
+      "beforeSha256": "e20adf506b96a52d0a354bdae56a30d202e2c0df5a7826220cd79f19d7c8e6c1",
+      "sha256": "f8c6cc4b3eaf9a952b3e6f1cecad66a392c79b3e58e161faa6f3958bf328692e"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wooden_shovel.png",
+      "beforeSha256": "0ad548394d2dd5b0a94138f79caa952cb663a81bba917463a53e1d2f8ff9f05e",
+      "sha256": "85826fd3debc868d6c2f4a597fe38babc7b08393c7cf2e9b09724209eadfca08"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wooden_spear.png",
+      "beforeSha256": "fd07ad47fbdcc0da22af0f5f817b44efdbdf719a96f5e2fed0223ef7ab589d18",
+      "sha256": "3fa51d495f71ccea70b9220a3f73cf0b3f4316ff63be6f0d674607363a6c63f3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wooden_spear_in_hand.png",
+      "beforeSha256": "4bc4c7c97ec0cd707dde0edcf8697747ec778c7d50534384b034f9e01addbd9c",
+      "sha256": "3fa51d495f71ccea70b9220a3f73cf0b3f4316ff63be6f0d674607363a6c63f3"
+    },
+    {
+      "path": "assets/minecraft/textures/item/wooden_sword.png",
+      "beforeSha256": "e65556d8b91647ade80a9ee38c18863d76a0b3712981e57724081c9baae73266",
+      "sha256": "cef398407537cf089a6eb79e0a6f3a52eca37e7a3ce21f65e7718b2381f3d164"
+    },
+    {
+      "path": "assets/minecraft/textures/item/woodland_mansion_map.png",
+      "beforeSha256": "c28c42d085c9f63a7b65be3c6c9e38ccaec03b1d94140ea34fdbd2a4135c1653",
+      "sha256": "358cb1b636b98d685be27a1ee83908bddd1f7fdfb1063775036a9bf335524987"
+    },
+    {
+      "path": "assets/minecraft/textures/item/writable_book.png",
+      "beforeSha256": "bdf0ce35370704123d8fffc2417bf356c7bca62edafbbfd8622fe7ecc4da195c",
+      "sha256": "e094db6ace01fb94fc2f8a960284c0b31dd441f0e892541920d73ae73a19880b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/written_book.png",
+      "beforeSha256": "63cf10f564673c27a91a32f820250bcdb52c8151d100eb270b7c0edf7c4b3fe8",
+      "sha256": "4f546cf9b675c916670ca3ab5036e733a5808a0be71e9ad2b9a85aef6fc0fd78"
+    },
+    {
+      "path": "assets/minecraft/textures/item/yellow_bundle.png",
+      "beforeSha256": "5af610658f7a1c21c19efe0516883ffa8d60bebe788df9182821f51247ddbf4d",
+      "sha256": "a779537d123c48e408aa051018600c8c3adb73838f52ab9c63e8dceeeaaf2eaf"
+    },
+    {
+      "path": "assets/minecraft/textures/item/yellow_bundle_open_back.png",
+      "beforeSha256": "5d82c78ae2eed7cdd7a7c854b31e045124a67294827430e4d9c9df4d8263a5dd",
+      "sha256": "776da02b75ea54d6b52b0276f96db766859d15e6b8a76bdc64e34d6b18d11865"
+    },
+    {
+      "path": "assets/minecraft/textures/item/yellow_bundle_open_front.png",
+      "beforeSha256": "443969a5bb2f6f6d867fd202b6852edbdab5379fdbb6b3813a1d429ca2eceeb0",
+      "sha256": "222a0d576a99081eb4b282cfa9f4cd1ca96b35006b1942030e60bb1737e5688c"
+    },
+    {
+      "path": "assets/minecraft/textures/item/yellow_candle.png",
+      "beforeSha256": "f7a6ed06be1fafad1b860769e042ae75708c856d304447434ef0bd6d7befc5c6",
+      "sha256": "eb076212492d04b368704c71e7edb456d7be713572a4381266096a14449db456"
+    },
+    {
+      "path": "assets/minecraft/textures/item/yellow_cushion.png",
+      "beforeSha256": "40430e8f88507821981ff29e4a94bc03129021926ee9123a4eeea311797879f5",
+      "sha256": "d5e2239015e767602ee9a55734d0f5aa99dc38ad8630f1a48fc37f7bb41ba3b2"
+    },
+    {
+      "path": "assets/minecraft/textures/item/yellow_harness.png",
+      "beforeSha256": "47a1ff16f287ad2d31294c54ffaedc968da3ae2787076de11e144fd2a29e8e1b",
+      "sha256": "6e19ef09d6d13315f02d822e99ee32bfb679d3bb51f9c31fac46481353a2fd09"
+    },
+    {
+      "path": "assets/minecraft/textures/item/zoglin_spawn_egg.png",
+      "beforeSha256": "f5299921414f6f21681dae77d3fe9b87f5b22a7bb2e415166f073921edc9b41b",
+      "sha256": "cbf020c318aa9bc94ff229a0319ed7d1a33c6d91bb503956e4c22e95c187341b"
+    },
+    {
+      "path": "assets/minecraft/textures/item/zombie_horse_spawn_egg.png",
+      "beforeSha256": "29927b82c6b35e50dba3699e401f0bce9475cb8f994f20cc3dc48fd70b4caa45",
+      "sha256": "d3870ea4772d47e460227cf7f53954d295fa509f434b4ace79d851674056707a"
+    },
+    {
+      "path": "assets/minecraft/textures/item/zombie_nautilus_spawn_egg.png",
+      "beforeSha256": "2d85eb05f537fcec094c83b3ce4470f72da9a75213c6f350405237d0cee0e75b",
+      "sha256": "5b50be34f589bee9a7b61061c99f1863a56411aadac75d35facb751ea2c85379"
+    },
+    {
+      "path": "assets/minecraft/textures/item/zombie_spawn_egg.png",
+      "beforeSha256": "673c3a581cfaeee7eaf9f9a34bc0be6eaf463ff8ec4de7bdba73a72da925ddd8",
+      "sha256": "e8ea1e22c6f89269315460e50b7bef74d7b7218d84364dedd86b016650ee7e9d"
+    },
+    {
+      "path": "assets/minecraft/textures/item/zombie_villager_spawn_egg.png",
+      "beforeSha256": "857cc2b4c27334b99ad93cb1b5eeb7e58dbcece3a0254ee75c53f9d212a8da44",
+      "sha256": "34dff7962ea145afe0055b422d694df52e4356e094057a2cc77c11a9ff102f95"
+    },
+    {
+      "path": "assets/minecraft/textures/item/zombified_piglin_spawn_egg.png",
+      "beforeSha256": "7e57e9e036589f5eb2fb39bf80fe7e2fb436a72b031752fbcd91059803925d05",
+      "sha256": "189d9d93c1e11016e2ce4263141a2eef2f722e25e17c7b219a809ded0edff781"
+    }
+  ]
+}

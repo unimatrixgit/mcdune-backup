@@ -1,0 +1,42 @@
+name: Exchange Market Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/exchange-market-order-*']
+
+jobs:
+  exchange-market:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build Exchange class donors
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRealmsGUI test jar
+          gradle --no-daemon -p DuneMenus test jar
+          mkdir exchange-market-artifacts
+          python3 tools/plugin_exchange_market.py package DuneRealmsGUI/build/libs/DunerealmsGUI.jar DuneMenus/build/libs/DuneMenus.jar exchange-market-artifacts/exchange-market-classes.zip
+          cp tools/plugin_exchange_market.py tools/ExchangeMarketToolbarMerge.java exchange-market-artifacts/
+          git rev-parse HEAD > exchange-market-artifacts/SOURCE_COMMIT
+          (cd exchange-market-artifacts && sha256sum -- exchange-market-classes.zip *.py *.java SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Exchange-Market
+          path: exchange-market-artifacts/
+          if-no-files-found: error

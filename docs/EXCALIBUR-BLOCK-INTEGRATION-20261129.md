@@ -1,0 +1,13 @@
+# Excalibur block integration
+
+Owner selected official Excalibur and directly attested permission to merge on29November2026. Original creator Matt Dillow/Maffhew, project https://www.planetminecraft.com/texture-pack/excalibur/ . Original CC BY-NC-ND3.0 conditions are retained in CREATOR-LICENSE.txt; Owner-attested permission is not a general public derivative licence. Official version26.3_01 archive SHA2569ca0285b0a61f150dda1900eb392c46d50ea1772eb3cd6e0c3ed13d311646722, SHA197348d602be6def05fdfa9eee339ac64be5badd6.
+
+3317 unmodified creator asset files comprise block textures, reachable block models/states and58 exclusively block-entity sheets (chests, pots, conduit, bell/book).42 unused optional models are excluded. Seven authentic spice textures retain their original art. No general mob, worn-armour, item, font, GUI, sounds or OptiFine files are imported; shared shulker sheets stay unchanged. The creator credit/licence is included in the built pack with official project link.
+
+![Actual selected Excalibur textures, tiled2x2](excalibur-blocks-preview.png)
+
+The654 deployed item PNGs, custom namespace, jerboa entity/item models, repaired item atlas, fonts and MCGUI transport remain byte-pinned. All runtime JARs and cached GUI icons remain unchanged. Tiny-worm geometry still references vanilla block textures: its indirect material appearance can change even though its own model files are byte-identical. Special block-entity art is included; shared mob/block textures deliberately remain baseline.
+
+Import tool tools/import-excalibur-blocks.py verifies exact official archive bytes and emits pinned inputs.json. Native block models are selected by effective block/item reachability, not copied as an unchecked whole pack. Excalibur overlay26.2 contains armour-trim palettes only, no block/model/state overrides; it is outside scope. The central pack metadata remains authoritative. Actual native registry roots, texture/model closure and native atlas coverage are checked against official26.2 and26.3 clients. Unknown26.3 wool-slab definitions are ignored by26.2 as unregistered blocks. No Excalibur global atlas or broad compatibility metadata is copied.
+
+Validation11tests pass: fullpack baseline/custom preservation, native empty-air built-in, zero-area invisible faces, bound parent templates, native bare face slots and unchanged strict failures for genuinely missing textures. Client gameplay/visual acceptance is not claimed from file validation. Deploy through the existing guarded GUI-only profile, selecting identical GUI and new pack/config pins only. Do not replace other runtime JARs. No Crysknife/Echest/Exchange or rejected procedural-art changes are included.

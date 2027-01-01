@@ -1,0 +1,73 @@
+name: DuneRealms Resourcepack CI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'DuneRealmsGUI/**'
+      - 'network/resource-pack/shared/**'
+      - 'tools/*gameplay*'
+      - 'tools/build-resourcepack-repair.py'
+      - 'tools/test_resourcepack_repair.py'
+      - 'tools/build-arrakis-fauna-pack.mjs'
+      - 'tools/build-fauna-models.mjs'
+      - 'tools/build-fauna-pack-update.py'
+      - 'tools/test_fauna_pack_update.py'
+      - 'DuneTerrain/**'
+      - 'DuneRealms-minecraft-only/**'
+      - 'JarvisConnector/**'
+      - '.forgejo/workflows/resourcepack-ci.yml'
+jobs:
+  resourcepack:
+    if: ${{ !(github.ref == 'refs/heads/main' && github.event.before == 'e8869eaa4fe6f721adf485909965ef44064fb261' && contains(github.event.head_commit.message, '[real-crops-v2-only]')) && github.ref != 'refs/heads/feat/pumpkin-and-coffee-20261207' && !(github.ref == 'refs/heads/main' && github.event.before == '5db1d765d8689790446028e26bbc8f2bac227d97' && contains(github.event.head_commit.message, '[culinary-only]')) && github.ref != 'refs/heads/feat/regional-crop-trellises-20261207' && !(github.ref == 'refs/heads/main' && github.event.before == 'befd12e0273ac364a09503ba47f31bb11e0d7283' && contains(github.event.head_commit.message, '[regional-crops-only]')) && github.ref != 'refs/heads/feat/regional-food-expansion-20261207' && !(github.ref == 'refs/heads/main' && github.event.before == '79eca03d825596dccb46f3365f44bd1ef21a0835' && contains(github.event.head_commit.message, '[regional-food-only]')) && github.ref != 'refs/heads/fix/workshop-furnace-fuels-20261207' && !(github.ref == 'refs/heads/main' && github.event.before == '6f7d2db1cc810478f4534dfb6e82180522c9cd64' && contains(github.event.head_commit.message, '[workshop-fuels-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == '624c9f4d149ebeea8c486491c1b93b2b5fbbb65f' && contains(github.event.head_commit.message, '[food-workshops-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == 'cc839739ed0c6fd3091a3fac009a8fb0102c5df3' && contains(github.event.head_commit.message, '[salusa-portal-dry-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == 'c3ba9eace6632de00e47974925c6fdbd9edb9a9c' && contains(github.event.head_commit.message, '[food-recipe-guard-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == '7bb9b66d09702a63a823397f138c57a410287437' && contains(github.event.head_commit.message, '[building-materials-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == 'ebaf7c71f92a8899e9cf2bc096d08038f4f2f0ee' && contains(github.event.head_commit.message, '[hydration-reserve-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == '0e385c6d6788a0b60e5259777ef5f88e7c1d3075' && contains(github.event.head_commit.message, '[worm-machines-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == 'cfd79ecd1e71d980ae25e39f9928a0b4ec43d03d' && contains(github.event.head_commit.message, '[salusa-harvest-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == 'f56c85f704f3fd67d2a2b72490636972a5e4a281' && contains(github.event.head_commit.message, '[worm-v2-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == '8283330f61f8585c245492636c797316489e938f' && contains(github.event.head_commit.message, '[worm-lifecycle-only]')) && !(github.ref == 'refs/heads/main' && github.event.before == 'fdbac679ed788bb939907021b86895e3214003cd' && contains(github.event.head_commit.message, '[arrakis-only]')) }}
+    runs-on: dune-ci
+    steps:
+      - name: Checkout exact reviewed revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Build immutable repair archives and verify pinned inputs
+        shell: bash
+        run: |
+          mkdir -p resourcepack-baselines resourcepack-output
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Network-Artwork-v3.zip -o resourcepack-baselines/DuneRealms-Network-Artwork-v3.zip
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Materials-arrakis-v4.zip -o resourcepack-baselines/DuneRealms-Materials-arrakis-v4.zip
+          DUNE_REPAIR_BASELINE_DIR="$PWD/resourcepack-baselines" python3 tools/test_resourcepack_repair.py -v
+          python3 tools/build-resourcepack-repair.py resourcepack-baselines/DuneRealms-Network-Artwork-v3.zip resourcepack-baselines/DuneRealms-Materials-arrakis-v4.zip resourcepack-output
+          DUNE_FAUNA_BASELINE_DIR="$PWD/resourcepack-output" python3 tools/test_fauna_pack_update.py -v
+          python3 tools/build-fauna-pack-update.py resourcepack-output resourcepack-output/fauna-preview
+      - name: Verify item cards and preserve the working GUI pack
+        run: |
+          python3 tools/test_gameplay_resourcepack.py -v
+          python3 tools/build-gameplay-resourcepack.py --from-gui-config DuneRealmsGUI/src/main/resources/gui-pack.yml --output resourcepack-output/DuneRealms-Gameplay.zip
+      - name: Install Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build and test pack delivery plugin
+        run: |
+          gradle --no-daemon -p DuneRealmsGUI test jar
+          gradle --no-daemon -p DuneTerrain test jar
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
+          gradle --no-daemon -p JarvisConnector test jar
+      - name: Upload reviewed packs and GUI plugin
+        uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Resourcepack-Repair
+          path: |
+            resourcepack-output/
+            DuneRealmsGUI/build/libs/DunerealmsGUI.jar
+            DuneTerrain/build/libs/DuneRealms-Terrain.jar
+            DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar
+            JarvisConnector/build/libs/jarvistranslator.jar
+          if-no-files-found: error
+          retention-days: 7

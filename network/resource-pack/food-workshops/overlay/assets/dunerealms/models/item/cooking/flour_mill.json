@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "dunerealms:block/workshops/flour_mill_top",
+    "down": "dunerealms:block/workshops/flour_mill_side",
+    "north": "dunerealms:block/workshops/flour_mill_front",
+    "south": "dunerealms:block/workshops/flour_mill_side",
+    "east": "dunerealms:block/workshops/flour_mill_side",
+    "west": "dunerealms:block/workshops/flour_mill_side",
+    "layer0": "dunerealms:item/cooking/flour_mill"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    }
+  }
+}

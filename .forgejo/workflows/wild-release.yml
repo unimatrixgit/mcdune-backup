@@ -1,0 +1,70 @@
+name: Wild Update Release
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/wild-release-*']
+
+jobs:
+  wild-release:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build exact-source runtime overlays, rails and packs
+        shell: bash
+        run: |
+          set -euo pipefail
+          build="$(mktemp -d)"
+          release="$PWD/wild-release"
+          mkdir -p "$release"/{packs,plugins,cookers}
+          for module in DuneLobby DuneNPC DuneRealmsGUI DuneMenus DuneTerrain JarvisConnector DuneStaff; do
+            gradle --no-daemon -p "$module" test jar
+          done
+          python3 tools/test_plugin_wild_update.py -v
+          python3 tools/plugin_wild_update.py extract . "$release/wild" "$GITHUB_SHA"
+          python3 tools/plugin_item_origin.py extract JarvisConnector/build/libs/jarvistranslator.jar "$release/plugins/item-origin.overlay.zip"
+          python3 tools/plugin_spice_cookers.py extract network/resource-pack/central/overlay             JarvisConnector/build/libs/jarvistranslator.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar             DuneMenus/build/libs/DuneMenus.jar "$release/cookers"
+          cp DuneStaff/build/libs/DuneStaff.jar "$release/plugins/"
+          git clone --quiet --no-checkout https://github.com/Fridtjof-DE/MinecartTrains.git "$build/rails"
+          git -C "$build/rails" checkout --detach 2f19054927c96fdf1d025b3e9f6a32c5534aef2a
+          cmp vendor/minecart-trains/LICENSE.upstream "$build/rails/LICENSE"
+          git -C "$build/rails" apply "$PWD/vendor/minecart-trains/spice-coal.patch"
+          curl --fail --location --retry 2 https://cdn.modrinth.com/data/PSN4XhQK/versions/G2YwbBLw/PuddingAPI-2611162255.jar -o "$build/PuddingAPI-2611162255.jar"
+          (cd "$build" && printf '%s  PuddingAPI-2611162255.jar\n' 8c6504f09e6d7b384a4a2651ed33a1b28c7b41a4e42aff89f0e459524697e304 | sha256sum --check)
+          gradle --no-daemon -p vendor/minecart-trains jar "-PrailsSource=$build/rails" "-PpuddingJar=$build/PuddingAPI-2611162255.jar"
+          cp vendor/minecart-trains/build/libs/MinecartTrains-1.4.3-dune1.jar "$build/PuddingAPI-2611162255.jar" "$release/plugins/"
+          cp vendor/minecart-trains/{build.gradle.kts,settings.gradle.kts,spice-coal.patch} "$build/rails/"
+          tar -czf "$release/plugins/MinecartTrains-1.4.3-dune1-source.tar.gz" -C "$build/rails" LICENSE README.md pom.xml build.gradle.kts settings.gradle.kts spice-coal.patch src
+          python3 tools/build-unified-resourcepack.py --source "$GITHUB_SHA" --output "$build/candidate-source.zip"
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Resources-ab1b9f8915ba2a68a7388cdf5f55ff76349b0339.zip -o "$build/arrakis-baseline.zip"
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Resources-2faba139906da15741db2702b3bed3e92ad7ee26.zip -o "$build/fleet-baseline.zip"
+          pins=network/resource-pack/dune-items/publication-pins.json
+          art="$release/cookers/spice-cookers.art.zip"
+          for variant in arrakis fleet; do
+            corrected="$build/$variant-corrected.zip"
+            python3 tools/plugin_supplied_item_art.py "$variant" "$build/$variant-baseline.zip" "$build/candidate-source.zip" "$pins" "$corrected" > "$release/packs/$variant-art-transition.json"
+            python3 tools/plugin_spice_cookers.py assemble pack "$corrected" "$art" "$release/packs/DuneRealms-Wild-$GITHUB_SHA-$variant.zip"               "$(sha256sum "$corrected" | cut -d' ' -f1)" "$(sha256sum "$art" | cut -d' ' -f1)"
+          done
+          cp tools/{plugin_citizens_ready,plugin_item_origin,plugin_spice_cookers,plugin_supplied_item_art,plugin_wild_update}.py "$release/"
+          cp "$pins" network/content-assets/cookbook/spice-crafting.json "$release/"
+          printf '%s\n' "$(git rev-parse HEAD)" > "$release/SOURCE_COMMIT"
+          (cd "$release" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Wild-Beta-1.0.3.0
+          path: wild-release/
+          if-no-files-found: error

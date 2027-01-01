@@ -1,0 +1,13 @@
+name: DuneLobbyBuild
+version: 1.0.0
+main: com.example.dunelobbybuild.LobbyBuild
+api-version: '1.21.8'
+depend: [DuneLobby]
+commands:
+  lobbybuild:
+    description: Enter Survival build mode in the Guild lobby
+    permission: dunelobby.staffbuild
+    usage: /lobbybuild
+permissions:
+  dunelobby.staffbuild:
+    default: false

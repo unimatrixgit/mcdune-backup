@@ -1,0 +1,35 @@
+name: DuneTekkit machine textures
+on:
+  push:
+    branches: ['main', 'fix/machine-textures-main']
+    paths:
+      - 'network/resource-pack/machine-redesign/**'
+      - 'tools/build_machine_redesign_pack.py'
+      - '.forgejo/workflows/machine-redesign.yml'
+  workflow_dispatch:
+jobs:
+  java-pack:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Build and verify the immutable Java pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 'https://www.dunerealms.com/downloads/DuneRealms-Network-cd2cfede81df68c5f396fe0bcd77f8a58bbfe6d4.zip' -o machine-baseline.zip
+          python3 tools/build_machine_redesign_pack.py --base machine-baseline.zip --output machine-pack --commit "$GITHUB_SHA"
+      - name: Upload the verified pack and receipt
+        uses: actions/upload-artifact@v3
+        with:
+          name: DuneTekkit-Machine-Textures
+          path: machine-pack/
+          if-no-files-found: error
+          retention-days: 7

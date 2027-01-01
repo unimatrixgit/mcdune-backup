@@ -1,0 +1,11 @@
+{
+  "server": "sigma_draconis_iv",
+  "sourceCommit": "79326a2531774dbf57383e4fed1e447dd52b4066",
+  "runtimeJarChanges": [],
+  "nonPackPropertiesPreserved": true,
+  "artworkPackInstalled": true,
+  "GUIenabled": true,
+  "startupDone": true,
+  "serviceActive": true,
+  "errors": []
+}

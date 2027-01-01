@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cross",
+  "ambientocclusion": false,
+  "textures": {
+    "cross": "dunerealms:block/crops/cabbage_2",
+    "particle": "dunerealms:block/crops/cabbage_2"
+  }
+}

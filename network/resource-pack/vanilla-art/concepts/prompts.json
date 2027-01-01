@@ -1,0 +1,16 @@
+{
+  "mode": "built-in image_gen",
+  "role": "concept references, not directly packaged",
+  "images": [
+    {
+      "file": "stone-original.png",
+      "sha256": "5daa00ab600a223de813b852062604b812bfa6b512f4ccc826ee95aea1079883",
+      "prompt": "Production game asset, not a scene: seamless Minecraft pixel-art stone; sand-worn grey beige desert basalt with restrained sandstone flecks and fissures; apparent32x32 grid, full-bleed, low noise, no text, perspective, borders or lighting."
+    },
+    {
+      "file": "oak-planks-original.png",
+      "sha256": "da67b8d3acb739ac1eb0ea493708624bd226122a0d8c18b3783031ae0ef62270",
+      "prompt": "Production Minecraft pixel-art oak planks, flat square seamless tile: warm aged desert ironwood, dusty ochre grain and restrained resin knots; four staggered horizontal planks, apparent32x32 grid, limited palette, no text, perspective, outer frame or metal parts."
+    }
+  ]
+}

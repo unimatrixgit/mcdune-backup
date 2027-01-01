@@ -1,0 +1,10 @@
+name: DunePalette
+version: 1.0.0
+main: com.dunerealms.palette.Palette
+api-version: '1.21.8'
+depend: [DuneBuilder]
+commands:
+  buildblocks:
+    description: Browse the Guild creative inventory
+    permission: dune.buildtransfer
+    usage: /buildblocks [search]

@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dunerealms:godworm_stillsuit"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "dunerealms:godworm_stillsuit",
+        "use_player_texture": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/ixian_farm_turtle",
+      "sprite": "dunerealms:block/ixian_farm_turtle"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/cut_copper",
+      "sprite": "minecraft:block/cut_copper"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/green_terracotta",
+      "sprite": "minecraft:block/green_terracotta"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/sandstone_top",
+      "sprite": "minecraft:block/sandstone_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/polished_deepslate",
+      "sprite": "minecraft:block/polished_deepslate"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/redstone_lamp_on",
+      "sprite": "minecraft:block/redstone_lamp_on"
+    }
+  ]
+}
