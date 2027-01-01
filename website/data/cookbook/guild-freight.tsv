@@ -1,0 +1,342 @@
+regional:witloof	Witloof	wood
+regional:mooshroom_cuts	Mooshroom Cuts	cold
+regional:hazelnuts	Hazelnuts	wood
+regional:hoglin_cuts	Hoglin Cuts	cold
+regional:tomato	Tomato	wood
+regional:lettuce	Lettuce	wood
+regional:cabbage	Cabbage	wood
+regional:white_grapes	White Grapes	wood
+regional:red_grapes	Red Grapes	wood
+regional:coffee_beans	Cherry-Grown Coffee Beans	wood
+regional:rock_lobster	Rock Lobster	cold
+regional:coastal_shrimp	Coastal Shrimp	cold
+regional:reef_oysters	Reef Oysters	cold
+regional:sandtrout_meat	Raw Sandtrout Meat	cold
+regional:brussels_sprouts	Brussels Sprouts	wood
+regional:venison_cuts	Venison Cuts	cold
+regional:strawberries	Strawberries	wood
+regional:caladan_caviar	Coastal Caviar	cold
+regional:kaitain_caviar	Imperial Caviar	cold
+regional:ordos_wild_salmon	Wild Salmon	cold
+regional:spice_shrimp	Spice Shrimp	cold
+regional:spice_trout	Spice Trout	cold
+regional:spice_roggevleugel	Spice Roggevleugel	cold
+regional:corrupted_wheat	Corrupted Wheat	wood
+regional:scottish_turnip	Scottish Turnip	wood
+regional:mutated_beef	Mutated Beef	cold
+regional:sootroot	Sootroot	wood
+regional:slag_pepper	Slag Pepper	wood
+regional:ashcap_mushroom	Ashcap Mushroom	wood
+regional:truffle	Truffle	wood
+minecraft:apple	Apple	wood
+minecraft:beef	Raw Beef	cold
+minecraft:beetroot	Beetroot	wood
+minecraft:carrot	Carrot	wood
+minecraft:chicken	Chicken	cold
+minecraft:chorus_fruit	Chorus Fruit	wood
+minecraft:cod	Raw Cod	cold
+minecraft:glow_berries	Glow Berries	wood
+minecraft:melon_slice	Melon Slice	wood
+minecraft:mutton	Mutton	cold
+minecraft:poisonous_potato	Poisonous Potato	wood
+minecraft:porkchop	Porkchop	cold
+minecraft:potato	Potato	wood
+minecraft:pufferfish	Pufferfish	cold
+minecraft:rabbit	Rabbit	cold
+minecraft:salmon	Raw Salmon	cold
+minecraft:sweet_berries	Sweet Berries	wood
+minecraft:tropical_fish	Tropical Fish	cold
+minecraft:wheat	Wheat	wood
+minecraft:pumpkin	Pumpkin	wood
+minecraft:melon	Melon	wood
+minecraft:cocoa_beans	Cocoa Beans	wood
+minecraft:sugar_cane	Sugar Cane	wood
+minecraft:bamboo	Bamboo	wood
+minecraft:kelp	Kelp	wood
+minecraft:brown_mushroom	Brown Mushroom	wood
+minecraft:red_mushroom	Red Mushroom	wood
+minecraft:nether_wart	Nether Wart	wood
+minecraft:water_bucket	Water Container	water
+minecraft:lava_bucket	Lava Container	lava
+item:chukka_raw_meat	Chukka Raw Meat	cold
+item:jerboa_raw_meat	Jerboa Raw Meat	cold
+item:spice	Melange Spice	spice
+item:light_spice	Light Spice	spice
+minecraft:oak_planks	Oak Planks Pallet	timber
+minecraft:oak_log	Oak Log Pallet	timber
+minecraft:oak_wood	Oak Wood Pallet	timber
+minecraft:stripped_oak_log	Stripped Oak Log Pallet	timber
+minecraft:stripped_oak_wood	Stripped Oak Wood Pallet	timber
+minecraft:spruce_planks	Spruce Planks Pallet	timber
+minecraft:spruce_log	Spruce Log Pallet	timber
+minecraft:spruce_wood	Spruce Wood Pallet	timber
+minecraft:stripped_spruce_log	Stripped Spruce Log Pallet	timber
+minecraft:stripped_spruce_wood	Stripped Spruce Wood Pallet	timber
+minecraft:birch_planks	Birch Planks Pallet	timber
+minecraft:birch_log	Birch Log Pallet	timber
+minecraft:birch_wood	Birch Wood Pallet	timber
+minecraft:stripped_birch_log	Stripped Birch Log Pallet	timber
+minecraft:stripped_birch_wood	Stripped Birch Wood Pallet	timber
+minecraft:jungle_planks	Jungle Planks Pallet	timber
+minecraft:jungle_log	Jungle Log Pallet	timber
+minecraft:jungle_wood	Jungle Wood Pallet	timber
+minecraft:stripped_jungle_log	Stripped Jungle Log Pallet	timber
+minecraft:stripped_jungle_wood	Stripped Jungle Wood Pallet	timber
+minecraft:acacia_planks	Acacia Planks Pallet	timber
+minecraft:acacia_log	Acacia Log Pallet	timber
+minecraft:acacia_wood	Acacia Wood Pallet	timber
+minecraft:stripped_acacia_log	Stripped Acacia Log Pallet	timber
+minecraft:stripped_acacia_wood	Stripped Acacia Wood Pallet	timber
+minecraft:dark_oak_planks	Dark Oak Planks Pallet	timber
+minecraft:dark_oak_log	Dark Oak Log Pallet	timber
+minecraft:dark_oak_wood	Dark Oak Wood Pallet	timber
+minecraft:stripped_dark_oak_log	Stripped Dark Oak Log Pallet	timber
+minecraft:stripped_dark_oak_wood	Stripped Dark Oak Wood Pallet	timber
+minecraft:mangrove_planks	Mangrove Planks Pallet	timber
+minecraft:mangrove_log	Mangrove Log Pallet	timber
+minecraft:mangrove_wood	Mangrove Wood Pallet	timber
+minecraft:stripped_mangrove_log	Stripped Mangrove Log Pallet	timber
+minecraft:stripped_mangrove_wood	Stripped Mangrove Wood Pallet	timber
+minecraft:cherry_planks	Cherry Planks Pallet	timber
+minecraft:cherry_log	Cherry Log Pallet	timber
+minecraft:cherry_wood	Cherry Wood Pallet	timber
+minecraft:stripped_cherry_log	Stripped Cherry Log Pallet	timber
+minecraft:stripped_cherry_wood	Stripped Cherry Wood Pallet	timber
+minecraft:pale_oak_planks	Pale Oak Planks Pallet	timber
+minecraft:pale_oak_log	Pale Oak Log Pallet	timber
+minecraft:pale_oak_wood	Pale Oak Wood Pallet	timber
+minecraft:stripped_pale_oak_log	Stripped Pale Oak Log Pallet	timber
+minecraft:stripped_pale_oak_wood	Stripped Pale Oak Wood Pallet	timber
+minecraft:crimson_planks	Crimson Planks Pallet	timber
+minecraft:crimson_stem	Crimson Stem Pallet	timber
+minecraft:crimson_hyphae	Crimson Hyphae Pallet	timber
+minecraft:stripped_crimson_stem	Stripped Crimson Stem Pallet	timber
+minecraft:stripped_crimson_hyphae	Stripped Crimson Hyphae Pallet	timber
+minecraft:warped_planks	Warped Planks Pallet	timber
+minecraft:warped_stem	Warped Stem Pallet	timber
+minecraft:warped_hyphae	Warped Hyphae Pallet	timber
+minecraft:stripped_warped_stem	Stripped Warped Stem Pallet	timber
+minecraft:stripped_warped_hyphae	Stripped Warped Hyphae Pallet	timber
+minecraft:bamboo_planks	Bamboo Planks Pallet	timber
+minecraft:bamboo_block	Bamboo Block Pallet	timber
+minecraft:bamboo_mosaic	Bamboo Mosaic Pallet	timber
+minecraft:stripped_bamboo_block	Stripped Bamboo Block Pallet	timber
+minecraft:dirt	Dirt Pallet	masonry
+minecraft:coarse_dirt	Coarse Dirt Pallet	masonry
+minecraft:rooted_dirt	Rooted Dirt Pallet	masonry
+minecraft:grass_block	Grass Block Pallet	masonry
+minecraft:podzol	Podzol Pallet	masonry
+minecraft:mycelium	Mycelium Pallet	masonry
+minecraft:mud	Mud Pallet	masonry
+minecraft:packed_mud	Packed Mud Pallet	masonry
+minecraft:mud_bricks	Mud Bricks Pallet	masonry
+minecraft:stone	Stone Pallet	masonry
+minecraft:cobblestone	Cobblestone Pallet	masonry
+minecraft:mossy_cobblestone	Mossy Cobblestone Pallet	masonry
+minecraft:smooth_stone	Smooth Stone Pallet	masonry
+minecraft:stone_bricks	Stone Bricks Pallet	masonry
+minecraft:mossy_stone_bricks	Mossy Stone Bricks Pallet	masonry
+minecraft:cracked_stone_bricks	Cracked Stone Bricks Pallet	masonry
+minecraft:chiseled_stone_bricks	Chiseled Stone Bricks Pallet	masonry
+minecraft:granite	Granite Pallet	masonry
+minecraft:polished_granite	Polished Granite Pallet	masonry
+minecraft:diorite	Diorite Pallet	masonry
+minecraft:polished_diorite	Polished Diorite Pallet	masonry
+minecraft:andesite	Andesite Pallet	masonry
+minecraft:polished_andesite	Polished Andesite Pallet	masonry
+minecraft:deepslate	Deepslate Pallet	masonry
+minecraft:cobbled_deepslate	Cobbled Deepslate Pallet	masonry
+minecraft:polished_deepslate	Polished Deepslate Pallet	masonry
+minecraft:deepslate_bricks	Deepslate Bricks Pallet	masonry
+minecraft:cracked_deepslate_bricks	Cracked Deepslate Bricks Pallet	masonry
+minecraft:deepslate_tiles	Deepslate Tiles Pallet	masonry
+minecraft:cracked_deepslate_tiles	Cracked Deepslate Tiles Pallet	masonry
+minecraft:chiseled_deepslate	Chiseled Deepslate Pallet	masonry
+minecraft:tuff	Tuff Pallet	masonry
+minecraft:polished_tuff	Polished Tuff Pallet	masonry
+minecraft:tuff_bricks	Tuff Bricks Pallet	masonry
+minecraft:chiseled_tuff	Chiseled Tuff Pallet	masonry
+minecraft:chiseled_tuff_bricks	Chiseled Tuff Bricks Pallet	masonry
+minecraft:calcite	Calcite Pallet	masonry
+minecraft:dripstone_block	Dripstone Block Pallet	masonry
+minecraft:basalt	Basalt Pallet	masonry
+minecraft:polished_basalt	Polished Basalt Pallet	masonry
+minecraft:smooth_basalt	Smooth Basalt Pallet	masonry
+minecraft:blackstone	Blackstone Pallet	masonry
+minecraft:polished_blackstone	Polished Blackstone Pallet	masonry
+minecraft:polished_blackstone_bricks	Polished Blackstone Bricks Pallet	masonry
+minecraft:cracked_polished_blackstone_bricks	Cracked Polished Blackstone Bricks Pallet	masonry
+minecraft:chiseled_polished_blackstone	Chiseled Polished Blackstone Pallet	masonry
+minecraft:sandstone	Sandstone Pallet	masonry
+minecraft:red_sandstone	Red Sandstone Pallet	masonry
+minecraft:smooth_sandstone	Smooth Sandstone Pallet	masonry
+minecraft:smooth_red_sandstone	Smooth Red Sandstone Pallet	masonry
+minecraft:cut_sandstone	Cut Sandstone Pallet	masonry
+minecraft:cut_red_sandstone	Cut Red Sandstone Pallet	masonry
+minecraft:chiseled_sandstone	Chiseled Sandstone Pallet	masonry
+minecraft:chiseled_red_sandstone	Chiseled Red Sandstone Pallet	masonry
+minecraft:obsidian	Obsidian Pallet	masonry
+minecraft:crying_obsidian	Crying Obsidian Pallet	masonry
+minecraft:end_stone	End Stone Pallet	masonry
+minecraft:end_stone_bricks	End Stone Bricks Pallet	masonry
+minecraft:netherrack	Netherrack Pallet	masonry
+minecraft:nether_bricks	Nether Bricks Pallet	masonry
+minecraft:red_nether_bricks	Red Nether Bricks Pallet	masonry
+minecraft:prismarine	Prismarine Pallet	masonry
+minecraft:dark_prismarine	Dark Prismarine Pallet	masonry
+minecraft:prismarine_bricks	Prismarine Bricks Pallet	masonry
+minecraft:iron_block	Iron Block Pallet	mineral
+minecraft:copper_block	Copper Block Pallet	mineral
+minecraft:gold_block	Gold Block Pallet	mineral
+minecraft:redstone_block	Redstone Block Pallet	mineral
+minecraft:diamond_block	Diamond Block Pallet	mineral
+minecraft:emerald_block	Emerald Block Pallet	mineral
+minecraft:lapis_block	Lapis Block Pallet	mineral
+minecraft:coal_block	Coal Block Pallet	mineral
+minecraft:netherite_block	Netherite Block Pallet	mineral
+minecraft:raw_iron_block	Raw Iron Block Pallet	mineral
+minecraft:raw_copper_block	Raw Copper Block Pallet	mineral
+minecraft:raw_gold_block	Raw Gold Block Pallet	mineral
+minecraft:amethyst_block	Amethyst Block Pallet	mineral
+minecraft:quartz_block	Quartz Block Pallet	mineral
+item:tin_block	Tin Block Pallet	mineral
+minecraft:sand	Sand Pallet	masonry
+minecraft:red_sand	Red Sand Pallet	masonry
+minecraft:terracotta	Terracotta Pallet	masonry
+minecraft:glass	Glass Pallet	masonry
+minecraft:tinted_glass	Tinted Glass Pallet	masonry
+minecraft:glass_pane	Glass Pane Pallet	masonry
+minecraft:white_wool	White Wool Pallet	masonry
+minecraft:orange_wool	Orange Wool Pallet	masonry
+minecraft:magenta_wool	Magenta Wool Pallet	masonry
+minecraft:light_blue_wool	Light Blue Wool Pallet	masonry
+minecraft:yellow_wool	Yellow Wool Pallet	masonry
+minecraft:lime_wool	Lime Wool Pallet	masonry
+minecraft:pink_wool	Pink Wool Pallet	masonry
+minecraft:gray_wool	Gray Wool Pallet	masonry
+minecraft:light_gray_wool	Light Gray Wool Pallet	masonry
+minecraft:cyan_wool	Cyan Wool Pallet	masonry
+minecraft:purple_wool	Purple Wool Pallet	masonry
+minecraft:blue_wool	Blue Wool Pallet	masonry
+minecraft:brown_wool	Brown Wool Pallet	masonry
+minecraft:green_wool	Green Wool Pallet	masonry
+minecraft:red_wool	Red Wool Pallet	masonry
+minecraft:black_wool	Black Wool Pallet	masonry
+minecraft:white_concrete	White Concrete Pallet	masonry
+minecraft:orange_concrete	Orange Concrete Pallet	masonry
+minecraft:magenta_concrete	Magenta Concrete Pallet	masonry
+minecraft:light_blue_concrete	Light Blue Concrete Pallet	masonry
+minecraft:yellow_concrete	Yellow Concrete Pallet	masonry
+minecraft:lime_concrete	Lime Concrete Pallet	masonry
+minecraft:pink_concrete	Pink Concrete Pallet	masonry
+minecraft:gray_concrete	Gray Concrete Pallet	masonry
+minecraft:light_gray_concrete	Light Gray Concrete Pallet	masonry
+minecraft:cyan_concrete	Cyan Concrete Pallet	masonry
+minecraft:purple_concrete	Purple Concrete Pallet	masonry
+minecraft:blue_concrete	Blue Concrete Pallet	masonry
+minecraft:brown_concrete	Brown Concrete Pallet	masonry
+minecraft:green_concrete	Green Concrete Pallet	masonry
+minecraft:red_concrete	Red Concrete Pallet	masonry
+minecraft:black_concrete	Black Concrete Pallet	masonry
+minecraft:white_concrete_powder	White Concrete Powder Pallet	masonry
+minecraft:orange_concrete_powder	Orange Concrete Powder Pallet	masonry
+minecraft:magenta_concrete_powder	Magenta Concrete Powder Pallet	masonry
+minecraft:light_blue_concrete_powder	Light Blue Concrete Powder Pallet	masonry
+minecraft:yellow_concrete_powder	Yellow Concrete Powder Pallet	masonry
+minecraft:lime_concrete_powder	Lime Concrete Powder Pallet	masonry
+minecraft:pink_concrete_powder	Pink Concrete Powder Pallet	masonry
+minecraft:gray_concrete_powder	Gray Concrete Powder Pallet	masonry
+minecraft:light_gray_concrete_powder	Light Gray Concrete Powder Pallet	masonry
+minecraft:cyan_concrete_powder	Cyan Concrete Powder Pallet	masonry
+minecraft:purple_concrete_powder	Purple Concrete Powder Pallet	masonry
+minecraft:blue_concrete_powder	Blue Concrete Powder Pallet	masonry
+minecraft:brown_concrete_powder	Brown Concrete Powder Pallet	masonry
+minecraft:green_concrete_powder	Green Concrete Powder Pallet	masonry
+minecraft:red_concrete_powder	Red Concrete Powder Pallet	masonry
+minecraft:black_concrete_powder	Black Concrete Powder Pallet	masonry
+minecraft:white_terracotta	White Terracotta Pallet	masonry
+minecraft:orange_terracotta	Orange Terracotta Pallet	masonry
+minecraft:magenta_terracotta	Magenta Terracotta Pallet	masonry
+minecraft:light_blue_terracotta	Light Blue Terracotta Pallet	masonry
+minecraft:yellow_terracotta	Yellow Terracotta Pallet	masonry
+minecraft:lime_terracotta	Lime Terracotta Pallet	masonry
+minecraft:pink_terracotta	Pink Terracotta Pallet	masonry
+minecraft:gray_terracotta	Gray Terracotta Pallet	masonry
+minecraft:light_gray_terracotta	Light Gray Terracotta Pallet	masonry
+minecraft:cyan_terracotta	Cyan Terracotta Pallet	masonry
+minecraft:purple_terracotta	Purple Terracotta Pallet	masonry
+minecraft:blue_terracotta	Blue Terracotta Pallet	masonry
+minecraft:brown_terracotta	Brown Terracotta Pallet	masonry
+minecraft:green_terracotta	Green Terracotta Pallet	masonry
+minecraft:red_terracotta	Red Terracotta Pallet	masonry
+minecraft:black_terracotta	Black Terracotta Pallet	masonry
+minecraft:white_glazed_terracotta	White Glazed Terracotta Pallet	masonry
+minecraft:orange_glazed_terracotta	Orange Glazed Terracotta Pallet	masonry
+minecraft:magenta_glazed_terracotta	Magenta Glazed Terracotta Pallet	masonry
+minecraft:light_blue_glazed_terracotta	Light Blue Glazed Terracotta Pallet	masonry
+minecraft:yellow_glazed_terracotta	Yellow Glazed Terracotta Pallet	masonry
+minecraft:lime_glazed_terracotta	Lime Glazed Terracotta Pallet	masonry
+minecraft:pink_glazed_terracotta	Pink Glazed Terracotta Pallet	masonry
+minecraft:gray_glazed_terracotta	Gray Glazed Terracotta Pallet	masonry
+minecraft:light_gray_glazed_terracotta	Light Gray Glazed Terracotta Pallet	masonry
+minecraft:cyan_glazed_terracotta	Cyan Glazed Terracotta Pallet	masonry
+minecraft:purple_glazed_terracotta	Purple Glazed Terracotta Pallet	masonry
+minecraft:blue_glazed_terracotta	Blue Glazed Terracotta Pallet	masonry
+minecraft:brown_glazed_terracotta	Brown Glazed Terracotta Pallet	masonry
+minecraft:green_glazed_terracotta	Green Glazed Terracotta Pallet	masonry
+minecraft:red_glazed_terracotta	Red Glazed Terracotta Pallet	masonry
+minecraft:black_glazed_terracotta	Black Glazed Terracotta Pallet	masonry
+minecraft:white_stained_glass	White Stained Glass Pallet	masonry
+minecraft:orange_stained_glass	Orange Stained Glass Pallet	masonry
+minecraft:magenta_stained_glass	Magenta Stained Glass Pallet	masonry
+minecraft:light_blue_stained_glass	Light Blue Stained Glass Pallet	masonry
+minecraft:yellow_stained_glass	Yellow Stained Glass Pallet	masonry
+minecraft:lime_stained_glass	Lime Stained Glass Pallet	masonry
+minecraft:pink_stained_glass	Pink Stained Glass Pallet	masonry
+minecraft:gray_stained_glass	Gray Stained Glass Pallet	masonry
+minecraft:light_gray_stained_glass	Light Gray Stained Glass Pallet	masonry
+minecraft:cyan_stained_glass	Cyan Stained Glass Pallet	masonry
+minecraft:purple_stained_glass	Purple Stained Glass Pallet	masonry
+minecraft:blue_stained_glass	Blue Stained Glass Pallet	masonry
+minecraft:brown_stained_glass	Brown Stained Glass Pallet	masonry
+minecraft:green_stained_glass	Green Stained Glass Pallet	masonry
+minecraft:red_stained_glass	Red Stained Glass Pallet	masonry
+minecraft:black_stained_glass	Black Stained Glass Pallet	masonry
+minecraft:white_stained_glass_pane	White Stained Glass Pane Pallet	masonry
+minecraft:orange_stained_glass_pane	Orange Stained Glass Pane Pallet	masonry
+minecraft:magenta_stained_glass_pane	Magenta Stained Glass Pane Pallet	masonry
+minecraft:light_blue_stained_glass_pane	Light Blue Stained Glass Pane Pallet	masonry
+minecraft:yellow_stained_glass_pane	Yellow Stained Glass Pane Pallet	masonry
+minecraft:lime_stained_glass_pane	Lime Stained Glass Pane Pallet	masonry
+minecraft:pink_stained_glass_pane	Pink Stained Glass Pane Pallet	masonry
+minecraft:gray_stained_glass_pane	Gray Stained Glass Pane Pallet	masonry
+minecraft:light_gray_stained_glass_pane	Light Gray Stained Glass Pane Pallet	masonry
+minecraft:cyan_stained_glass_pane	Cyan Stained Glass Pane Pallet	masonry
+minecraft:purple_stained_glass_pane	Purple Stained Glass Pane Pallet	masonry
+minecraft:blue_stained_glass_pane	Blue Stained Glass Pane Pallet	masonry
+minecraft:brown_stained_glass_pane	Brown Stained Glass Pane Pallet	masonry
+minecraft:green_stained_glass_pane	Green Stained Glass Pane Pallet	masonry
+minecraft:red_stained_glass_pane	Red Stained Glass Pane Pallet	masonry
+minecraft:black_stained_glass_pane	Black Stained Glass Pane Pallet	masonry
+minecraft:bricks	Bricks Pallet	masonry
+minecraft:clay_ball	Clay Ball Pallet	masonry
+minecraft:gravel	Gravel Pallet	masonry
+item:raw_tin_block	Raw Tin Block Pallet	mineral
+minecraft:resin_block	Resin Block Pallet	mineral
+minecraft:hay_block	Hay Bale Pallet	mineral
+minecraft:dried_kelp_block	Dried Kelp Block Pallet	mineral
+minecraft:bone_block	Bone Block Pallet	mineral
+minecraft:slime_block	Slime Block Pallet	mineral
+minecraft:nether_wart_block	Nether Wart Block Pallet	mineral
+minecraft:packed_ice	Packed Ice Pallet	masonry
+minecraft:blue_ice	Blue Ice Pallet	masonry
+minecraft:potent_sulfur	Potent Sulfur Pallet	mineral
+minecraft:resin_bricks	Resin Bricks Pallet	masonry
+minecraft:clay	Clay Pallet	masonry
+minecraft:snow_block	Snow Block Pallet	masonry
+minecraft:glowstone	Glowstone Pallet	masonry
+minecraft:magma_block	Magma Block Pallet	masonry
+minecraft:honeycomb_block	Honeycomb Block Pallet	mineral
+minecraft:sulfur	Sulfur Pallet	mineral
+minecraft:purpur_block	Purpur Block Pallet	masonry
+minecraft:honey_block	Honey Block Pallet	mineral

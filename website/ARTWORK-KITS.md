@@ -1,0 +1,9 @@
+# Faction kit mannequin artwork
+
+Generated with the built-in image generation tool. Concept art, not an in-game screenshot.
+
+Asset: `web/assets/faction-kit-mannequins.webp` (format-converted from the generated PNG). The website displays the five equally spaced bays with CSS; the original composition is preserved.
+
+Final generation prompt:
+
+Create a polished wide panoramic website illustration, stylized-concept Minecraft voxel Dune armoury. Exactly FIVE full-body Minecraft wooden armor stand mannequins, no living people, equal sized evenly spaced in FIVE equal-width vertical display bays. Each stand is upright on an individual stone pedestal, fully visible helmet to boots, arms slightly angled down. The leftmost wears BLUE dyed leather stillsuit armor for House Atreides, second RED dyed leather stillsuit for Harkonnen, third PURPLE dyed leather stillsuit for Corrino, fourth ORANGE sandy leather stillsuit for Fremen, fifth GREEN dyed leather stillsuit for Ordos. All wear helmet, chestplate, leggings and boots with Minecraft cubic pixel geometry, faint tasteful metallic armor trims, small breathing hoses suggest Dune stillsuits. No wings, weapons or new items. Build an ornate subterranean sietch armoury behind them: carved sandstone block walls, subtle geometric gold borders, turquoise water lights, tiny spice amber lamps. Cinematic warm sandstone lighting, rich green-black shadows, restrained dunes aesthetic blended with clear Minecraft texture. Make each of the five equal display bays occupy exactly one fifth of the image, same camera view and scale. No text, no letters, no captions, no logos. Wide panoramic composition intended as a five-faction kit display, clean silhouettes and enough contrast to distinguish all five suit colours. This is concept artwork, not an in-game screenshot.

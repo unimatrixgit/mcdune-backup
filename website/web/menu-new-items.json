@@ -1,0 +1,210 @@
+{
+  "items": [
+    {
+      "href": "https://cp.dunerealms.com/#shop",
+      "introducedIn": "1.0.0.2"
+    },
+    {
+      "href": "https://wiki.dunerealms.com/",
+      "introducedIn": "1.0.0.2",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://clans.dunerealms.com/",
+      "introducedIn": "1.0.0.2",
+      "updatedIn": "1.0.0.7",
+      "badge": "NEW"
+    },
+    {
+      "href": "https://cp.dunerealms.com/",
+      "updatedIn": "1.0.0.7",
+      "introducedIn": "1.0.1.0",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#exchange",
+      "updatedIn": "1.0.0.2"
+    },
+    {
+      "href": "https://support.dunerealms.com/",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/staff.html",
+      "updatedIn": "1.0.0.7",
+      "badge": "NEW"
+    },
+    {
+      "href": "https://www.dunerealms.com/",
+      "introducedIn": "1.0.0.3",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/shop.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/kits.html",
+      "introducedIn": "1.0.0.5",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#kits-exchange",
+      "introducedIn": "1.0.0.5"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#realm",
+      "introducedIn": "v2-api",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#bureau",
+      "introducedIn": "v2-api",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#forge",
+      "introducedIn": "v2-api"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#politics",
+      "introducedIn": "v2-api",
+      "updatedIn": "1.0.0.5"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#post",
+      "introducedIn": "v2-api",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#bank",
+      "introducedIn": "v2-api",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#market",
+      "introducedIn": "v2-api"
+    },
+    {
+      "href": "https://www.dunerealms.com/rates-and-charges.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://forums.dunerealms.com/",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/discord.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/exchange.html",
+      "updatedIn": "1.0.0.7",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://www.dunerealms.com/government.html",
+      "updatedIn": "1.0.0.7",
+      "badge": "NEW"
+    },
+    {
+      "href": "https://www.dunerealms.com/patch-notes.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/account.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/admin.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/api.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/armoury.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/arrakis.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/bans.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/corrino-group.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/diplomacy.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/donate.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/equipment.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/forums.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/install.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/manual.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/news-archive.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/news.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/profile.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/races.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/smugglers.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/tickets.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/wiki.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/account-bans.html",
+      "updatedIn": "1.0.0.7"
+    },
+    {
+      "href": "https://www.dunerealms.com/link-account.html",
+      "updatedIn": "1.0.0.7"
+    }
+  ],
+  "headerBadges": {
+    "https://www.dunerealms.com/staff.html": "NEW",
+    "https://www.dunerealms.com/exchange.html": "UPDATE",
+    "https://www.dunerealms.com/government.html": "NEW",
+    "https://clans.dunerealms.com/": "NEW",
+    "https://cp.dunerealms.com/": "UPDATE"
+  }
+}

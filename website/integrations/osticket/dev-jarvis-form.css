@@ -1,0 +1,11 @@
+.dev-jarvis-request fieldset{min-width:0;margin:1.4rem 0;padding:1.3rem;border:1px solid #66734d;border-radius:12px;background:#10291f}
+.dev-jarvis-request legend{padding:0 .6rem;color:#e4c478;font-weight:700;letter-spacing:.03em}
+.dev-jarvis-request fieldset[hidden]{display:none}
+.dev-jarvis-request .jarvis-devkey-request{border-color:#b8894c;background:#2c281c}
+.dev-jarvis-request .dev-fields{gap:1.2rem}
+.dev-jarvis-request label{display:flex;flex-direction:column;gap:.5rem}
+.dev-jarvis-request textarea{min-height:7rem;resize:vertical}
+.dev-jarvis-request .dev-check{display:flex;flex-direction:row;align-items:flex-start;gap:.7rem;margin:1.2rem 0}
+.dev-jarvis-request .dev-check input{width:auto;flex-shrink:0;margin-top:.25rem}
+.jarvis-request-receipt{padding:1rem;border-left:3px solid #c7a359;background:#17382c}
+@media(max-width:650px){.dev-jarvis-request fieldset{padding:.85rem}.dev-jarvis-request .dev-fields{grid-template-columns:minmax(0,1fr)}}

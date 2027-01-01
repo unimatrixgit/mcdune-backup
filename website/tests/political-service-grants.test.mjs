@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{politicalServiceGrantPlan}from'../scripts/political-service-grants.mjs';
+test('political services request only Guild read and calendar read/insert on the verified bank server',async()=>{
+ const identity={db:'dune_site',host:'central',port:3306,server_id:1},db={query:async sql=>[sql.includes('CURRENT_USER')?{identity:'dune_app@localhost'}:identity]},bank={first:async()=>({...identity,db:'dune_bank'})};
+ const plan=await politicalServiceGrantPlan(db,bank);assert.equal(plan,"GRANT SELECT ON `dune_bank`.`pb_guild_passages` TO 'dune_app'@'localhost';\nGRANT SELECT,INSERT ON `dune_bank`.`jarvis_events` TO 'dune_app'@'localhost';\nGRANT SELECT,INSERT ON `dune_bank`.`jarvis_event_history` TO 'dune_app'@'localhost';\n");assert.doesNotMatch(plan,/UPDATE|DELETE|DROP|ALL PRIVILEGES|pb_accounts/);
+ await assert.rejects(politicalServiceGrantPlan(db,{first:async()=>({...identity,host:'foreign',db:'dune_bank'})}),/One transactional/);await assert.rejects(politicalServiceGrantPlan(db,{first:async()=>({...identity,db:'bank`;DROP'})}),/One transactional/);await assert.rejects(politicalServiceGrantPlan({query:async sql=>[sql.includes('CURRENT_USER')?{identity:"app'@localhost"}:identity]},bank),/identity/);
+});

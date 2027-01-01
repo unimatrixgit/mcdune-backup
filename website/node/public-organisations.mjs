@@ -1,0 +1,34 @@
+import {isClandestineInstitution,SMUGGLER_COMPANY_SLUG} from './clandestine-identity.mjs';
+import {passiveOrderRecords} from './political-passive-orders.mjs';
+import {naibSeats} from './naib-membership.mjs';
+import {readOrganisationNetwork} from './organisation-network.mjs';
+import {activePoliticalAppointments} from './political-appointments.mjs';
+import {companyEmblemUrl} from '../control-panel/company-emblems.mjs';
+import {identity} from './auth.mjs';
+import {readGovernmentOffices} from './public-government.mjs';
+const assets='https://www.dunerealms.com/assets/';
+// Public projections contain no account identifiers, private keys or financial records.
+export async function readPublicOrganisations(db,kind,now=Date.now()){
+ if(kind==='politics'){const sietches=db.naibCouncilEnabled?await naibSeats(db):[];const appointments=db.politicalAppointmentsEnabled?await activePoliticalAppointments(db,{clock:()=>now}):[];const offices=(await readGovernmentOffices(db,now)).map(o=>({id:o.key,tag:o.key,name:o.scope,description:o.description,emblem:o.art?.startsWith('https://')?o.art:assets+'seals/'+o.art,owner_username:o.holder?.username,owner_name:o.holder?.name,member_count:new Set([...(o.holder?[o.holder.username.toLowerCase()]:[]),...appointments.filter(a=>a.office_key===o.key).map(a=>a.username.toLowerCase()),...(o.key==='arrakis'?sietches.map(s=>s.username.toLowerCase()):[])]).size,institution_key:o.key,standing:'Royal Office',charterKind:'royal',officeState:o.state,realm:o.chamber,created_at:null,term:o.term,members:[...(o.holder?[{username:o.holder.username,title:o.name,role:'officeholder'}]:[]),...appointments.filter(a=>a.office_key===o.key).map(a=>({username:a.username,name:a.display_name||a.username,title:a.title,role:a.role_key,appointmentType:a.appointment_type,expiresAt:Number(a.expires_at)})),...(o.key==='arrakis'?sietches.filter(s=>s.username.toLowerCase()!==o.holder?.username.toLowerCase()).map(s=>({username:s.username,name:s.display_name||s.username,title:'Naib of '+s.clan_name,role:'naib'})):[])]}));const orders=await passiveOrderRecords(db);return offices.concat(orders.map(o=>({id:o.id,tag:o.id,name:o.name,description:o.description,emblem:o.emblem,owner_username:o.leader.username,owner_name:o.leader.name,owner_memorial:o.leader.memorial||null,member_count:o.memberCount,institution_key:'order-'+o.id,standing:'Protected passive Order',charterKind:'royal',officeState:'fixed-leadership',realm:'Imperial Order',created_at:null,organisationType:'passive-order',passive:true,pvp:false,decisions:false,elections:false,members:o.members.map(m=>({username:m.username,name:m.name,title:m.title,role:m.role,memorial:m.memorial||null}))})));}
+ if(kind!=='company')throw TypeError('Unknown organisation register');
+ if(db.companyDeedsEnabled){
+  const {results=[]}=await db.prepare("SELECT c.id,c.slug,c.name,c.description,c.created_at,d.charter_kind,i.institution_key,a.username AS owner_username,a.display_name AS owner_name,memorial.slug AS owner_memorial,(SELECT COUNT(*) FROM site_company_members m WHERE m.company_id=c.id)+CASE WHEN c.ceo_account_id IS NOT NULL AND EXISTS(SELECT 1 FROM site_accounts x WHERE x.id=c.ceo_account_id) AND NOT EXISTS(SELECT 1 FROM site_company_members m WHERE m.company_id=c.id AND m.user_id=c.ceo_account_id) THEN 1 ELSE 0 END AS member_count FROM corrino_companies c JOIN site_company_deeds d ON d.company_id=c.id LEFT JOIN site_company_institutions i ON i.company_id=c.id LEFT JOIN site_memorials memorial ON memorial.user_id=d.owner_account_id LEFT JOIN site_accounts a ON a.id=d.owner_account_id AND (a.password_hash NOT LIKE '!%' OR memorial.slug IS NOT NULL) WHERE c.status='active' ORDER BY c.name").all();
+  const {results:members=[]}=await db.prepare("SELECT c.id company_id,u.username,u.display_name,CASE WHEN u.id=d.owner_account_id THEN 'Company owner' WHEN u.id=c.ceo_account_id THEN 'Chief Executive' ELSE 'Member' END title FROM corrino_companies c JOIN site_company_deeds d ON d.company_id=c.id JOIN site_accounts u ON (u.id=c.ceo_account_id OR EXISTS(SELECT 1 FROM site_company_members m WHERE m.company_id=c.id AND m.user_id=u.id)) WHERE c.status='active' AND u.password_hash NOT LIKE '!%' ORDER BY c.id,u.username").all();
+  return results.filter(row=>!isClandestineInstitution('company',row.id)).map(({id,...c})=>({...c,id:c.slug,tag:c.slug,member_count:Number(c.member_count),emblem:companyEmblemUrl(id),standing:{basic:'Basic Company',original:'Keyed Company',royal:'Royal Company'}[c.charter_kind]||'Company',realm:'Spacing Guild · Commerce',members:members.filter(m=>m.company_id===id).map(m=>({username:m.username,name:m.display_name||m.username,title:m.title}))}));
+ }
+ const {results=[]}=await db.prepare("SELECT c.slug,c.name,c.description,c.created_at,a.username AS owner_username,a.display_name AS owner_name FROM corrino_companies c LEFT JOIN site_accounts a ON a.id=c.ceo_account_id AND a.password_hash NOT LIKE '!%' WHERE c.status='active' ORDER BY c.name").all();
+ return results.filter(row=>row.slug!==SMUGGLER_COMPANY_SLUG).map(c=>({...c,id:c.slug,tag:c.slug,emblem:assets+'guild.webp',standing:'Registered company',realm:'Spacing Guild · Commerce',member_count:null,members:c.owner_username?[{username:c.owner_username,title:'Chief Executive'}]:[]}));
+}
+export function createPublicOrganisations(db,{clock=Date.now,authenticate=r=>identity(r,db)}={}){return async request=>{
+ const url=new URL(request.url),match=/^\/api\/public\/(companies|political-houses)(?:\/([a-z0-9_-]{1,64}))?\/?$/i.exec(url.pathname);
+ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+ if(!['GET','HEAD'].includes(request.method))return reply({message:'Read-only organisation register.'},405);
+ if(!match||url.search)return reply({message:'Organisation not found.'},404);
+ // Registers are community-visible to signed-in users; individual profiles stay public.
+ if(!match[2]&&!await authenticate(request))return reply({message:'Sign in to browse the organisation register.'},401);
+ try{const kind=match[1]==='companies'?'company':'politics',rows=await readPublicOrganisations(db,kind,clock()),record=match[2]?rows.find(r=>r.tag.toLowerCase()===match[2].toLowerCase()):null;
+  if(record&&kind==='company'&&db.networkLayoutsEnabled)try{const source=await db.prepare('SELECT id FROM corrino_companies WHERE slug=?').bind(record.tag).first();record.network={state:'available',...(await readOrganisationNetwork(db,{kind:'company',id:source.id,clock})).network,source:{kind:'company',id:source.id}};}catch{record.network={state:'unavailable'};}
+  if(match[2]&&!record)return reply({message:'Organisation not found.'},404);
+  return request.method==='HEAD'?new Response(null,{headers:{'Cache-Control':'no-store'}}):reply(record?{kind,organisation:record}:{kind,organisations:rows});
+ }catch{return reply({message:'The organisation register is temporarily unavailable.'},503);}
+};}

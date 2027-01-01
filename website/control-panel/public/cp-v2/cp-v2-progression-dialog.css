@@ -1,0 +1,30 @@
+.progression-dialog{box-sizing:border-box;width:min(720px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 28px);padding:0;border:1px solid #c6aa61;border-radius:14px;color:var(--pg-text,#f1dfac);background:var(--pg-bg,#102c22);box-shadow:0 24px 90px #000a;overflow:hidden;font:15px/1.5 system-ui,sans-serif}
+.progression-dialog::backdrop{background:#030d09b8;backdrop-filter:blur(4px)}
+.progression-dialog[data-channel=shared]{--pg-bg:#102a31;--pg-text:#e5eeee;border-color:#9bb5a1}
+.progression-dialog[open]{display:flex;flex-direction:column}
+.progression-dialog-message{padding:12px;margin:8px 16px;border-left:3px solid #e2b767;background:#382b1e;color:#ffe2a0}
+.progression-dialog-bar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px;border-bottom:1px solid #b79a5266;background:#0a211b;min-height:0}
+.progression-dialog-bar>strong{font:600 17px/1.3 Georgia,serif;color:#eed79c;overflow-wrap:anywhere}
+.progression-dialog-bar>button{flex:none;min-height:44px;border:1px solid #b79a52;border-radius:7px;padding:8px 12px;color:#eed79c;background:#183b2e;cursor:pointer}
+.progression-dialog-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px}
+.progression-dialog .progression-detail{border:0;padding:0;margin:0;min-width:0;background:transparent}
+.progression-dialog .progression-detail>img{display:block;width:100%;height:180px;object-fit:cover;border-radius:9px}
+.progression-dialog h3{font:700 26px/1.2 Georgia,serif;color:#f1dfac;margin:14px 0}
+.progression-dialog dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:10px;margin:16px 0}
+.progression-dialog dt{color:#b7c9bd}.progression-dialog dd{margin:0;overflow-wrap:anywhere}
+.progression-dialog small{display:block;overflow-wrap:anywhere;color:#b7c9bd}
+.progression-dialog .progression-detail>button{width:100%;min-height:44px;padding:10px 14px;margin:16px 0 6px;color:#f1dfac;background:#183b2e;border:1px solid #b79a52;border-radius:8px;cursor:pointer}
+.progression-dialog button:disabled{opacity:.55;cursor:default}
+.progression-dialog button:focus-visible{outline:3px solid #f9d679;outline-offset:2px}
+.progression-dialog .rebellion-card,.progression-dialog .policy-row{display:block;margin:0;border:0;padding:0;background:transparent}
+.progression-dialog .rebellion-art{display:block;max-height:100px;width:100px;margin:0 auto 16px}
+.progression-dialog .policy-row-art{display:none}
+.progression-dossier-card{box-sizing:border-box;display:flex;flex-direction:column;text-align:left;align-items:stretch;gap:9px;min-width:0;width:100%;height:auto;padding:0 0 14px;overflow:hidden;color:#f1dfac;border:1px solid #b79a52;border-radius:10px;background:linear-gradient(145deg,#3c3b23,#142e21);font:inherit;cursor:pointer}
+.progression-dossier-card[data-channel=shared]{background:linear-gradient(145deg,#244852,#102a31);border-color:#9bb5a1}
+.progression-dossier-card>img{display:block;width:100%;height:110px;object-fit:cover}
+.progression-dossier-card>strong,.progression-dossier-card>span{margin:0 14px;overflow-wrap:anywhere}
+.progression-dossier-card>strong{font-size:17px}.progression-dossier-card>span{font-size:13px;color:#c4d0bf}
+.progression-dossier-card:focus-visible{outline:3px solid #f9d679;outline-offset:3px}
+@media(max-width:600px){.progression-dialog-scroll{padding:12px}.progression-dialog .progression-detail>img{height:130px}.progression-dialog dl{grid-template-columns:minmax(90px,1fr) minmax(0,1.6fr)}.progression-dialog h3{font-size:22px}}
+
+.progression-recipe{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:5px}.progression-recipe td{padding:12px 6px;text-align:center;border:1px solid #ae914c;background:#0d2b22;color:#efdb9c;overflow-wrap:anywhere;font-size:13px}

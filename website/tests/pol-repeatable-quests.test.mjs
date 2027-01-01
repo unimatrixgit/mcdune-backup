@@ -1,0 +1,42 @@
+import {REPEATABLE_COOLDOWNS} from '../control-panel/public/action-cooldown-policy.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
+import {systemCharacterFixture} from './system-character-fixture.mjs';
+import {initializePOLProgression,ensurePOLProgressionPolicy,ensurePOLRepeatablePolicy} from '../node/progression-pol.mjs';
+import {initializePOLActivityEvents,createPOLActivityEvents} from '../node/pol-activity-events.mjs';
+import {initializeEntityState,createEntityStateKeys} from '../node/entity-state-keys.mjs';
+import {createPOLProgressionRuntime} from '../node/progression-pol-runtime.mjs';
+import {repeatableEpisode,parseRepeatableEpisode,POL_REPEATABLES} from '../node/pol-repeatable-quests.mjs';
+async function setup(){const f=await systemCharacterFixture();let now=2000;const clock=()=>now;for(const name of ['gurney_halleck','stilgar','esmar_tuek'])await f.characters.provision(f.people.Owner,name);await initializePOLProgression(f.db);await ensurePOLProgressionPolicy(f.db,f.keys,{clock});await ensurePOLRepeatablePolicy(f.db,f.keys,{clock});await initializePOLActivityEvents(f.db);await initializeEntityState(f.db);f.db.polActivityEventsEnabled=true;f.db.polRepeatablesEnabled=true;const uuids={};for(const p of Object.values(f.people)){uuids[p.id]=randomUUID();await f.db.query('UPDATE site_game_links SET minecraft_uuid=? WHERE user_id=?',[uuids[p.id],p.id]);}
+ const runtime=createPOLProgressionRuntime(f.db,f.keys,{clock}),producer={},activity=createPOLActivityEvents(f.db,f.keys,{clock,authorizeProducer:async a=>a===producer}),esk=createEntityStateKeys(f.db,f.keys,{clock,authorizeEvent:async a=>a.id===f.people.Owner.id,authorizeRead:async()=>false,authorizeEvidence:async()=>false});
+ const death=(overrides={})=>esk.record(f.people.Owner,{eventId:randomUUID(),source:'minecraft',action:'death',targetUuid:uuids[f.people.Other.id],targetKind:'player',entityType:'minecraft:player',actorUuid:uuids[f.people.Member.id],cause:'entity_attack',scope:'arrakis',world:'arrakis',occurredAt:now,attributes:{environment:'production',questEligible:true,damageSourceKind:'player'},...overrides});
+ return {...f,runtime,uuids,activity,producer,death,clock,advance:value=>now+=value};}
+test('repeatable policy has bounded exponential bonuses, safe cumulative targets and account-bound episode identities',()=>{
+ const id=randomUUID(),one=repeatableEpisode(id,'PVP',1,{baseXP:100}),two=repeatableEpisode(id,'PVP',2,{baseXP:100}),late=repeatableEpisode(id,'PVP',1000000,{baseXP:100});assert.equal(one.xp,100);assert.equal(two.xp,102);assert.equal(late.xp,500);assert.equal(late.verifiedOnly,true);assert.equal(late.reward,null);assert.equal(late.executionRequirements.minecraft,true);assert.equal(new Set(POL_REPEATABLES.map(t=>t.metric)).size,12);assert.deepEqual(parseRepeatableEpisode(two.id,id),{key:'PVP',episode:2});assert.equal(parseRepeatableEpisode(two.id,randomUUID()),null);assert.throws(()=>repeatableEpisode(id,'PVP',Number.MAX_SAFE_INTEGER+1,{baseXP:100}));
+});
+test('ESK-backed PvP episodes use the existing QST engine, advance once, retain replay receipts and prevent same-victim farming',async()=>{
+ const f=await setup();try{
+  const actor=f.people.Member;const list=async()=>{await f.runtime.collect(actor);return f.runtime.quests.list(actor);};const row=async key=>(await list()).quests.find(q=>q.id.startsWith('RPT-'+key+'-'));
+  let q=await row('PVP');assert.equal(q.xp,100);assert.equal(q.canClaim,false);await f.death();q=await row('PVP');assert.equal(q.canClaim,true);
+  const first={definitionId:q.id,revision:q.revision,requestId:randomUUID()};await f.runtime.quests.claim(actor,first);assert.equal((await row('PVP')).target,2);assert.equal((await f.runtime.quests.claim(actor,first)).replayed,true);assert.equal((await list()).profile.totalXP,100);
+  await f.death();assert.equal((await row('PVP')).canClaim,false,'same victim within24h supplies no new bounty');f.advance(1000);await f.death({targetUuid:f.uuids[f.people.Ceo.id]});q=await row('PVP');assert.equal(q.xp,102);assert.equal(q.canClaim,false);await assert.rejects(f.runtime.quests.claim(actor,{definitionId:q.id,revision:q.revision,requestId:randomUUID()}),/cooldown/);f.advance(REPEATABLE_COOLDOWNS.PVP-1000);q=await row('PVP');assert.equal(q.canClaim,true);const concurrent=await Promise.allSettled([f.runtime.quests.claim(actor,{definitionId:q.id,revision:q.revision,requestId:randomUUID()}),f.runtime.quests.claim(actor,{definitionId:q.id,revision:q.revision,requestId:randomUUID()})]);assert.equal(concurrent.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal((await list()).profile.totalXP,202);assert.equal((await f.db.first('SELECT COUNT(*) n FROM jarvis_pol_quest_claims')).n,2);assert.equal((await f.db.first('SELECT COUNT(*) n FROM pb_entries')).n,0);assert.equal((await row('PVP')).target,3);
+  await assert.rejects(f.runtime.quests.start(actor,{definitionId:repeatableEpisode(actor.id,'PVP',999,{baseXP:100}).id}),/Unknown/);
+ }finally{f.db.close();}
+});
+test('mob deaths, all player deaths and PvE deaths reuse ESK facts while lore, test and system-player records give no player bounty',async()=>{
+ const f=await setup();try{const actor=f.people.Member;
+  for(let i=0;i<5;i++)await f.death({targetUuid:f.uuids[actor.id],actorUuid:randomUUID(),attributes:{environment:'production',questEligible:true,damageSourceKind:'mob'}});
+  for(let i=0;i<10;i++)await f.death({targetUuid:randomUUID(),targetKind:'mob',entityType:'minecraft:zombie'});
+  await f.death({source:'website',attributes:{environment:'production',questEligible:true,damageSourceKind:'player'}});await f.death({attributes:{environment:'test',questEligible:true,damageSourceKind:'player'}});
+  const system=await f.characters.inspect('stilgar');await f.death({targetUuid:system.minecraftUuid});await f.death({action:'ban'});await f.death({action:'respawn'});
+  await f.runtime.collect(actor);const list=await f.runtime.quests.list(actor);for(const key of ['MOBS','DEATH','PVE'])assert.equal(list.quests.find(q=>q.id.startsWith('RPT-'+key+'-')).canClaim,true);assert.equal(list.quests.find(q=>q.id.startsWith('RPT-PVP-')).progress,0);
+ }finally{f.db.close();}
+});
+test('revoked ESK cannot authorize a new episode claim after its counter was previously collected',async()=>{
+ const f=await setup();try{const actor=f.people.Member,proof=await f.death();await f.runtime.collect(actor);const q=(await f.runtime.quests.list(actor)).quests.find(q=>q.id.startsWith('RPT-PVP-'));assert.equal(q.canClaim,true);await f.db.query('UPDATE organisation_keys SET revoked_at=1 WHERE id=?',[proof.keyId]);await assert.rejects(f.runtime.quests.claim(actor,{definitionId:q.id,revision:q.revision,requestId:randomUUID()}));assert.equal((await f.db.first('SELECT COUNT(*) n FROM jarvis_pol_quest_claims')).n,0);assert.equal((await f.runtime.quests.list(actor)).quests.find(row=>row.id===q.id).canClaim,false);}finally{f.db.close();}
+});
+test('spice and smuggling consume immutable activity keys in continuing100-unit episodes; QSM cannot masquerade as an ESK kill',async()=>{
+ const f=await setup();try{const actor=f.people.Member,input={eventId:randomUUID(),accountId:actor.id,minecraftUuid:f.uuids[actor.id],seasonId:'S01',metric:'pol-repeat-spice',quantity:200,occurredAt:f.clock(),reference:randomUUID()};await f.activity.record(f.producer,input);await assert.rejects(f.activity.record(f.producer,{...input,eventId:randomUUID(),metric:'pol-repeat-pvp',reference:randomUUID()}),/Registered/);await f.runtime.collect(actor);
+  for(let episode=1;episode<=2;episode++){if(episode===2){const waiting=(await f.runtime.quests.list(actor)).quests.find(q=>q.id.startsWith('RPT-SPICE-'));assert.equal(waiting.canClaim,false);await assert.rejects(f.runtime.quests.claim(actor,{definitionId:waiting.id,revision:waiting.revision,requestId:randomUUID()}),/cooldown/);f.advance(REPEATABLE_COOLDOWNS.SPICE);}const q=(await f.runtime.quests.list(actor)).quests.find(q=>q.id.startsWith('RPT-SPICE-'));assert.equal(q.target,episode*100);assert.equal(q.canClaim,true);await f.runtime.quests.claim(actor,{definitionId:q.id,revision:q.revision,requestId:randomUUID()});}assert.equal((await f.runtime.quests.list(actor)).profile.totalXP,202);const next=(await f.runtime.quests.list(actor)).quests.find(q=>q.id.startsWith('RPT-SPICE-'));assert.equal(next.target,300);assert.equal(next.canClaim,false);
+ }finally{f.db.close();}
+});

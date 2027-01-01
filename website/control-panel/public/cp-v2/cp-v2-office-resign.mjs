@@ -1,0 +1,9 @@
+import {createUserAPI} from './cp-v2-user-api.mjs';import {element as el} from './cp-v2-page-template.mjs';
+export function mountOfficeResignation(host,officeKey,{fetcher=fetch}={}){
+ const controller=new AbortController(),api=createUserAPI(fetcher,controller.signal),root=el('section',undefined,'organisation-settings-card'),status=el('p','Checking the active office deed…');let active=true,pending=null;root.append(el('h3','Resign Office'),status);host.append(root);
+ void api.request('/api/politics/my-offices').then(data=>{if(!active)return;const term=data.terms.find(t=>t.officeKey===officeKey);if(!term){status.textContent='Only the current holder can resign this office.';return;}if(!data.resignationAvailable){status.textContent='The succession service is unavailable. Your office remains unchanged.';return;}
+  status.textContent='Resignation ends your office deed and starts a new three-hour succession auction. The resignation remains in the public office history.';
+  const form=el('form'),label=el('label'),check=el('input'),button=el('button','Resign Office');check.type='checkbox';check.required=true;button.type='submit';label.append(check,document.createTextNode('I confirm that I am voluntarily resigning this office.'));form.append(label,button);root.append(form);
+  form.onsubmit=async event=>{event.preventDefault();if(button.disabled||!form.reportValidity())return;button.disabled=check.disabled=true;pending||={termId:term.id,requestId:crypto.randomUUID(),confirmed:true};try{await api.request('/api/politics/resign',pending);if(active){form.remove();status.textContent='Resignation recorded. A new succession flow has been queued; your former office rights have ended.';}}catch(error){if(active){status.textContent=error.message;if(!error.uncertain)button.disabled=check.disabled=false;}}};
+ }).catch(error=>{if(active)status.textContent=error.message;});return()=>{active=false;controller.abort();root.remove();};
+}

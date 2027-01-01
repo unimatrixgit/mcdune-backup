@@ -1,0 +1,22 @@
+{
+  "catalogueSha256": "ebd17418e44e6b10869a635a76af30f1f1e305cf672a9b44ba095f696ff03df0",
+  "recipes": 32,
+  "icons": {
+    "/recipe-icons/spice_paste.png": "b752258be1dfdbba4e999185e93eec86fc0e78a291306d13a1f4dc99569953ce",
+    "/recipe-icons/rehydrated_steak.png": "b5cedbb037a57aa93101daf8d4c2d38528c214c8dd07af32a9e3a01188d6fa5c",
+    "/recipe-icons/bio_paste.png": "3a0aac43cda71269b22869ae2d588e1539206871ce15f974ee937d47dc7c096f",
+    "/recipe-icons/chukka_raw_meat.png": "658b0902da9117aadeb906d566e3aa57eb6325b2daab8409ff4bccebeaf11e76",
+    "/recipe-icons/chukka_cooked_meat.png": "2d6406ccc5e247411bef93f714cc14f3193eef85868a2c2e2b316427b23bc450",
+    "/recipe-icons/dunesponge.png": "ea6e1a85fe5fb30ef5894596a46dea76d8e2cc934dd0dd15dc0ecbe13a70e7ba",
+    "/recipe-icons/jerboa_hide_paste.png": "f8bcdaff63feaf70ae42bb9a87ad9ec81bed8c8f6ba00348fa879d1f28b58ef7",
+    "/recipe-icons/farmers_bucket.png": "7e62e7babe9e09f8eeb3dd58a74a1a4dcdaaa0d4be9d9388ea3a9cb70c490bfb",
+    "/recipe-icons/spice_dough.png": "bbc666812eb379a993276393a7ca86d3e7701832a7dd1ac475dcc979a4620d43",
+    "/recipe-icons/chukka_egg.png": "ef1a64757a1224283b20535c7f9eba43ab89377158c91692ad87f9e6b4111173",
+    "/recipe-icons/spice_cake.png": "04316a5137fa6513ed3d7c6cb32f5530483a02d92772d77bd835ce40840dfe6e",
+    "/recipe-icons/jerboa_egg.png": "a484bebacb98bc4141ca195a6d5254c2716bbe535616bf690c1fb33cac9b46f9",
+    "/recipe-icons/jerboa_leather.png": "3cd5a546d6bc728eb5b01337fd8831873e5edc8e85dfb8a8978cc6d635fdc2d7",
+    "/recipe-icons/spice_bread.png": "00ba815a581413e4b03fc2e24e93a665a33a28924f4ba638c36f3bb52013fdda",
+    "/recipe-icons/blood_vial.png": "e7751a084668464616660ac760977043948648f47fed81da4f9b162ed13f16b9",
+    "/recipe-icons/water_of_life.png": "96904664fb7bd86f41962a71f9f2259aac3356becfb13ec4e5db8974b7a6932f"
+  }
+}

@@ -1,0 +1,134 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {BankFixture} from './postbank-fixture.mjs';
+import {RIHLA_SCHEMA} from '../node/rihla.mjs';
+import {rihlaPostbankFixture} from './rihla-postbank-fixture.mjs';
+import {createRihlaCashLedger,openRihlaCashReceiptReader,RIHLA_CASH_SCHEMA} from '../node/rihla-cash.mjs';
+
+test('funded notes issue once and only exact committed native surrender creates a private RIA voucher',async()=>{
+ const bank=new BankFixture();
+ try{
+  for(const sql of [...RIHLA_SCHEMA,...RIHLA_CASH_SCHEMA])bank.sqlite.exec(sql.replace(/,INDEX \w+\([^)]*\)/g,'')
+   .replace(/ ENGINE=InnoDB DEFAULT CHARSET=utf8mb4$/,''));
+  const actor={id:'10000000-0000-0000-0000-000000000001'};
+  const other={id:'10000000-0000-0000-0000-000000000002'};
+  const uuid='10000000-0000-0000-0000-000000000003',server='arrakis';
+  const withdrawal='10000000-0000-0000-0000-000000000004';
+  const deposit='10000000-0000-0000-0000-000000000005';
+  const next='10000000-0000-0000-0000-000000000006';
+  const fixture=await rihlaPostbankFixture(bank,[actor,other]);
+  await fixture.addAccount('sys_rihla_test');
+  await fixture.fund(actor,1000);
+  await assert.rejects(fixture.postbank.verifyConfiguration(),/backing and tax treasury/);
+  await fixture.addAccount('sys_tax_treasury');
+  await fixture.postbank.verifyConfiguration();
+  bank.sqlite.exec("ATTACH DATABASE ':memory:' AS game_inventory");
+  bank.sqlite.exec(`CREATE TABLE game_inventory.dune_exchange_inventory_ops(
+   id TEXT PRIMARY KEY, actor_uuid TEXT,kind TEXT,fingerprint TEXT,listing_id INTEGER,created_at INTEGER)`);
+  const identity={host:'isolated',port:3306,server_id:7};
+  let canRead=true;
+  const mysqlBank={
+   first:(sql,args)=>{
+    if(sql.includes('@@hostname'))return identity;
+    if(sql.includes('information_schema'))return {engine:'InnoDB'};
+    if(!canRead)throw Error('receipt SELECT denied');
+    return bank.first(sql,args);
+   }
+  };
+  const mysqlNative={dialect:'mysql',query:async()=>({rows:[identity]})};
+  const badServer={...mysqlNative,query:async()=>({rows:[{...identity,server_id:8}]})};
+  const url='mysql://isolated/game_inventory';
+  await assert.rejects(openRihlaCashReceiptReader(mysqlBank,badServer,url),/same database server/);
+  canRead=false;
+  await assert.rejects(openRihlaCashReceiptReader(mysqlBank,mysqlNative,url),/SELECT denied/);
+  canRead=true;
+  const readReceipt=await openRihlaCashReceiptReader(mysqlBank,mysqlNative,url);
+  const recordReceipt=(id,row)=>bank.sqlite.prepare(
+   'INSERT OR REPLACE INTO game_inventory.dune_exchange_inventory_ops VALUES(?,?,?,?,?,?)'
+  ).run(id,row.actor_uuid,row.kind,row.fingerprint,row.listing_id,row.created_at);
+  const cash=createRihlaCashLedger(bank,{readReceipt,postbank:fixture.postbank,clock:()=>100});
+  const prepare=(requestId,direction,pieces,owner=actor)=>cash(owner,{action:'cash_prepare',uuid,server,requestId,direction,pieces});
+  const settle=(requestId,owner=actor)=>cash(owner,{action:'cash_settle',uuid,server,requestId});
+  const nativeReceipt=permit=>({actor_uuid:uuid,kind:permit.action.replace('prepare_','').replace('_','-'),
+   fingerprint:permit.fingerprint,listing_id:permit.amountMinor,created_at:101});
+  const forged={serial:next,denomination:'coin_001'};
+  await assert.rejects(prepare(next,'deposit',[forged]),/unknown, spent or already held/);
+  await assert.rejects(prepare(next,'withdraw',['coin_1dm_gold']),/Invalid cash denomination/);
+  const plan=await prepare(withdrawal,'withdraw',['note_5','coin_001']);
+  assert.equal(plan.amountMinor,'501');
+  const held=await fixture.account(actor);
+  assert.equal(held.balance_minor,1000);
+  assert.equal(held.reserved_minor,501);
+  assert.deepEqual((await prepare(withdrawal,'withdraw',['coin_001','note_5'])).pieces,plan.pieces);
+  await assert.rejects(prepare(next,'deposit',plan.pieces,other),/unknown, spent or already held/);
+  await assert.rejects(settle(withdrawal),/exact committed native cash receipt/);
+  recordReceipt(withdrawal,{...nativeReceipt(plan),fingerprint:'forged'});
+  await assert.rejects(settle(withdrawal),/exact committed native cash receipt/);
+  recordReceipt(withdrawal,nativeReceipt(plan));
+  const issuance=await Promise.all([settle(withdrawal),settle(withdrawal)]);
+  assert.deepEqual(issuance.map(view=>view.state),['committed','committed']);
+  assert.equal((await fixture.account(actor)).balance_minor,499);
+  await assert.rejects(prepare(deposit,'deposit',[...plan.pieces,plan.pieces[0]]),/Duplicate cash serial/);
+  const surrender=await prepare(deposit,'deposit',plan.pieces);
+  assert.equal(surrender.voucher,null);
+  assert.equal((await prepare(deposit,'deposit',plan.pieces)).voucher,null);
+  await assert.rejects(prepare(next,'deposit',plan.pieces,other),/unknown, spent or already held/);
+  await assert.rejects(settle(deposit,other),/unavailable/);
+  recordReceipt(deposit,nativeReceipt(surrender));
+  const issued=await settle(deposit);
+  assert.match(issued.voucher,/^RIA-[A-F0-9]{32}$/);
+  const recent={action:'cash_recent_deposit',uuid};
+  assert.deepEqual(await cash(actor,recent),{ok:true,voucher:issued.voucher});
+  assert.deepEqual(await cash(other,recent),{ok:true,voucher:null});
+  assert.deepEqual(await cash(actor,{...recent,uuid:'10000000-0000-0000-0000-000000000009'}),{ok:true,voucher:null});
+  assert.equal((await settle(deposit)).voucher,issued.voucher);
+  const otherUuid='10000000-0000-0000-0000-000000000007';
+  const lookup={action:'cash_lookup',uuid:otherUuid,voucher:issued.voucher};
+  assert.deepEqual(await cash(other,lookup),{ok:true,voucher:issued.voucher,amountMinor:'501'});
+  const redeem={...lookup,action:'cash_redeem_bank',requestId:next,server};
+  const redeemed=await Promise.all([cash(other,redeem),cash(other,redeem)]);
+  assert.deepEqual(redeemed.map(result=>result.state),['redeemed','redeemed']);
+  await assert.rejects(cash(other,lookup),/unavailable/);
+  assert.deepEqual(await cash(actor,recent),{ok:true,voucher:null});
+  await assert.rejects(cash(actor,{...redeem,uuid}),/unavailable/);
+  assert.equal((await fixture.account(other)).balance_minor,501);
+  const ids=Array.from({length:3},(_,index)=>'10000000-0000-0000-0000-00000000001'+index);
+  const native=(actorId,action,requestId,details={})=>cash(actorId,{action,uuid:otherUuid,server,requestId,...details});
+  const receiptOnSecondPlayer=permit=>({...nativeReceipt(permit),actor_uuid:otherUuid});
+  const otherWithdrawal=await native(other,'cash_prepare',ids[0],{direction:'withdraw',pieces:['note_5']});
+  recordReceipt(ids[0],receiptOnSecondPlayer(otherWithdrawal));
+  await native(other,'cash_settle',ids[0]);
+  const otherDeposit=await native(other,'cash_prepare',ids[1],{direction:'deposit',pieces:otherWithdrawal.pieces});
+  recordReceipt(ids[1],receiptOnSecondPlayer(otherDeposit));
+  const secondVoucher=(await native(other,'cash_settle',ids[1])).voucher;
+  const pickup={direction:'withdraw',voucher:secondVoucher,pieces:['note_5']};
+  await assert.rejects(native(other,'cash_redeem_cash',ids[2],{...pickup,pieces:['coin_001']}),/equal the voucher value/);
+  const cashPlan=await native(other,'cash_redeem_cash',ids[2],pickup);
+  const pending=await cash(other,{action:'cash_pending',uuid:otherUuid,server});
+  assert.equal(pending.requestId,ids[2]);
+  assert.equal(pending.abort,true);
+  assert.equal((await cash(other,{...lookup,voucher:secondVoucher})).amountMinor,'500');
+  await assert.rejects(cash(actor,{...lookup,uuid,voucher:secondVoucher}),/unavailable/);
+  await assert.rejects(native(other,'cash_redeem_bank','10000000-0000-0000-0000-000000000019',{voucher:secondVoucher}),/unavailable/);
+  await assert.rejects(native(other,'cash_settle',ids[2]),/exact committed native cash receipt/);
+  recordReceipt(ids[2],receiptOnSecondPlayer(cashPlan));
+  assert.equal((await native(other,'cash_settle',ids[2])).state,'committed');
+  assert.equal((await native(other,'cash_settle',ids[2])).state,'committed');
+  assert.equal((await fixture.account(other)).balance_minor,1);
+  const stopped='10000000-0000-0000-0000-000000000020';
+  const stoppedPlan=await native(other,'cash_prepare',stopped,{direction:'withdraw',pieces:['coin_001']});
+  const abort=await native(other,'cash_prepare_abort',stopped);
+  assert.equal(abort.abort,true);
+  assert.equal(abort.fingerprint,stoppedPlan.fingerprint);
+  assert.equal((await fixture.account(other)).reserved_minor,1);
+  await assert.rejects(native(other,'cash_settle',stopped),/exact committed native cash receipt/);
+  recordReceipt(stopped,{...receiptOnSecondPlayer(abort),kind:'rihla-withdraw-void',listing_id:0});
+  assert.equal((await native(other,'cash_settle',stopped)).state,'aborted');
+  assert.equal((await native(other,'cash_settle',stopped)).state,'aborted');
+  const afterAbort=await fixture.account(other);
+  assert.equal(afterAbort.balance_minor,1);
+  assert.equal(afterAbort.reserved_minor,0);
+  assert.equal((await bank.first('SELECT state FROM ria_cash_pieces WHERE serial=?',[stoppedPlan.pieces[0].serial])).state,'void');
+  await assert.rejects(prepare(next,'deposit',plan.pieces,other),/unknown, spent or already held/);
+ }finally{bank.close();}
+});

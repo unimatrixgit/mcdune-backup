@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {existsSync} from 'node:fs';
+import {registerPresentation} from '../control-panel/public/cp-v2/cp-v2-register-presentation.mjs';
+import {KEY_TYPES} from '../node/organisation-key-policy.mjs';
+import {ELECTIONS} from '../control-panel/public/political-catalog.mjs';
+test('each registered key type resolves to existing artwork and a readable label',()=>{for(const type of Object.keys(KEY_TYPES)){const p=registerPresentation('keys',{type});assert.ok(p.label);const art=['silver','gold'].includes(p.art)?'organisation-deed-keys-v1.png':p.art;assert.ok(existsSync(new URL('../web/assets/'+art,import.meta.url)),type+' artwork');}assert.equal(registerPresentation('keys',{type:'entity-state'}).art,'esk-key-v1.png');});
+test('House deeds retain faction-specific seals rather than guessing from a shared office name',()=>{for(const e of ELECTIONS.filter(e=>e.kind==='house')){const p=registerPresentation('deeds',{type:'house_leader',faction:e.faction});assert.equal(p.art,'seals/'+e.seal);assert.equal(p.label,e.label);}const missing=registerPresentation('deeds',{type:'house_leader'});assert.match(missing.label,/not recorded/);assert.equal(missing.art,'seals/office-landsraad.png');assert.equal(registerPresentation('deeds',{type:'emperor',faction:'imperium'}).art,'seals/emperor-v1.png');});

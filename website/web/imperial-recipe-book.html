@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-dune-realm-shell>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imperial Recipe Book · DuneRealms</title>
+<meta name="description" content="Browse DuneRealms crafting, furnace and smoker recipes in the Imperial Recipe Book.">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/imperial-recipe-book.css?v=11">
+<script type="module" src="/imperial-recipe-book.js?v=13"></script>
+<link rel="stylesheet" href="/portal-navigation.css"><script src="/portal-navigation.js" defer></script><link rel="stylesheet" data-realm-design href="/realm-design.css?v=every-page-1"><script src="/realm-design.js?v=every-page-1" defer></script>
+</head>
+<body><header class="dune-site-header"></header>
+<main id="main" class="realm-handbook">
+<p class="recipe-manual-link"><a href="/lets-play.html">Let&rsquo;s Play Manual &rarr;</a></p>
+<details class="freight" id="guild-freight">
+<summary>Guild freight <span>16 or 64 per package · All worlds</span></summary>
+<p>Unpack timber, masonry and mineral pallets in a powered Extractor. One pallet returns 64 building materials or 16 mineral blocks. Use the Macerator instead for 12 resin clumps from a pale oak log pallet.</p>
+<div class="freight-guide">
+  <section><h2>Pack by hand</h2><p>Pack raw crops, nuts, berries, meat, fish, seafood and both types of spice. Cooked foods and prepared dishes cannot be packed. Hold the ingredient and sneak-right-click a crafting table to pack one crate. Use 16 identical ingredients or mineral blocks, or 64 matching wood, stone or dirt blocks. Different origins or grades stay separate. Water and lava containers each take 16 filled buckets.</p></section>
+  <section><h2>Automate packing</h2><p>Connect both machines to power. The <a href="?recipe=minor_guild_freighter">Minor Guild Freighter</a> automatically presses loose materials into blocks. Point a hopper from its base into the <a href="?recipe=boxing_machine">Major Guild Freighter</a> to pack 16 or 64 matching blocks per pallet. Both machines check stacks every 15 minutes. Eligible goods take the local origin and may lose names, enchantments and durability. The station automatically selects a recipe. Right-click with a sample to lock one. Place a hopper underneath to collect packages.</p></section>
+  <details><summary>All 45 Minor Freighter recipes</summary><p>Use dried kelp. Nine prismarine shards take priority over four.</p><ul>
+<li>9 Iron Ingot &rarr; 1 Iron Block</li>
+<li>9 Copper Ingot &rarr; 1 Copper Block</li>
+<li>9 Gold Ingot &rarr; 1 Gold Block</li>
+<li>9 Netherite Ingot &rarr; 1 Netherite Block</li>
+<li>9 Raw Iron &rarr; 1 Raw Iron Block</li>
+<li>9 Raw Copper &rarr; 1 Raw Copper Block</li>
+<li>9 Raw Gold &rarr; 1 Raw Gold Block</li>
+<li>9 Redstone &rarr; 1 Redstone Block</li>
+<li>9 Lapis Lazuli &rarr; 1 Lapis Block</li>
+<li>9 Diamond &rarr; 1 Diamond Block</li>
+<li>9 Emerald &rarr; 1 Emerald Block</li>
+<li>9 Coal &rarr; 1 Coal Block</li>
+<li>9 Resin Clump &rarr; 1 Resin Block</li>
+<li>9 Wheat &rarr; 1 Hay Bale</li>
+<li>9 Dried Kelp &rarr; 1 Dried Kelp Block</li>
+<li>9 Bone Meal &rarr; 1 Bone Block</li>
+<li>9 Slime Ball &rarr; 1 Slime Block</li>
+<li>9 Melon Slice &rarr; 1 Melon</li>
+<li>9 Bamboo &rarr; 1 Bamboo Block</li>
+<li>9 Nether Wart &rarr; 1 Nether Wart Block</li>
+<li>9 Ice &rarr; 1 Packed Ice</li>
+<li>9 Packed Ice &rarr; 1 Blue Ice</li>
+<li>9 Sulfur &rarr; 1 Potent Sulfur</li>
+<li>9 Tin Ingot &rarr; 1 Tin Block</li>
+<li>9 Raw Tin &rarr; 1 Raw Tin Block</li>
+<li>9 Prismarine Shard &rarr; 1 Prismarine Bricks</li>
+<li>4 Brick Item &rarr; 1 Bricks</li>
+<li>4 Nether Brick &rarr; 1 Nether Bricks</li>
+<li>4 Resin Brick Item &rarr; 1 Resin Bricks</li>
+<li>4 Nether Quartz &rarr; 1 Quartz Block</li>
+<li>4 Amethyst Shard &rarr; 1 Amethyst Block</li>
+<li>4 Clay Ball &rarr; 1 Clay</li>
+<li>4 Sand &rarr; 1 Sandstone</li>
+<li>4 Red Sand &rarr; 1 Red Sandstone</li>
+<li>4 Snowball &rarr; 1 Snow Block</li>
+<li>4 Glowstone Dust &rarr; 1 Glowstone</li>
+<li>4 Prismarine Shard &rarr; 1 Prismarine</li>
+<li>4 Magma Cream &rarr; 1 Magma Block</li>
+<li>4 String &rarr; 1 White Wool</li>
+<li>4 Flint &rarr; 2 Gravel</li>
+<li>4 Honeycomb &rarr; 1 Honeycomb Block</li>
+<li>4 Pointed Dripstone &rarr; 1 Dripstone Block</li>
+<li>4 Sulfur Spike &rarr; 1 Sulfur</li>
+<li>4 Popped Chorus Fruit &rarr; 4 Purpur Block</li>
+<li>4 Honey Bottle &rarr; 1 Honey Block + 4 Glass Bottles</li></ul></details>
+  <section><h2>Unpack</h2><p>Hold the crate and sneak-right-click a crafting table to recover the original quantity. For items that stack to 16 or more, you can also place a single crate in a crafting grid.</p><p>Staff can use <code>/consolidate</code> to pack all complete groups in their inventory and <code>/consolidate unpack</code> to open a held crate.</p></section>
+</div>
+<div class="freight-controls">
+  <label>Find contents<input type="search" id="freight-search" placeholder="Try hazelnuts or salmon"></label>
+  <label>Packaging<select id="freight-type"><option value="">All packaging</option><option value="wood">Wooden crates</option><option value="cold">Insulated boxes</option><option value="spice">Spice</option><option value="water">Water</option><option value="lava">Lava</option><option value="timber">Timber</option><option value="masonry">Stone and dirt</option><option value="mineral">Minerals</option></select></label>
+  <span id="freight-count" role="status"></span>
+</div>
+<ul id="freight-list"></ul>
+<button id="freight-more" type="button" hidden>Show more</button>
+</details>
+<div class="recipe-layout">
+<aside class="recipe-index" aria-label="Recipe index">
+<label for="recipe-world">Production world</label><select id="recipe-world"><option value="">All worlds</option></select>
+<label for="recipe-category">Category</label><select id="recipe-category"><option value="">All recipes</option></select>
+<label for="recipe-search">Find a recipe</label><input type="search" id="recipe-search">
+<div id="recipe-index"></div>
+</aside>
+<div>
+<p id="recipe-status" role="status">Loading recipes…</p>
+<article id="recipe" hidden>
+<div class="recipe-spread">
+<section class="recipe-sheet"><h2>Ingredients</h2><ul id="recipe-ingredients"></ul></section>
+<section class="recipe-sheet"><h2 id="recipe-name" tabindex="-1"></h2><p id="recipe-station"></p><div id="recipe-station-layout"><ol id="recipe-grid" class="recipe-grid" aria-label="Recipe slots"></ol><span class="recipe-arrow" aria-hidden="true"></span><div id="recipe-result" aria-label="Recipe result"></div></div><p id="recipe-output"></p></section>
+</div>
+<section class="recipe-notes"><h2>Preparation</h2><p id="recipe-directions"></p><ul id="recipe-variants"></ul><div id="recipe-machine-uses" hidden><h3>Recipes using this item or machine</h3><ul id="recipe-machine-list"></ul></div></section><section class="recipe-production" aria-labelledby="recipe-production-heading"><h2 id="recipe-production-heading">Production chain</h2><ol id="recipe-production"></ol></section><section class="recipe-item-info" aria-labelledby="recipe-item-heading"><div id="recipe-item-card"></div><div><h2 id="recipe-item-heading">About this item</h2><p id="recipe-item-summary"></p></div></section>
+</article>
+</div>
+</div>
+</main>
+</body>
+</html>

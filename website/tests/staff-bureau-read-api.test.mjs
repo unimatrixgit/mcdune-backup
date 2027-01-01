@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {STAFF_DEPARTMENTS} from '../node/staff-bureau-policy.mjs';
+test('staff bureau shadow API stays read-only and has four departments',async()=>{const {createStaffBureauReadApi}=await import('../node/staff-bureau-read-api.mjs');const api=createStaffBureauReadApi({});const response=await api(new Request('https://cp.dunerealms.com/api/v1/staff/me',{method:'POST'}));assert.equal(response.status,405);assert.equal(Object.keys(STAFF_DEPARTMENTS).length,4);});

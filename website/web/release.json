@@ -1,0 +1,32 @@
+{
+  "version": "1.2.0.1",
+  "stage": "beta",
+  "updatedAt": "2026-12-29T11:08:27Z",
+  "scope": "Dunopedia",
+  "menuUpdates": [
+    {
+      "href": "https://clans.dunerealms.com/",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://corp.dunerealms.com/",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://www.dunerealms.com/government.html",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://www.dunerealms.com/exchange.html",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#realm",
+      "badge": "UPDATE"
+    },
+    {
+      "href": "https://cp.dunerealms.com/#bureau",
+      "badge": "UPDATE"
+    }
+  ]
+}
