@@ -1,0 +1,27 @@
+{
+  "recipeType": "FURNACE",
+  "input1": "minecraft:chicken[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"chukka_raw_meat\",\"score:usage\":-1,\"dunerealms:quality\":\"common\",\"dunerealms:equipment_mark\":\"1\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Raw Chukka Drumstick\",\"color\":\"white\",\"italic\":false},minecraft:lore=[{\"text\":\"COMMON | MK I\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:item_model=\"dunerealms:ecology/chukka_raw_meat\"]",
+  "result": "minecraft:cooked_chicken[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"chukka_cooked_meat\",\"score:usage\":-1,\"dunerealms:quality\":\"common\",\"dunerealms:equipment_mark\":\"2\",\"dunerealms:item_class\":\"consumable\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"Cooked Chukka Drumstick\",\"color\":\"white\",\"italic\":false},minecraft:lore=[{\"text\":\"COMMON | MK II\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:item_model=\"dunerealms:ecology/chukka_cooked_meat\"]",
+  "experience": 0.35,
+  "cookingTime": 200,
+  "itemCheckers": {
+    "itemCheckerType": "CUSTOM_CHECKS",
+    "checkAmount": false,
+    "checkDisplayName": false,
+    "checkMaterial": true,
+    "checkCustomModelData": false,
+    "checkLore": false,
+    "checkDurability": false,
+    "checkExecutableItemID": true,
+    "checkExecutableItemUsage": false,
+    "checkExecutableItemVariables": false
+  },
+  "playerConditions": {},
+  "blockConditions": {
+    "requiredItems": {},
+    "requiredExecutableItems": {}
+  },
+  "placeholdersConditions": {},
+  "playerCommands": [],
+  "config_update": true
+}

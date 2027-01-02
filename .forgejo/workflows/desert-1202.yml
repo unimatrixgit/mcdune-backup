@@ -1,0 +1,69 @@
+name: Desert1202 Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main', 'fix/gui-hydration-0102']
+
+jobs:
+  Desert1202:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build source modules and check generated assets
+        run: |
+          set -euo pipefail
+          mkdir release
+          if grep -En '^ +description: [[:alnum:]][^"]*: ' JarvisConnector/src/main/resources/plugin.yml; then
+            echo "Unquoted colon in command description" >&2
+            exit 1
+          fi
+          for plugin in JarvisConnector DuneRealmsGUI DuneChest DunePalette; do
+            gradle --build-cache --max-workers=2 -p "$plugin" test jar
+            cp "$plugin"/build/libs/*.jar release/
+          done
+          python3 DuneDesert/models.py
+          git diff --exit-code -- network/resource-pack/ornithopters
+          python3 DuneDesert/pack.py
+          gradle --build-cache --max-workers=2 -p DunePackProxy test jar
+          cp DunePackProxy/build/libs/DunePackProxy.jar release/
+          git rev-parse HEAD > release/SOURCE_COMMIT
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '25'
+      - name: Compile and test Arrakis against Paper 26.2 build 135
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          sha=ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1
+          ( cd "$work"
+            curl --fail --retry 2 -A 'DuneRealmsCI/1.2.0.2 (https://dunerealms.com)' -o paper.jar "https://fill-data.papermc.io/v1/objects/$sha/paper-26.2-135.jar"
+            echo "$sha  paper.jar" | sha256sum -c -
+            java -Dpaperclip.patchonly=true -jar paper.jar
+          )
+          cp="$work/versions/26.2/paper-26.2.jar:$(find "$work/libraries" -name '*.jar' | paste -sd:)"
+          javac -proc:none -cp "$cp" -d "$work/classes" DuneDesert/{Carryall,Deathstill,Desert,Radar,SpiceQuota}.java
+          javac -proc:none -cp "$work/classes:$cp" -d "$work/tests" DuneDesert/DesertTest.java
+          java -ea -cp "$work/tests:$work/classes:$cp" com.dunerealms.desert.DesertTest
+          jar cf release/DuneDesert.jar -C "$work/classes" . -C DuneDesert plugin.yml
+          (cd release && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Desert-1202
+          path: release/
+          if-no-files-found: error

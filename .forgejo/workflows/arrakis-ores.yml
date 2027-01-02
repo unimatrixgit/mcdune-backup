@@ -1,0 +1,63 @@
+name: Arrakis scoped plugin CI
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/arrakis-ores-1215']
+jobs:
+  connectors:
+    runs-on: dune-ci-yousmp
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 "https://www.dunerealms.com/git/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && ! "$BEFORE" =~ ^0+$ ]]; then
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 "https://www.dunerealms.com/git/${GITHUB_REPOSITORY}.git" "$BEFORE"
+            git diff --name-only "$BEFORE" "$GITHUB_SHA" > "$RUNNER_TEMP/arrakis-files"
+          else
+            : > "$RUNNER_TEMP/arrakis-files"
+            printf '%s\n' DuneTerrain/ DuneRealms-minecraft-only/ >> "$RUNNER_TEMP/arrakis-files"
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Test and package changed modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir stage
+          while IFS= read -r path; do
+            case "$path" in
+              JarvisConnector/*|network/arrakis/*|network/content-assets/cookbook/regional-cooking.json|network/resource-pack/coffee/overlay/*|tools/build_arrakis_food_pack.py|DuneTerrain/*|DuneRealms-minecraft-only/*|DuneRealmsGUI/*|.forgejo/workflows/arrakis-ores.yml|.forgejo/workflows/plugins.yml) ;;
+              *) echo "Outside Arrakis scope. Use full plugin CI for this change."; exit 1 ;;
+            esac
+          done < "$RUNNER_TEMP/arrakis-files"
+          for module in JarvisConnector:jarvistranslator DuneTerrain:DuneRealms-Terrain DuneRealms-minecraft-only:DuneRealms-Core DuneRealmsGUI:DunerealmsGUI; do
+            plugin=${module%:*}
+            grep -q "^$plugin/" "$RUNNER_TEMP/arrakis-files" || continue
+            gradle --no-daemon -p "$plugin" test jar
+            cp "$plugin/build/libs/${module#*:}.jar" stage/
+          done
+          if grep -q '^network/resource-pack/coffee/overlay/' "$RUNNER_TEMP/arrakis-files"; then
+            curl -fsSL --retry 3 https://www.dunerealms.com/downloads/DuneRealms-Network-48c4731537ef7a2f00e614dd856413935625e0af.zip -o base.zip
+            python3 tools/build_arrakis_food_pack.py base.zip stage "$GITHUB_SHA"
+            cp network/arrakis/plugins/ExecutableCrafting/recipes/spice_paste*.yml stage/
+          fi
+          printf '%s\n' "$GITHUB_SHA" > stage/SOURCE_COMMIT
+          (cd stage && shopt -s nullglob; sha256sum -- *.jar *.yml *.zip *.json SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: Arrakis-Ores
+          path: stage/
+          if-no-files-found: error

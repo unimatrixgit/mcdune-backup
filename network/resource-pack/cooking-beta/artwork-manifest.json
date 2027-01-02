@@ -1,0 +1,398 @@
+{
+  "bacon.png": {
+    "sha256": "88acc6920868a7a6f6946d477fb5836b72df0ff85e229cab0ae190527a3e319b",
+    "originalSha256": "af68ecf206d83f2d6b7195c6ebe471096c7101f51c25a0a8cbfff535a56be523"
+  },
+  "baguette.png": {
+    "sha256": "2fd37ac5d098421cdf829754305900f51a817ab4e5c2040fb9702c4e87044719",
+    "originalSha256": "205d6576641f7d5e7997a915abaefbc98c2c7d41a366f48e26f086d05f52e46e"
+  },
+  "baking_dough.png": {
+    "sha256": "109f3b51e5239d8f3858a2a3a211fbc9f8159835380e3ac89bdd333cf27d5d46",
+    "originalSha256": "865e0e43d6750004ee63affbbdc21407cb82856841862fcec0590ff9d299fdc3"
+  },
+  "beef_burger.png": {
+    "sha256": "b8c47209d1f3fac22a84311a9d30a3edb7c2c6af41e46024cf694a9fbfde9264",
+    "originalSha256": "24dbd862a8343ad4f8d985aa6bdef8cba9d8350a999acdf3648e5c0bea5e18f5"
+  },
+  "beef_mince.png": {
+    "sha256": "e8dd9c02ddc56e0499aa288e5bc7673332c81c9d2408238015a217898b05609a",
+    "originalSha256": "b5e1002615fde9041693ac7375438870ad797f9691e41ccee54c1356c0a11011"
+  },
+  "beef_stock.png": {
+    "sha256": "26b24dec763d912632d17543361a7ebee085dac9a4d0de96cd2437ba7743f941",
+    "originalSha256": "0d5a958f743f1dbdd79317340d0e3dee380a9d84142b5a42b355db028f91546d"
+  },
+  "berry_cordial.png": {
+    "sha256": "61ea687af40705ffbeb8f318a19bfa9d419961916f5b9a331c991c007a6c7d55",
+    "originalSha256": "ebb957efc146834f450f9c2f943860c2666576a45892b4be12404359e6539b42"
+  },
+  "berry_tart.png": {
+    "sha256": "f03de3a2d6d49ff917a339ca057f2554d3a0a677d844ff7c2839bfa862147b45",
+    "originalSha256": "3b9611a033773321c5ccbae32cb086b4177abffc3ba7f90e16db204aeda62cf9"
+  },
+  "berry_tart_mix.png": {
+    "sha256": "9b410a044cfc4118c07f571b9f1ed5af6a7f701516c76e7ff112a6714e660020",
+    "originalSha256": "bb94937ca73dbd6b9d5983bbc7efc7475262175fa109da8d11b3530ab9613f58"
+  },
+  "berry_tea.png": {
+    "sha256": "175592b414044d574446c729877bbc7b0f004243122f129fcac375b6a3983735",
+    "originalSha256": "5da2fecda57c1938c7f90e0de4ece25bcc9995fece8b6ff66b4cee7d977ce403"
+  },
+  "brown_mushroom_broth.png": {
+    "sha256": "6941982d0bd94ef8e02f2f5685f6c9717ad99d3c7c8fe846fae775761cb2ed11",
+    "originalSha256": "f40cabb8641fe87e1b8a06ce7d82e55f0535d375a29f09ba94ffcd1c28551fe1"
+  },
+  "burger_bun.png": {
+    "sha256": "430ea0250d0fd6aabc7f5fb490931c906a3f80ef66a24b1d6c21be394abe5730",
+    "originalSha256": "11de245960de9388307f57ef27cdf28cdca686db73bdc8b9cb72f01057550315"
+  },
+  "butter.png": {
+    "sha256": "d7f9067fc5710d8485a104e9e598cbd3f98202addd54fd2b0afa30b8cfca976d",
+    "originalSha256": "4600e3bbce2d9719c93c03283ea1e6144e350459e8bb61c09567df71d20c6d92"
+  },
+  "butter_croissant.png": {
+    "sha256": "3668b80ba68c40dbbdf86f8ae263c19bcb7ad9a61af829b7b7991c51d16db54a",
+    "originalSha256": "4d8301068496effa7a59742ed88f2f0e23e30427829dbe1d0b813fc4d9301590"
+  },
+  "caladan_berry_wine.png": {
+    "sha256": "f7bc6148f56d00b9718892c034248fcc16c627d0033fc90d1e9903bd4231e03f",
+    "originalSha256": "cbb2e26289a0518883d0d796abbf7efd6530ced29d975d2f8ea4a140c92e7ec9"
+  },
+  "caladan_garden_salad.png": {
+    "sha256": "25df2bb8c8099e26263c17b25b6a933e3eb10add2af44fc18b81b4a3f755d539",
+    "originalSha256": "006751f3e704d873b55471bf7f7eb0b9fa66caba25504f9c67a8bdac98311308"
+  },
+  "caramel_praline.png": {
+    "sha256": "f07c18c396d39184b0782e4ab1c8e675aaf359e3f7dfdc82690929383840d1b5",
+    "originalSha256": "6d4aefc3f3ad430d8563715c9dd614bdddda49c3c52d4a24f2483388f5f86e26"
+  },
+  "carrot_cake.png": {
+    "sha256": "9ad798921436000c355ea60c1870300284e0f33996f9675da01f175acbb9b378",
+    "originalSha256": "63caa1eecc788ef0576ac0eef47d3d4f4d7224814e15148bcdfadc20115ac7c3"
+  },
+  "carrot_cake_mix.png": {
+    "sha256": "38d4f983ac9c167d156215a279b6c1a7b7816d935ee9fad11e061f0bf42218bf",
+    "originalSha256": "bcb6555d134cc94b4fc09cc831984f8a072c7b33ad7a768c31fb56d0fb1f57ec"
+  },
+  "cheese.png": {
+    "sha256": "15ec665359ce72b15ddb4c55be8f51a0d52609f0c3a4236987fa9cdf932cbb2c",
+    "originalSha256": "4c74d4d10e68781da27c4c981800fe817c3a4b9e48f86c23c2a5886b29753005"
+  },
+  "chocolate_cookies.png": {
+    "sha256": "116d955dd756d3b23861a5bbfe739fb789b003d80767ec66daa16eb94b5418dc",
+    "originalSha256": "706e819d98462050b5e00e55c5b6d38344ccb56ec6ba81c761ab20e897b45d4f"
+  },
+  "chocolate_cookie_mix.png": {
+    "sha256": "ca1cac9df8f64dc454f1978d7d00bb44ec2a91889ea6b521cf8b723441ae2e63",
+    "originalSha256": "9c315e8a378a139a21b3901f7d8e72b7272bf4c446114445e2ca4aa60b656796"
+  },
+  "chocolate_liqueur.png": {
+    "sha256": "722211eaab6fb5b8a097556c2ca2422914e37053106b11952e638e6ca4e10f96",
+    "originalSha256": "ed4a2ca01921aa885b42e8e4264cb29aaecc5990842bb4ff08ae65491c3d265c"
+  },
+  "chocolate_milk.png": {
+    "sha256": "6421a4f7252e646a4813bdae4f76cc8052833aebae3640ff3b9114355b306a43",
+    "originalSha256": "c3adf681e8213a418e89c4ffcb0b32fb8d575f86cfcaf4e29e519929c5e3c4f8"
+  },
+  "chukka_shawarma.png": {
+    "sha256": "4ac2123fe034fde8d8b14713938bbad814c196ec06054e4d8888a6d23524067b",
+    "originalSha256": "2dce138b6f21469f603e78c90246dd0d2e082247235a84821448527d507873ab"
+  },
+  "cocoa_butter.png": {
+    "sha256": "0b2747543d8ce8ff44207224772fcdb490fe40edc59d9d56dbf5fdbe68f73e7b",
+    "originalSha256": "7cb725d9fa860281683dac138633df8c2f083ca25ba04d7d12bdd0497092687f"
+  },
+  "cocoa_powder.png": {
+    "sha256": "b2b28adf1a0e0d58fdf1173dc2685aaebc602402519d0a410bd1888f357a559f",
+    "originalSha256": "e2639f3474f5beecb7d6c8231d5fbc99391b3e8b5a6718a89d2881a37dbd2755"
+  },
+  "cocoa_truffle.png": {
+    "sha256": "18f0e54bea4bf3804cb9e6a9a3cc12952618514e554806eeff7952bf3b3962a2",
+    "originalSha256": "6d3dcf018d4124bb87ab1119bbab3a5f918e1a35adb636643f7e899580ad8efc"
+  },
+  "cocoa_vodka.png": {
+    "sha256": "4923a363ed24f07e1734657464e464a3e7e716cbf3a8e1d927e101a6c5e2b7e4",
+    "originalSha256": "9e4360460a462dd95fc54d00ea61cd2eaa1cedc71b144a03669d69c1786806a6"
+  },
+  "corrupted_biomass.png": {
+    "sha256": "6b2a7caca89742dc99ad6457cf7ce07b249a44f1dea0d4bed765a52f19b1a09e",
+    "originalSha256": "2302fe7d8a9002694d2ceb7e7c26c7f1fc929f6d071c8ff9a9821d2268210f03"
+  },
+  "cream.png": {
+    "sha256": "774f3c6224150001344ed1ad023da13039874ac8b5bf73d68ced5e85f4244ed0",
+    "originalSha256": "7a7fd3f2c5ddf3ee1aff9f74803242ec48c8e0427ca64c2b0422c5747135e09a"
+  },
+  "cream_liqueur.png": {
+    "sha256": "43737dc4adc9f5fbbb0185ecb400e3d977d8a93d4d52df83042681333c32474a",
+    "originalSha256": "9bada66579888975fe2c40e1fb73911e532f78f3dd8b6b5c503f77c27a406413"
+  },
+  "cultured_milk.png": {
+    "sha256": "efeb1b6d47a8b72aa6da16fe54439b29e66d1eab2d1b501be44fbf990ffc36cd",
+    "originalSha256": "f7bdea6d6c9c9cda2a6484a69931742392a4c46ea52f9bebd01ca88b0db4b00f"
+  },
+  "cured_ham.png": {
+    "sha256": "87b6c86eb209f4ec5c2bc29eb8077cf70a9e0f0cace0d790d987d6661cc6d052",
+    "originalSha256": "1f70bdfefa79b91aa11d8fa1bf48188d4f5e60228f3a56331d9df8705ad3f3f1"
+  },
+  "cured_pork_strips.png": {
+    "sha256": "31eafe4090c3a8f4bb481353cf19a2025d9545f0d479e4df51e7153b688c016e",
+    "originalSha256": "b88d9be1f4c9f4e78f7469327bc28265008d3d1abe536dbe4de900b5acbf95f2"
+  },
+  "dark_chocolate.png": {
+    "sha256": "431e1031826e8ea67ad8456c1f78895a95e02ff6955a6e242ab97a335876ab7f",
+    "originalSha256": "a23b28917e74aba0b330224a11c1321712251b1f52bcfe89c36bdddec5beae95"
+  },
+  "factory_ration_brick.png": {
+    "sha256": "9a3722208ebe40f504d4aa8c4d6ddf4f104be26fe553680271d7d3f38a5f0fcd",
+    "originalSha256": "28f7ad0157e2c0f8cc0d8ad831bc4d59072677779ab1f553a57dc4f422f060aa"
+  },
+  "flour.png": {
+    "sha256": "0384e30a9a3675700641006bb6268b848ab43fc831021436f95cb5bdf9b814b1",
+    "originalSha256": "01dc3e1f8190d07bef404b3591fadeaf03e050019cb590be1570cf22adce855f"
+  },
+  "furnace_roasted_hoglin.png": {
+    "sha256": "b7579dc08690be0aa403aea10722b012f4066abdfb8628cc0fc968518bdb3424",
+    "originalSha256": "5063c8c2ac4efc5caf8b448cf55ba763c0ee3f4b8c983cf816994e6004047ad7"
+  },
+  "garden_salad.png": {
+    "sha256": "d26da6cb377dfc21547ff54b970ec81c72221495578ca6d84af58aa2ebc683e9",
+    "originalSha256": "cd1ed2d2c4f9f5152b8b58415f8eb1f7c683da74c5fbe37a8fa4593b5054300a"
+  },
+  "hazelnuts.png": {
+    "sha256": "e189c4e4ae139b05d7c63f7c26353a14049d84726757161ab652c9107c30c44f",
+    "originalSha256": "e3eea41624abe1e0b919561f452ea09e643e6665152e483c54b909df0f2ca857"
+  },
+  "hazelnut_praline.png": {
+    "sha256": "2cf66204b06e827235a01a84159a3b9933476f9b4b6aae59134b5a523cf2daa3",
+    "originalSha256": "1f973ba97036d308c07fc329d197b39898203b7f6f24d8b58efa44ba72fd71c0"
+  },
+  "hoglin_burger.png": {
+    "sha256": "64438356581c54e32a80c3c5e66bd21db987eb41ab0def651e40a6f051617a2f",
+    "originalSha256": "1236922638d7febe0e9e8f3358dfcb6766d7d12f432d75a501556197fee847b7"
+  },
+  "hoglin_cuts.png": {
+    "sha256": "b29378ed06e738031b1e7a0396413baed56d6facabdab587a6970c89e470927b",
+    "originalSha256": "03b1547a951b90087f2dd5a046d9d0c38361206e97ad0e6b9c5f3965aa7b98f6"
+  },
+  "hot_cocoa.png": {
+    "sha256": "3a2dae66cc912b274653c2793062080620b859d9a5b0d1fabe16bc5f0aff22a0",
+    "originalSha256": "4e9a687097ca0202c618b10a5aef04e7a023473bc21b208675d6b51913bf12ac"
+  },
+  "industrial_protein_slab.png": {
+    "sha256": "d0c2f341c74e4eaced5ef13e90d1f51301125c2baf400b15ba77997bc2e6b081",
+    "originalSha256": "7227372390c709dc0eee84ee6ba3cb2ff6a710f17450e79b7c94e0dea913b915"
+  },
+  "jerboa_tallow.png": {
+    "sha256": "6b16c0c3d14fc0a1eb2dfc5ac6142150fab2d2fd552ad79c704f05b2a0562745",
+    "originalSha256": "9e324e57479e2484a03c36ec06095c6395ee7724e6899798eb12911573de8f55"
+  },
+  "melange_cured_jerboa.png": {
+    "sha256": "9643a86aba7e47001ef50648164cc4854a514907697f9c3855c10d7d358d7dae",
+    "originalSha256": "91daf623f9119597add6ab1c4a4c7e9a754feaf3013a0ffa25384db086654201"
+  },
+  "melange_liqueur.png": {
+    "sha256": "ca044b896360b5578628a1e22e89a56cc4948d7b06e0cf640d9668d0df178405",
+    "originalSha256": "2370342a23e04769c76be78766352a042c0c8d253920546b285673b93a3c1f5e"
+  },
+  "melange_seasoning.png": {
+    "sha256": "ecbeef9bf98afb05eab31cab5b76df13fa8f4be0849f6e77006da20969b4ed0c",
+    "originalSha256": "888145ccec8ee54603a4eb41fc06330c4e05a0afa93022a63e1c370e61d92693"
+  },
+  "melange_tea.png": {
+    "sha256": "b54e0caec074a1fff7d6d44ae401b5f0238925cb7c1d66219c64b5d431888356",
+    "originalSha256": "7c775832870091a687a5b1254ea1a1d4cb85da1772aae13531e140baf29e9948"
+  },
+  "milkshake.png": {
+    "sha256": "21194f423a3c5abec5116910a017dd246fc77b594974b3e99b51ffb0db8f5287",
+    "originalSha256": "8b0ea90fefd14093de5e6371ec3b5e9c075e7ea7cbe324b1141bbc3060bd0c55"
+  },
+  "milk_chocolate.png": {
+    "sha256": "37c51f15fafaf383da842c2d137e53215cc5d2dfd4a5668cb8e3adff36d3e947",
+    "originalSha256": "751b0b9a8ca7802bbec4af2d2268eb27c1dd4f13d6e38662186e9ad69f532935"
+  },
+  "mooshroom_burger.png": {
+    "sha256": "6c9e9843c79686ddd9c94d98449874698b6f2184d180cc3b9ebdad86185895fd",
+    "originalSha256": "7a0337d1ab0297e6fcb0763dcc99c88266d25e082708a97e81a87a906d414769"
+  },
+  "mooshroom_cream_liqueur.png": {
+    "sha256": "9aa69e5efacd66b8fd8878d44e7763a4f0fca36a72c2eaa4a220a5e6d52a0fe1",
+    "originalSha256": "d5d6699c8a7f926253ce90df0947301920b334231981097873be80e33df380ec"
+  },
+  "mooshroom_cuts.png": {
+    "sha256": "d7baf61e431d8ad7bf20842ed72a7992e57f600de146a04c16f5dc77963b093c",
+    "originalSha256": "3418fa8c98e90f14fca5a04b0b553c9bc86ba5635a8c87c98de4a3182aba3d22"
+  },
+  "mooshroom_milk.png": {
+    "sha256": "42b0c7514d0fbf5d4391fbe22b092baeec457fd4def1d9affeeaed9a6abfa6f2",
+    "originalSha256": "1973d523f7a12f072bd5cf1806f8771bfa35d270fddb24c5206d5e3e5bfccad5"
+  },
+  "mooshroom_milkshake.png": {
+    "sha256": "6e691db951429f71216c319a9e653ee56d6a37a8b5dca3acaa128c70cabf7626",
+    "originalSha256": "6c18606900f84915ff6fd75183fafa448b9a434c4e209cc5b7f12fac5eada84d"
+  },
+  "mooshroom_steak.png": {
+    "sha256": "9f17c92ef83067debea1b597fa47b479c9298bef54cd5bf085656a1365a19de9",
+    "originalSha256": "5ce1323c41352ccfd621e1d6b530cd6c26b163e959e0421a62b1883779ce8f7a"
+  },
+  "mycelium_cheese.png": {
+    "sha256": "e343117570b7998fd8bfd6a82b61ddd38e7f4546ebdc92322f0fe1da6464d288",
+    "originalSha256": "d264224959de894960852d614cf5b50d7099f5fdd8618559d6e8e5d61775a03c"
+  },
+  "mycelium_culture.png": {
+    "sha256": "4732591f9b1a339c1d62dd6bfa4f56372ebb6ef39413d9345354c9aa4825f335",
+    "originalSha256": "1d1b41630890a43a9230d2ed1f78afff201f9c94a7ede01a99b34e69db3f3ab5"
+  },
+  "natural_casings.png": {
+    "sha256": "1ad30ed6366ca486bac02f888ac906789e32efbf9e8b545112c500f3b5672a7d",
+    "originalSha256": "a4e0024c70f18eb895391819b7a5fe3586518e0f75331dbf6b8b711b924759c3"
+  },
+  "nutrient_gel.png": {
+    "sha256": "7d291749dc01fa96f5e3e32715f74c461f6a53308b7229f26ad481416d3b2bf8",
+    "originalSha256": "148b8e842b364b3bf5347b06f4a0ab28a236904a74d93306391dd09204bd6189"
+  },
+  "nutrient_tonic.png": {
+    "sha256": "871e2ac51e918bfb1b21f04d82c5b23bb6adf0fde0c6f6f15f976e287ef9532a",
+    "originalSha256": "e10ae469998dfc9866fb1e20e1402a7cf449249df7a29e6572c8de08c35e25cd"
+  },
+  "ordos_berry_wine.png": {
+    "sha256": "2c70ce7864f74dee2d0ca983c6bce130330fe5a550f2aaf96da1414f5a369d9c",
+    "originalSha256": "37e0243e69f4f9c6c351034ff68d6eb703cb5c49bdd8292fc21e7ef4326093c8"
+  },
+  "pork_burger.png": {
+    "sha256": "4e9d1cc3caf01f0d40364d59ea9f239ffbc988af87df985ac0f1b00901e4b734",
+    "originalSha256": "53520bd63d99d93771277f4dd93844cc81afb23b5421dc2529d1a49c827ca285"
+  },
+  "pork_jerky.png": {
+    "sha256": "a89b528f2b84615b417dec27c7942e0c94e131ca9fabbc9842c9c8db90e6dd40",
+    "originalSha256": "d9a759611c293b9a7c0887bfec5e65238be44cbeca7b876c4e081cff23cb0fc7"
+  },
+  "pork_mince.png": {
+    "sha256": "1dbbc61157228fcd49f4653f1c527aeb8b00e0ae61177531adf9a055ba2c23af",
+    "originalSha256": "cdf97f507350fc6ef61dd00acb70fe8526eb25e6af19a450413aa2e88449f100"
+  },
+  "pork_rinds.png": {
+    "sha256": "fb7e0715a1fbcbcb90ec7b15ff8a1db2cefd0053822e7e40a767d1fd67b07e25",
+    "originalSha256": "0c471e42e601d757b2aef6e40adfe4a2d73b042c8efa6629ee95dce4228aeb76"
+  },
+  "potato_vodka.png": {
+    "sha256": "ccdd20d1a90c1fcf463190ddf4baf5838aa42a282ce23923765530827d991336",
+    "originalSha256": "97b9b006a63726d91b6afc03317ed5935ad91924ca154fe94bf6d655ed669e07"
+  },
+  "potato_wash.png": {
+    "sha256": "0959a354bc2657a298fdb8f08acad69df9d56de330965bdae25f87af9039471f",
+    "originalSha256": "a1d072b0271146efab59bb0b5aba536972e5888bef62755abaa9e3694a813965"
+  },
+  "praline_box.png": {
+    "sha256": "b85fd521a20fca2986e0ce9fe41316643e68050bce4cdd1c0b02001ad3e8a806",
+    "originalSha256": "d2c79cf5ee0033ced704406f66fc5d33f7628c9efa42ae387aca8bbe40cdafd0"
+  },
+  "raw_baguette.png": {
+    "sha256": "ca2f05bb5eeb6b96562d5ce3659f3e1ef57a6dfa006cfda2e7e91c476b47ff63",
+    "originalSha256": "4161976aafdeaad7cadf3b11c85938f05cd59245b69488c01bf5fdd13313e565"
+  },
+  "raw_croissant.png": {
+    "sha256": "62c3d97dee0eaba1bc1164f26cd1c451e2a6aa2003246393d06096d68535fb00",
+    "originalSha256": "895a1b08d2b2b26a7e90e84456b7e0624764409e700415f2f080f0d9434c236b"
+  },
+  "raw_pork_sausages.png": {
+    "sha256": "68c7798f764ae0c75e2e5793525e84741f9871e61608fa9242eebf4b5672f824",
+    "originalSha256": "d571bf4702ae1a24195c1475939fba94d5baee0663f7390584ff7e066f6931c7"
+  },
+  "red_mushroom_broth.png": {
+    "sha256": "c3f390a736a78ac126930bbb09e842077f5f3d3f8de17fe2ea167452513d4d8d",
+    "originalSha256": "f290d2cc518aa79401ef40ba51898730fcefa0ba92b83652f8f6da37b876fb4f"
+  },
+  "refined_protein.png": {
+    "sha256": "a9aa601126139f1b9229933838caf6e2288cdfdcf1700c930d226f864c19097a",
+    "originalSha256": "9637046f6374c1ea9fff012be2db7d626843cf74fe25040f74913bb49a283ab7"
+  },
+  "refined_vodka.png": {
+    "sha256": "b7adc5ad15af70a45973a871e45fa440d7e69ef675b86b87abe8c96ec513b465",
+    "originalSha256": "eab743156057582aca7db7be7131a3971f0335ad057e7c12308fa3d95f56b21f"
+  },
+  "rendered_hoglin_fat.png": {
+    "sha256": "05952be1eb8a8465c9d81f9e5eaf0c2f413cf82f8582714557dee21e2028b4d6",
+    "originalSha256": "1cad591d4e818462bb50d87ded5777335f469308dc0ab2bf9b08617d4233872e"
+  },
+  "rendered_lard.png": {
+    "sha256": "1fffe5494c4fa2496aaa2dd78fbd55cdd9fa79ae8b3c51d176e93758934d10f9",
+    "originalSha256": "7bfd0e9e86f43a233388b851ad77498548eab48a3ce9cc8f67b5ca753f511617"
+  },
+  "roast_beef.png": {
+    "sha256": "8f6d49e5016dbfdf0b34cd3e7d49d2e13618cbd2150d411bd513fb33edc27e00",
+    "originalSha256": "2080f3499bfd2f98f98470a8d9f5a84be1224de9f4b9ef5f914e3cf09c047ccd"
+  },
+  "seashell_praline.png": {
+    "sha256": "c62116ed9bcf99316ecab227b38b15211995d7cf8f69a96f1f567581d8a593f7",
+    "originalSha256": "43bee9f709e91af53a87d891156e7ba62753cd19b0147d1273774ed24de91681"
+  },
+  "sea_salt.png": {
+    "sha256": "ef2ce37160fda8e1038e6da5d02cc012820933f6225b66771ae0c7c7f9162daa",
+    "originalSha256": "5a720ef77cd62db32f6f20ae55e3ea5cffce7642721698fbaf1522d32c9e18a0"
+  },
+  "sietch_biscuit_dough.png": {
+    "sha256": "52b1f609755800bf239bb2444d4e4f8ddb2fa7468c98f38eaaa24a7e9230b987",
+    "originalSha256": "245dea07654a958efaebfcb17540d045b9437a0e92aed0662aeec1072d7f6202"
+  },
+  "sietch_curing_brine.png": {
+    "sha256": "56369a973b2d9151b139ea185a8332fd1612b08f32ea105050a9aab4a51a7719",
+    "originalSha256": "69beb85a5f7f1fd4365bd09384a3b062b652731e75eea85546d6355a08dd7847"
+  },
+  "sietch_spice_cordial.png": {
+    "sha256": "f9611a6ecd286d4df025b11d4b6e10bdc4f2edfc9e0965c3185ac05508f083bd",
+    "originalSha256": "96494e76478bdb18c928206c69e828c3036ed8270e66742d9bc2b580646d1533"
+  },
+  "sietch_trail_ration.png": {
+    "sha256": "d68c5343342a0db1a620552335199e6442c715401d6be9199839e053f108b6d7",
+    "originalSha256": "11ef841a611bb3db1b9954f3dbbe33c77fddf8d159f02cbcda4a98b764ccd1b2"
+  },
+  "sietch_travel_biscuit.png": {
+    "sha256": "9b038dca31393ab2818faa20214a36d3e30bbcf3109b0917db7747917751238c",
+    "originalSha256": "cdd30e3d6d2ee3b0b3e96d44f6ae1bb9a3f1420bbe26fc99c05a077f21827107"
+  },
+  "smoked_pork_sausages.png": {
+    "sha256": "73fc81d02a8fc3e1f47fb3030d53fd285952b4359a4ab95f0317699aa8d34d90",
+    "originalSha256": "68d37a57f20c6a1b0554a4a01adb48c93535bc19a4f2bbe76280da1eb29de3fd"
+  },
+  "spice_beer.png": {
+    "sha256": "030075d61a47059fe97c920a9c62dafc0d2f95ae1e9f9044a527239beef94bb5",
+    "originalSha256": "1fa1e94cdfd5103c328f54d14bb9eec51f0e9b9e012069fc3c62a05173e9fea1"
+  },
+  "spice_roasted_chukka.png": {
+    "sha256": "97ccfb13c254a18a766546e116b670531cdc9c0695f2953c3ef4414875bce768",
+    "originalSha256": "9a77c7e9441c0af3b56f28586a99b453c643267212d0a9ca86ad194fc7a526c0"
+  },
+  "spice_vodka.png": {
+    "sha256": "3b6be2c98d0d0d5c57bb536aa94f01dbec8b0a34c32ef2bc2b2e2525b5280fc0",
+    "originalSha256": "59410f77f8b2e86a9fed306aa9964c1ccd547db6a9aaac7f760adaac74b4024e"
+  },
+  "sweet_berry_juice.png": {
+    "sha256": "387f91519c1496b2dacad5cf3dcf70e34115bbe1c20d6c190962f734d35663a5",
+    "originalSha256": "ffdfed4b75ea7ec625f196b98aba1aa6f8d5d62a1b446b8f96f93050f4fca896"
+  },
+  "vat_protein_burger.png": {
+    "sha256": "4f42d4bc79d3acd3663dcc46473413b034fc1912fa850b879bc803f442b65b8d",
+    "originalSha256": "e0ffa37a0b3b7ead301cd7d9530cbaf05e92fde39e395a3c65e5d1e5ad8a5af0"
+  },
+  "vegetable_burger.png": {
+    "sha256": "3bee0c78c6035dede5f26f69fd9c7678f706b207a53e9c755787e62fd9b8e43b",
+    "originalSha256": "362db11c9cc6ad146658e7dcf446e53a2bd992ce6153f2716f763e933da7e25b"
+  },
+  "wheat_ale.png": {
+    "sha256": "992b140e9ee59c3c360f98e09e69c10adf1eb089c397b080f373376e4a3133ad",
+    "originalSha256": "8cece2997a56ce9b77dad69ff59fad066bd630e32ac0715a16ca7a8a55e169a8"
+  },
+  "wheat_kvass.png": {
+    "sha256": "45bb507ac5aeb6ada33fe243b77122b7c9d0a733cf1192d3c673a5ea61ac5e2e",
+    "originalSha256": "ef234acdd360823c48be53afebd1948b014eeb4030e49ded4df53a7f6d7ee426"
+  },
+  "white_chocolate.png": {
+    "sha256": "80c91fd673172ae79eab30c5f3e1ad15b8b4a8594553336da19d5bf59e271977",
+    "originalSha256": "4f032d224cfa494b28498c81442cd146cac27599d9cb73d47ffd7763306134c5"
+  },
+  "winter_root_salad.png": {
+    "sha256": "fe3c738a43a61e31a58cd0f42284c2434e93f89e0062b9f3c260964f5235b845",
+    "originalSha256": "8a20aa2ef5f805572a73120799848a3ff6564f7d9ade206d63d7f6dd2cd8d626"
+  }
+}

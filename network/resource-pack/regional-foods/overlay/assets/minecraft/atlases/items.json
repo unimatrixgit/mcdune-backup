@@ -1,0 +1,114 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/cheese_ager_top",
+      "sprite": "dunerealms:block/regional/cheese_ager_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/cheese_ager_front",
+      "sprite": "dunerealms:block/regional/cheese_ager_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/cheese_ager_side",
+      "sprite": "dunerealms:block/regional/cheese_ager_side"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/wine_aging_barrel_top",
+      "sprite": "dunerealms:block/regional/wine_aging_barrel_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/wine_aging_barrel_front",
+      "sprite": "dunerealms:block/regional/wine_aging_barrel_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/wine_aging_barrel_side",
+      "sprite": "dunerealms:block/regional/wine_aging_barrel_side"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/champenoise_barrel_top",
+      "sprite": "dunerealms:block/regional/champenoise_barrel_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/champenoise_barrel_front",
+      "sprite": "dunerealms:block/regional/champenoise_barrel_front"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/regional/champenoise_barrel_side",
+      "sprite": "dunerealms:block/regional/champenoise_barrel_side"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_door_bottom",
+      "sprite": "dunerealms:block/building/golden_door_bottom"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_door_top",
+      "sprite": "dunerealms:block/building/golden_door_top"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_trapdoor",
+      "sprite": "dunerealms:block/building/golden_trapdoor"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_bars",
+      "sprite": "dunerealms:block/building/golden_bars"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "dunerealms:block/building/golden_bars_edge",
+      "sprite": "dunerealms:block/building/golden_bars_edge"
+    },
+    {
+      "resource": "dunerealms:block/ixian_farm_dock_front",
+      "sprite": "dunerealms:block/ixian_farm_dock_front",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/ixian_farm_dock_back",
+      "sprite": "dunerealms:block/ixian_farm_dock_back",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/ixian_farm_dock_side",
+      "sprite": "dunerealms:block/ixian_farm_dock_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/ixian_farm_dock_top",
+      "sprite": "dunerealms:block/ixian_farm_dock_top",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/spice_harvester_front",
+      "sprite": "dunerealms:block/spice_harvester_front",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/spice_harvester_back",
+      "sprite": "dunerealms:block/spice_harvester_back",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/spice_harvester_side",
+      "sprite": "dunerealms:block/spice_harvester_side",
+      "type": "minecraft:single"
+    },
+    {
+      "resource": "dunerealms:block/spice_harvester_top",
+      "sprite": "dunerealms:block/spice_harvester_top",
+      "type": "minecraft:single"
+    }
+  ]
+}

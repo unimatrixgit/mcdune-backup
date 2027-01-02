@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "planks": "dunerealms:block/mooshroom/planks",
+    "log": "dunerealms:block/mooshroom/log",
+    "rings": "dunerealms:block/mooshroom/rings",
+    "stripped": "dunerealms:block/mooshroom/stripped",
+    "leaves": "dunerealms:block/mooshroom/leaves",
+    "sapling": "dunerealms:block/mooshroom/sapling",
+    "particle": "dunerealms:block/mooshroom/log"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#rings"
+        },
+        "down": {
+          "texture": "#rings"
+        },
+        "north": {
+          "texture": "#log"
+        },
+        "south": {
+          "texture": "#log"
+        },
+        "east": {
+          "texture": "#log"
+        },
+        "west": {
+          "texture": "#log"
+        }
+      }
+    }
+  ]
+}

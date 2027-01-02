@@ -1,0 +1,16 @@
+{
+  "world": "salusa_secundus",
+  "server": "kaitain",
+  "environment": "NORMAL",
+  "generator": "DuneTerrain:salusa_secundus",
+  "difficulty": "HARD",
+  "villagers": false,
+  "nativeBiomeHostiles": true,
+  "portalType": "nether",
+  "portalWorlds": ["kaitain", "salusa_secundus"],
+  "bidirectional": true,
+  "lightSpiceChannel": "light",
+  "lightSpiceValueBasisPoints": 2500,
+  "bootstrap": "salusacycle start",
+  "status": "salusacycle status"
+}

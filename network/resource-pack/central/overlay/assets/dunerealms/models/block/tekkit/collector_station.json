@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/collector_station_front",
+    "north": "dunerealms:block/tekkit/collector_station_front",
+    "south": "dunerealms:block/tekkit/collector_station_back",
+    "east": "dunerealms:block/tekkit/collector_station_side",
+    "west": "dunerealms:block/tekkit/collector_station_side",
+    "up": "dunerealms:block/tekkit/collector_station_top",
+    "down": "dunerealms:block/tekkit/collector_station_bottom"
+  }
+}

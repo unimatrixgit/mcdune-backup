@@ -1,0 +1,10 @@
+name: DuneReload
+main: com.dunerealms.reload.DuneReload
+version: 0.1.0
+api-version: '1.21.8'
+commands:
+  dunereload:
+    usage: /dunereload status|apply|rollback|refresh|settings <plugin>
+permissions:
+  dunerealms.reload:
+    default: false

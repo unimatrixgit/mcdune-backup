@@ -1,0 +1,42 @@
+name: Native crop stalks and workshop visibility
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/native-crop-stalks-20261208']
+jobs:
+  native-stalks:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Verify native crop and workshop sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p JarvisConnector test jar
+          mkdir -p stalks
+          cp JarvisConnector/build/libs/jarvistranslator.jar stalks/
+          cp network/resource-pack/coffee/overlay/assets/minecraft/atlases/items.json stalks/coffee-items-atlas.json
+          python3 -c 'from pathlib import Path; import zipfile; base=Path("network/worldgen/tilled-stalks"); z=zipfile.ZipFile("stalks/dunerealms-tilled-stalks.zip","w",zipfile.ZIP_DEFLATED); [z.write(p,p.relative_to(base).as_posix()) for p in sorted(base.rglob("*")) if p.is_file()]; z.close()'
+          git rev-parse HEAD > stalks/SOURCE_COMMIT
+          (cd stalks && sha256sum *.jar *.json *.zip SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Native-Crop-Stalks
+          path: stalks/
+          if-no-files-found: error

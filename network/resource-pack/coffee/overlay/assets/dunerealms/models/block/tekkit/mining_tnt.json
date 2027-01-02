@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/mining_tnt_front",
+    "north": "dunerealms:block/tekkit/mining_tnt_front",
+    "south": "dunerealms:block/tekkit/mining_tnt_front",
+    "east": "dunerealms:block/tekkit/mining_tnt_side",
+    "west": "dunerealms:block/tekkit/mining_tnt_side",
+    "up": "dunerealms:block/tekkit/mining_tnt_top",
+    "down": "dunerealms:block/tekkit/mining_tnt_top"
+  }
+}

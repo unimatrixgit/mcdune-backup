@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/gold_quarry_front",
+    "north": "dunerealms:block/tekkit/gold_quarry_front",
+    "south": "dunerealms:block/tekkit/gold_quarry_back",
+    "east": "dunerealms:block/tekkit/gold_quarry_side",
+    "west": "dunerealms:block/tekkit/gold_quarry_side",
+    "up": "dunerealms:block/tekkit/gold_quarry_top",
+    "down": "dunerealms:block/tekkit/gold_quarry_bottom"
+  }
+}

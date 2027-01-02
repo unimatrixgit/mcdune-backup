@@ -1,0 +1,44 @@
+name: GuildResin Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/guild-resin']
+
+jobs:
+  GuildResin:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build and test GuildResin
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir GuildResin-artifacts
+          for plugin in JarvisConnector DuneChest DuneLobbyAccount DuneMenus DunePalette; do
+            gradle --no-daemon -p "$plugin" :test :jar
+            cp "$plugin"/build/libs/*.jar GuildResin-artifacts/
+          done
+          curl -fsS --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Building-Materials-b9a2a5f02a8441e3e1356596e86d5d132b38e6c4.zip -o before.zip
+          python3 tools/guild_stone_layer.py before.zip GuildResin-artifacts/lobby.zip
+          printf '%s\n' "$(git rev-parse HEAD)" > GuildResin-artifacts/SOURCE_COMMIT
+          (cd GuildResin-artifacts && sha256sum -- *.jar lobby.zip SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-GuildResin
+          path: GuildResin-artifacts/
+          if-no-files-found: error

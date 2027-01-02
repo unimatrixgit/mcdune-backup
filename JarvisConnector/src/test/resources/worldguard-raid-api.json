@@ -1,0 +1,114 @@
+{
+  "descriptorVersion": "7.0.19+2400-f395a16",
+  "sha256": "396df065f1cf38bab9878a0f53a776d5a085ebbf3c41813938b73f95d4eaca03",
+  "classes": {
+    "com/sk89q/worldguard/WorldGuard": {
+      "methods": [
+        [
+          "getInstance",
+          "()Lcom/sk89q/worldguard/WorldGuard;"
+        ],
+        [
+          "getPlatform",
+          "()Lcom/sk89q/worldguard/internal/platform/WorldGuardPlatform;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/sk89q/worldguard/internal/platform/WorldGuardPlatform": {
+      "methods": [
+        [
+          "getRegionContainer",
+          "()Lcom/sk89q/worldguard/protection/regions/RegionContainer;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/sk89q/worldguard/protection/regions/RegionContainer": {
+      "methods": [
+        [
+          "get",
+          "(Lcom/sk89q/worldedit/world/World;)Lcom/sk89q/worldguard/protection/managers/RegionManager;"
+        ],
+        [
+          "createQuery",
+          "()Lcom/sk89q/worldguard/protection/regions/RegionQuery;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/sk89q/worldguard/protection/managers/RegionManager": {
+      "methods": [
+        [
+          "getApplicableRegions",
+          "(Lcom/sk89q/worldedit/math/BlockVector3;)Lcom/sk89q/worldguard/protection/ApplicableRegionSet;"
+        ],
+        [
+          "getApplicableRegions",
+          "(Lcom/sk89q/worldedit/math/BlockVector3;Lcom/sk89q/worldguard/protection/regions/RegionQuery$QueryOption;)Lcom/sk89q/worldguard/protection/ApplicableRegionSet;"
+        ],
+        [
+          "getApplicableRegions",
+          "(Lcom/sk89q/worldguard/protection/regions/ProtectedRegion;)Lcom/sk89q/worldguard/protection/ApplicableRegionSet;"
+        ],
+        [
+          "getApplicableRegions",
+          "(Lcom/sk89q/worldguard/protection/regions/ProtectedRegion;Lcom/sk89q/worldguard/protection/regions/RegionQuery$QueryOption;)Lcom/sk89q/worldguard/protection/ApplicableRegionSet;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/sk89q/worldguard/protection/ApplicableRegionSet": {
+      "methods": [
+        [
+          "testState",
+          "(Lcom/sk89q/worldguard/protection/association/RegionAssociable;[Lcom/sk89q/worldguard/protection/flags/StateFlag;)Z"
+        ],
+        [
+          "size",
+          "()I"
+        ],
+        [
+          "getRegions",
+          "()Ljava/util/Set;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/sk89q/worldguard/protection/regions/ProtectedRegion": {
+      "methods": [
+        [
+          "getId",
+          "()Ljava/lang/String;"
+        ]
+      ],
+      "fields": []
+    },
+    "com/sk89q/worldguard/protection/flags/Flags": {
+      "methods": [],
+      "fields": [
+        [
+          "BUILD",
+          "Lcom/sk89q/worldguard/protection/flags/StateFlag;"
+        ],
+        [
+          "BLOCK_BREAK",
+          "Lcom/sk89q/worldguard/protection/flags/StateFlag;"
+        ],
+        [
+          "MOB_SPAWNING",
+          "Lcom/sk89q/worldguard/protection/flags/StateFlag;"
+        ]
+      ]
+    },
+    "com/sk89q/worldguard/protection/regions/RegionQuery": {
+      "methods": [
+        [
+          "testBuild",
+          "(Lcom/sk89q/worldedit/util/Location;Lcom/sk89q/worldguard/protection/association/RegionAssociable;[Lcom/sk89q/worldguard/protection/flags/StateFlag;)Z"
+        ]
+      ],
+      "fields": []
+    }
+  }
+}

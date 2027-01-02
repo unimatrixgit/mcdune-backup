@@ -1,0 +1,29 @@
+name: Seafood sprite patch
+on:
+  push:
+    branches: ['fix/seafood-sprite-parity-20261208']
+jobs:
+  sprites:
+    runs-on: dune-ci
+    steps:
+      - name: Check and archive the exact artwork
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir seafood
+          for id in coastal_shrimp rock_lobster reef_oysters caladan_buttered_lobster caladan_baked_oysters corrino_lobster_tagliatelle corrino_salt_oysters caladan_shrimp_bisque corrino_shrimp_pasta; do
+            cp "network/resource-pack/coffee/overlay/assets/dunerealms/textures/item/cooking/$id.png" seafood/
+          done
+          python3 -c 'from pathlib import Path; import struct; a=[p.read_bytes() for p in Path("seafood").glob("*.png")]; assert len(set(a))==9 and all(b[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">IIBB",b[16:26])==(32,32,8,6) for b in a)'
+          git rev-parse HEAD > seafood/SOURCE_COMMIT
+          (cd seafood && sha256sum *.png SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Seafood-Sprites
+          path: seafood/

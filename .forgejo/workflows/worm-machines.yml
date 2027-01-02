@@ -1,0 +1,44 @@
+name: Worms and Spice Machines V3
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/worm-machines-release-20261207', 'feat/worm-spice-machines-v3-20261207']
+jobs:
+  machines:
+    runs-on: dune-ci
+    steps:
+      - name: Check out the exact release revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build only the changed Core and Terrain plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon -p DuneRealms-minecraft-only test jar
+          gradle --no-daemon -p DuneTerrain test jar
+          mkdir machine-artifacts
+          python3 tools/plugin_worm_machines.py package DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar machine-artifacts/core-worm-machines-classes.zip
+          python3 tools/plugin_machine_deposits.py package DuneTerrain/build/libs/DuneRealms-Terrain.jar machine-artifacts/terrain-machine-deposits.zip
+          cp tools/plugin_worm_machines.py tools/WormMachinesRetainedMerge.java tools/plugin_machine_deposits.py tools/MachineDepositMerge.java machine-artifacts/
+          cp DuneRealms-minecraft-only/src/main/resources/config.yml machine-artifacts/machine-source-config.yml
+          git rev-parse HEAD > machine-artifacts/SOURCE_COMMIT
+          (cd machine-artifacts && sha256sum -- *.zip *.py *.java *.yml SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Worms-Spice-Machines-V3
+          path: machine-artifacts/
+          if-no-files-found: error

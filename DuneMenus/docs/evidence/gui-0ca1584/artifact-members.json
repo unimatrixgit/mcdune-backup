@@ -1,0 +1,20 @@
+{
+  "CANARY-RECOVERY-20261129.md": "0e1cfbd1d699ddba7e3c9b85833017ad3877bc98632d176281b3b20df3eabf30",
+  "DuneMenus.jar": "9665f47c7e21ef1a291ac0de4159e88f829677b51583b39366ab391d3bb9d0ac",
+  "DuneRealms-Lobby.jar": "6f5c4c1514579c60ee74efba9ac2a91dc3dbcff1db3d0e5ca57cde5f4a1d85f0",
+  "DuneRealms-Menu-0ca1584d835cbc0f329fa43e4c0ae95b9e13dcfe.manifest.json": "4a7112e84885ea6ee41bdece05130c98d4ca059afcfd08ce8b3f191d2b8259eb",
+  "DuneRealms-Menu-0ca1584d835cbc0f329fa43e4c0ae95b9e13dcfe.zip": "fa8d3abecd44984572146fc6e600b8893a33a5f0d0819154285f3f8fa20603d5",
+  "DuneRealms-NPC.jar": "1b898cc5e120beb7c11bcd50a5e036c3993162925902a029b4361fb321caf09f",
+  "DunerealmsGUI.jar": "83c56f9326d4799db87261c79fd2655899fce7bfde0fef140fd2b7d0643dc9c8",
+  "FLEET-INSTALL.md": "de6dcb1b3215db41e0478a1b26fa4088e198b8c060d12c3aca79fdca2c2a95dc",
+  "MENU-PACK-ROLLOUT.md": "a94ac5b7e1efa528b051c727b4ba69b35b8de7bedd47cd14382d592a98097534",
+  "SHA256SUMS": "ac772909366b4de02b600a460de7ef92c3f528c00543fb953e860740f1afcea5",
+  "SOURCE_COMMIT": "347de35afad817ef35fa6baf7eccc90e3d95a08b08f65b654da51fe870704314",
+  "install-plugin-fleet.py": "da2254690ba86943c6a988fdd1dabf45b1ed8bb60083d7ef770389ae0083c702",
+  "plugin_backend_abi.py": "28106cb496a7e75991195e623f8f4e56d83817abffa176eb9bab6be0bd39c222",
+  "plugin_fleet_rollback.py": "c9f700ddbefbc45aa1563651d07fa424c7459c70b9bb21a8237964a48bc025d9",
+  "plugin_menu_pack.py": "5c6175f8ac87337d1b1b0c824e98aa1f3207f7a58cb6b8cc1efa317bdab2fb21",
+  "preserved-backend-abi.json": "825c3dae3a424f05e78e89dbdeb0bb4208c33ab5ac618ab0b6489af01df1e47f",
+  "publish-plugin-menu.py": "cc724b9e81a7965758060d7d12a7bd2b71cd3052cbbda0f2ab81f9cde7cf5898",
+  "release-manifest.json": "0d1b185605cd81a5c5dda9afd5f3574d02621e707fc3aea939bc71c0670987a1"
+}

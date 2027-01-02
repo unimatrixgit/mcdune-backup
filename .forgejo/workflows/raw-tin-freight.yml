@@ -1,0 +1,44 @@
+name: RawTinFreight Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/gravel-freight']
+
+jobs:
+  RawTinFreight:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build and test RawTinFreight
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir RawTinFreight-artifacts
+          for plugin in DuneChest DuneEss JarvisConnector; do
+            gradle --no-daemon -p "$plugin" :test :jar
+            cp "$plugin"/build/libs/*.jar RawTinFreight-artifacts/
+          done
+          curl -fsS --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Building-Materials-512d79504b117e773a716993e4c09fc20a97a38e.zip -o before.zip
+          python3 tools/add_raw_tin_freight.py before.zip RawTinFreight-artifacts/lobby.zip
+          printf '%s\n' "$(git rev-parse HEAD)" > RawTinFreight-artifacts/SOURCE_COMMIT
+          (cd RawTinFreight-artifacts && sha256sum -- *.jar lobby.zip SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-RawTinFreight
+          path: RawTinFreight-artifacts/
+          if-no-files-found: error

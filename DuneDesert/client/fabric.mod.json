@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"duneradar","version":"1.0.0","name":"DuneRealms Radar","environment":"client","entrypoints":{"client":["com.dunerealms.desert.client.RadarClient"]},"mixins":["duneradar.mixins.json"],"depends":{"minecraft":"26.3","fabric-networking-api-v1":"*","xaerominimap":"26.6.3"}}

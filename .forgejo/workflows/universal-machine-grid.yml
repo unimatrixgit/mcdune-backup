@@ -1,0 +1,46 @@
+name: Universal DuneTekkit grid
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/universal-machine-grid']
+jobs:
+  grid:
+    runs-on: dune-ci-yousmp
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 "https://www.dunerealms.com/git/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Compile and test changed plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          for plugin in JarvisConnector DuneRealms-minecraft-only DuneChest DuneRealmsGUI; do
+            gradle --no-daemon -p "$plugin" test jar
+          done
+      - name: Package immutable pack and changed plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 'https://www.dunerealms.com/downloads/DuneRealms-Network-a3edd6406aa9724642e317f1d74710f97e11975c.zip' -o baseline-java.zip
+          python3 tools/build_universal_machine_grid_pack.py --base baseline-java.zip --output grid-stage --commit "$GITHUB_SHA"
+          cp JarvisConnector/build/libs/jarvistranslator.jar DuneRealms-minecraft-only/build/libs/DuneRealms-Core.jar DuneChest/build/libs/DuneTekkit.jar DuneRealmsGUI/build/libs/DunerealmsGUI.jar grid-stage/
+          printf '%s\n' "$GITHUB_SHA" > grid-stage/SOURCE_COMMIT
+          (cd grid-stage && sha256sum -- *.jar *.zip proof.json SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Universal-Machine-Grid
+          path: grid-stage/
+          if-no-files-found: error

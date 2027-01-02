@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "dunerealms:block/tekkit/diamond_quarry_front",
+    "north": "dunerealms:block/tekkit/diamond_quarry_front",
+    "south": "dunerealms:block/tekkit/diamond_quarry_back",
+    "east": "dunerealms:block/tekkit/diamond_quarry_side",
+    "west": "dunerealms:block/tekkit/diamond_quarry_side",
+    "up": "dunerealms:block/tekkit/diamond_quarry_top",
+    "down": "dunerealms:block/tekkit/diamond_quarry_bottom"
+  }
+}

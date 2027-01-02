@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "layer0": "dunerealms:item/cooking/white_beet_vodka"
+  },
+  "parent": "minecraft:item/generated"
+}

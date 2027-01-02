@@ -1,0 +1,1121 @@
+{
+  "schema": 1,
+  "baseSource": "6f7d2db1cc810478f4534dfb6e82180522c9cd64",
+  "items": [
+    {
+      "id": "brie",
+      "name": "Brie",
+      "material": "honeycomb",
+      "world": "caladan",
+      "model": "dunerealms:cooking/brie"
+    },
+    {
+      "id": "camembert",
+      "name": "Camembert",
+      "material": "honeycomb",
+      "world": "caladan",
+      "model": "dunerealms:cooking/camembert"
+    },
+    {
+      "id": "cream_cheese",
+      "name": "Cream Cheese",
+      "material": "honeycomb",
+      "world": "caladan",
+      "model": "dunerealms:cooking/cream_cheese"
+    },
+    {
+      "id": "washed_rind_cheese",
+      "name": "Washed-Rind Cheese",
+      "material": "honeycomb",
+      "world": "caladan",
+      "model": "dunerealms:cooking/washed_rind_cheese"
+    },
+    {
+      "id": "belgian_fries",
+      "name": "Belgian Fries",
+      "material": "baked_potato",
+      "world": "caladan",
+      "model": "dunerealms:cooking/belgian_fries"
+    },
+    {
+      "id": "potato_croquettes",
+      "name": "Potato Croquettes",
+      "material": "baked_potato",
+      "world": "caladan",
+      "model": "dunerealms:cooking/potato_croquettes"
+    },
+    {
+      "id": "potato_gratin",
+      "name": "Potato Gratin",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/potato_gratin"
+    },
+    {
+      "id": "caladan_leek_style_potage",
+      "name": "Caladan Potato Potage",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_leek_style_potage"
+    },
+    {
+      "id": "coastal_salmon_chowder",
+      "name": "Coastal Salmon Chowder",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/coastal_salmon_chowder"
+    },
+    {
+      "id": "caladan_tomato_bisque",
+      "name": "Caladan Tomato Bisque",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_tomato_bisque"
+    },
+    {
+      "id": "caladan_harvest_soup",
+      "name": "Caladan Harvest Soup",
+      "material": "mushroom_stew",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_harvest_soup"
+    },
+    {
+      "id": "cherry_charred_steak",
+      "name": "Cherry-Wood-Charred Steak",
+      "material": "cooked_beef",
+      "world": "caladan",
+      "model": "dunerealms:cooking/cherry_charred_steak"
+    },
+    {
+      "id": "mozzarella",
+      "name": "Mozzarella",
+      "material": "honeycomb",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/mozzarella"
+    },
+    {
+      "id": "ricotta",
+      "name": "Ricotta",
+      "material": "honeycomb",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/ricotta"
+    },
+    {
+      "id": "provolone",
+      "name": "Provolone",
+      "material": "honeycomb",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/provolone"
+    },
+    {
+      "id": "parmesan",
+      "name": "Parmesan",
+      "material": "honeycomb",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/parmesan"
+    },
+    {
+      "id": "mycelium_gorgonzola",
+      "name": "Mycelium Gorgonzola",
+      "material": "honeycomb",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/mycelium_gorgonzola"
+    },
+    {
+      "id": "guanciale",
+      "name": "Guanciale",
+      "material": "cooked_porkchop",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/guanciale"
+    },
+    {
+      "id": "porchetta",
+      "name": "Porchetta",
+      "material": "cooked_porkchop",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/porchetta"
+    },
+    {
+      "id": "pancetta",
+      "name": "Pancetta",
+      "material": "cooked_porkchop",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/pancetta"
+    },
+    {
+      "id": "spaghetti",
+      "name": "Spaghetti",
+      "material": "sugar",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/spaghetti"
+    },
+    {
+      "id": "penne",
+      "name": "Penne",
+      "material": "sugar",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/penne"
+    },
+    {
+      "id": "tagliatelle",
+      "name": "Tagliatelle",
+      "material": "sugar",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/tagliatelle"
+    },
+    {
+      "id": "tomato_passata",
+      "name": "Tomato Passata",
+      "material": "honey_bottle",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/tomato_passata"
+    },
+    {
+      "id": "pizza_dough",
+      "name": "Pizza Dough",
+      "material": "bread",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/pizza_dough"
+    },
+    {
+      "id": "margherita_pizza",
+      "name": "Margherita Pizza",
+      "material": "bread",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/margherita_pizza"
+    },
+    {
+      "id": "guanciale_pizza",
+      "name": "Guanciale Pizza",
+      "material": "bread",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/guanciale_pizza"
+    },
+    {
+      "id": "mycelium_pizza",
+      "name": "Mycelium Pizza",
+      "material": "bread",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/mycelium_pizza"
+    },
+    {
+      "id": "spaghetti_carbonara",
+      "name": "Spaghetti Carbonara",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/spaghetti_carbonara"
+    },
+    {
+      "id": "penne_arrabbiata",
+      "name": "Penne Arrabbiata",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/penne_arrabbiata"
+    },
+    {
+      "id": "tagliatelle_al_ragu",
+      "name": "Tagliatelle al Ragù",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/tagliatelle_al_ragu"
+    },
+    {
+      "id": "spaghetti_al_pomodoro",
+      "name": "Spaghetti al Pomodoro",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/spaghetti_al_pomodoro"
+    },
+    {
+      "id": "tagliatelle_ai_funghi",
+      "name": "Tagliatelle ai Funghi",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/tagliatelle_ai_funghi"
+    },
+    {
+      "id": "kaitain_minestrone",
+      "name": "Kaitain Minestrone",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_minestrone"
+    },
+    {
+      "id": "kaitain_tomato_brodo",
+      "name": "Kaitain Tomato Brodo",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_tomato_brodo"
+    },
+    {
+      "id": "kaitain_pork_broth",
+      "name": "Kaitain Pork Broth",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_pork_broth"
+    },
+    {
+      "id": "kaitain_mycelium_soup",
+      "name": "Kaitain Mycelium Soup",
+      "material": "mushroom_stew",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/kaitain_mycelium_soup"
+    },
+    {
+      "id": "frostwheel",
+      "name": "Frostwheel",
+      "material": "honeycomb",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/frostwheel"
+    },
+    {
+      "id": "cave_blue",
+      "name": "Cave Blue",
+      "material": "honeycomb",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/cave_blue"
+    },
+    {
+      "id": "smoked_mooshroom_cheese",
+      "name": "Smoked Mooshroom Cheese",
+      "material": "honeycomb",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/smoked_mooshroom_cheese"
+    },
+    {
+      "id": "cold_aged_mycelium",
+      "name": "Cold-Aged Mycelium",
+      "material": "honeycomb",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/cold_aged_mycelium"
+    },
+    {
+      "id": "bratwurst",
+      "name": "Bratwurst",
+      "material": "cooked_porkchop",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/bratwurst"
+    },
+    {
+      "id": "kassler",
+      "name": "Kassler",
+      "material": "cooked_porkchop",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/kassler"
+    },
+    {
+      "id": "black_forest_ham",
+      "name": "Black Forest Ham",
+      "material": "cooked_porkchop",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/black_forest_ham"
+    },
+    {
+      "id": "mooshroom_sauerbraten",
+      "name": "Mooshroom Sauerbraten",
+      "material": "cooked_beef",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/mooshroom_sauerbraten"
+    },
+    {
+      "id": "smoked_mooshroom_sausage",
+      "name": "Smoked Mooshroom Sausage",
+      "material": "cooked_beef",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/smoked_mooshroom_sausage"
+    },
+    {
+      "id": "sauerkraut",
+      "name": "Sauerkraut",
+      "material": "dried_kelp",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/sauerkraut"
+    },
+    {
+      "id": "bratwurst_sauerkraut",
+      "name": "Bratwurst and Sauerkraut",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/bratwurst_sauerkraut"
+    },
+    {
+      "id": "kassler_sauerkraut",
+      "name": "Kassler and Sauerkraut",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/kassler_sauerkraut"
+    },
+    {
+      "id": "ham_sauerkraut_pot",
+      "name": "Ham and Sauerkraut Pot",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ham_sauerkraut_pot"
+    },
+    {
+      "id": "ordos_cabbage_soup",
+      "name": "Ordos Cabbage Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_cabbage_soup"
+    },
+    {
+      "id": "ordos_sausage_broth",
+      "name": "Ordos Sausage Broth",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_sausage_broth"
+    },
+    {
+      "id": "ordos_creamy_mycelium_soup",
+      "name": "Ordos Creamy Mycelium Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_creamy_mycelium_soup"
+    },
+    {
+      "id": "ordos_berry_root_soup",
+      "name": "Ordos Berry and Root Soup",
+      "material": "mushroom_stew",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_berry_root_soup"
+    },
+    {
+      "id": "sietch_jerboa_broth",
+      "name": "Sietch Jerboa Broth",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/sietch_jerboa_broth"
+    },
+    {
+      "id": "chukka_spice_soup",
+      "name": "Chukka Spice Soup",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/chukka_spice_soup"
+    },
+    {
+      "id": "desert_grain_soup",
+      "name": "Desert Grain Soup",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/desert_grain_soup"
+    },
+    {
+      "id": "arrakis_melange_stew",
+      "name": "Arrakis Melange Stew",
+      "material": "mushroom_stew",
+      "world": "arrakis",
+      "model": "dunerealms:cooking/arrakis_melange_stew"
+    },
+    {
+      "id": "giedi_hoglin_broth",
+      "name": "Giedi Hoglin Broth",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_hoglin_broth"
+    },
+    {
+      "id": "giedi_potato_soup",
+      "name": "Giedi Potato Soup",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_potato_soup"
+    },
+    {
+      "id": "giedi_industrial_ration_soup",
+      "name": "Giedi Industrial Ration Soup",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_industrial_ration_soup"
+    },
+    {
+      "id": "giedi_smoked_hoglin_stew",
+      "name": "Giedi Smoked Hoglin Stew",
+      "material": "mushroom_stew",
+      "world": "giedi_prime",
+      "model": "dunerealms:cooking/giedi_smoked_hoglin_stew"
+    },
+    {
+      "id": "salusa_rabbit_broth",
+      "name": "Salusa Rabbit Broth",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_rabbit_broth"
+    },
+    {
+      "id": "salusa_roast_rabbit_soup",
+      "name": "Salusa Roast Rabbit Soup",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_roast_rabbit_soup"
+    },
+    {
+      "id": "salusa_desert_rabbit_stew",
+      "name": "Salusa Desert Rabbit Stew",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_desert_rabbit_stew"
+    },
+    {
+      "id": "salusa_fungal_rabbit_soup",
+      "name": "Salusa Fungal Rabbit Soup",
+      "material": "mushroom_stew",
+      "world": "salusa_secundus",
+      "model": "dunerealms:cooking/salusa_fungal_rabbit_soup"
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "material": "beetroot",
+      "worlds": [
+        "caladan",
+        "kaitain"
+      ],
+      "model": "dunerealms:cooking/tomato"
+    },
+    {
+      "id": "lettuce",
+      "name": "Lettuce",
+      "material": "kelp",
+      "worlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv",
+        "giedi_prime"
+      ],
+      "model": "dunerealms:cooking/lettuce"
+    },
+    {
+      "id": "cabbage",
+      "name": "Cabbage",
+      "material": "dried_kelp",
+      "worlds": [
+        "sigma_draconis_iv"
+      ],
+      "model": "dunerealms:cooking/cabbage"
+    },
+    {
+      "id": "cheese_ager",
+      "name": "Cheese Ager",
+      "material": "smoker",
+      "model": "dunerealms:cooking/cheese_ager",
+      "worlds": [
+        "caladan",
+        "kaitain",
+        "sigma_draconis_iv"
+      ]
+    },
+    {
+      "id": "brie_curd",
+      "name": "Brie Curds",
+      "material": "paper",
+      "world": "caladan",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "camembert_curd",
+      "name": "Camembert Curds",
+      "material": "paper",
+      "world": "caladan",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "cream_cheese_curd",
+      "name": "Cream Cheese Curds",
+      "material": "paper",
+      "world": "caladan",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "washed_rind_cheese_curd",
+      "name": "Washed-Rind Cheese Curds",
+      "material": "paper",
+      "world": "caladan",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "mozzarella_curd",
+      "name": "Mozzarella Curds",
+      "material": "paper",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "ricotta_curd",
+      "name": "Ricotta Curds",
+      "material": "paper",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "provolone_curd",
+      "name": "Provolone Curds",
+      "material": "paper",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "parmesan_curd",
+      "name": "Parmesan Curds",
+      "material": "paper",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "mycelium_gorgonzola_curd",
+      "name": "Mycelium Gorgonzola Curds",
+      "material": "paper",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "frostwheel_curd",
+      "name": "Frostwheel Curds",
+      "material": "paper",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "cave_blue_curd",
+      "name": "Cave Blue Curds",
+      "material": "paper",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "smoked_mooshroom_cheese_curd",
+      "name": "Smoked Mooshroom Cheese Curds",
+      "material": "paper",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "cold_aged_mycelium_curd",
+      "name": "Cold-Aged Mycelium Curds",
+      "material": "paper",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/aging_curds",
+      "sharedIcon": "aging_curds.png"
+    },
+    {
+      "id": "beet_pulp",
+      "name": "Beet Pulp",
+      "material": "beetroot",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_pulp"
+    },
+    {
+      "id": "beetroot_juice",
+      "name": "Beetroot Juice",
+      "material": "honey_bottle",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beetroot_juice"
+    },
+    {
+      "id": "beet_sugar",
+      "name": "Beet Sugar",
+      "material": "sugar",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_sugar"
+    },
+    {
+      "id": "beet_syrup",
+      "name": "Beet Syrup",
+      "material": "honey_bottle",
+      "world": "caladan",
+      "model": "dunerealms:cooking/beet_syrup"
+    },
+    {
+      "id": "white_beet_vodka",
+      "name": "White Beet Vodka",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/white_beet_vodka"
+    },
+    {
+      "id": "red_beet_vodka",
+      "name": "Red Beet Vodka",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/red_beet_vodka"
+    },
+    {
+      "id": "romulan_ale",
+      "name": "Romulan Ale",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/romulan_ale"
+    },
+    {
+      "id": "saurian_brandy",
+      "name": "Saurian Brandy",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/saurian_brandy"
+    },
+    {
+      "id": "white_grapes",
+      "name": "White Grapes",
+      "material": "glow_berries",
+      "world": "caladan",
+      "model": "dunerealms:cooking/white_grapes"
+    },
+    {
+      "id": "red_grapes",
+      "name": "Red Grapes",
+      "material": "sweet_berries",
+      "world": "caladan",
+      "model": "dunerealms:cooking/red_grapes"
+    },
+    {
+      "id": "wine_aging_barrel",
+      "name": "Wine Aging Barrel",
+      "material": "furnace",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_aging_barrel"
+    },
+    {
+      "id": "ordos_table_wine_must",
+      "name": "Ordos Table Wine Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "ordos_table_wine",
+      "name": "Ordos Table Wine",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_table_wine"
+    },
+    {
+      "id": "ordos_riesling_must",
+      "name": "Riesling Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "ordos_riesling",
+      "name": "Riesling",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_riesling"
+    },
+    {
+      "id": "ordos_gewurztraminer_must",
+      "name": "Gewürztraminer Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "ordos_gewurztraminer",
+      "name": "Gewürztraminer",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_gewurztraminer"
+    },
+    {
+      "id": "ordos_spatburgunder_must",
+      "name": "Spätburgunder Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "ordos_spatburgunder",
+      "name": "Spätburgunder",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_spatburgunder"
+    },
+    {
+      "id": "ordos_eiswein_must",
+      "name": "Eiswein Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "ordos_eiswein",
+      "name": "Eiswein",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_eiswein"
+    },
+    {
+      "id": "ordos_cremant_d_alsace_must",
+      "name": "Crémant d’Alsace Must",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "ordos_cremant_d_alsace",
+      "name": "Crémant d’Alsace",
+      "material": "potion",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/ordos_cremant_d_alsace"
+    },
+    {
+      "id": "caladan_table_wine_must",
+      "name": "Caladan Table Wine Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "caladan_table_wine",
+      "name": "Caladan Table Wine",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_table_wine"
+    },
+    {
+      "id": "caladan_chardonnay_must",
+      "name": "Chardonnay Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "caladan_chardonnay",
+      "name": "Chardonnay",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chardonnay"
+    },
+    {
+      "id": "caladan_pinot_noir_must",
+      "name": "Pinot Noir Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "caladan_pinot_noir",
+      "name": "Pinot Noir",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_pinot_noir"
+    },
+    {
+      "id": "caladan_sauvignon_blanc_must",
+      "name": "Sauvignon Blanc Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "caladan_sauvignon_blanc",
+      "name": "Sauvignon Blanc",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_sauvignon_blanc"
+    },
+    {
+      "id": "caladan_chateau_picard_must",
+      "name": "Château Picard Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "caladan_chateau_picard",
+      "name": "Château Picard",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_chateau_picard"
+    },
+    {
+      "id": "caladan_champagne_must",
+      "name": "Champagne Must",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "caladan_champagne",
+      "name": "Champagne",
+      "material": "potion",
+      "world": "caladan",
+      "model": "dunerealms:cooking/caladan_champagne"
+    },
+    {
+      "id": "corrino_table_wine_must",
+      "name": "Corrino Table Wine Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "corrino_table_wine",
+      "name": "Corrino Table Wine",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_table_wine"
+    },
+    {
+      "id": "corrino_chianti_must",
+      "name": "Chianti Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "corrino_chianti",
+      "name": "Chianti",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_chianti"
+    },
+    {
+      "id": "corrino_barolo_must",
+      "name": "Barolo Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "corrino_barolo",
+      "name": "Barolo",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_barolo"
+    },
+    {
+      "id": "corrino_valpolicella_must",
+      "name": "Valpolicella Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "corrino_valpolicella",
+      "name": "Valpolicella",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_valpolicella"
+    },
+    {
+      "id": "corrino_pinot_grigio_must",
+      "name": "Pinot Grigio Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "corrino_pinot_grigio",
+      "name": "Pinot Grigio",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_pinot_grigio"
+    },
+    {
+      "id": "corrino_cava_must",
+      "name": "Cava Must",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/wine_must"
+    },
+    {
+      "id": "corrino_cava",
+      "name": "Cava",
+      "material": "potion",
+      "world": "kaitain",
+      "model": "dunerealms:cooking/corrino_cava"
+    },
+    {
+      "id": "champenoise_barrel",
+      "name": "Champenoise Barrel",
+      "material": "furnace",
+      "world": "caladan",
+      "model": "dunerealms:cooking/champenoise_barrel"
+    },
+    {
+      "id": "wine_yeast",
+      "name": "Wine Yeast",
+      "material": "sugar",
+      "world": "caladan",
+      "model": "dunerealms:cooking/wine_yeast"
+    },
+    {
+      "id": "tomato_seeds",
+      "name": "Tomato Seeds",
+      "material": "wheat_seeds",
+      "world": "caladan",
+      "model": "dunerealms:cooking/tomato_seeds"
+    },
+    {
+      "id": "lettuce_seeds",
+      "name": "Lettuce Seeds",
+      "material": "wheat_seeds",
+      "world": "caladan",
+      "model": "dunerealms:cooking/lettuce_seeds"
+    },
+    {
+      "id": "cabbage_seeds",
+      "name": "Cabbage Seeds",
+      "material": "wheat_seeds",
+      "world": "sigma_draconis_iv",
+      "model": "dunerealms:cooking/cabbage_seeds"
+    },
+    {
+      "id": "white_grapes_seeds",
+      "name": "White Grape Seeds",
+      "material": "wheat_seeds",
+      "world": "caladan",
+      "model": "dunerealms:cooking/white_grapes_seeds"
+    },
+    {
+      "id": "red_grapes_seeds",
+      "name": "Red Grape Seeds",
+      "material": "wheat_seeds",
+      "world": "caladan",
+      "model": "dunerealms:cooking/red_grapes_seeds"
+    }
+  ],
+  "crops": [
+    {
+      "id": "tomato",
+      "shape": "crossed age-stage visual",
+      "stages": [
+        {
+          "age": 0,
+          "model": "dunerealms:crops/tomato_0"
+        },
+        {
+          "age": 1,
+          "model": "dunerealms:crops/tomato_1"
+        },
+        {
+          "age": 2,
+          "model": "dunerealms:crops/tomato_2"
+        },
+        {
+          "age": 3,
+          "model": "dunerealms:crops/tomato_3"
+        }
+      ],
+      "displayCarrier": "wheat_seeds",
+      "plantCarrier": "beetroots"
+    },
+    {
+      "id": "lettuce",
+      "shape": "crossed age-stage visual",
+      "stages": [
+        {
+          "age": 0,
+          "model": "dunerealms:crops/lettuce_0"
+        },
+        {
+          "age": 1,
+          "model": "dunerealms:crops/lettuce_1"
+        },
+        {
+          "age": 2,
+          "model": "dunerealms:crops/lettuce_2"
+        },
+        {
+          "age": 3,
+          "model": "dunerealms:crops/lettuce_3"
+        }
+      ],
+      "displayCarrier": "wheat_seeds",
+      "plantCarrier": "beetroots"
+    },
+    {
+      "id": "cabbage",
+      "shape": "crossed age-stage visual",
+      "stages": [
+        {
+          "age": 0,
+          "model": "dunerealms:crops/cabbage_0"
+        },
+        {
+          "age": 1,
+          "model": "dunerealms:crops/cabbage_1"
+        },
+        {
+          "age": 2,
+          "model": "dunerealms:crops/cabbage_2"
+        },
+        {
+          "age": 3,
+          "model": "dunerealms:crops/cabbage_3"
+        }
+      ],
+      "displayCarrier": "wheat_seeds",
+      "plantCarrier": "beetroots"
+    },
+    {
+      "id": "white_grapes",
+      "shape": "crossed age-stage visual",
+      "stages": [
+        {
+          "age": 0,
+          "model": "dunerealms:crops/white_grapes_0"
+        },
+        {
+          "age": 1,
+          "model": "dunerealms:crops/white_grapes_1"
+        },
+        {
+          "age": 2,
+          "model": "dunerealms:crops/white_grapes_2"
+        },
+        {
+          "age": 3,
+          "model": "dunerealms:crops/white_grapes_3"
+        }
+      ],
+      "displayCarrier": "wheat_seeds",
+      "plantCarrier": "beetroots"
+    },
+    {
+      "id": "red_grapes",
+      "shape": "crossed age-stage visual",
+      "stages": [
+        {
+          "age": 0,
+          "model": "dunerealms:crops/red_grapes_0"
+        },
+        {
+          "age": 1,
+          "model": "dunerealms:crops/red_grapes_1"
+        },
+        {
+          "age": 2,
+          "model": "dunerealms:crops/red_grapes_2"
+        },
+        {
+          "age": 3,
+          "model": "dunerealms:crops/red_grapes_3"
+        }
+      ],
+      "displayCarrier": "wheat_seeds",
+      "plantCarrier": "beetroots"
+    }
+  ],
+  "assets": [
+    {
+      "model": "dunerealms:cooking/aging_curds",
+      "icon": "aging_curds.png",
+      "name": "Cheese-aging Curds"
+    }
+  ]
+}

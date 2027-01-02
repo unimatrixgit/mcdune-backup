@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "78dea2fb774f1fa2924ea9c6e17c894a150fd870",
+  "receipt": "/opt/dunerealms/servers/arrakis/backups/arrakis-reset-78dea2f-20261129T131315.180646Z/receipt.json",
+  "fullWorldSnapshotVerifiedBeforeReset": true,
+  "startupDone": true,
+  "terrainSha256": "b0777941e5c320e16731e447101b4157fb8af917951fc0e3128c4e6b73710b4f",
+  "retainedJarHashesMetadataAndConfigs": true,
+  "preservedPlayerFiles": 8,
+  "allPlayerFileHashesPreserved": true,
+  "worldGenerationAndPaperIdentityMetadataBytesPreserved": true,
+  "identityMetadataPaths": [
+    "dimensions/minecraft/overworld/data/minecraft/world_gen_settings.dat",
+    "dimensions/minecraft/overworld/data/paper/metadata.dat"
+  ],
+  "terrainDirectoriesReset": [
+    "region",
+    "entities",
+    "poi"
+  ],
+  "actualLayerVerification": {
+    "savedChunkSamples": [
+      {
+        "x": -62,
+        "z": -46,
+        "surfaceY": 69,
+        "layers": [
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sandstone",
+          "minecraft:sandstone",
+          "minecraft:sandstone"
+        ]
+      },
+      {
+        "x": -54,
+        "z": -38,
+        "surfaceY": 67,
+        "layers": [
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sandstone",
+          "minecraft:sandstone",
+          "minecraft:sandstone"
+        ]
+      },
+      {
+        "x": -51,
+        "z": -35,
+        "surfaceY": 66,
+        "layers": [
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sandstone",
+          "minecraft:sandstone",
+          "minecraft:sandstone"
+        ]
+      },
+      {
+        "x": -46,
+        "z": -46,
+        "surfaceY": 68,
+        "layers": [
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sandstone",
+          "minecraft:sandstone",
+          "minecraft:sandstone"
+        ]
+      },
+      {
+        "x": -43,
+        "z": -43,
+        "surfaceY": 67,
+        "layers": [
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sand",
+          "minecraft:sandstone",
+          "minecraft:sandstone",
+          "minecraft:sandstone"
+        ]
+      }
+    ],
+    "chunksScanned": 128,
+    "actualFourSandThreeSandstone": true
+  },
+  "knownWarning": "One BrushableBlockEntity/AIR warning on generated chunk load; existing populator interaction suspected, unproven",
+  "otherWorldsReset": false
+}

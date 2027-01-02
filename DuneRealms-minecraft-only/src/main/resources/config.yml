@@ -1,0 +1,114 @@
+spice-respawn-seconds: 120
+
+# Sandworms spawn near players on Arrakis only, at most once per interval serverwide.
+# A visible Sniffer body follows an invisible Husk with native zombie targeting and melee AI.
+sandworms:
+  # Block-display visual; use sniffer to restore the original body.
+  model: display
+  enabled: true
+  health: 500.0
+  attack-damage: 8.0
+  movement-speed: 0.33
+  scale: 3.5
+  # 0 = no cap on worms in the world (the per-player proximity check still applies).
+  max-per-world: 0
+  spawn-chance: 0.35
+  spawn-interval-seconds: 3600
+  burrow-depth: 0.85
+  # Life cycle: bloom -> 10 sandtrout -> Little Makers -> worm (grows from 25% to full size) -> dies as an ancient -> bloom.
+  life:
+    sandtrout-hours: 1
+    little-maker-hours: 6
+    growth-days: 14
+    lifespan-days: 60
+  blooms:
+    # Natural blooms use outpost-scale world generation: spacing 32 chunks, separation 8,
+    # one candidate per region with a 20% chance. Existing chunks are not retroactively changed.
+    restock-enabled: true
+    natural-chance: 0.15      # low-population restock base chance; scarce multiplies it by four
+    population-target: 3     # an empty loaded population always attempts a safe restock
+    survival-chance: 0.2      # share of Little Makers that hatch into worms (the rest return to the sand)
+    makers-max: 400
+    makers-spice-block: RAW_GOLD_BLOCK   # byproduct block of a hatching; drops 8 spice
+  thumper:
+    seconds: 120
+    lure-range: 160
+    tame-chance: 0.5
+    summon-after-thuds: 5
+  # Warden-style summon: rhythmic vibration on open sand builds a score; at the threshold a worm rises.
+  vibration:
+    enabled: true
+    threshold: 120
+    decay-per-second: 2
+    cooldown-seconds: 600
+    range: 64
+    fremen-chance: 0.0005
+
+# Hostile Fremen raiders appear around Arrakis players and are more common near
+# spice fields worth over this many Solaris at the base selling price.
+spice-raiders:
+  enabled: true
+  max-per-world: 12
+  chance-per-player-check: 0.01
+  chance-near-rich-field: 0.01
+  field-radius: 32
+  field-value-threshold: 5000
+  health: 36.0
+  attack-damage: 6.0
+  movement-speed: 0.28
+
+# Arrakis solar exposure: 5 minutes of uninterrupted direct sunlight without a full stillsuit.
+arrakis-sun:
+  enabled: true
+  lethal-seconds: 300
+  warning-interval-seconds: 30
+
+# One Paper backend per planet, connected through Velocity's BungeeCord plugin messaging support.
+network:
+  enabled: true
+  local-planet: arrakis  # Match server.planet in DuneTerrain on this backend
+  servers:
+    arrakis: arrakis
+    giedi_prime: giedi-prime
+    kaitain: kaitain
+    caladan: caladan
+    sigma_draconis_iv: sigma-draconis-iv
+
+# Prototype politics (state is LOCAL to each Paper server).
+# Do not enable multi-server elections/treasury until shared transactional storage is added.
+politics:
+  trust-levy: 0.0121
+  invasion-cost: 50000
+  invasion-minutes: 60
+  defenders-needed: 5
+  arrakis-edict-minutes: 60
+
+arrakis-water:
+  smuggler-retaliation-chance: 0.30
+  sietch-chunk-chance: 90
+
+database:
+  enabled: false
+  autosave-seconds: 60
+  jdbc-url: "jdbc:postgresql://127.0.0.1:5432/dunerealms"
+  username: "dune"
+  password: "CHANGE_ME"
+
+# NPC settings are now managed by DuneNPC/config.yml.
+website:
+  discord:
+    enabled: false
+    exchange-channel-id: ""
+    news-channel-id: ""
+    diplomacy-channel-id: ""
+
+# Worm damage boxes follow the visible body. 1.0 = original size, 2.0 = double. Applies to worms spawned after a restart.
+worm:
+  hitbox-scale: 1.35
+
+# Optional on Arrakis and Kaitain. Uses the existing shared native-profile database.
+spice-machines:
+  enabled: false
+
+ixian-farm:
+  enabled: false

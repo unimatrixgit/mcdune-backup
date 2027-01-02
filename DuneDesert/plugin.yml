@@ -1,0 +1,16 @@
+name: DuneDesert
+version: 1.2.0.2
+main: com.dunerealms.desert.Desert
+api-version: '1.21.8'
+depend: [DuneCore]
+commands:
+  carryall:
+    permission: dunerealms.staff.carryall
+    description: Convert a harnessed adult Happy Ghast on Arrakis
+  spicequota:
+    description: Imperial spice quota, treasury deliveries and Arrakis campaign
+    usage: /spicequota [decree <amount> <hours> | deliver | war <newHouse>]
+
+permissions:
+  dunerealms.staff.carryall:
+    default: op

@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "bcab979127939ce31efc4b636e9ae0ccb8deace4",
+  "startupDone": true,
+  "changedJarBytesAndMetadata": [
+    "DuneMenus.jar"
+  ],
+  "otherJarsPreserved": true,
+  "nonPackPropertiesPreserved": true,
+  "receipt": "/opt/dunerealms/backups/gui-bcab979/20261129T130559.684587Z/lobby/receipt.json",
+  "cashTransactionsTested": false,
+  "chatClientAcceptance": "pending"
+}

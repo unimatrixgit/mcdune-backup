@@ -1,0 +1,38 @@
+# Enable after publishing every pinned ZIP from planet-artwork/release-v1/.
+# Java material layer only. Geyser/Bedrock requires its own converted pack.
+enabled: false
+
+# Optional exact world-name mappings, e.g. world: arrakis
+worlds: {}
+
+packs:
+  guild:
+    name: "Vaerkring"
+    url: https://www.dunerealms.com/downloads/DuneRealms-Materials-guild-v1.zip
+    sha1: 958b0bc07e49c33427d262a2621b1b154f9c9fa5
+    worlds: ["guild_lobby"]
+  arrakis:
+    name: "Arrakduin"
+    url: https://www.dunerealms.com/downloads/DuneRealms-Materials-arrakis-v1.zip
+    sha1: c85b84125bad0e913f795b4aeb8364a7caab8d8d
+    worlds: ["arrakis","arrakduin"]
+  caladan:
+    name: "Kaladam"
+    url: https://www.dunerealms.com/downloads/DuneRealms-Materials-caladan-v1.zip
+    sha1: b21aafb4263c2f499540c28f382d1c8984786313
+    worlds: ["caladan","kaladam"]
+  giedi_prime:
+    name: "Giedermark"
+    url: https://www.dunerealms.com/downloads/DuneRealms-Materials-giedi_prime-v1.zip
+    sha1: 5e0b691fda32ad0f8f3bc00bd477cdc5c538cdef
+    worlds: ["giedi_prime","giedermark"]
+  kaitain:
+    name: "Kaiterhof"
+    url: https://www.dunerealms.com/downloads/DuneRealms-Materials-kaitain-v1.zip
+    sha1: 95f77e0e32c8e9920d45b6dff0115a45b0198cb1
+    worlds: ["kaitain","kaiterhof"]
+  sigma_draconis_iv:
+    name: "Sigmadraken IV"
+    url: https://www.dunerealms.com/downloads/DuneRealms-Materials-sigma_draconis_iv-v1.zip
+    sha1: 2631a5dee656d5f12f936b2e5dea665137817b84
+    worlds: ["sigma_draconis_iv","sigmadraken_iv","sigmadraken iv"]

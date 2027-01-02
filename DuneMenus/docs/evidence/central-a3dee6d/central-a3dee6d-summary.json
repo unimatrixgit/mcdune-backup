@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "a3dee6dfd8289b8c6d5c00b70b798661e96a62b9",
+  "canonicalCI": 22,
+  "artifact": 6915,
+  "GUI": "1.1.35",
+  "packSHA256": "8553a730579fd5f594a21a9d213d065a2d4ef89d4ad272ea5230355e447dbc6e",
+  "publishedURL": "https://www.dunerealms.com/downloads/DuneRealms-Resources-a3dee6dfd8289b8c6d5c00b70b798661e96a62b9.zip",
+  "publisherBackup": "/etc/nginx/snippets/dunerealms-gui-download-v3.conf.before-menu-20261129T080321.191253Z",
+  "receipts": {
+    "lobby": "/opt/dunerealms/backups/central-a3dee6d/20261129T080452.478197Z/lobby/receipt.json",
+    "arrakis": "/opt/dunerealms/backups/central-a3dee6d/20261129T080936.878496Z/arrakis/receipt.json",
+    "remaining4": "/opt/dunerealms/backups/central-a3dee6d/20261129T081013.850457Z/{server}/receipt.json"
+  },
+  "all6StartupDone": true,
+  "all6OnlyGUIJarChanged": true,
+  "all6OtherJarsMetadataAndNonPackPropertiesPreserved": true,
+  "connectedClientAcceptance": "Owner confirmed lobby menu opens; matching central UUID loaded log at08:09:08UTC",
+  "limitations": [
+    "No proof of every world/client/callback or all equipment",
+    "Existing lobby food/brewing errors and25 Kaitain Typewriter entry errors remain; verified in prior logs",
+    "No quest/artwork drafts deployed"
+  ]
+}

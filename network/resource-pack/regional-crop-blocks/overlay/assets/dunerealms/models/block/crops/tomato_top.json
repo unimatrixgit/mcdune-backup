@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "dunerealms:block/crops/tomato_3"
+  }
+}

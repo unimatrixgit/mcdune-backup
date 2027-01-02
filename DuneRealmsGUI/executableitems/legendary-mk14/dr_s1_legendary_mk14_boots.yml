@@ -1,0 +1,64 @@
+name: '&6&lImperial Boots'
+material: NETHERITE_BOOTS
+itemModel: dunerealms:equipment/legendary_mk14_boots
+lore:
+- '&6LEGENDARY &8· &fMK XIV'
+- '&8S1 · Imperial Atelier'
+- ''
+- '&7&oForged for the long desert.'
+- ''
+- '&6▌ ENCHANTMENTS'
+- '&7Protection &fVI'
+- '&7Unbreaking &fIV'
+- '&7Mending &fI'
+- '&7Thorns &fIV'
+- '&7Feather Falling &fVI'
+- '&7Depth Strider &fIV'
+- '&7Soul Speed &fIV'
+glow: true
+disableStack: true
+keepItemOnDeath: false
+storeItemInfo: false
+canBeUsedOnlyByTheOwner: false
+cancelEventIfNoPermission: false
+keepDefaultAttributes: true
+ignoreKeepDefaultAttributesFeature: false
+config_5: true
+config_update: false
+usageFeatures:
+  usage: -1
+  isRefreshableClean: false
+  usageLimit: -1
+hiders:
+  hideAttributes: false
+  hideEnchantments: true
+  hideUsage: true
+giveFirstJoinFeatures:
+  giveFirstJoin: false
+itemRarity:
+  enableRarity: false
+  rarity: EPIC
+enchantments:
+  enchantment1:
+    enchantment: protection
+    level: 6
+  enchantment2:
+    enchantment: unbreaking
+    level: 4
+  enchantment3:
+    enchantment: mending
+    level: 1
+  enchantment4:
+    enchantment: thorns
+    level: 4
+  enchantment5:
+    enchantment: feather_falling
+    level: 6
+  enchantment6:
+    enchantment: depth_strider
+    level: 4
+  enchantment7:
+    enchantment: soul_speed
+    level: 4
+activators: {}
+variables: {}

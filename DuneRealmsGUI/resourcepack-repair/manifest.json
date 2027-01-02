@@ -1,0 +1,169 @@
+{
+  "resourcePackVersion": [
+    97,
+    1
+  ],
+  "baseId": "a7b5ab7d-d8d8-5b51-b016-71a5f4c00008",
+  "planetId": "59f34b30-6a86-5e58-a813-6e776f726c64",
+  "baseline": {
+    "networkSha256": "15dfd24bbb1760e04a1df1e0556c15b759353be705fbf2bcc9b377704abcf560",
+    "arrakisSha256": "4a906b4e292221997d7870d63d70303d37d7cd41d872cba6bb7c2a170bd88adc"
+  },
+  "base": {
+    "world": {
+      "filename": "DuneRealms-Network-Artwork-v4.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Network-Artwork-v4.zip",
+      "sha1": "ec3848da559768e5ac3aeec631f10035ac44c055",
+      "sha256": "bee9f66ab9356450594da308124db3ee921566c44cb190c4246e522be7dd2e81",
+      "bytes": 29918832,
+      "entries": 800
+    },
+    "lobby": {
+      "filename": "DuneRealms-Network-Artwork-Lobby-v4.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Network-Artwork-Lobby-v4.zip",
+      "sha1": "c0c2e36a438242b253cdaaeeec36529210cf4220",
+      "sha256": "6150c394a79a54c85686a55140ae18ae64f7d881c04242be4bb786cf3985fbb4",
+      "bytes": 30016942,
+      "entries": 830
+    }
+  },
+  "planets": {
+    "guild": {
+      "filename": "DuneRealms-Materials-guild-v3.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-guild-v3.zip",
+      "sha1": "2e37e41aaeb80f6eac97fb40dc08572708d2644f",
+      "sha256": "fbe7be9aadb62805ab68ec86603aeacb7b49b56da6685ba36052b97562d7835c",
+      "bytes": 895047,
+      "entries": 1445,
+      "name": "Vaerkring",
+      "aliases": [
+        "guild_lobby"
+      ],
+      "previous": {
+        "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-guild-v2.zip",
+        "sha1": "c26c95ae25146fca3e3aec11a703919a001de607"
+      }
+    },
+    "arrakis": {
+      "filename": "DuneRealms-Materials-arrakis-v5.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-arrakis-v5.zip",
+      "sha1": "d9daf43f4589374a881928e631465556cb6dfaf6",
+      "sha256": "5eae8062fb13b7f5ef48ba32b8ea2cf732e589d407f45bf4e44680cacb84a9b0",
+      "bytes": 2046201,
+      "entries": 1464,
+      "name": "Arrakduin",
+      "aliases": [
+        "arrakis",
+        "arrakduin"
+      ],
+      "previous": {
+        "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-arrakis-v4.zip",
+        "sha1": "694cad97caf75ac00f4e6f819a7172a0cf1b83ef"
+      }
+    },
+    "caladan": {
+      "filename": "DuneRealms-Materials-caladan-v3.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-caladan-v3.zip",
+      "sha1": "13b7b5862925c081965ee3e591d050d3a65e515a",
+      "sha256": "bf35f6a3ff72528e9ca93d7d55220c5a6d8ee844abcfc02ef80dcab7277b2c4a",
+      "bytes": 896122,
+      "entries": 1447,
+      "name": "Kaladam",
+      "aliases": [
+        "caladan",
+        "kaladam"
+      ],
+      "previous": {
+        "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-caladan-v2.zip",
+        "sha1": "3f5b1674dfeb5761a9253ae411463a3e7a2e6b32"
+      }
+    },
+    "giedi_prime": {
+      "filename": "DuneRealms-Materials-giedi_prime-v3.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-giedi_prime-v3.zip",
+      "sha1": "171ea53dbcc90c98c630ea78ed74c1e478314dd8",
+      "sha256": "efc67c17911a3bb719f8749a384f5ac14eeb92eca6b5402df8a1372448c19a4c",
+      "bytes": 896018,
+      "entries": 1448,
+      "name": "Giedermark",
+      "aliases": [
+        "giedi_prime",
+        "giedermark"
+      ],
+      "previous": {
+        "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-giedi_prime-v2.zip",
+        "sha1": "f7c734ee98086e5b96cd566599640c6514377f81"
+      }
+    },
+    "kaitain": {
+      "filename": "DuneRealms-Materials-kaitain-v3.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-kaitain-v3.zip",
+      "sha1": "a7082cb260ce3e1bd2f134fabcfa925f615c312b",
+      "sha256": "0147e9852c9ea28106a0d803490afa10fddc9f51d734d7e4f6dbdb752273269a",
+      "bytes": 896010,
+      "entries": 1447,
+      "name": "Kaiterhof",
+      "aliases": [
+        "kaitain",
+        "kaiterhof"
+      ],
+      "previous": {
+        "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-kaitain-v2.zip",
+        "sha1": "b06c9dc895c99aae2ccaaddfac0ffcba4ba6a534"
+      }
+    },
+    "sigma_draconis_iv": {
+      "filename": "DuneRealms-Materials-sigma_draconis_iv-v3.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-sigma_draconis_iv-v3.zip",
+      "sha1": "ed1ca07f8cfa759f3f1059ab785c03bb6a54ff77",
+      "sha256": "9a04f3aa972ac376a36cd879f7218e66a90270411a20cda99f4858d31f64dacf",
+      "bytes": 896420,
+      "entries": 1448,
+      "name": "Sigmadraken IV",
+      "aliases": [
+        "sigma_draconis_iv",
+        "sigmadraken_iv",
+        "sigmadraken iv"
+      ],
+      "previous": {
+        "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-sigma_draconis_iv-v2.zip",
+        "sha1": "ede1901098d763738d713e5a71508c9b53680989"
+      }
+    },
+    "giedi_prime_nether": {
+      "filename": "DuneRealms-Materials-giedi_prime_nether-v3.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-giedi_prime_nether-v3.zip",
+      "sha1": "12a51f0d19ffd5493e6be8c4395a2d3df2742736",
+      "sha256": "ea18019727964503cd3c60e50fe29aa92288d6f9a19a3504a846df25cf616065",
+      "bytes": 895453,
+      "entries": 1446,
+      "name": "Giedermark Nether",
+      "aliases": [
+        "giedi_prime_nether",
+        "giedermark_nether"
+      ],
+      "previous": {
+        "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-giedi_prime_nether-v2.zip",
+        "sha1": "67b0119916a21130dd8000df62a2e8d718888bac"
+      }
+    },
+    "sigma_draconis_iv_the_end": {
+      "filename": "DuneRealms-Materials-sigma_draconis_iv_the_end-v3.zip",
+      "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-sigma_draconis_iv_the_end-v3.zip",
+      "sha1": "a8a23316a0537176dc65072204544d5d5cb8376b",
+      "sha256": "9cd3be10c7e12f63a794e4731c3b97457ab73e9ba578f4f277b58d4c9d70e00d",
+      "bytes": 895066,
+      "entries": 1445,
+      "name": "Sigmadraken IV End",
+      "aliases": [
+        "sigma_draconis_iv_the_end",
+        "sigmadraken_iv_the_end",
+        "sigmadraken_iv_end"
+      ],
+      "previous": {
+        "url": "https://www.dunerealms.com/downloads/DuneRealms-Materials-sigma_draconis_iv_the_end-v2.zip",
+        "sha1": "26fcb853b3f71a1c126cd0ed6c19a00a7bea5cb1"
+      }
+    }
+  }
+}

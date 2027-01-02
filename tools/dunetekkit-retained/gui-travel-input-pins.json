@@ -1,0 +1,32 @@
+{
+  "servers/arrakis/plugins/DunerealmsGUI.jar": {
+    "baselineSha256": "12d38d69b4988de94e8521aeeea360407d4a2f4592bf17c4b11fa57fcba67bf6",
+    "scopedInputSha256": "0d11e1a41a76f902ed278e1aef60a33527ec8e29910eb8b96040395fd8d49ff3",
+    "scopedContentSha256": "67562c0b98b0e78953d48e998d00c9708d7ca09dde3366583b289be096a031c6"
+  },
+  "servers/caladan/plugins/DunerealmsGUI.jar": {
+    "baselineSha256": "1d529e5ae8b4244832e82d890fd8535eb1f1c8adcf00e3eb25bef0d36546c7ec",
+    "scopedInputSha256": "a5034d5c24235de0228f767c2ec1d348c40c75250cde0bfacfb0a0aaf419ae2c",
+    "scopedContentSha256": "184e57388efc57f9be1bd437fa7d06980c7d92711710f75767f57c8c9c73edc2"
+  },
+  "servers/giedi_prime/plugins/DunerealmsGUI.jar": {
+    "baselineSha256": "863eda7c2ac44755f1fdfff746e607c6067570ec46ad864de680a0ea8ce74727",
+    "scopedInputSha256": "f9a1ebee9b8bd60bfcdebc67c700ce68c31cdda9fa780798afa08260929b1d1b",
+    "scopedContentSha256": "67562c0b98b0e78953d48e998d00c9708d7ca09dde3366583b289be096a031c6"
+  },
+  "servers/kaitain/plugins/DunerealmsGUI.jar": {
+    "baselineSha256": "789f34c5cb20dc798ec5db2dc399a95a8d18dc421e3c63b91e7df24d5994d083",
+    "scopedInputSha256": "f1d76b259621980d3fd19c155b078594eef4ec5e043554ccf1819a5e1eb213a8",
+    "scopedContentSha256": "706a335865b2e89b98dabc339ef03b8f35d4d79055333964c1d249c880a0ee32"
+  },
+  "servers/sigma_draconis_iv/plugins/DunerealmsGUI.jar": {
+    "baselineSha256": "104bb90485d5bd08b2313bfffa8b3d0ce0a2f7bfd919d8a9b18281ee676f4222",
+    "scopedInputSha256": "82832e248a8250afbbfa8dfe9576523fc3af5b3871519cd9d4cd1fe73db64759",
+    "scopedContentSha256": "b60f81ba3be9681951d63ee553465f8a7c827647d25f8070b7ee1d2d84d250a5"
+  },
+  "lobby/plugins/DunerealmsGUI.jar": {
+    "baselineSha256": "15bf658175bc9db018b27ddf16c1d84237e786929e7bb80e0479a65bc6eb00b9",
+    "scopedInputSha256": "15bf658175bc9db018b27ddf16c1d84237e786929e7bb80e0479a65bc6eb00b9",
+    "scopedContentSha256": "8ea0e89298d61004f119c5b2c05e1c4444c30a10f9048022608d1862c9b616b9"
+  }
+}

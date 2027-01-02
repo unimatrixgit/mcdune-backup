@@ -1,0 +1,45 @@
+name: Network Native Loot Datapack
+on:
+  workflow_dispatch:
+  push:
+    branches: ['fix/network-loot-release-*']
+jobs:
+  network-loot:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Package exact reviewed loot files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir network-loot
+          python3 tools/plugin_network_loot.py DuneTerrain/network-loot-datapack network-loot/dunerealms-network-loot.zip
+          python3 - <<'PY'
+          import json, zipfile
+          from pathlib import Path
+          with zipfile.ZipFile('network-loot/dunerealms-network-loot.zip') as archive:
+              for name in archive.namelist():
+                  assert archive.read(name)==Path('DuneTerrain/network-loot-datapack',name).read_bytes()
+              chest=json.loads(archive.read('data/minecraft/loot_table/blocks/ender_chest.json'))
+              shell=json.loads(archive.read('data/minecraft/loot_table/entities/shulker.json'))
+              assert chest['pools'][0]['entries']==[{'type':'minecraft:item','name':'minecraft:ender_chest'}]
+              assert chest['pools'][0]['conditions']==[{'condition':'minecraft:survives_explosion'}]
+              assert shell['pools'][0]['entries'][0]['functions']==[{'function':'minecraft:set_count','count':2}]
+          PY
+          cp tools/{plugin_network_loot.py,plugin_wild_update.py} network-loot/
+          cp DuneTerrain/docs/network-loot-datapack.md network-loot/ACTIVATION.md
+          printf '%s\n' "$GITHUB_SHA" > network-loot/SOURCE_COMMIT
+          (cd network-loot && sha256sum -- *.zip *.py ACTIVATION.md SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Network-Native-Loot
+          path: network-loot
+          if-no-files-found: error

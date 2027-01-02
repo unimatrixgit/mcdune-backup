@@ -1,0 +1,39 @@
+name: DuneRealms Resourcepack CI
+on:
+  workflow_dispatch:
+  # Historical v3/v4 repair archives are only needed for explicit recovery.
+jobs:
+  resourcepack:
+    runs-on: dune-ci
+    steps:
+      - name: Checkout exact reviewed revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Build immutable repair archives and verify pinned inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p resourcepack-baselines resourcepack-output
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Network-Artwork-v3.zip -o resourcepack-baselines/DuneRealms-Network-Artwork-v3.zip
+          curl --fail --location --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Materials-arrakis-v4.zip -o resourcepack-baselines/DuneRealms-Materials-arrakis-v4.zip
+          DUNE_REPAIR_BASELINE_DIR="$PWD/resourcepack-baselines" python3 tools/test_resourcepack_repair.py -v
+          python3 tools/build-resourcepack-repair.py resourcepack-baselines/DuneRealms-Network-Artwork-v3.zip resourcepack-baselines/DuneRealms-Materials-arrakis-v4.zip resourcepack-output
+          DUNE_FAUNA_BASELINE_DIR="$PWD/resourcepack-output" python3 tools/test_fauna_pack_update.py -v
+          python3 tools/build-fauna-pack-update.py resourcepack-output resourcepack-output/fauna-preview
+      - name: Verify item cards and preserve the working GUI pack
+        run: |
+          set -euo pipefail
+          python3 tools/build-gameplay-resourcepack.py --from-gui-config DuneRealmsGUI/src/main/resources/gui-pack.yml --output resourcepack-output/DuneRealms-Gameplay.zip
+      - name: Upload verified legacy repair archives
+        uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-Resourcepack-Repair
+          path: resourcepack-output/
+          if-no-files-found: error
+          retention-days: 7

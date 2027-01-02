@@ -1,0 +1,39 @@
+Runes and Dunes meerkat and red panda assets
+Author: TheFluffycart55 and Runes and Dunes contributors
+Source: https://github.com/TheFluffycart55/Runes-And-Dunes-1.20.X
+Pinned revision: c33d58cbae17e0869c4a512a0e4ea2ab7a0251af
+Project licence declaration: https://modrinth.com/mod/runes-and-dunes/
+The project author declares MIT on Modrinth. The repository LICENSE.txt is
+the Forge development kit's separate LGPL notice, not an asset-specific notice.
+
+Adapted by DuneRealms on 2026-11-23: converted meerkat box geometry to native
+item-display models; two walking poses and defensive curl; newly repainted
+jerboa texture. Original idle and hurt OGG recordings are unchanged.
+The original model source is included alongside this notice.
+
+Adapted by DuneRealms on 2026-11-25: the supplied red panda source model
+and texture provide the quadrupedal geometry and UV layout of the new small
+Jerboa. The model is scaled, its tail narrowed, walking and curled poses
+adapted, and the texture recoloured with desert tones.
+
+MIT License
+
+Copyright TheFluffycart55 and Runes and Dunes contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

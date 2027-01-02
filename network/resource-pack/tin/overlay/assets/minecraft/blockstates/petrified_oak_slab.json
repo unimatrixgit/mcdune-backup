@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=double": {
+      "model": "dunerealms:block/tin_block"
+    },
+    "type=top": {
+      "model": "minecraft:block/petrified_oak_slab_top"
+    },
+    "type=bottom": {
+      "model": "minecraft:block/petrified_oak_slab"
+    }
+  }
+}

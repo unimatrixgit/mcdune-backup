@@ -1,0 +1,27 @@
+{
+  "recipeType": "CRAFTING",
+  "typeOfCraftingTableRecipe": "SHAPELESS",
+  "input1": "minecraft:sponge",
+  "input2": "minecraft:orange_dye[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"smuggled_spice\"}}]",
+  "result": "minecraft:sponge[minecraft:custom_data={\"PublicBukkitValues\":{\"executableitems:ei-id\":\"dunesponge\",\"score:usage\":-1,\"dunerealms:quality\":\"common\",\"dunerealms:equipment_mark\":\"2\",\"dunerealms:item_class\":\"resource\",\"dunerealms:metadata_policy\":\"s1-item-metadata-v1\"}},minecraft:custom_name={\"text\":\"DuneSponge\",\"color\":\"white\",\"italic\":false},minecraft:lore=[{\"text\":\"COMMON | MK II\",\"color\":\"gray\",\"italic\":false},{\"text\":\"S1 · ARRAKIS\",\"color\":\"gray\",\"italic\":false}],minecraft:item_model=\"dunerealms:ecology/dunesponge\"]",
+  "itemCheckers": {
+    "itemCheckerType": "CUSTOM_CHECKS",
+    "checkAmount": false,
+    "checkDisplayName": false,
+    "checkMaterial": true,
+    "checkCustomModelData": false,
+    "checkLore": false,
+    "checkDurability": false,
+    "checkExecutableItemID": true,
+    "checkExecutableItemUsage": false,
+    "checkExecutableItemVariables": false
+  },
+  "playerConditions": {},
+  "blockConditions": {
+    "requiredItems": {},
+    "requiredExecutableItems": {}
+  },
+  "placeholdersConditions": {},
+  "playerCommands": [],
+  "config_update": true
+}

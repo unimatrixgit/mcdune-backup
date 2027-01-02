@@ -1,0 +1,44 @@
+name: MycoIndustry Build
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/imperial-kits']
+
+jobs:
+  MycoIndustry:
+    runs-on: dune-ci
+    steps:
+      - name: Check out exact revision
+        shell: bash
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init .
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)" fetch --depth=1 https://www.dunerealms.com/git/unimatrix/plugins.git "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build and test MycoIndustry
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir MycoIndustry-artifacts
+          for plugin in JarvisConnector DuneTerrain DuneChest DunePalette DuneRealms-minecraft-only; do
+            gradle --no-daemon -p "$plugin" :test :jar
+            cp "$plugin"/build/libs/*.jar MycoIndustry-artifacts/
+          done
+          curl -fsS --retry 2 https://www.dunerealms.com/downloads/DuneRealms-Building-Materials-76709d0c46220e31b8c5b958d2e56eb8716c767c.zip -o before.zip
+          python3 tools/myco_layer.py before.zip MycoIndustry-artifacts/lobby.zip
+          printf '%s\n' "$(git rev-parse HEAD)" > MycoIndustry-artifacts/SOURCE_COMMIT
+          (cd MycoIndustry-artifacts && sha256sum -- *.jar lobby.zip SOURCE_COMMIT > SHA256SUMS)
+      - uses: actions/upload-artifact@v3
+        with:
+          name: DuneRealms-MycoIndustry
+          path: MycoIndustry-artifacts/
+          if-no-files-found: error

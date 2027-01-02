@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "02e07b87e56b589986bc86bf4183471af58f62fa",
+  "artifactId": 7691,
+  "wrapperBytes": 32594016,
+  "wrapperSha256": "680ca776fad781c4a6582a3615a65cd59998271746c95d412baa8daa0d6dc450",
+  "members": 23,
+  "checksumTargets": 22,
+  "helpersMatchSource": 7,
+  "frontends": {
+    "identicalClasses": 73,
+    "unchangedResources": 3223,
+    "guiSha256": "fb58d724d3421faea2e0600c197145f887a2ce6e016cec95621759cb855a179c"
+  },
+  "jarSha256": {
+    "DuneMenus.jar": "a978fe6564f33cbee611c00ac5377729bd707254b1b52ec02f5140909a2cf6b5",
+    "DuneRealms-Terrain.jar": "d373aa5e0b83c85c8270f099df46bdb6343565434a20976de2f5ffff6ecf6748",
+    "DunerealmsGUI.jar": "fb58d724d3421faea2e0600c197145f887a2ce6e016cec95621759cb855a179c",
+    "jarvistranslator.jar": "663c28c5fb246b3d5c14b2faeaf0b6c000e38a53b3d45459221e4d3b85f242c3"
+  },
+  "implementationPins": 77,
+  "livePaymentTests": false,
+  "deployment": "not performed by this chat"
+}

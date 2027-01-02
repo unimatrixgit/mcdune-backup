@@ -1,0 +1,16 @@
+.gradle/
+build/
+
+# Manual render and conversion intermediates
+tmp/
+__pycache__/
+
+# Generated release packages and credentials in fresh-install network templates
+/built-plugins/
+/built-crossplay/
+/DuneRealms-Velocity-Network/
+/DuneRealms-Velocity-Network.zip
+
+# Private database credentials and manual profile recovery snapshots
+/network/database/.env
+**/inventory-recovery/
