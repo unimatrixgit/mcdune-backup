@@ -1,0 +1,10 @@
+import {mountNativeService} from './cp-v2-native-services.mjs';
+import {createCPV2Page,element as el} from './cp-v2-page-template.mjs';
+// Presentation-only CHOAM workspace. No trading endpoints, invented prices or orders.
+const PAGES={
+ 'company-directory':{title:'Company Registry',description:'CHOAM registry of registered enterprises.',tabs:[['registry','Registered companies','Public enterprise directory and registration details'],['sectors','Enterprise sectors','Industry classifications and business activities'],['records','Registry records','Corporate registration and filing history']]},
+ 'company-profile':{title:'Corporate Profiles',description:'Enterprise identity and public corporate disclosures.',tabs:[['identity','Corporate identity','Company overview, emblem and officers'],['ownership','Ownership','Corporate ownership and capital structure'],['disclosures','Disclosures','Corporate reports and official filings']]},
+};
+export function mountCHOAMPlaceholder(host,id){const spec=PAGES[id];if(!spec)throw Error('Unknown CHOAM page');const tabs=spec.tabs.map(([key,label,detail])=>{const content=el('div',undefined,'cp-v2-bank-placeholder');const image=el('img');image.src='https://www.dunerealms.com/assets/nav-exchange-v2.webp';image.alt='';image.width=82;image.height=82;content.append(image,el('h4',label),el('p',detail),el('p','V2 · PLANNED — market data and trading actions are not connected.','cp-v2-bank-status'));return{id:key,label,artwork:'nav-exchange-v2.webp',content}});const {root}=createCPV2Page({title:spec.title,description:spec.description,artwork:'nav-exchange-v2.webp',tabs});host.replaceChildren(root);return()=>root.remove()}
+
+export function mountCommodityExchange(host,id,{fetcher=fetch}={}){let active=true,dispose=()=>{};import('./cp-v2-exchange-design.mjs').then(({mountExchangeDesign})=>{if(active)dispose=mountExchangeDesign(host,{context:'user',view:id==='commodity-mine'?'mine':'browse',fetcher});}).catch(()=>{if(active)host.textContent='Item exchange unavailable.';});return()=>{active=false;dispose();};}

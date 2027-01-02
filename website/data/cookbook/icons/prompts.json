@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen",
+  "style": "One isolated transparent Minecraft inventory sprite. Crisp square pixel clusters on a32by32logicalgrid, warm dark edges, simple3tone shading, centered80percent, no letters/frame/background/shadow. Original generated PNGs retained.",
+  "assets": {
+    "jerboa_hide_paste": "A small thick lump of pale desert-tan hide paste, rough mashed fibrous material, slightly folded dollop, tiny cream fibers, no bowl",
+    "jerboa_leather": "A cured folded jerboa leather hide, pale warm sandy tan with darker brown edging and a soft cream underside, recognizable leather pelt silhouette",
+    "bio_paste": "A dense irregular dollop of green-brown plant paste with fine acacia leaf specks and tiny orange spice flecks, no bowl",
+    "spice_bread": "A short golden baked loaf of spice bread, three diagonal crust scores, toasted orange spice flecks, warm pale cut end, appetizing vanilla Minecraft bread silhouette",
+    "spice_paste": "An irregular dollop of rusty orange melange spice paste, tiny green acacia leaf fibers, dark cinnamon edges, no container",
+    "spice_dough": "A folded lump of pale cream bread dough speckled with small bright orange spice grains, soft rounded pixel silhouette",
+    "jerboa_egg": "A single small desert animal egg, ivory and pale tan shell with sparse warm brown speckles, simple Minecraft egg silhouette",
+    "spice_cake": "One whole square low Minecraft cake with golden spice-colored sponge, rich cream frosting, orange spice flecks on top, three-quarter isometric inventory icon, no plate",
+    "rehydrated_steak": "One raw beef steak, deep red meat, pale cream marbled edge and fat stripe, plump restored fresh appearance, vanilla Minecraft raw beef shape"
+  }
+}

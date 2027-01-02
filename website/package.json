@@ -1,0 +1,17 @@
+{
+  "name": "project-dune-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:constrained": "node scripts/build.mjs && node scripts/test-constrained.mjs",
+    "start": "node --env-file-if-exists=.env node/server.mjs"
+  },
+  "dependencies": {
+    "altcha": "3.5.0",
+    "altcha-lib": "2.8.0",
+    "mysql2": "3.24.6",
+    "pg": "8.16.3"
+  }
+}

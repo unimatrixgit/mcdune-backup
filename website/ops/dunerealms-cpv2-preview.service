@@ -1,0 +1,17 @@
+[Unit]
+Description=Publish CI-approved CP V2 preview assets without application restarts
+After=network-online.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=30
+User=root
+ExecStart=/usr/bin/node /usr/local/lib/dunerealms-publish-cpv2.mjs
+UMask=0022
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/dunerealms-cp-v2
+StateDirectory=dunerealms-cp-v2

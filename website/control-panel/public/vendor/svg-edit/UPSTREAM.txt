@@ -1,0 +1,4 @@
+SVG-Edit 7.4.2
+https://github.com/SVG-Edit/svgedit
+https://registry.npmjs.org/svgedit/-/svgedit-7.4.2.tgz
+MIT license; bundled upstream browser distribution, source maps and test files omitted.

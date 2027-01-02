@@ -1,0 +1,4 @@
+export const BOUNTY_BRANCH=Object.freeze({id:'bounty-jobs',office:null,title:'Bounty Jobs',issuer:'gurney_halleck',issuerName:'Gurney Halleck',theme:'Actual accepted and completed Arrakis bounty contracts',xpType:'pol',decisions:[],quests:Object.freeze([
+ {id:'POL-BOUNTY-01',title:'Accept a Bounty Job',objective:'Use /dune bounty on Arrakis and accept a current listed native bounty. Viewing the list does not count.',metric:'pol-bounty-accepted',requires:[],xp:150},
+ {id:'POL-BOUNTY-02',title:'Complete the Accepted Bounty',objective:'Complete the same active bounty you accepted through the native Arrakis bounty system. A generic PvP defeat or an unrelated bounty payout does not count.',metric:'pol-bounty-completed',requires:['POL-BOUNTY-01'],xp:250}
+].map(q=>Object.freeze({...q,branch:'bounty-jobs',target:1,requiresAny:[],season:'S01',revision:1,optional:false,verifiedOnly:true,xpType:'pol'})))});

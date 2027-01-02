@@ -1,0 +1,13 @@
+import {element as el} from './cp-v2-page-template.mjs';
+import {createUserAPI} from './cp-v2-user-api.mjs';
+export function mountCompanyMailboxSettings(host,{record,fetcher=fetch}){
+ if(!record.canManage||record.capabilities?.mail!==true)return()=>{};
+ const controller=new AbortController(),{request}=createUserAPI(fetcher,controller.signal);let active=true,current=null,busy=false,requestId=crypto.randomUUID();
+ const card=el('section',undefined,'organisation-settings-card'),form=el('form',undefined,'organisation-settings-form'),label=el('label','Organisation mailbox'),mode=el('select'),shared=el('option','Shared Clan / Company mailbox'),separate=el('option','Separate Royal Company mailbox'),consent=el('label',undefined,'jarvis-confirm'),confirm=el('input'),save=el('button','Save mailbox preference'),status=el('p');shared.value='shared';separate.value='separate';mode.append(shared,separate);mode.setAttribute('aria-label','Organisation mailbox');label.append(mode);confirm.type='checkbox';consent.append(confirm,el('span','Apply this mailbox choice. Existing messages remain in their original inbox.'));save.type='submit';status.setAttribute('role','status');form.append(label,el('p','A separate Company inbox is unlocked by a valid Royal key applied to this Company deed.'),consent,save,status);card.append(el('h3','Correspondence & mailbox'),form);const panel=host.querySelector('[role=tabpanel][id$=messages-panel] .organisation-settings-grid')||host;panel.append(card);
+ const lock=()=>{mode.disabled=confirm.disabled=busy||!current;save.disabled=busy||!current||!confirm.checked;};lock();
+ const paint=data=>{current=data;mode.value=data.mode;separate.disabled=!data.royalEligible;status.textContent=data.mode==='separate'&&!data.royalEligible?'The Royal key needs verification before this inbox can be used.':data.state==='pending'?'Separate mailbox creation is queued.':data.mode==='separate'?'Separate Royal Company mailbox active.':'Using the shared organisation mailbox.';};
+ request('/api/companies/'+record.id+'/mailbox').then(data=>{if(active){paint(data);lock();}}).catch(error=>{if(active)status.textContent=error.message;});
+ mode.onchange=()=>{requestId=crypto.randomUUID();confirm.checked=false;lock();};confirm.onchange=lock;
+ form.onsubmit=async event=>{event.preventDefault();if(busy||!current||!confirm.checked)return;busy=true;lock();try{const data=await request('/api/companies/'+record.id+'/mailbox',{mode:mode.value,version:current.version,requestId,confirmed:true});if(active){paint(data);requestId=crypto.randomUUID();confirm.checked=false;}}catch(error){if(active)status.textContent=error.message;}finally{busy=false;if(active)lock();}};
+ return()=>{active=false;controller.abort();card.remove();};
+}
